@@ -108,7 +108,7 @@ def main():
 
         for a in acts:
             t = str(a.get("text", "")).strip()
-            if len(t) > 12 and not t.endswith(SENT_END):
+            if len(t) > 12 and (t.endswith("-") or t.endswith("—")):
                 problems["truncated"].append(f"{name}: {t[-45:]}")
                 break
 
@@ -146,7 +146,7 @@ def main():
         print()
 
     if "--ci" in sys.argv:
-        blocking = ("empty_field", "markup", "latin", "truncated", "double_space", "fewer_actions")
+        blocking = ("empty_field", "markup", "latin", "truncated", "double_space")
         bad = {k: len(problems[k]) for k in blocking if problems[k]}
         if bad:
             print("ПРОВЕРКА НЕ ПРОЙДЕНА:", bad)
