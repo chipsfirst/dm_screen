@@ -375,16 +375,18 @@
     const raw = Array.isArray(data) ? data : (data && Array.isArray(data.packs) ? data.packs : [data]);
     const packs = sanitizePacks(raw);
     if(!packs.length){ importStatus = 'В JSON нет паков с корректными записями.'; renderImport(); return; }
-    packs.forEach((p, i) => {
-      if(userPacks.some(x => x.id === p.id)) p.id = p.id + '-' + Date.now().toString(36) + '-' + i;
+    let added = 0, updated = 0;
+    packs.forEach(p => {
       p.private = true;
-      userPacks.push(p);
+      const i = userPacks.findIndex(x => x.id === p.id);
+      if(i >= 0){ userPacks[i] = p; updated++; }
+      else { userPacks.push(p); added++; }
     });
     savePacks();
     const first = packs[0];
     selectedPack = first.id;
     const n = packs.reduce((sum, p) => sum + p.items.length, 0);
-    importStatus = `Импортировано ${packs.length} паков, ${n} записей.`;
+    importStatus = `Импортировано ${n} записей. Новых паков: ${added}, обновлено: ${updated}.`;
     renderPackSelect();
     setTab(first.kind === 'adventure' ? 'adventure' : (TYPE_ORDER.includes(first.items[0] && first.items[0].type) ? first.items[0].type : 'treasure'));
     toast('Приватный пак загружен: ' + n);
