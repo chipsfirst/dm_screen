@@ -599,6 +599,7 @@ const tabs = {
 };
 function showTab(name){
   currentTab = name;
+  document.body.dataset.tab = name;
   try{ localStorage.setItem(KEYS.tab, name); }catch(e){}
   document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.dataset.tab===name));
   tabs.home.hidden = true;

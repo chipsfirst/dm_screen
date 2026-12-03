@@ -3,7 +3,7 @@
   const dash = document.getElementById('homeDashboard');
   const about = document.getElementById('homeAbout');
   const qs = document.getElementById('homeQuickStart');
-  const root = document.querySelector('.home-pult');
+  const root = document.querySelector('.home-cover, .home-pult');
   if(!dash || !root) return;
 
   function sessionsCount(){
@@ -51,6 +51,8 @@
     setMeta('ppStateMeta', stateCards ? 'состояний: ' + stateCards : 'карточки и жетоны');
     setMeta('ppBattleMeta', bp.length ? 'участников: ' + bp.length : 'нет боя');
     setMeta('ppScreenMeta', 'карточек: ' + allCards);
+    setMeta('homePrintMeta', '8 наборов');
+    setMeta('coverContinue', ss.length ? 'Продолжить кампанию' : 'Создать кампанию');
     const start = document.getElementById('pultStart');
     const title = document.getElementById('dashTitle');
     const box = document.getElementById('dashLast');
@@ -83,7 +85,10 @@
     }, 60);
   }
   function open(kind){
-    if(kind === 'session'){
+    if(kind === 'newsession'){
+      showTab('sessions');
+      document.getElementById('sessionNew')?.click();
+    } else if(kind === 'session'){
       const ss = sessionsCount();
       showTab('sessions');
       if(ss.length && typeof openSessionById === 'function') openSessionById(ss[0].id);
@@ -114,6 +119,11 @@
     setTimeout(render, 250);
   }
   function openPrint(kind){
+    if(kind === 'hub'){
+      if(typeof window.openPrintKit === 'function') window.openPrintKit();
+      else toast('Печать недоступна');
+      return;
+    }
     if(kind === 'handouts'){ document.getElementById('btnHandouts')?.click(); return; }
     if(kind === 'battle'){ document.getElementById('btnPrintBattle')?.click(); return; }
     if(kind === 'screen'){ document.getElementById('btnPrintAll')?.click(); return; }
@@ -151,4 +161,52 @@
   window.homeDashboardSet = show;
   window.renderHomeDashboard = render;
   setTimeout(() => { if(typeof window.renderQuickStart === 'function') window.renderQuickStart(); else render(); }, 0);
+  setTimeout(() => { if(dash.hidden && (!qs || qs.hidden)) show(true); }, 30);
+})();
+
+
+/* ═══ Библиотека: книги и инструменты ═══ */
+(function(){
+  const modal = document.getElementById('libraryHubModal');
+  const btn = document.getElementById('btnLibraryTop');
+  if(!modal || !btn) return;
+  const close = () => { if(typeof closeModal === 'function') closeModal(modal); };
+  const hubSearch = document.getElementById('libraryHubSearch');
+  const hubSearchBtn = document.getElementById('libraryHubSearchBtn');
+  const runHubSearch = () => {
+    const q = (hubSearch && hubSearch.value || '').trim();
+    if(!q) return;
+    close();
+    if(hubSearch) hubSearch.value = '';
+    if(typeof openGo === 'function') openGo(q);
+  };
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    if(typeof openModal === 'function') openModal(modal, btn);
+    else modal.hidden = false;
+    if(hubSearch) hubSearch.focus();
+  });
+  document.getElementById('libraryHubClose')?.addEventListener('click', close);
+  hubSearchBtn?.addEventListener('click', runHubSearch);
+  hubSearch?.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); runHubSearch(); }
+  });
+  modal.addEventListener('click', e => {
+    if(e.target === modal){ close(); return; }
+    const card = e.target.closest('[data-hub]');
+    if(!card) return;
+    const ids = { library:'btnLibrary', rules:'btnRules', gen:'btnGen', tables:'btnTables', effects:'btnMonEffects', shop:'btnShop', content:'btnContentPacks', tips:'btnTips', print:'btnPrintKit' };
+    const id = ids[card.dataset.hub];
+    close();
+    if(id) document.getElementById(id)?.click();
+  });
+})();
+
+/* ═══ Поиск с главной ═══ */
+(function(){
+  const btn=document.getElementById('coverSearch');
+  if(!btn) return;
+  btn.addEventListener('click', ()=>{
+    if(typeof openGo==='function') openGo();
+  });
 })();

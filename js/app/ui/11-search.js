@@ -116,11 +116,12 @@ function runGoAction(r){
   });
   toast('Найдено на ширме: '+(b.title||'блок'));
 }
-function openGo(){
+function openGo(initial){
   if(!goModalRef) return;
+  const q = typeof initial === 'string' ? initial : '';
   openModal(goModalRef, document.activeElement);
-  if(goInput){ goInput.value=''; goInput.focus(); }
-  renderGo('');
+  if(goInput){ goInput.value=q; goInput.focus(); }
+  renderGo(q);
   ensureBestiary().then(()=>{ if(!bestAll.length) bestAll=(window.BESTIARY||[]).slice(); renderGo(goInput?goInput.value:''); }).catch(()=>{});
   ensureLibrary().then(()=> renderGo(goInput?goInput.value:'')).catch(()=>{});
   ensureWow().then(()=> renderGo(goInput?goInput.value:'')).catch(()=>{});

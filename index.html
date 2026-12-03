@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@400;700;900&family=Uncial+Antiqua&family=Grenze+Gotisch:wght@400;500;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="app">
@@ -33,6 +34,9 @@
     </nav>
     <div class="topbar">
       <img class="site-logo" src="assets/logo.png" alt="Ролёвки от Вовки">
+      <button id="btnLibraryTop" type="button" title="Библиотека: книги и инструменты" aria-label="Библиотека" aria-haspopup="dialog" aria-controls="libraryHubModal">
+        <span class="gi" data-gi="book"></span>
+      </button>
       <div class="musicbar" id="musicBar" aria-label="Музыкальный плеер">
         <button id="mbPrev" class="mb-btn mb-nav" title="Предыдущий трек (Ctrl+Shift+←)" aria-label="Предыдущий трек">|◀</button>
         <button id="mbPlay" class="mb-btn mb-play" title="Играть или пауза (Ctrl+Space)" aria-label="Играть или пауза">▶</button>
@@ -52,80 +56,92 @@
           <button class="tab tab-secondary" data-tab="music" title="Музыка (Alt+7)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
         </div>
         <div class="actions">
+
           <button id="btnGameTimer" type="button" title="Таймер" aria-label="Таймер" aria-expanded="false" aria-controls="gameTimerPanel">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg>
             <span id="gameTimerBadge" hidden></span>
           </button>
-          <span class="menu-wrap sound-wrap">
-            <button id="btnSound" type="button" title="Звуки и громкость" aria-label="Звуки и громкость" aria-expanded="false" aria-controls="soundMenu">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-            </button>
-            <div class="menu-panel sound-menu" id="soundMenu">
-              <span class="menu-caption">Звук</span>
-              <label class="sound-row"><input type="checkbox" id="soundEnabled" checked> Звуки включены</label>
-              <label class="sound-slider">Тревоги <input type="range" id="soundAlarmVol" min="0" max="100" step="1" value="100"></label>
-              <div class="hint">Громкость сигнала таймера.</div>
-            </div>
-          </span>
-          <button id="btnKeys" title="Горячие клавиши" aria-label="Горячие клавиши">?</button>
-          <span class="acts-group" id="fontGroup">
-            <button id="btnFontMinus" title="Уменьшить шрифт (Ctrl+−)" aria-label="Уменьшить шрифт">А−</button>
-            <button id="btnFontPlus" title="Увеличить шрифт (Ctrl++)" aria-label="Увеличить шрифт">А+</button>
-          </span>
-          <span class="acts-group">
-            <span class="theme-picker">
-              <button id="btnTheme" title="Тема оформления" aria-label="Тема оформления" aria-haspopup="true" aria-expanded="false"><span class="theme-dot"></span></button>
-              <div class="menu-panel theme-menu" id="themeMenu" role="menu">
-                <button type="button" role="menuitem" data-theme-pick="dark"><span class="theme-sw" style="background:linear-gradient(135deg,#c9a227 50%,#181b20 50%)"></span>Золотая тьма</button>
-                <button type="button" role="menuitem" data-theme-pick="light"><span class="theme-sw" style="background:linear-gradient(135deg,#8a6d1f 50%,#f4ecd8 50%)"></span>Пергамент</button>
-                <button type="button" role="menuitem" data-theme-pick="matrix"><span class="theme-sw" style="background:linear-gradient(135deg,#39ff14 50%,#050a06 50%)"></span>Матрица</button>
-                <button type="button" role="menuitem" data-theme-pick="dracula"><span class="theme-sw" style="background:linear-gradient(135deg,#bd93f9 50%,#282a36 50%)"></span>Dracula</button>
-                <button type="button" role="menuitem" data-theme-pick="nord"><span class="theme-sw" style="background:linear-gradient(135deg,#88c0d0 50%,#2e3440 50%)"></span>Nord</button>
-                <button type="button" role="menuitem" data-theme-pick="solarized"><span class="theme-sw" style="background:linear-gradient(135deg,#b58900 50%,#002b36 50%)"></span>Solarized Dark</button>
-                <button type="button" role="menuitem" data-theme-pick="gruvbox"><span class="theme-sw" style="background:linear-gradient(135deg,#fabd2f 50%,#282828 50%)"></span>Gruvbox</button>
-                <button type="button" role="menuitem" data-theme-pick="monokai"><span class="theme-sw" style="background:linear-gradient(135deg,#a6e22e 50%,#272822 50%)"></span>Monokai</button>
-                <button type="button" role="menuitem" data-theme-pick="tokyo"><span class="theme-sw" style="background:linear-gradient(135deg,#7aa2f7 50%,#1a1b26 50%)"></span>Tokyo Night</button>
-                <button type="button" role="menuitem" data-theme-pick="onedark"><span class="theme-sw" style="background:linear-gradient(135deg,#61afef 50%,#282c34 50%)"></span>One Dark</button>
-              </div>
-            </span>
-            <button id="btnFullscreen" title="Полноэкранный режим (F11)" aria-label="Полноэкранный режим"><span class="gi" data-gi="expand"></span></button>
-          </span>
-          <span class="acts-sep"></span>
           <span class="menu-wrap">
             <button id="btnMenu" title="Действия, справочники и команды" aria-label="Меню: действия и команды" aria-expanded="false" aria-controls="menuPanel">☰</button>
             <div class="menu-panel" id="menuPanel">
+              <div class="menu-search" data-menu-keep>
+                <input id="menuSearch" type="search" placeholder="Найти команду…" aria-label="Поиск по командам" autocomplete="off">
+              </div>
+              <div class="menu-empty" id="menuEmpty" hidden>Ничего не найдено</div>
               <span class="menu-caption">Быстрые действия</span>
               <button id="addPc" title="Лист персонажа">+ Персонаж</button>
-              <button id="btnBestiary" title="Бестиарий: монстры D&amp;D 5e и добавление на ширму"><span class="gi" data-gi="monsters"></span> Монстр из бестиария</button>
+              <button id="btnBestiary" title="Бестиарий: монстры D&amp;D 5e и добавление на ширму"><span class="gi" data-gi="monsters"></span> Монстр</button>
               <button id="btnUndo" title="Отменить последнее действие (Ctrl+Z)"><span class="gi" data-gi="undo"></span> Отменить</button>
-              <span class="menu-caption">Библиотеки</span>
-              <button id="btnLibrary" title="Поиск по библиотеке"><span class="gi" data-gi="book"></span> База</button>
-              <button id="btnShop" title="Магазин: снаряжение и цены"><span class="gi" data-gi="shop"></span> Магазин</button>
-              <button id="btnMonEffects" title="Таблицы эффектов по типам монстров"><span class="gi" data-gi="effects"></span> Эффекты</button>
-              <button id="btnTables" title="Броски по случайным таблицам (d100)"><span class="gi" data-gi="tables"></span> Таблицы</button>
-              <button id="btnRules" title="Правила D&amp;D 5.5 и советы по проведению"><span class="gi" data-gi="book"></span> Правила</button>
-              <button id="btnGen" title="Генераторы: сокровища, травмы, критические эффекты, бой"><span class="gi" data-gi="dice"></span> Генераторы</button>
-              <button id="btnContentPacks" title="Готовые паки: сокровища, лут, НПС и советы"><span class="gi" data-gi="book"></span> Контент-паки</button>
-              <span class="menu-caption">Вид</span>
-              <button id="btnDensity" aria-pressed="false" title="Компактные карточки на ширме"><span class="gi" data-gi="expand"></span> Компактные карточки</button>
-              <button id="btnTableHud" aria-pressed="false" title="Компактная полоса с ходом, таймером и кубиками"><span class="gi" data-gi="battle"></span> HUD «За столом»</button>
-              <button id="btnTableMode" aria-pressed="false" title="Полноэкранный режим с крупной навигацией"><span class="gi" data-gi="expand"></span> Режим «За столом»</button>
-              <span class="menu-caption">Печать</span>
-              <button id="btnPrintAll" title="Печать всех карточек ширмы или сохранение в PDF"><span class="gi" data-gi="export"></span> Печать ширмы / PDF</button>
-              <button id="btnPrintBattle" title="Печать трекера боя или сохранение в PDF"><span class="gi" data-gi="battle"></span> Печать боя / PDF</button>
-              <button id="btnPartySheet" title="Одна страница с КД, хитами, спасбросками и пассивными проверками всей группы"><span class="gi" data-gi="character"></span> Партийная шпаргалка</button>
-              <button id="btnPrintKit" title="Палатки инициативы и НПС, карточки предметов"><span class="gi" data-gi="note"></span> Печатные мелочи</button>
-              <button id="btnHandouts" title="Письма, розыскные листы, меню таверны и записки"><span class="gi" data-gi="note"></span> Раздатки</button>
-              <button id="btnChronicle" title="Хроника кампании из сессий и журнала боя"><span class="gi" data-gi="book"></span> Хроника</button>
-              <span class="menu-caption">Данные</span>
-              <button id="btnDataCheck" title="Проверить связи, ссылки и сохранённые данные"><span class="gi" data-gi="shield"></span> Проверка данных</button>
-              <button id="btnImportJson" title="Импорт персонажа или монстра из JSON"><span class="gi" data-gi="import"></span> Импорт карточки</button>
-              <button id="btnSaveDir" title="Выбрать папку для автосохранения резервной копии"><span class="gi" data-gi="folder"></span> Папка сохранений…</button>
-              <button id="btnExport" title="Скачать все данные кампании одним JSON-файлом"><span class="gi" data-gi="export"></span> Резервная копия</button>
-              <button id="btnImport" title="Восстановить карточки и данные кампании из JSON"><span class="gi" data-gi="import"></span> Восстановить копию</button>
-              <button id="btnReset" class="menu-danger" title="Сбросить все данные к демонстрационному набору"><span class="gi" data-gi="trash"></span> Сброс к демо-данным</button>
-              <span class="menu-caption">Помощь</span>
-              <button id="btnTips" title="Случайный совет мастеру"><span class="gi" data-gi="book"></span> Совет мастеру</button>
+
+              <details class="menu-group">
+                <summary data-search="контент книги библиотека"><span class="gi" data-gi="book"></span> Библиотека <span class="menu-chevron">▾</span></summary>
+                <div class="menu-sub">
+                  <button id="btnLibrary" title="Поиск по библиотеке"><span class="gi" data-gi="book"></span> Заклинания и предметы</button>
+                  <button id="btnShop" title="Магазин: снаряжение и цены"><span class="gi" data-gi="shop"></span> Магазин</button>
+                  <button id="btnMonEffects" title="Таблицы эффектов по типам монстров"><span class="gi" data-gi="effects"></span> Эффекты</button>
+                  <button id="btnTables" title="Броски по случайным таблицам (d100)"><span class="gi" data-gi="tables"></span> Таблицы</button>
+                  <button id="btnRules" title="Правила D&amp;D 5.5 и советы по проведению"><span class="gi" data-gi="book"></span> Правила</button>
+                  <button id="btnGen" title="Генераторы: сокровища, травмы, критические эффекты, бой"><span class="gi" data-gi="dice"></span> Генераторы</button>
+                  <button id="btnContentPacks" title="Готовые паки: сокровища, лут, НПС и советы"><span class="gi" data-gi="book"></span> Контент-паки</button>
+                  <button id="btnTips" title="Случайный совет мастеру"><span class="gi" data-gi="book"></span> Совет мастеру</button>
+                </div>
+              </details>
+
+              <details class="menu-group">
+                <summary data-search="вид настройки оформление"><span class="gi" data-gi="expand"></span> Вид <span class="menu-chevron">▾</span></summary>
+                <div class="menu-sub">
+                  <button id="btnDensity" aria-pressed="false" title="Компактные карточки на ширме"><span class="gi" data-gi="expand"></span> Компактные карточки</button>
+                  <button id="btnTableHud" aria-pressed="false" title="Компактная полоса с ходом, таймером и кубиками"><span class="gi" data-gi="battle"></span> HUD «За столом»</button>
+                  <button id="btnTableMode" aria-pressed="false" title="Полноэкранный режим с крупной навигацией"><span class="gi" data-gi="expand"></span> Режим «За столом»</button>
+                <div class="menu-settings" data-menu-keep data-search="звук громкость шрифт размер тема оформление экран fullscreen клавиши горячие">
+                  <label class="menu-check"><input type="checkbox" id="soundEnabled" checked> Звуки</label>
+                  <label class="menu-range">Тревоги <input type="range" id="soundAlarmVol" min="0" max="100" step="1" value="100"></label>
+                  <div class="menu-inline">
+                    <button id="btnFontMinus" type="button" title="Уменьшить шрифт (Ctrl+−)" aria-label="Уменьшить шрифт">А−</button>
+                    <button id="btnFontPlus" type="button" title="Увеличить шрифт (Ctrl++)" aria-label="Увеличить шрифт">А+</button>
+                    <button id="btnKeys" type="button" data-menu-close title="Горячие клавиши" aria-label="Горячие клавиши">? Клавиши</button>
+                    <button id="btnFullscreen" type="button" data-menu-close title="Полноэкранный режим (F11)" aria-label="Полноэкранный режим"><span class="gi" data-gi="expand"></span><span class="fs-label">Экран</span></button>
+                  </div>
+                  <span class="menu-subcaption">Тема</span>
+                  <div class="theme-menu menu-themes" id="themeMenu" data-inline="true" role="menu">
+                    <button type="button" role="menuitem" data-theme-pick="dark"><span class="theme-sw" style="background:linear-gradient(135deg,#c9a227 50%,#181b20 50%)"></span>Золотая тьма</button>
+                    <button type="button" role="menuitem" data-theme-pick="light"><span class="theme-sw" style="background:linear-gradient(135deg,#8a6d1f 50%,#f4ecd8 50%)"></span>Пергамент</button>
+                    <button type="button" role="menuitem" data-theme-pick="matrix"><span class="theme-sw" style="background:linear-gradient(135deg,#39ff14 50%,#050a06 50%)"></span>Матрица</button>
+                    <button type="button" role="menuitem" data-theme-pick="dracula"><span class="theme-sw" style="background:linear-gradient(135deg,#bd93f9 50%,#282a36 50%)"></span>Dracula</button>
+                    <button type="button" role="menuitem" data-theme-pick="nord"><span class="theme-sw" style="background:linear-gradient(135deg,#88c0d0 50%,#2e3440 50%)"></span>Nord</button>
+                    <button type="button" role="menuitem" data-theme-pick="solarized"><span class="theme-sw" style="background:linear-gradient(135deg,#b58900 50%,#002b36 50%)"></span>Solarized Dark</button>
+                    <button type="button" role="menuitem" data-theme-pick="gruvbox"><span class="theme-sw" style="background:linear-gradient(135deg,#fabd2f 50%,#282828 50%)"></span>Gruvbox</button>
+                    <button type="button" role="menuitem" data-theme-pick="monokai"><span class="theme-sw" style="background:linear-gradient(135deg,#a6e22e 50%,#272822 50%)"></span>Monokai</button>
+                    <button type="button" role="menuitem" data-theme-pick="tokyo"><span class="theme-sw" style="background:linear-gradient(135deg,#7aa2f7 50%,#1a1b26 50%)"></span>Tokyo Night</button>
+                    <button type="button" role="menuitem" data-theme-pick="onedark"><span class="theme-sw" style="background:linear-gradient(135deg,#61afef 50%,#282c34 50%)"></span>One Dark</button>
+                  </div>
+                </div>
+                </div>
+              </details>
+
+              <details class="menu-group">
+                <summary data-search="печать pdf"><span class="gi" data-gi="export"></span> Печать <span class="menu-chevron">▾</span></summary>
+                <div class="menu-sub">
+                  <button id="btnPrintAll" title="Печать всех карточек ширмы или сохранение в PDF"><span class="gi" data-gi="export"></span> Ширма / PDF</button>
+                  <button id="btnPrintBattle" title="Печать трекера боя или сохранение в PDF"><span class="gi" data-gi="battle"></span> Бой / PDF</button>
+                  <button id="btnPartySheet" title="Одна страница с КД, хитами, спасбросками и пассивными проверками всей группы"><span class="gi" data-gi="character"></span> Партийная шпаргалка</button>
+                  <button id="btnPrintKit" title="Палатки инициативы и НПС, карточки предметов"><span class="gi" data-gi="note"></span> Печатные мелочи</button>
+                  <button id="btnHandouts" title="Письма, розыскные листы, меню таверны и записки"><span class="gi" data-gi="note"></span> Раздатки</button>
+                  <button id="btnChronicle" title="Хроника кампании из сессий и журнала боя"><span class="gi" data-gi="book"></span> Хроника</button>
+                </div>
+              </details>
+
+              <details class="menu-group">
+                <summary data-search="данные сохранения"><span class="gi" data-gi="folder"></span> Данные <span class="menu-chevron">▾</span></summary>
+                <div class="menu-sub">
+                  <button id="btnDataCheck" title="Проверить связи, ссылки и сохранённые данные"><span class="gi" data-gi="shield"></span> Проверка данных</button>
+                  <button id="btnImportJson" title="Импорт персонажа или монстра из JSON"><span class="gi" data-gi="import"></span> Импорт карточки</button>
+                  <button id="btnSaveDir" title="Выбрать папку для автосохранения резервной копии"><span class="gi" data-gi="folder"></span> Папка сохранений…</button>
+                  <button id="btnExport" title="Скачать все данные кампании одним JSON-файлом"><span class="gi" data-gi="export"></span> Резервная копия</button>
+                  <button id="btnImport" title="Восстановить карточки и данные кампании из JSON"><span class="gi" data-gi="import"></span> Восстановить копию</button>
+                  <button id="btnReset" class="menu-danger" title="Сбросить все данные к демонстрационному набору"><span class="gi" data-gi="trash"></span> Сброс к демо-данным</button>
+                </div>
+              </details>
             </div>
           </span>
           <input type="file" id="mediaInput" multiple accept="image/*,.pdf,.txt,.md,.rtf" class="hidden" aria-label="Импорт файлов">
@@ -134,189 +150,58 @@
       </div>
     </div>
     <div class="tabview" id="view-home">
-      <div class="home-wrap home-pult">
-        <div class="home-hero">
-          <img class="home-logo" src="assets/logo.png" alt="d20">
-          <div>
-            <h1>Ширма мастера</h1>
-            <p class="home-lead">D&amp;D 5.5 (2024) · офлайн · всё хранится в браузере</p>
+      <div class="home-wrap home-cover">
+      <section class="cover-hero">
+        <img class="home-logo" src="assets/logo.png" alt="d20">
+        <div class="cover-copy">
+          <div class="cover-kicker">D&amp;D 5.5 (2024) · офлайн · данные остаются у вас</div>
+          <h1>Ширма мастера</h1>
+          <p class="cover-lead">Рабочее место мастера вместо бумажной ширмы: персонажи, бестиарий, сессии, карта и бой — в одном окне, без поиска по книгам за столом.</p>
+          <div class="cover-badges"><span>690 монстров</span><span>Заклинания PHB</span><span>Карта и бой</span><span>Работает офлайн</span></div>
+          <div class="cover-actions">
+            <button id="coverContinue" data-pult="session" type="button" class="cover-primary">Продолжить кампанию</button>
+            <button id="coverNewSession" data-pult="newsession" type="button" class="cover-link">Новая сессия</button>
+          </div>
+          <button class="cover-search" id="coverSearch" type="button" aria-label="Поиск по библиотеке (Ctrl+K)">
+            <span class="gi" data-gi="search"></span>
+            <span class="cover-search-placeholder">Найти заклинание, монстра, правило…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        </div>
+      </section>
+
+      <section class="home-card home-dashboard" id="homeDashboard" hidden aria-labelledby="dashTitle">
+        <div class="home-dash-head"><div><span class="dash-kicker">Продолжить</span><h2 id="dashTitle">За столом</h2></div></div>
+        <div class="dash-last" id="dashLast"></div>
+        <div class="pult-start" id="pultStart" hidden>
+          <p>Пока пусто. Начните с героя или сессии — остальное появится здесь.</p>
+          <div class="pult-start-actions">
+            <button type="button" data-pult="newpc">Создать героя</button>
+            <button type="button" data-pult="session">Завести сессию</button>
+            <button type="button" data-pult="map">Поставить карту</button>
           </div>
         </div>
-        <div class="home-grid">
-          <div class="home-col">
-            <section class="home-card home-dashboard" id="homeDashboard" hidden aria-labelledby="dashTitle">
-              <div class="home-dash-head">
-                <div><span class="dash-kicker">Продолжить</span><h2 id="dashTitle">За столом</h2></div>
-              </div>
-              <div class="dash-last" id="dashLast"></div>
-              <div class="pult-start" id="pultStart" hidden>
-                <p>Пока пусто. Начните с героя или сессии — остальное появится здесь.</p>
-                <div class="pult-start-actions">
-                  <button type="button" data-pult="newpc">Создать героя</button>
-                  <button type="button" data-pult="session">Завести сессию</button>
-                  <button type="button" data-pult="map">Поставить карту</button>
-                </div>
-              </div>
-            </section>
-            <section class="home-card" id="homeAbout">
-              <h2>Что это и зачем</h2>
-              <p>Рабочее место мастера вместо бумажной ширмы: персонажи, монстры, сессии, карта и бой — всё на одном экране, чтобы ничего не искать в книгах за столом. Данные сохраняются в браузере и не покидают ваш компьютер.</p>
-            </section>
-            <section class="home-card home-quickstart" id="homeQuickStart" aria-labelledby="qsTitle">
-              <div class="qs-head">
-                <h2 id="qsTitle">Быстрый старт</h2>
-                <button type="button" id="qsHide" class="qs-hide" title="Скрыть быстрый старт">Скрыть</button>
-              </div>
-              <p class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться: герой, монстр, сессия, карта и бой.</p>
-              <div class="qs-progress" role="progressbar" aria-labelledby="qsTitle" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="qsBar"></span></div>
-              <ol class="qs-list" id="qsList"></ol>
-              <p class="qs-done" id="qsDone" hidden>Всё готово. Можно вести игру — или скрыть этот блок.</p>
-            </section>
-            <button type="button" class="qs-restore" id="qsShow" hidden>Показать быстрый старт</button>
-            <section class="pult-tools" aria-labelledby="pultToolsTitle">
-              <div class="pult-tools-head"><h2 id="pultToolsTitle">Инструменты</h2><span>Всё, что нужно за столом</span></div>
-              <div class="pult-grid">
-                <button type="button" data-pult="newpc" title="Новый лист персонажа"><span class="gi" data-gi="character"></span><b>Персонаж</b></button>
-                <button type="button" data-pult="mob" title="Бестиарий и добавление монстра"><span class="gi" data-gi="monsters"></span><b>Монстр</b></button>
-                <button type="button" data-pult="session" title="Сессии и заметки"><span class="gi" data-gi="sessions"></span><b>Сессия</b></button>
-                <button type="button" data-pult="map" title="Карта, сетка и туман"><span class="gi" data-gi="map"></span><b>Карта</b></button>
-                <button type="button" data-pult="battle" title="Инициатива и хиты"><span class="gi" data-gi="battle"></span><b>Бой</b></button>
-                <button type="button" data-pult="rules" title="Справочник правил"><span class="gi" data-gi="book"></span><b>Справочник</b></button>
-                <button type="button" data-pult="gen" title="Сокровища, НПС и генераторы"><span class="gi" data-gi="dice"></span><b>Генераторы</b></button>
-                <button type="button" data-pult="library" title="Заклинания и предметы"><span class="gi" data-gi="book"></span><b>База</b></button>
-                <button type="button" data-pult="content" title="Готовые паки: сокровища, лут, НПС и советы"><span class="gi" data-gi="book"></span><b>Контент</b></button>
-              </div>
-              <p class="home-actions-hint">Эффекты, таблицы, музыка и магазин — в меню ☰.</p>
-            </section>
-            <section class="pult-tools pult-print" aria-labelledby="pultPrintTitle">
-              <div class="pult-tools-head"><h2 id="pultPrintTitle">Печать и раздатки</h2><span>Быстро к столу</span></div>
-              <div class="pult-grid">
-                <button type="button" data-print-act="party" title="Партийная шпаргалка на A4: КД, хиты, спасброски и пассивные проверки">
-                  <span class="gi" data-gi="character"></span><b>Партия</b><small id="ppPartyMeta">в партии: 0</small>
-                </button>
-                <button type="button" data-print-act="init" title="Палатки инициативы со сгибом">
-                  <span class="gi" data-gi="battle"></span><b>Инициатива</b><small id="ppInitMeta">в бою: 0</small>
-                </button>
-                <button type="button" data-print-act="npc" title="Палатки с именами НПС из заметок">
-                  <span class="gi" data-gi="note"></span><b>НПС</b><small id="ppNpcMeta">заметок: 0</small>
-                </button>
-                <button type="button" data-print-act="items" title="Карточки магических предметов SRD 5.2.1">
-                  <span class="gi" data-gi="book"></span><b>Предметы</b><small id="ppItemsMeta">SRD 5.2.1</small>
-                </button>
-                <button type="button" data-print-act="states" title="Карточки 15 состояний и жетоны для стола">
-                  <span class="gi" data-gi="effects"></span><b>Состояния</b><small id="ppStateMeta">карточки и жетоны</small>
-                </button>
-                <button type="button" data-print-act="handouts" title="Письма, розыскные листы, меню и записки">
-                  <span class="gi" data-gi="note"></span><b>Раздатки</b><small>письма и записки</small>
-                </button>
-                <button type="button" data-print-act="battle" title="Трекер боя: инициатива, хиты и состояния">
-                  <span class="gi" data-gi="battle"></span><b>Бой / PDF</b><small id="ppBattleMeta">участников: 0</small>
-                </button>
-                <button type="button" data-print-act="screen" title="Печать всей ширмы или сохранение в PDF">
-                  <span class="gi" data-gi="export"></span><b>Ширма / PDF</b><small id="ppScreenMeta">карточек: 0</small>
-                </button>
-              </div>
-            </section>
-            <div class="pult-links">
-              <button type="button" data-pult="rules">Правила за столом</button>
-              <button type="button" id="pultChronicle">Хроника</button>
-              <button type="button" id="pultTableMode">Режим «За столом»</button>
-              <button type="button" id="dashTraining">Обучение</button>
-            </div>
-          </div>
-          <div class="home-col">
-            <div class="home-actions">
-              <button data-menu-target="btnLibrary"><span class="gi" data-gi="book"></span> База</button>
-              <button data-menu-target="btnGen"><span class="gi" data-gi="dice"></span> Генераторы</button>
-              <button data-menu-target="btnRules"><span class="gi" data-gi="book"></span> Справочник</button>
-              <button data-menu-target="btnShop"><span class="gi" data-gi="shop"></span> Магазин</button>
-            </div>
-            <p class="home-actions-hint">Эффекты, таблицы и остальные инструменты — в меню ☰.</p>
-            <details class="home-card home-features" id="homeFeatures" hidden>
-              <summary class="home-fold-summary home-features-summary"><h2>Возможности</h2><span class="hf-caret" aria-hidden="true">▾</span></summary>
-              <ul class="home-features-list">
-                <li><b>Бестиарий</b> — <span>690</span> монстров D&amp;D 5e с поиском и добавлением на ширму.</li>
-                <li><b>База</b> — заклинания и снаряжение PHB 2024, а также конверсия World of Warcraft: 69 заклинаний и 64 магических предмета.</li>
-                <li><b>Магазин</b> — предметы и артефакты с ценами.</li>
-                <li><b>Музыка</b> — плейлисты и сцены, мини-плеер в верхней панели.</li>
-                <li><b>Эффекты</b> — таблицы эффектов по типам монстров.</li>
-                <li><b>Таблицы</b> — случайные таблицы для импровизации.</li>
-                <li><b>Справочник</b> — 54 статьи: проверки, бой, состояния, отдых, магия, снаряжение, сокровища, все 13 классов, подклассы и советы мастеру. Поиск, категории и избранное.</li>
-                <li><b>Генераторы</b> — сокровища, травмы, критические эффекты, бой, квесты, НПС, ловушки, достижения и подземелья со схемой плана.</li>
-                <li><b>Кости</b> — d4…d100 и свои грани, несколько бросков сразу.</li>
-                <li><b>Экспорт / Импорт</b> — резервная копия всех данных.</li>
-              </ul>
-            </details>
-        <details class="home-card home-save" hidden>
-          <summary class="home-fold-summary"><h2>Сохранение данных</h2><span class="hf-caret" aria-hidden="true">▾</span></summary>
-          <div class="home-fold-body">
-          <p>Данные хранятся в браузере (localStorage и IndexedDB). Чтобы не потерять их при очистке истории, подключите папку на диске — в неё будет автоматически записываться файл <code>shirma-backup.json</code> при каждом изменении.</p>
-          <ol class="home-save-steps">
-            <li>Нажмите «Выбрать папку» и укажите любую папку (например, <code>Документы/Ширма</code>).</li>
-            <li>Разрешите доступ, если браузер спросит.</li>
-            <li>Файл обновляется сам. Для восстановления — «Меню ☰ → Импорт» и выберите этот файл.</li>
-          </ol>
-          <div class="home-save-actions">
-            <button id="homeSaveDir"><span class="gi" data-gi="folder"></span> Выбрать папку сохранений</button>
-            <span class="hint" id="homeSaveDirStatus"></span>
-          </div>
-          <p class="hint">Работает в Chrome и Edge (десктоп). В Safari/Firefox используйте «Экспорт JSON» и храните файл вручную.</p>
-          </div>
-        </details>
-        <details class="home-card home-updates pult-info">
-          <summary class="home-fold-summary"><h2>Обновления</h2><span class="hf-caret" aria-hidden="true">▾</span></summary>
-          <ul class="home-updates-list">
-            <li><span class="upd-date">19.11.2026</span><span>Справочник мастера: 35 статей — проверки, бой, состояния, отдых, магия, все 13 классов и советы мастеру. Поиск, категории, избранное и добавление правила на ширму. На Главной — блок «Правила за столом» с ровными колонками и быстрым переходом в справочник.</span></li>
-            <li><span class="upd-date">16.11.2026</span><span>Бой: компактный трекер — одна строка на участника, статусы в поповере, быстрая заметка над журналом и статблок монстра или персонажа в нижней панели.</span></li>
-            <li><span class="upd-date">16.11.2026</span><span>Ширма и монстры: 2–4 колонки, фильтр по карточкам, разделы «Персонажи / Заметки / Правила», режим списка, сводки в свёрнутых карточках и облегчённое оформление.</span></li>
-            <li><span class="upd-date">16.11.2026</span><span>Музыка: длительность каждого трека и общая, перетаскивание треков за ручку, строка воспроизведения с перемоткой и play/pause прямо в списке.</span></li>
-            <li><span class="upd-date">16.11.2026</span><span>Бестиарий: исправлены имена в статблоках World of Warcraft — вместо «вау» подставляются «Ледяная Скорбь», «Шлем Господства» и другие; у Артаса поправлены падежи.</span></li>
-            <li><span class="upd-date">11.11.2026</span><span>Карта: генератор подземелий с комнатами и коридорами, штрихованные стены и проёмы на стыках; верхнее меню «Рисование / Объекты / Создать / Сетка / Зоны / Ещё».</span></li>
-            <li><span class="upd-date">11.11.2026</span><span>Карта: 115 ассетов — мебель, двери, классы, цифры, секреты и монстры; ассеты DCSS теперь цветные, а чёрно-белый режим остался опцией.</span></li>
-            <li><span class="upd-date">11.11.2026</span><span>Карта: фигуры и коридоры можно выделять, двигать, менять размер, поворачивать и удалять; комнаты и подземелья вставляются из библиотеки.</span></li>
-            <li><span class="upd-date">11.11.2026</span><span>Карта: зоны AoE с размером в футах (5–240, шаг 5) и добавлением по кнопке, поворот зон Shift+перетаскиванием; цветные метки и токены.</span></li>
-            <li><span class="upd-date">06.11.2026</span><span>Импорт персонажей из Long Story Short: файл <code>.json</code> из hotbox.longstoryshort.app при импорте разворачивается в готовую карточку — имя, класс с подклассом, уровень, раса, характеристики, хиты, КД и бонус атаки, а классовые умения, черты, атаки, снаряжение и задание переносятся в заметки текстом; монеты учитываются отдельной строкой.</span></li>
-            <li><span class="upd-date">06.11.2026</span><span>Добавлен контент World of Warcraft для D&amp;D 5e: 84 монстра (Иллидан Ярость Бури, Артас, Аллерия Ветрокрылая, драконьи стаи, Пылающий Легион), 69 заклинаний (Апофеоз, Ледяная Коса) и 64 магических предмета (Испепелитель, Ледяная Скорбь, Шаламейн) — в бестиарии, библиотеке и магазине.</span></li>
-            <li><span class="upd-date">06.11.2026</span><span>Бестиарий пополнен монстрами Curse of Strahd: 96 статблоков с официальным русским переводом интерфейса dnd.su — Страд фон Зарович, Рахадин, Баба Лысага, Янтарный голем, вистани, вервороны и вся нежить Баровии. Всего в бестиарии 606 монстров, у новых записей сохранены иммунитеты, сопротивления и спасброски.</span></li>
-            <li><span class="upd-date">06.11.2026</span><span>Все данные приведены к SRD 5.2.1: магические предметы пересобраны (260 записей, включая новые «Драконий шар», «Таинственная колода» и «Зелья лечения»), из бестиария убраны 167 статблоков редакции 2014 года — остались 510 монстров 2024 года, названия заклинаний выверены по базе перевода dungeons_ru / dnd.su («Лечение ран», «Волшебная стрела», «Мистический заряд»).</span></li>
-            <li><span class="upd-date">05.11.2026</span><span>Десять тем оформления: «Золотая тьма», «Пергамент», «Матрица», Dracula, Nord, Solarized Dark, Gruvbox, Monokai, Tokyo Night и One Dark — выбор в меню у кружка в шапке, цвета интерфейса, рамок и кнопок подстраиваются под тему. Резервная копия теперь хранит плейлисты (без аудиофайлов), музыка помечает треки, которых нет на этом устройстве.</span></li>
-            <li><span class="upd-date">05.11.2026</span><span>Музыка: вкладка «Музыка» с плейлистами и сценами, мини-плеер в верхней панели для быстрого переключения треков (Ctrl+Space, Ctrl+Shift+←/→, Ctrl+M), Alt+7 — переход на вкладку. Аудио хранится локально.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Новое лого — огненный d20 в наушниках; в тёмной теме золотые рамки у карточек, блоков и модалок, фиолетовые кнопки заменены на светло-золотые.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Бой: раунды и очередь хода (⚄ Инициатива, «Следующий ▸», клавиша N), проверка концентрации при уроне; окно горячих клавиш «?»; поиск по действиям монстров; магазин запоминает фильтр; журнал боя входит в резервную копию.</span></li>
-<li><span class="upd-date">04.11.2026</span><span>Пресеты создания монстров: 8 заготовок (от миньона до босса) с КД, ХП, характеристиками и приёмами; бестиарий проверен — восстановлены обрезанные действия, переведены названия приёмов.</span></li>
-<li><span class="upd-date">04.11.2026</span><span>Навигация: Alt+1…6 — вкладки, Alt+←/→ — соседняя вкладка, Ctrl+Alt+1…9 — карты; броски костей пишутся в журнал боя.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Кнопки А−/А+ для масштаба интерфейса (Ctrl+±/0), клавиатура боя работает независимо от фокуса: ↑↓ выбор, Enter свернуть, S — статусы, 1–9 — включить.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Сборки: все диалоги (удаление, переименование, ввод ссылки) переведены на встроенные окна, экспорт сохраняет файлы через системный диалог — работает и в браузере, и в настольном приложении.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Бой: кнопки добавления и очистки работают без системных окон, броски костей переехали на панель боя, добавлены навигация с клавиатуры и быстрые статусы (S, 1–9).</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Правила DMG: 14 конспектов разделов и 8 авторских таблиц по мотивам книги — в «Правилах» и «Таблицах».</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Магические предметы SRD 5.2.1 (CC-BY-4.0): 260 предметов с механикой на русском — в магазине и поиске.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Справочник «Arcana Unleashed»: 33 заклинания и 52 магических предмета на русском (уровень, школа, компоненты, классы, редкость, настройка) — в библиотеке и магазине.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Карта по умолчанию — квадратная сетка на всё доступное пространство (растёт вместе с окном), плюс кнопка «Квадраты на экран».</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Карта: токены персонажей и монстров (инициалы, размер, поворот, ХП/КД), сетка «гексы/квадраты» с привязкой, линейка в футах, туман войны, шаблоны зон, импорт по URL и из буфера, миниатюры и Alt+1…9.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Карта: вписывается в экран, за её края не уехать; персонажей и монстров можно ставить на карту из карточек, бестиария и кнопкой «＋ На карту».</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Бестиарий полностью переведён на русский: 677 монстров — имена, типы, языки, чувства и все описания действий (2337 записей).</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Магазин: добавлен каталог из 682 позиций по типам лавок (кузница, храм, ювелир, зелья, аркана, таверна, рынок, тату-салон) с обычной, дешёвой и дорогой ценой.</span></li>
-            <li><span class="upd-date">04.11.2026</span><span>Единый стиль иконок (game-icons.net): вкладки, меню, кнопки и карточки боя переведены на SVG-иконки.</span></li>
-            <li><span class="upd-date">03.11.2026</span><span>Сохранение в папку на диске (shirma-backup.json), журнал боя, импорт персонажей/монстров из JSON, новые шрифты (Grenze Gotisch, Cormorant Garamond), бежевая тема, крупнее текст карточек и читаемые цифры.</span></li>
-            <li><span class="upd-date">03.11.2026</span><span>Вкладка «Главная», гекс-поле на картах, новый логотип, авторство и ссылка в футере.</span></li>
-            <li><span class="upd-date">02.11.2026</span><span>Карточки персонажей и монстров в две колонки; компактный интерфейс, меню «☰».</span></li>
-            <li><span class="upd-date">01.11.2026</span><span>Раздел «Карта»: добавление карт, карточки боя и бестиарий.</span></li>
-          </ul>
-        </details>
-        <details class="home-card home-cheat pult-info">
-          <summary class="home-fold-summary home-cheat-summary">
-            <h2 id="homeCheatTitle">Правила за столом</h2>
-            <span class="hf-caret" aria-hidden="true">▾</span>
-          </summary>
-          <div class="home-cheat-body">
-            <p class="home-cheat-lead">Проверки, бой и классы — кратко, с поиском по справочнику.</p>
-            <div class="home-cheat-list" id="homeCheatList"></div>
-            <button type="button" class="home-cheat-all" data-ref-open="all">Все правила</button>
-          </div>
-        </details>
-          </div>
+      </section>
+
+      <section class="home-card home-quickstart" id="homeQuickStart" aria-labelledby="qsTitle">
+        <div class="qs-head">
+          <h2 id="qsTitle">Быстрый старт</h2>
+          <button type="button" id="qsHide" class="qs-hide" title="Скрыть быстрый старт">Скрыть</button>
         </div>
-      </div>
+        <p class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться: герой, монстр, сессия, карта и бой.</p>
+        <div class="qs-progress" role="progressbar" aria-labelledby="qsTitle" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="qsBar"></span></div>
+        <ol class="qs-list" id="qsList"></ol>
+        <p class="qs-done" id="qsDone" hidden>Всё готово. Можно вести игру — или скрыть этот блок.</p>
+      </section>
+      <button type="button" class="qs-restore" id="qsShow" hidden>Показать быстрый старт</button>
+
+      <section class="cover-about" aria-label="Что внутри">
+        <span class="cover-about-label">Внутри</span>
+        <span>Сессии и бой</span>
+        <span>Герои и бестиарий</span>
+        <span>Правила и генераторы</span>
+      </section>
+      <p class="cover-foot">Локальное приложение · данные не покидают компьютер · <a href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">обновления</a></p>
     </div>
     <div class="tabview" id="view-chars" hidden>
       <div class="view-toolbar">
@@ -768,7 +653,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.8.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.9.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener">Репозиторий на GitHub ↗</a>
           </span>
@@ -1310,6 +1195,35 @@
   </aside>
 </div>
 
+<!-- Библиотека и инструменты -->
+<div class="modal" id="libraryHubModal" hidden aria-label="Библиотека и инструменты">
+  <div class="modal-box library-hub-box">
+    <div class="modal-head">
+      <strong><span class="gi" data-gi="book"></span> Библиотека</strong>
+      <button class="modal-close" id="libraryHubClose">✕</button>
+    </div>
+    <div class="library-hub-search">
+      <span class="gi" data-gi="search"></span>
+      <input id="libraryHubSearch" type="search" placeholder="Найти заклинание, предмет, правило…" aria-label="Поиск по библиотеке" autocomplete="off">
+      <button id="libraryHubSearchBtn" type="button">Найти</button>
+    </div>
+    <div class="library-hub-grid">
+      <div class="library-hub-caption">Контент</div>
+      <button type="button" class="library-hub-card" data-hub="library"><span class="gi" data-gi="book"></span><span><b>Заклинания</b><small>Предметы · PHB, SRD и WoW</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="rules"><span class="gi" data-gi="book"></span><span><b>Правила</b><small>Проверки, бой и классы</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="content"><span class="gi" data-gi="book"></span><span><b>Контент-паки</b><small>Готовые наборы</small></span></button>
+      <div class="library-hub-caption">Инструменты</div>
+      <button type="button" class="library-hub-card" data-hub="gen"><span class="gi" data-gi="dice"></span><span><b>Генераторы</b><small>Сокровища, НПС и лут</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="tables"><span class="gi" data-gi="tables"></span><span><b>Таблицы</b><small>Случайные события и идеи</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="effects"><span class="gi" data-gi="effects"></span><span><b>Эффекты</b><small>Таблицы по монстрам</small></span></button>
+      <div class="library-hub-caption">За столом</div>
+      <button type="button" class="library-hub-card" data-hub="shop"><span class="gi" data-gi="shop"></span><span><b>Магазин</b><small>Снаряжение и цены</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="tips"><span class="gi" data-gi="book"></span><span><b>Советы мастеру</b><small>80 приёмов</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="print"><span class="gi" data-gi="export"></span><span><b>Печать и раздатки</b><small>Ширма, бой и мелочи</small></span></button>
+    </div>
+  </div>
+</div>
+
 <!-- Совет мастеру -->
 <div class="modal" id="tipsModal" hidden>
   <div class="modal-box">
@@ -1560,56 +1474,56 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.8.0"></script>
-<script src="js/data/shop-catalog-data.js?v=1.8.0"></script>
-<script src="js/data/app-data.js?v=1.8.0"></script>
-<script src="js/data/rules-data.js?v=1.8.0"></script>
-<script src="js/data/class-progress-data.js?v=1.8.0"></script>
-<script src="js/data/books-data.js?v=1.8.0"></script>
-<script src="js/data/srd-data.js?v=1.8.0"></script>
-<script src="js/data/srd-chars-data.js?v=1.8.0"></script>
-<script src="js/data/conditions-data.js?v=1.8.0"></script>
-<script src="js/data/content-packs.js?v=1.8.0"></script>
-<script src="js/data/content-packs-extra.js?v=1.8.0"></script>
-<script src="js/data/content-packs-more.js?v=1.8.0"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.8.0"></script>
-<script src="js/data/feats-data.js?v=1.8.0"></script>
-<script src="js/data/adventure-cast.js?v=1.8.0"></script>
-<script src="js/data/tiles-data.js?v=1.8.0"></script>
-<script src="js/icons.js?v=1.8.0"></script>
-<script src="js/app/core/01-state.js?v=1.8.0"></script>
-<script src="js/app/ui/02-render.js?v=1.8.0"></script>
-<script src="js/app/ui/03-ui.js?v=1.8.0"></script>
-<script src="js/app/ui/04-events.js?v=1.8.0"></script>
-<script src="js/app/data/05-rules.js?v=1.8.0"></script>
-<script src="js/app/ui/06-modals.js?v=1.8.0"></script>
-<script src="js/app/data/07-bestiary.js?v=1.8.0"></script>
-<script src="js/app/data/08-content.js?v=1.8.0"></script>
-<script src="js/app/media/09-music.js?v=1.8.0"></script>
-<script src="js/app/media/10-map.js?v=1.8.0"></script>
-<script src="js/app/ui/11-search.js?v=1.8.0"></script>
-<script src="js/app/pages/12-sessions.js?v=1.8.0"></script>
-<script src="js/app/pages/13-battle.js?v=1.8.0"></script>
-<script src="js/app/pages/14-generators.js?v=1.8.0"></script>
-<script src="js/app/ui/15-cards.js?v=1.8.0"></script>
-<script src="js/app/ui/16-print.js?v=1.8.0"></script>
-<script src="js/app/ui/17-sessions-ext.js?v=1.8.0"></script>
-<script src="js/app/ui/18-map-ext.js?v=1.8.0"></script>
-<script src="js/app/ui/19-polish.js?v=1.8.0"></script>
-<script src="js/app/ui/20-timer.js?v=1.8.0"></script>
-<script src="js/app/ui/21-favorites.js?v=1.8.0"></script>
-<script src="js/app/ui/22-hud.js?v=1.8.0"></script>
-<script src="js/app/ui/23-smoke.js?v=1.8.0"></script>
-<script src="js/app/ui/24-reference.js?v=1.8.0"></script>
-<script src="js/app/ui/26-encounter.js?v=1.8.0"></script>
-<script src="js/app/ui/27-character.js?v=1.8.0"></script>
-<script src="js/app/ui/28-home-dashboard.js?v=1.8.0"></script>
-<script src="js/app/ui/29-table-mode.js?v=1.8.0"></script>
-<script src="js/app/media/30-ambience.js?v=1.8.0"></script>
-<script src="js/app/ui/31-handouts.js?v=1.8.0"></script>
-<script src="js/app/ui/32-chronicle.js?v=1.8.0"></script>
-<script src="js/app/ui/33-canvas.js?v=1.8.0"></script>
-<script src="js/app/ui/34-print-kit.js?v=1.8.0"></script>
-<script src="js/app/ui/35-content.js?v=1.8.0"></script>
+<script src="js/data/shop-data.js?v=1.9.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.9.0"></script>
+<script src="js/data/app-data.js?v=1.9.0"></script>
+<script src="js/data/rules-data.js?v=1.9.0"></script>
+<script src="js/data/class-progress-data.js?v=1.9.0"></script>
+<script src="js/data/books-data.js?v=1.9.0"></script>
+<script src="js/data/srd-data.js?v=1.9.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.9.0"></script>
+<script src="js/data/conditions-data.js?v=1.9.0"></script>
+<script src="js/data/content-packs.js?v=1.9.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.9.0"></script>
+<script src="js/data/content-packs-more.js?v=1.9.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.9.0"></script>
+<script src="js/data/feats-data.js?v=1.9.0"></script>
+<script src="js/data/adventure-cast.js?v=1.9.0"></script>
+<script src="js/data/tiles-data.js?v=1.9.0"></script>
+<script src="js/icons.js?v=1.9.0"></script>
+<script src="js/app/core/01-state.js?v=1.9.0"></script>
+<script src="js/app/ui/02-render.js?v=1.9.0"></script>
+<script src="js/app/ui/03-ui.js?v=1.9.0"></script>
+<script src="js/app/ui/04-events.js?v=1.9.0"></script>
+<script src="js/app/data/05-rules.js?v=1.9.0"></script>
+<script src="js/app/ui/06-modals.js?v=1.9.0"></script>
+<script src="js/app/data/07-bestiary.js?v=1.9.0"></script>
+<script src="js/app/data/08-content.js?v=1.9.0"></script>
+<script src="js/app/media/09-music.js?v=1.9.0"></script>
+<script src="js/app/media/10-map.js?v=1.9.0"></script>
+<script src="js/app/ui/11-search.js?v=1.9.0"></script>
+<script src="js/app/pages/12-sessions.js?v=1.9.0"></script>
+<script src="js/app/pages/13-battle.js?v=1.9.0"></script>
+<script src="js/app/pages/14-generators.js?v=1.9.0"></script>
+<script src="js/app/ui/15-cards.js?v=1.9.0"></script>
+<script src="js/app/ui/16-print.js?v=1.9.0"></script>
+<script src="js/app/ui/17-sessions-ext.js?v=1.9.0"></script>
+<script src="js/app/ui/18-map-ext.js?v=1.9.0"></script>
+<script src="js/app/ui/19-polish.js?v=1.9.0"></script>
+<script src="js/app/ui/20-timer.js?v=1.9.0"></script>
+<script src="js/app/ui/21-favorites.js?v=1.9.0"></script>
+<script src="js/app/ui/22-hud.js?v=1.9.0"></script>
+<script src="js/app/ui/23-smoke.js?v=1.9.0"></script>
+<script src="js/app/ui/24-reference.js?v=1.9.0"></script>
+<script src="js/app/ui/26-encounter.js?v=1.9.0"></script>
+<script src="js/app/ui/27-character.js?v=1.9.0"></script>
+<script src="js/app/ui/28-home-dashboard.js?v=1.9.0"></script>
+<script src="js/app/ui/29-table-mode.js?v=1.9.0"></script>
+<script src="js/app/media/30-ambience.js?v=1.9.0"></script>
+<script src="js/app/ui/31-handouts.js?v=1.9.0"></script>
+<script src="js/app/ui/32-chronicle.js?v=1.9.0"></script>
+<script src="js/app/ui/33-canvas.js?v=1.9.0"></script>
+<script src="js/app/ui/34-print-kit.js?v=1.9.0"></script>
+<script src="js/app/ui/35-content.js?v=1.9.0"></script>
 </body>
 </html>
