@@ -123,6 +123,33 @@ if (extraButton.length) fail(`кнопка вне TAB_ORDER: ${extraButton.join(
 if (extraView.length) fail(`экран вне TAB_ORDER: ${extraView.join(', ')}`);
 console.log(`OK: вкладки совпадают — ${tabOrder.join(', ')}`);
 
+/* ── Экраны вкладок: прямые потомки .main, без вложенности и пустых экранов ── */
+const divStack = [];
+const structuralTags = /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<\/?(?:div|main)\b[^>]*>/gi;
+for (const m of html.matchAll(structuralTags)) {
+  const tag = m[0];
+  if (tag.startsWith('<!--') || /^<(script|style)\b/i.test(tag)) continue;
+  if (/^<\/(?:div|main)\b/i.test(tag)) { divStack.pop(); continue; }
+  const cls = (tag.match(/class="([^"]*)"/) || [])[1] || '';
+  const classes = cls.split(/\s+/).filter(Boolean);
+  const id = (tag.match(/id="([^"]*)"/) || [])[1] || '';
+  if (classes.includes('tabview')) {
+    const parent = divStack[divStack.length - 1];
+    if (!parent || !parent.classes.includes('main')) fail(`экран ${id} должен быть прямым потомком .main`);
+  }
+  divStack.push({ classes, id });
+}
+if (divStack.length) fail(`в index.html не закрыто div/main: ${divStack.length}`);
+const viewBlocks = [...html.matchAll(/<div class="tabview" id="view-([a-z]+)"[^>]*>/g)];
+for (let i = 0; i < viewBlocks.length; i++) {
+  const start = viewBlocks[i].index;
+  const end = i + 1 < viewBlocks.length ? viewBlocks[i + 1].index : html.length;
+  const text = html.slice(start, end).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (text.length < 20) fail(`экран view-${viewBlocks[i][1]} пустой`);
+}
+if (viewBlocks.length !== views.length) fail(`экранов tabview ${viewBlocks.length}, а view-* ${views.length}`);
+console.log(`OK: экраны вкладок — прямые потомки .main, не пустые (${viewBlocks.length})`);
+
 /* ── Музыка: элементы, без которых плеер молча не работает ── */
 const musicIds = [
   'musicAudio', 'musicBar', 'mbPrev', 'mbPlay', 'mbNext', 'mbTitle', 'mbTitleText', 'mbMute', 'mbVol',
