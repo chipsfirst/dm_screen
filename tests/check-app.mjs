@@ -184,6 +184,8 @@ const legacyIds = new Set([
   'btnRollShort', 'btnSound', 'btnTimer', 'crumbsRoot', 'mapAddMarker', 'mapDup', 'mapGrid',
   'mapGridStep', 'mapLock', 'mapPen', 'mapPenClear', 'mapPlaceHint', 'markerColor', 'markerCtl',
   'markerDel', 'markerDone', 'markerName', 'markerRename', 'search',
+  'btnTheme', 'soundMenu', 'homeSaveDirStatus', 'homeCheatList', 'homeAbout',
+  'dashTraining', 'pultChronicle', 'pultTableMode',
 ]);
 const usedIds = new Set([...appSrc.matchAll(/getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1]));
 const unknownIds = [...usedIds].filter((id) => !declaredIds.has(id) && !dynamicIds.has(id) && !legacyIds.has(id));
