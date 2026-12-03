@@ -25,3 +25,25 @@ jobs:
 
       - name: Аудит бестиария
         run: python3 tools/data/_audit_bestiary.py --ci
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Установка Playwright
+        run: npm ci
+
+      - name: Загрузка Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Сборка dist
+        run: bash packaging/pack_web.sh dist
+
+      - name: Smoke-тест вкладок
+        run: node tests/smoke-tabs.mjs

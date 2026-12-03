@@ -46,14 +46,14 @@
         <audio id="musicAudio" preload="metadata"></audio>
       </div>
       <div class="main-head">
-        <div class="tabbar">
-          <button class="tab active" data-tab="home" title="Главная (Alt+1)"><span class="gi" data-gi="home"></span> Главная</button>
-          <button class="tab" data-tab="sessions" title="Сессии (Alt+2)"><span class="gi" data-gi="sessions"></span> Сессии</button>
-          <button class="tab" data-tab="chars" title="Ширма (Alt+3)"><span class="gi" data-gi="character"></span> Ширма</button>
-          <button class="tab" data-tab="monsters" title="Монстры (Alt+4)"><span class="gi" data-gi="monsters"></span> Монстры</button>
-          <button class="tab tab-secondary" data-tab="map" title="Карта (Alt+5)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
-          <button class="tab tab-secondary" data-tab="battle" title="Бой (Alt+6)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
-          <button class="tab tab-secondary" data-tab="music" title="Музыка (Alt+7)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
+        <div class="tabbar" role="tablist" aria-label="Разделы приложения">
+          <button class="tab active" data-tab="home" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" title="Главная (Alt+1)"><span class="gi" data-gi="home"></span> Главная</button>
+          <button class="tab" data-tab="sessions" id="tab-sessions" role="tab" aria-selected="false" aria-controls="view-sessions" tabindex="-1" title="Сессии (Alt+2)"><span class="gi" data-gi="sessions"></span> Сессии</button>
+          <button class="tab" data-tab="chars" id="tab-chars" role="tab" aria-selected="false" aria-controls="view-chars" tabindex="-1" title="Ширма (Alt+3)"><span class="gi" data-gi="character"></span> Ширма</button>
+          <button class="tab" data-tab="monsters" id="tab-monsters" role="tab" aria-selected="false" aria-controls="view-chars" tabindex="-1" title="Монстры (Alt+4)"><span class="gi" data-gi="monsters"></span> Монстры</button>
+          <button class="tab tab-secondary" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+5)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
+          <button class="tab tab-secondary" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+6)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
+          <button class="tab tab-secondary" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+7)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
         </div>
         <div class="actions">
 
@@ -149,7 +149,7 @@
         </div>
       </div>
     </div>
-    <div class="tabview" id="view-home">
+    <div class="tabview" id="view-home" role="tabpanel" aria-labelledby="tab-home">
       <div class="home-wrap home-cover">
       <section class="cover-hero">
         <img class="home-logo" src="assets/logo.png" alt="d20">
@@ -204,7 +204,7 @@
       <p class="cover-foot">Локальное приложение · данные не покидают компьютер · <a href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">обновления</a></p>
     </div>
     </div>
-    <div class="tabview" id="view-chars" hidden>
+    <div class="tabview" id="view-chars" role="tabpanel" aria-labelledby="tab-chars" hidden>
       <div class="view-toolbar">
         <button id="addPcTop" class="only-chars">＋ Добавить персонажа</button>
         <button id="addNoteTop" class="only-chars"><span class="gi" data-gi="note"></span> Добавить заметку</button>
@@ -241,7 +241,7 @@
         <div class="cm-view" id="canvasMinimapView"></div>
       </div>
     </div>
-    <div class="tabview" id="view-sessions" hidden>
+    <div class="tabview" id="view-sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden>
       <div class="sessions-wrap">
         <aside class="sessions-list">
           <div class="sessions-list-head">
@@ -334,7 +334,7 @@
         </div>
       </div>
     </div>
-    <div class="tabview" id="view-map" hidden>
+    <div class="tabview" id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
       <div class="map-toolbar">
         <button id="mapRailToggle" class="map-rail-toggle" title="Список карт" aria-label="Показать или скрыть список карт" aria-expanded="true">☰</button>
         <div class="map-mode" id="mapMode" role="group" aria-label="Режим карты">
@@ -539,7 +539,7 @@
         <div class="room-lib-foot hint">Тайлы DCSS и Kenney (CC0). Клик — поставить в центр карты; дальше двигайте мышью.</div>
       </div>
     </div>
-    <div class="tabview" id="view-battle" hidden>
+    <div class="tabview" id="view-battle" role="tabpanel" aria-labelledby="tab-battle" hidden>
       <div class="battle-wrap">
         <div class="battle-toolbar" id="battleToolbar">
           <button id="battleAddOpp" title="Добавить противника"><span class="gi" data-gi="monsters"></span> Противник</button>
@@ -579,7 +579,7 @@
         </div>
 </div>
       </div>
-    <div class="tabview" id="view-music" hidden>
+    <div class="tabview" id="view-music" role="tabpanel" aria-labelledby="tab-music" hidden>
       <div class="view-toolbar music-toolbar">
         <button id="musicImport" title="Добавить аудиофайлы (mp3, ogg, wav, m4a, flac), до 200 МБ на файл"><span class="gi" data-gi="import"></span> Добавить треки</button>
         <input type="file" id="musicFileInput" accept="audio/*,.mp3,.ogg,.oga,.wav,.m4a,.flac,.aac,.opus" multiple class="hidden" aria-label="Аудиофайлы">

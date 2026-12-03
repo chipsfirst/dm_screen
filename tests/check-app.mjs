@@ -150,6 +150,16 @@ for (let i = 0; i < viewBlocks.length; i++) {
 if (viewBlocks.length !== views.length) fail(`экранов tabview ${viewBlocks.length}, а view-* ${views.length}`);
 console.log(`OK: экраны вкладок — прямые потомки .main, не пустые (${viewBlocks.length})`);
 
+/* ── ARIA-вкладки: роль, связи и ровно одна выбранная ── */
+const tabTags = [...html.matchAll(/<button[^>]*data-tab="([a-z]+)"[^>]*>/g)];
+const badTabs = tabTags.filter((m) => !/role="tab"/.test(m[0]) || !/aria-controls="view-/.test(m[0]) || !/aria-selected="(?:true|false)"/.test(m[0]));
+if (badTabs.length) fail(`вкладки без ARIA: ${badTabs.map((m) => m[1]).join(', ')}`);
+const selectedTabs = tabTags.filter((m) => /aria-selected="true"/.test(m[0]));
+if (selectedTabs.length !== 1) fail(`выбранных вкладок ${selectedTabs.length}, ожидалась одна`);
+const badPanels = viewBlocks.filter((m) => !/role="tabpanel"/.test(m[0]) || !/aria-labelledby="tab-/.test(m[0]));
+if (badPanels.length) fail(`панели без ARIA: ${badPanels.map((m) => m[1]).join(', ')}`);
+console.log(`OK: ARIA-вкладки — ${tabTags.length} кнопок, одна выбрана, панели связаны`);
+
 /* ── Музыка: элементы, без которых плеер молча не работает ── */
 const musicIds = [
   'musicAudio', 'musicBar', 'mbPrev', 'mbPlay', 'mbNext', 'mbTitle', 'mbTitleText', 'mbMute', 'mbVol',

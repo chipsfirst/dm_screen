@@ -601,7 +601,12 @@ function showTab(name){
   currentTab = name;
   document.body.dataset.tab = name;
   try{ localStorage.setItem(KEYS.tab, name); }catch(e){}
-  document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.dataset.tab===name));
+  document.querySelectorAll('.tab').forEach(t=>{
+    const on = t.dataset.tab===name;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tabIndex = on ? 0 : -1;
+  });
   tabs.home.hidden = true;
   tabs.chars.hidden = true;
   tabs.sessions.hidden = true;
@@ -627,9 +632,31 @@ function showTab(name){
     if(tabs.music) tabs.music.hidden = false;
     musicRenderAll();
   }
+  const activeView = name==='monsters' ? tabs.chars : tabs[name];
+  if(activeView) activeView.setAttribute('aria-labelledby', 'tab-'+name);
   save();
 }
 document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> showTab(t.dataset.tab)));
+/* Клавиатурная навигация по вкладкам */
+(function(){
+  const bar=document.querySelector('.tabbar');
+  if(!bar) return;
+  bar.addEventListener('keydown', e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey) return;
+    const list=[...bar.querySelectorAll('[role="tab"]')];
+    const i=list.indexOf(document.activeElement);
+    if(i<0) return;
+    let n=i;
+    if(e.key==='ArrowRight') n=(i+1)%list.length;
+    else if(e.key==='ArrowLeft') n=(i-1+list.length)%list.length;
+    else if(e.key==='Home') n=0;
+    else if(e.key==='End') n=list.length-1;
+    else return;
+    e.preventDefault();
+    list[n].focus();
+    list[n].click();
+  });
+})();
 
 /* ════════════ Карты ════════════ */
 /* Быстрое переключение вкладок: Alt+1…6, Alt+←/→ */
