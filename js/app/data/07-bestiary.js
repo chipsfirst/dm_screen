@@ -1,3 +1,7 @@
+document.addEventListener('error', e => {
+  const img = e.target;
+  if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
+}, true);
 /* ═══ Bestiary (ленивая загрузка тяжёлого bestiary-data.js) ═══ */
 let bestiaryLoadingPromise = null;
 function syncHomeBestiaryCount(){
@@ -98,7 +102,7 @@ function renderBestMonster(m){
       <span class="bh-name">${escapeHtml(m.n)}</span>
       <span class="bh-type">${escapeHtml(m.type)}</span>
     </div>
-    ${m.img?`<div class="best-img"><img src="${escapeHtml(m.img)}" alt="${escapeHtml(m.n)}" onerror="this.style.display='none'"></div>`:''}
+    ${m.img?`<div class="best-img"><img src="${escapeHtml(m.img)}" alt="${escapeHtml(m.n)}" data-hide-on-error></div>`:''}
     <div style="margin:8px 0">
       <button data-best-add="${m.id}" title="Добавить монстра как блок на ширму">＋ Добавить на ширму</button>
       <button data-best-token="${m.id}" title="Добавить токен на карту боя с инициативой и ХП">⬤ На карту боя</button>

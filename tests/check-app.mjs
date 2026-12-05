@@ -5,6 +5,7 @@ import path from 'node:path';
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 /* Части приложения подключаются в этом порядке в index.html — здесь тот же порядок. */
 const APP_PARTS = [
+  'js/app/core/00-storage.js',
   'js/app/core/01-state.js',
   'js/app/ui/02-render.js',
   'js/app/ui/03-ui.js',
@@ -39,6 +40,10 @@ const APP_PARTS = [
   'js/app/ui/33-canvas.js',
   'js/app/ui/34-print-kit.js',
   'js/app/ui/35-content.js',
+  'js/app/ui/36-help.js',
+  'js/app/ui/37-packs.js',
+  'js/app/ui/38-tools.js',
+  'js/app/ui/39-commands.js',
 ];
 const files = [
   'tests/dom-stub.js',
@@ -97,30 +102,29 @@ try {
   const blocks = vm.runInContext('blocks.length', ctx);
   const presets = vm.runInContext('MOB_PRESETS.length', ctx);
   console.log(`OK: приложение загрузилось, блоков ${blocks}, пресетов ${presets}`);
+
+const storeApi = vm.runInContext("typeof window.ShiraStore === 'object' && typeof window.ShiraStore.text === 'function' && typeof window.ShiraStore.setJson === 'function'", ctx);
+if (!storeApi) fail('не загрузилось единое хранилище ShiraStore');
+console.log('OK: единое хранилище ShiraStore подключено');
 } catch (err) {
   fail(`приложение не инициализировалось: ${err && err.message}`);
 }
 
-/* ── Вкладки: TAB_ORDER в коде должен совпадать с кнопками и экранами в разметке ── */
+/* ── Вкладки: кнопки и экраны в разметке ── */
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const tabOrder = vm.runInContext('TAB_ORDER.join(",")', ctx).split(',');
 const tabButtons = [...html.matchAll(/data-tab="([a-z]+)"/g)].map((m) => m[1]);
 const views = [...html.matchAll(/id="view-([a-z]+)"/g)].map((m) => m[1]);
+const tabOrder = [...new Set(tabButtons)];
 
 /* «Монстры» и «Ширма» делят один экран #view-chars */
 const VIEW_ALIAS = { monsters: 'chars' };
 const viewOf = (tab) => VIEW_ALIAS[tab] || tab;
 
-const uniqueButtons = [...new Set(tabButtons)];
-const missingButton = tabOrder.filter((t) => !uniqueButtons.includes(t));
 const missingView = tabOrder.filter((t) => !views.includes(viewOf(t)));
-const extraButton = uniqueButtons.filter((t) => !tabOrder.includes(t));
 const extraView = views.filter((t) => !tabOrder.some((tab) => viewOf(tab) === t));
 
-if (missingButton.length) fail(`нет кнопки вкладки: ${missingButton.join(', ')}`);
 if (missingView.length) fail(`нет экрана view-*: ${missingView.join(', ')}`);
-if (extraButton.length) fail(`кнопка вне TAB_ORDER: ${extraButton.join(', ')}`);
-if (extraView.length) fail(`экран вне TAB_ORDER: ${extraView.join(', ')}`);
+if (extraView.length) fail(`экран без кнопки вкладки: ${extraView.join(', ')}`);
 console.log(`OK: вкладки совпадают — ${tabOrder.join(', ')}`);
 
 /* ── Экраны вкладок: прямые потомки .main, без вложенности и пустых экранов ── */
@@ -192,6 +196,10 @@ const assetVersions = [...new Set([...html.matchAll(/[?&]v=([^"&]+)/g)].map((m) 
 const badVersions = assetVersions.filter((v) => v !== appVersion);
 if (badVersions.length) fail(`версии ассетов не совпадают: ${badVersions.join(', ')}`);
 console.log(`OK: версия совпадает везде — ${appVersion} (${assetVersions.length} версия ассетов)`);
+
+if (/fonts\.googleapis|fonts\.gstatic/.test(html)) fail('внешние Google Fonts нарушают офлайн-режим');
+if (!tauriConf.app || !tauriConf.app.security || !tauriConf.app.security.csp) fail('в tauri.conf.json не задан CSP');
+console.log('OK: шрифты локальные, CSP задан');
 
 /* ── wow-data.js грузится лениво, но обязан попасть в сборку ── */
 if (/<script[^>]+wow-data\.js/.test(html)) fail('wow-data.js снова подключён тегом script — старт станет тяжелее');

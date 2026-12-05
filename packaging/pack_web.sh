@@ -9,7 +9,9 @@ mkdir -p "$OUT"
 
 FILES=(
   index.html
+  themes.css
   style.css
+  features.css
   manifest.json
   assets/logo.png
   assets/logo.svg

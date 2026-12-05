@@ -332,14 +332,12 @@ function applyTheme(t){
   }catch(e){}
 }
 function currentTheme(){
-  try{
-    const t = localStorage.getItem(THEME_KEY);
-    return themeById(t) ? t : 'light';     // по умолчанию — светлая «пергаментная» тема
-  }catch(e){ return 'light'; }
+  const t = window.ShiraStore.text(THEME_KEY, 'light');
+  return themeById(t) ? t : 'light';     // по умолчанию — светлая «пергаментная» тема
 }
 function setTheme(id){
   if(!themeById(id)) return;
-  try{ localStorage.setItem(THEME_KEY, id); }catch(e){}
+  window.ShiraStore.setText(THEME_KEY, id);
   applyTheme(id);
 }
 (function(){
@@ -380,18 +378,19 @@ function setTheme(id){
 /* ═══ Масштаб интерфейса (шрифт всей ширмы) ═══ */
 const ZOOM_KEY = 'shirma_ui_zoom_v1';
 function uiZoomGet(){
-  let v = 1;
-  try{ v = parseFloat(localStorage.getItem(ZOOM_KEY)) || 1; }catch(e){}
+  let v = parseFloat(window.ShiraStore.text(ZOOM_KEY, '1')) || 1;
   return Math.min(1.6, Math.max(0.8, v));
 }
 function uiZoomApply(v){
   const z = Math.min(1.6, Math.max(0.8, Math.round(v*100)/100));
   const target = document.body || document.documentElement;
   target.style.zoom = String(z);
-  try{ localStorage.setItem(ZOOM_KEY, String(z)); }catch(e){}
+  window.ShiraStore.setText(ZOOM_KEY, z);
   const b=document.getElementById('btnFontPlus'), m=document.getElementById('btnFontMinus');
   if(m) m.disabled = z<=0.8;
   if(b) b.disabled = z>=1.6;
+  const lbl=document.getElementById('uiZoomVal');
+  if(lbl) lbl.textContent = Math.round(z*100)+'%';
   // перерисовываем карту отложенно: на старте currentTab ещё не объявлен
   setTimeout(()=>{ try{
     const vm=document.getElementById('view-map');
@@ -405,6 +404,7 @@ function uiZoomApply(v){
   const minus=document.getElementById('btnFontMinus');
   if(plus) plus.addEventListener('click', ()=> uiZoomApply(uiZoomGet()+0.05));
   if(minus) minus.addEventListener('click', ()=> uiZoomApply(uiZoomGet()-0.05));
+  document.getElementById('uiZoomVal')?.addEventListener('click', ()=> uiZoomApply(1));
   document.addEventListener('keydown', e=>{
     if(!(e.ctrlKey||e.metaKey)) return;
     if(e.key==='='||e.key==='+'){ e.preventDefault(); uiZoomApply(uiZoomGet()+0.05); }

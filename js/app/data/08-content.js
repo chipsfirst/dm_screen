@@ -589,50 +589,36 @@ setTimeout(()=>{
 let currentTab = 'chars';
 let blocksTab = 'chars'; // 'chars' | 'monsters'
 KEYS.tab = 'shirma_tab_last_v1';
-const tabs = {
-  home: document.getElementById('view-home'),
-  chars: document.getElementById('view-chars'),
-  sessions: document.getElementById('view-sessions'),
-  map: document.getElementById('view-map'),
-  battle: document.getElementById('view-battle'),
-  music: document.getElementById('view-music'),
-};
+const tabs = {};
+document.querySelectorAll('.tabview[id^="view-"]').forEach(view => {
+  tabs[view.id.replace(/^view-/, '')] = view;
+});
 function showTab(name){
   currentTab = name;
   document.body.dataset.tab = name;
-  try{ localStorage.setItem(KEYS.tab, name); }catch(e){}
+  window.ShiraStore.setText(KEYS.tab, name);
   document.querySelectorAll('.tab').forEach(t=>{
     const on = t.dataset.tab===name;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
   });
-  tabs.home.hidden = true;
-  tabs.chars.hidden = true;
-  tabs.sessions.hidden = true;
-  tabs.map.hidden = true;
-  tabs.battle.hidden = true;
-  if(tabs.music) tabs.music.hidden = true;
-  if(name==='home'){
-    tabs.home.hidden = false;
-  } else if(name==='chars'||name==='monsters'){
+  const viewName = name === 'monsters' ? 'chars' : name;
+  const activeView = tabs[viewName];
+  Object.values(tabs).forEach(view => { view.hidden = true; });
+  if(activeView) activeView.hidden = false;
+  if(name==='chars'||name==='monsters'){
     blocksTab = name;
-    tabs.chars.hidden = false;
     render();
   } else if(name==='sessions'){
-    tabs.sessions.hidden = false;
     ensureSessions();
   } else if(name==='map'){
-    tabs.map.hidden = false;
     renderMap();
   } else if(name==='battle'){
-    tabs.battle.hidden = false;
     renderBattle();
   } else if(name==='music'){
-    if(tabs.music) tabs.music.hidden = false;
     musicRenderAll();
   }
-  const activeView = name==='monsters' ? tabs.chars : tabs[name];
   if(activeView) activeView.setAttribute('aria-labelledby', 'tab-'+name);
   save();
 }
@@ -673,7 +659,7 @@ function digitFromEvent(e){
   return map[k] || 0;
 }
 
-const TAB_ORDER = ['home','sessions','chars','monsters','map','battle','music'];
+const TAB_ORDER = [...document.querySelectorAll('.tabbar [data-tab]')].map(b => b.dataset.tab);
 document.addEventListener('keydown', e=>{
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   if(tag==='input' || tag==='textarea' || tag==='select' || (e.target && e.target.isContentEditable)) return;

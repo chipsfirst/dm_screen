@@ -103,18 +103,9 @@
       if(!mapLabel() && typeof addFullScreenMap === 'function') addFullScreenMap();
     } else if(kind === 'battle'){
       showTab('battle');
-    } else if(kind === 'mob'){
-      document.getElementById('btnBestiary')?.click();
-    } else if(kind === 'rules'){
-      if(typeof openRulesPanel === 'function') openRulesPanel();
-      else document.getElementById('btnRules')?.click();
-    } else if(kind === 'gen'){
-      document.getElementById('btnGen')?.click();
-    } else if(kind === 'library'){
-      document.getElementById('btnLibrary')?.click();
-    } else if(kind === 'content'){
-      if(typeof window.openContentPacks === 'function') window.openContentPacks();
-      else document.getElementById('btnContentPacks')?.click();
+    } else if(kind === 'mob' || kind === 'rules' || kind === 'gen' || kind === 'library' || kind === 'content'){
+      const command = kind === 'mob' ? 'bestiary' : kind;
+      if(window.ShiraCommands) window.ShiraCommands.run(command);
     }
     setTimeout(render, 250);
   }
@@ -195,10 +186,9 @@
     if(e.target === modal){ close(); return; }
     const card = e.target.closest('[data-hub]');
     if(!card) return;
-    const ids = { library:'btnLibrary', rules:'btnRules', gen:'btnGen', tables:'btnTables', effects:'btnMonEffects', shop:'btnShop', content:'btnContentPacks', tips:'btnTips', print:'btnPrintKit' };
-    const id = ids[card.dataset.hub];
+    const command = card.dataset.hub;
     close();
-    if(id) document.getElementById(id)?.click();
+    if(window.ShiraCommands) window.ShiraCommands.run(command);
   });
 })();
 

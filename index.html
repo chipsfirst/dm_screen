@@ -9,11 +9,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="vendor/fonts-extra.css">
+<link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="style.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@400;700;900&family=Uncial+Antiqua&family=Grenze+Gotisch:wght@400;500;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="features.css">
 </head>
 <body>
 <div class="app">
@@ -54,9 +52,31 @@
           <button class="tab tab-secondary" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+5)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
           <button class="tab tab-secondary" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+6)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
           <button class="tab tab-secondary" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+7)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
+          <button class="tab tab-secondary tab-tools" data-tab="tools" id="tab-tools" role="tab" aria-selected="false" aria-controls="view-tools" tabindex="-1" title="Инструменты (Alt+8)" aria-label="Инструменты"><span class="tool-tab-glyph" aria-hidden="true">⋯</span><span class="tab-label">Ещё</span></button>
         </div>
         <div class="actions">
 
+          <span class="view-controls" role="group" aria-label="Масштаб интерфейса и полный экран">
+            <button id="btnFontMinus" type="button" title="Уменьшить масштаб (Ctrl+−)" aria-label="Уменьшить масштаб">−</button>
+            <button id="uiZoomVal" type="button" title="Сбросить масштаб (Ctrl+0)" aria-label="Сбросить масштаб">100%</button>
+            <button id="btnFontPlus" type="button" title="Увеличить масштаб (Ctrl++)" aria-label="Увеличить масштаб">+</button>
+            <button id="btnFullscreen" type="button" title="На весь экран" aria-label="Полноэкранный режим">⛶</button>
+          </span>
+          <span class="theme-picker">
+            <button id="btnTheme" type="button" title="Тема оформления" aria-label="Тема оформления" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu"><span class="theme-dot"></span></button>
+            <div class="menu-panel theme-menu" id="themeMenu" role="menu">
+              <button type="button" role="menuitem" data-theme-pick="dark"><span class="theme-sw" style="background:linear-gradient(135deg,#c9a227 50%,#181b20 50%)"></span>Золотая тьма</button>
+              <button type="button" role="menuitem" data-theme-pick="light"><span class="theme-sw" style="background:linear-gradient(135deg,#8a6d1f 50%,#f4ecd8 50%)"></span>Пергамент</button>
+              <button type="button" role="menuitem" data-theme-pick="matrix"><span class="theme-sw" style="background:linear-gradient(135deg,#39ff14 50%,#050a06 50%)"></span>Матрица</button>
+              <button type="button" role="menuitem" data-theme-pick="dracula"><span class="theme-sw" style="background:linear-gradient(135deg,#bd93f9 50%,#282a36 50%)"></span>Dracula</button>
+              <button type="button" role="menuitem" data-theme-pick="nord"><span class="theme-sw" style="background:linear-gradient(135deg,#88c0d0 50%,#2e3440 50%)"></span>Nord</button>
+              <button type="button" role="menuitem" data-theme-pick="solarized"><span class="theme-sw" style="background:linear-gradient(135deg,#b58900 50%,#002b36 50%)"></span>Solarized Dark</button>
+              <button type="button" role="menuitem" data-theme-pick="gruvbox"><span class="theme-sw" style="background:linear-gradient(135deg,#fabd2f 50%,#282828 50%)"></span>Gruvbox</button>
+              <button type="button" role="menuitem" data-theme-pick="monokai"><span class="theme-sw" style="background:linear-gradient(135deg,#a6e22e 50%,#272822 50%)"></span>Monokai</button>
+              <button type="button" role="menuitem" data-theme-pick="tokyo"><span class="theme-sw" style="background:linear-gradient(135deg,#7aa2f7 50%,#1a1b26 50%)"></span>Tokyo Night</button>
+              <button type="button" role="menuitem" data-theme-pick="onedark"><span class="theme-sw" style="background:linear-gradient(135deg,#61afef 50%,#282c34 50%)"></span>One Dark</button>
+            </div>
+          </span>
           <button id="btnGameTimer" type="button" title="Таймер" aria-label="Таймер" aria-expanded="false" aria-controls="gameTimerPanel">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg>
             <span id="gameTimerBadge" hidden></span>
@@ -73,19 +93,7 @@
               <button id="btnBestiary" title="Бестиарий: монстры D&amp;D 5e и добавление на ширму"><span class="gi" data-gi="monsters"></span> Монстр</button>
               <button id="btnUndo" title="Отменить последнее действие (Ctrl+Z)"><span class="gi" data-gi="undo"></span> Отменить</button>
 
-              <details class="menu-group">
-                <summary data-search="контент книги библиотека"><span class="gi" data-gi="book"></span> Библиотека <span class="menu-chevron">▾</span></summary>
-                <div class="menu-sub">
-                  <button id="btnLibrary" title="Поиск по библиотеке"><span class="gi" data-gi="book"></span> Заклинания и предметы</button>
-                  <button id="btnShop" title="Магазин: снаряжение и цены"><span class="gi" data-gi="shop"></span> Магазин</button>
-                  <button id="btnMonEffects" title="Таблицы эффектов по типам монстров"><span class="gi" data-gi="effects"></span> Эффекты</button>
-                  <button id="btnTables" title="Броски по случайным таблицам (d100)"><span class="gi" data-gi="tables"></span> Таблицы</button>
-                  <button id="btnRules" title="Правила D&amp;D 5.5 и советы по проведению"><span class="gi" data-gi="book"></span> Правила</button>
-                  <button id="btnGen" title="Генераторы: сокровища, травмы, критические эффекты, бой"><span class="gi" data-gi="dice"></span> Генераторы</button>
-                  <button id="btnContentPacks" title="Готовые паки: сокровища, лут, НПС и советы"><span class="gi" data-gi="book"></span> Контент-паки</button>
-                  <button id="btnTips" title="Случайный совет мастеру"><span class="gi" data-gi="book"></span> Совет мастеру</button>
-                </div>
-              </details>
+              <button id="btnToolsAll" class="menu-tools-link" title="Все инструменты в одном месте"><span class="gi" data-gi="folder"></span> Все инструменты <span class="menu-tools-arrow">→</span></button>
 
               <details class="menu-group">
                 <summary data-search="вид настройки оформление"><span class="gi" data-gi="expand"></span> Вид <span class="menu-chevron">▾</span></summary>
@@ -93,27 +101,11 @@
                   <button id="btnDensity" aria-pressed="false" title="Компактные карточки на ширме"><span class="gi" data-gi="expand"></span> Компактные карточки</button>
                   <button id="btnTableHud" aria-pressed="false" title="Компактная полоса с ходом, таймером и кубиками"><span class="gi" data-gi="battle"></span> HUD «За столом»</button>
                   <button id="btnTableMode" aria-pressed="false" title="Полноэкранный режим с крупной навигацией"><span class="gi" data-gi="expand"></span> Режим «За столом»</button>
-                <div class="menu-settings" data-menu-keep data-search="звук громкость шрифт размер тема оформление экран fullscreen клавиши горячие">
+                <div class="menu-settings" data-menu-keep data-search="звук громкость клавиши горячие">
                   <label class="menu-check"><input type="checkbox" id="soundEnabled" checked> Звуки</label>
                   <label class="menu-range">Тревоги <input type="range" id="soundAlarmVol" min="0" max="100" step="1" value="100"></label>
                   <div class="menu-inline">
-                    <button id="btnFontMinus" type="button" title="Уменьшить шрифт (Ctrl+−)" aria-label="Уменьшить шрифт">А−</button>
-                    <button id="btnFontPlus" type="button" title="Увеличить шрифт (Ctrl++)" aria-label="Увеличить шрифт">А+</button>
                     <button id="btnKeys" type="button" data-menu-close title="Горячие клавиши" aria-label="Горячие клавиши">? Клавиши</button>
-                    <button id="btnFullscreen" type="button" data-menu-close title="Полноэкранный режим (F11)" aria-label="Полноэкранный режим"><span class="gi" data-gi="expand"></span><span class="fs-label">Экран</span></button>
-                  </div>
-                  <span class="menu-subcaption">Тема</span>
-                  <div class="theme-menu menu-themes" id="themeMenu" data-inline="true" role="menu">
-                    <button type="button" role="menuitem" data-theme-pick="dark"><span class="theme-sw" style="background:linear-gradient(135deg,#c9a227 50%,#181b20 50%)"></span>Золотая тьма</button>
-                    <button type="button" role="menuitem" data-theme-pick="light"><span class="theme-sw" style="background:linear-gradient(135deg,#8a6d1f 50%,#f4ecd8 50%)"></span>Пергамент</button>
-                    <button type="button" role="menuitem" data-theme-pick="matrix"><span class="theme-sw" style="background:linear-gradient(135deg,#39ff14 50%,#050a06 50%)"></span>Матрица</button>
-                    <button type="button" role="menuitem" data-theme-pick="dracula"><span class="theme-sw" style="background:linear-gradient(135deg,#bd93f9 50%,#282a36 50%)"></span>Dracula</button>
-                    <button type="button" role="menuitem" data-theme-pick="nord"><span class="theme-sw" style="background:linear-gradient(135deg,#88c0d0 50%,#2e3440 50%)"></span>Nord</button>
-                    <button type="button" role="menuitem" data-theme-pick="solarized"><span class="theme-sw" style="background:linear-gradient(135deg,#b58900 50%,#002b36 50%)"></span>Solarized Dark</button>
-                    <button type="button" role="menuitem" data-theme-pick="gruvbox"><span class="theme-sw" style="background:linear-gradient(135deg,#fabd2f 50%,#282828 50%)"></span>Gruvbox</button>
-                    <button type="button" role="menuitem" data-theme-pick="monokai"><span class="theme-sw" style="background:linear-gradient(135deg,#a6e22e 50%,#272822 50%)"></span>Monokai</button>
-                    <button type="button" role="menuitem" data-theme-pick="tokyo"><span class="theme-sw" style="background:linear-gradient(135deg,#7aa2f7 50%,#1a1b26 50%)"></span>Tokyo Night</button>
-                    <button type="button" role="menuitem" data-theme-pick="onedark"><span class="theme-sw" style="background:linear-gradient(135deg,#61afef 50%,#282c34 50%)"></span>One Dark</button>
                   </div>
                 </div>
                 </div>
@@ -161,6 +153,7 @@
           <div class="cover-actions">
             <button id="coverContinue" data-pult="session" type="button" class="cover-primary">Продолжить кампанию</button>
             <button id="coverNewSession" data-pult="newsession" type="button" class="cover-link">Новая сессия</button>
+            <button id="coverHelp" type="button" class="cover-help"><span class="gi" data-gi="book"></span> Центр помощи</button>
           </div>
           <button class="cover-search" id="coverSearch" type="button" aria-label="Поиск по библиотеке (Ctrl+K)">
             <span class="gi" data-gi="search"></span>
@@ -647,6 +640,50 @@
         <button class="mn-btn mn-stop" id="mnStop" type="button" title="Остановить и скрыть" aria-label="Остановить">✕</button>
       </div>
     </div>
+    <div class="tabview" id="view-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+      <div class="tools-page">
+        <header class="tools-head">
+          <div>
+            <div class="tools-kicker">Библиотека мастера</div>
+            <h1>Все инструменты</h1>
+            <p>Справочники, генераторы, паки и помощь — в одном месте, без поиска по меню.</p>
+          </div>
+          <button type="button" id="toolsHelp" class="tools-help"><span class="gi" data-gi="book"></span> Центр помощи</button>
+        </header>
+        <div class="tools-search">
+          <span class="gi" data-gi="search"></span>
+          <input id="toolsSearch" type="search" placeholder="Найти инструмент: паки, карта, печать, генератор…" aria-label="Поиск по инструментам" autocomplete="off">
+        </div>
+        <section class="tools-group" data-tools-group="content">
+          <h2>Контент</h2>
+          <div class="tools-grid">
+            <button type="button" class="tool-card" id="btnLibrary"><span class="gi" data-gi="book"></span><span><b>Заклинания и предметы</b><small>PHB, SRD, WoW и домашние</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnRules"><span class="gi" data-gi="book"></span><span><b>Правила</b><small>Проверки, бой и классы</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnContentPacks"><span class="gi" data-gi="book"></span><span><b>Контент-паки</b><small>Сокровища, лут, НПС и идеи</small></span><em>→</em></button>
+            <button type="button" class="tool-card" data-tool="bestiary"><span class="gi" data-gi="monsters"></span><span><b>Бестиарий</b><small>Монстры и статблоки</small></span><em>→</em></button>
+          </div>
+        </section>
+        <section class="tools-group" data-tools-group="master">
+          <h2>Мастеру</h2>
+          <div class="tools-grid">
+            <button type="button" class="tool-card" id="btnGen"><span class="gi" data-gi="dice"></span><span><b>Генераторы</b><small>Сокровища, НПС и события</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnTables"><span class="gi" data-gi="tables"></span><span><b>Таблицы</b><small>Случайные идеи за столом</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnMonEffects"><span class="gi" data-gi="effects"></span><span><b>Эффекты монстров</b><small>Состояния и тактики</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnTips"><span class="gi" data-gi="book"></span><span><b>Советы мастеру</b><small>80 коротких приёмов</small></span><em>→</em></button>
+          </div>
+        </section>
+        <section class="tools-group" data-tools-group="packs">
+          <h2>Паки и помощь</h2>
+          <div class="tools-grid">
+            <button type="button" class="tool-card" id="btnPacks"><span class="gi" data-gi="folder"></span><span><b>Менеджер паков</b><small>Установка, экспорт и авторские паки</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnHelp"><span class="gi" data-gi="book"></span><span><b>Центр помощи</b><small>Короткие инструкции и поиск</small></span><em>→</em></button>
+            <button type="button" class="tool-card" data-tool="print"><span class="gi" data-gi="export"></span><span><b>Печать и раздатки</b><small>Ширма, бой и мелочи</small></span><em>→</em></button>
+            <button type="button" class="tool-card" id="btnShop"><span class="gi" data-gi="shop"></span><span><b>Магазин</b><small>Снаряжение и цены</small></span><em>→</em></button>
+          </div>
+        </section>
+        <div class="tools-empty" id="toolsEmpty" hidden>Ничего не найдено. Попробуйте «паки», «печать» или «карта».</div>
+      </div>
+    </div>
         <footer class="app-footer">
           <span class="af-title">Ширма мастера для D&amp;D 5.5</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
@@ -654,7 +691,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.9.2</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.10.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener">Репозиторий на GitHub ↗</a>
           </span>
@@ -1221,6 +1258,9 @@
       <button type="button" class="library-hub-card" data-hub="shop"><span class="gi" data-gi="shop"></span><span><b>Магазин</b><small>Снаряжение и цены</small></span></button>
       <button type="button" class="library-hub-card" data-hub="tips"><span class="gi" data-gi="book"></span><span><b>Советы мастеру</b><small>80 приёмов</small></span></button>
       <button type="button" class="library-hub-card" data-hub="print"><span class="gi" data-gi="export"></span><span><b>Печать и раздатки</b><small>Ширма, бой и мелочи</small></span></button>
+      <div class="library-hub-caption">Паки и помощь</div>
+      <button type="button" class="library-hub-card" data-hub="packs"><span class="gi" data-gi="folder"></span><span><b>Менеджер паков</b><small>Установка и авторские паки</small></span></button>
+      <button type="button" class="library-hub-card" data-hub="help"><span class="gi" data-gi="book"></span><span><b>Центр помощи</b><small>Короткие инструкции</small></span></button>
     </div>
   </div>
 </div>
@@ -1258,6 +1298,83 @@
       <button class="gen-tab" data-gen="ach">Достижения</button>
     </div>
     <div class="modal-results" id="genBody"></div>
+  </div>
+</div>
+
+<!-- Центр помощи -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-box help-box">
+    <div class="modal-head">
+      <strong><span class="gi" data-gi="book"></span> Центр помощи</strong>
+      <button class="modal-close" id="helpClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="help-search">
+      <input id="helpSearch" type="search" placeholder="Найти инструкцию: карта, бой, печать, паки…" aria-label="Поиск по справке">
+    </div>
+    <div class="help-layout">
+      <aside class="help-side" aria-label="Темы справки">
+        <div id="helpTopics"></div>
+      </aside>
+      <section class="help-article" id="helpArticle" aria-live="polite"></section>
+    </div>
+  </div>
+</div>
+
+<!-- Менеджер паков -->
+<div class="modal" id="packsModal" hidden>
+  <div class="modal-box packs-box">
+    <div class="modal-head">
+      <strong><span class="gi" data-gi="folder"></span> Менеджер паков</strong>
+      <button class="modal-close" id="packsClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="packs-toolbar">
+      <input id="packSearch" type="search" placeholder="Поиск по пакам…" aria-label="Поиск по пакам">
+      <button type="button" id="packNew" class="primary-action">＋ Создать пак</button>
+      <button type="button" id="packImport">Импорт JSON</button>
+      <input id="packFile" type="file" accept=".json,application/json" hidden aria-label="Импорт пака">
+    </div>
+    <div class="packs-list" id="packsList"></div>
+    <div class="packs-status hint" id="packsStatus"></div>
+  </div>
+</div>
+
+<!-- Авторский режим -->
+<div class="modal" id="packEditorModal" hidden>
+  <div class="modal-box pack-editor-box">
+    <div class="modal-head">
+      <strong><span class="gi" data-gi="note"></span> <span id="packEditorTitle">Новый пак</span></strong>
+      <button class="modal-close" id="packEditorClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="pack-meta-grid">
+      <label>Название<input id="packTitle" type="text" maxlength="80" placeholder="Например, Таверны долины"></label>
+      <label>Автор / лицензия<input id="packLicense" type="text" maxlength="120" placeholder="Ваше имя · CC BY 4.0"></label>
+      <label class="pack-meta-wide">Описание<textarea id="packDescription" rows="2" maxlength="300" placeholder="О чём пак и для каких сцен"></textarea></label>
+      <label>Тип<select id="packKind"><option value="content">Контент</option><option value="adventure">Приключение</option></select></label>
+    </div>
+    <div class="pack-item-editor">
+      <div class="pack-item-head"><b>Добавить запись</b><span class="hint">Основное — сразу, детали — по типу</span></div>
+      <div class="pack-item-grid">
+        <label>Тип<select id="packItemType">
+          <option value="treasure">Сокровище</option><option value="loot">Лут</option><option value="npc">НПС</option>
+          <option value="advice">Совет</option><option value="hook">Зацепка</option><option value="location">Локация</option>
+          <option value="scene">Сцена</option><option value="monster">Монстр</option>
+        </select></label>
+        <label>Название<input id="packItemTitle" type="text" maxlength="120" placeholder="Название записи"></label>
+        <label class="pack-item-wide">Текст<textarea id="packItemText" rows="3" maxlength="4000" placeholder="Описание, которое увидят на карточке"></textarea></label>
+        <label class="pack-item-wide">Теги<input id="packItemTags" type="text" maxlength="300" placeholder="город;таверна;слухи"></label>
+      </div>
+      <div class="pack-extra" id="packItemExtra"></div>
+      <div class="pack-item-actions">
+        <button type="button" id="packAddItem">＋ Добавить запись</button>
+        <span class="hint" id="packItemStatus"></span>
+      </div>
+    </div>
+    <div class="pack-draft-head"><b>В паке</b><span class="hint" id="packDraftCount">0 записей</span></div>
+    <div class="pack-draft-list" id="packDraftList"></div>
+    <div class="pack-editor-foot">
+      <button type="button" id="packSaveDraft">Сохранить пак</button>
+      <button type="button" id="packSaveExport">Сохранить и скачать</button>
+    </div>
   </div>
 </div>
 
@@ -1475,56 +1592,61 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.9.2"></script>
-<script src="js/data/shop-catalog-data.js?v=1.9.2"></script>
-<script src="js/data/app-data.js?v=1.9.2"></script>
-<script src="js/data/rules-data.js?v=1.9.2"></script>
-<script src="js/data/class-progress-data.js?v=1.9.2"></script>
-<script src="js/data/books-data.js?v=1.9.2"></script>
-<script src="js/data/srd-data.js?v=1.9.2"></script>
-<script src="js/data/srd-chars-data.js?v=1.9.2"></script>
-<script src="js/data/conditions-data.js?v=1.9.2"></script>
-<script src="js/data/content-packs.js?v=1.9.2"></script>
-<script src="js/data/content-packs-extra.js?v=1.9.2"></script>
-<script src="js/data/content-packs-more.js?v=1.9.2"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.9.2"></script>
-<script src="js/data/feats-data.js?v=1.9.2"></script>
-<script src="js/data/adventure-cast.js?v=1.9.2"></script>
-<script src="js/data/tiles-data.js?v=1.9.2"></script>
-<script src="js/icons.js?v=1.9.2"></script>
-<script src="js/app/core/01-state.js?v=1.9.2"></script>
-<script src="js/app/ui/02-render.js?v=1.9.2"></script>
-<script src="js/app/ui/03-ui.js?v=1.9.2"></script>
-<script src="js/app/ui/04-events.js?v=1.9.2"></script>
-<script src="js/app/data/05-rules.js?v=1.9.2"></script>
-<script src="js/app/ui/06-modals.js?v=1.9.2"></script>
-<script src="js/app/data/07-bestiary.js?v=1.9.2"></script>
-<script src="js/app/data/08-content.js?v=1.9.2"></script>
-<script src="js/app/media/09-music.js?v=1.9.2"></script>
-<script src="js/app/media/10-map.js?v=1.9.2"></script>
-<script src="js/app/ui/11-search.js?v=1.9.2"></script>
-<script src="js/app/pages/12-sessions.js?v=1.9.2"></script>
-<script src="js/app/pages/13-battle.js?v=1.9.2"></script>
-<script src="js/app/pages/14-generators.js?v=1.9.2"></script>
-<script src="js/app/ui/15-cards.js?v=1.9.2"></script>
-<script src="js/app/ui/16-print.js?v=1.9.2"></script>
-<script src="js/app/ui/17-sessions-ext.js?v=1.9.2"></script>
-<script src="js/app/ui/18-map-ext.js?v=1.9.2"></script>
-<script src="js/app/ui/19-polish.js?v=1.9.2"></script>
-<script src="js/app/ui/20-timer.js?v=1.9.2"></script>
-<script src="js/app/ui/21-favorites.js?v=1.9.2"></script>
-<script src="js/app/ui/22-hud.js?v=1.9.2"></script>
-<script src="js/app/ui/23-smoke.js?v=1.9.2"></script>
-<script src="js/app/ui/24-reference.js?v=1.9.2"></script>
-<script src="js/app/ui/26-encounter.js?v=1.9.2"></script>
-<script src="js/app/ui/27-character.js?v=1.9.2"></script>
-<script src="js/app/ui/28-home-dashboard.js?v=1.9.2"></script>
-<script src="js/app/ui/29-table-mode.js?v=1.9.2"></script>
-<script src="js/app/media/30-ambience.js?v=1.9.2"></script>
-<script src="js/app/ui/31-handouts.js?v=1.9.2"></script>
-<script src="js/app/ui/32-chronicle.js?v=1.9.2"></script>
-<script src="js/app/ui/33-canvas.js?v=1.9.2"></script>
-<script src="js/app/ui/34-print-kit.js?v=1.9.2"></script>
-<script src="js/app/ui/35-content.js?v=1.9.2"></script>
+<script src="js/data/shop-data.js?v=1.10.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.10.0"></script>
+<script src="js/data/app-data.js?v=1.10.0"></script>
+<script src="js/data/rules-data.js?v=1.10.0"></script>
+<script src="js/data/class-progress-data.js?v=1.10.0"></script>
+<script src="js/data/books-data.js?v=1.10.0"></script>
+<script src="js/data/srd-data.js?v=1.10.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.10.0"></script>
+<script src="js/data/conditions-data.js?v=1.10.0"></script>
+<script src="js/data/content-packs.js?v=1.10.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.10.0"></script>
+<script src="js/data/content-packs-more.js?v=1.10.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.10.0"></script>
+<script src="js/data/feats-data.js?v=1.10.0"></script>
+<script src="js/data/adventure-cast.js?v=1.10.0"></script>
+<script src="js/data/tiles-data.js?v=1.10.0"></script>
+<script src="js/icons.js?v=1.10.0"></script>
+<script src="js/app/core/00-storage.js?v=1.10.0"></script>
+<script src="js/app/core/01-state.js?v=1.10.0"></script>
+<script src="js/app/ui/02-render.js?v=1.10.0"></script>
+<script src="js/app/ui/03-ui.js?v=1.10.0"></script>
+<script src="js/app/ui/04-events.js?v=1.10.0"></script>
+<script src="js/app/data/05-rules.js?v=1.10.0"></script>
+<script src="js/app/ui/06-modals.js?v=1.10.0"></script>
+<script src="js/app/data/07-bestiary.js?v=1.10.0"></script>
+<script src="js/app/data/08-content.js?v=1.10.0"></script>
+<script src="js/app/media/09-music.js?v=1.10.0"></script>
+<script src="js/app/media/10-map.js?v=1.10.0"></script>
+<script src="js/app/ui/11-search.js?v=1.10.0"></script>
+<script src="js/app/pages/12-sessions.js?v=1.10.0"></script>
+<script src="js/app/pages/13-battle.js?v=1.10.0"></script>
+<script src="js/app/pages/14-generators.js?v=1.10.0"></script>
+<script src="js/app/ui/15-cards.js?v=1.10.0"></script>
+<script src="js/app/ui/16-print.js?v=1.10.0"></script>
+<script src="js/app/ui/17-sessions-ext.js?v=1.10.0"></script>
+<script src="js/app/ui/18-map-ext.js?v=1.10.0"></script>
+<script src="js/app/ui/19-polish.js?v=1.10.0"></script>
+<script src="js/app/ui/20-timer.js?v=1.10.0"></script>
+<script src="js/app/ui/21-favorites.js?v=1.10.0"></script>
+<script src="js/app/ui/22-hud.js?v=1.10.0"></script>
+<script src="js/app/ui/23-smoke.js?v=1.10.0"></script>
+<script src="js/app/ui/24-reference.js?v=1.10.0"></script>
+<script src="js/app/ui/26-encounter.js?v=1.10.0"></script>
+<script src="js/app/ui/27-character.js?v=1.10.0"></script>
+<script src="js/app/ui/28-home-dashboard.js?v=1.10.0"></script>
+<script src="js/app/ui/29-table-mode.js?v=1.10.0"></script>
+<script src="js/app/media/30-ambience.js?v=1.10.0"></script>
+<script src="js/app/ui/31-handouts.js?v=1.10.0"></script>
+<script src="js/app/ui/32-chronicle.js?v=1.10.0"></script>
+<script src="js/app/ui/33-canvas.js?v=1.10.0"></script>
+<script src="js/app/ui/34-print-kit.js?v=1.10.0"></script>
+<script src="js/app/ui/35-content.js?v=1.10.0"></script>
+<script src="js/app/ui/36-help.js?v=1.10.0"></script>
+<script src="js/app/ui/37-packs.js?v=1.10.0"></script>
+<script src="js/app/ui/38-tools.js?v=1.10.0"></script>
+<script src="js/app/ui/39-commands.js?v=1.10.0"></script>
 </body>
 </html>

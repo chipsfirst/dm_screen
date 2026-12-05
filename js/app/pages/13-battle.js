@@ -1114,9 +1114,8 @@ if(monEffType) monEffType.addEventListener('change', renderMonEff);
     if(migrated){ persistBlocks(); saveMap(); }
     render(); renderMap();
   });
-  let savedTab='home';
-  try{ savedTab=localStorage.getItem(KEYS.tab)||'home'; }catch(e){}
-  if(!['home','chars','monsters','sessions','map','battle','music'].includes(savedTab)) savedTab='home';
+  let savedTab = window.ShiraStore.text(KEYS.tab, 'home');
+  if(typeof TAB_ORDER === 'undefined' || !TAB_ORDER.includes(savedTab)) savedTab='home';
   bindBattle();
   bindBattleKeyboard();
   musicInit();

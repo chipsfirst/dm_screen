@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve('dist');
 const PORT = 8766;
-const TABS = ['home', 'sessions', 'chars', 'monsters', 'map', 'battle', 'music'];
+const TABS = ['home', 'sessions', 'chars', 'monsters', 'map', 'battle', 'music', 'tools'];
 const WIDTHS = [390, 768, 1440];
 
 const MIME = {
@@ -93,9 +93,17 @@ try {
       assert(active === 'tab-sessions', `клавиатура: после ArrowRight фокус ${active}`);
     }
 
-    console.log(`OK: ${width}px — 7 вкладок, панели видимы и связаны`);
+    console.log(`OK: ${width}px — 8 вкладок, панели видимы и связаны`);
     await page.close();
   }
+
+  const persisted = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await persisted.addInitScript(() => localStorage.setItem('shirma_tab_last_v1', 'tools'));
+  await persisted.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await persisted.waitForSelector('.tabbar [role="tab"]');
+  await persisted.waitForTimeout(120);
+  assert(await persisted.locator('#view-tools').isVisible(), 'вкладка tools не восстановилась после перезапуска');
+  await persisted.close();
 
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: браузерный smoke пройден на 390/768/1440 px');

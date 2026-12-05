@@ -117,10 +117,22 @@ function persistSessTemplates(){
   try{ localStorage.setItem(SESS_TPL_KEY, JSON.stringify(sessTemplates)); }
   catch(e){ toast('Шаблоны сессий не сохранились: хранилище переполнено'); }
 }
+function safeSourceHtml(value){
+  const box = document.createElement('div');
+  box.innerHTML = String(value == null ? '' : value);
+  box.querySelectorAll('*').forEach(el => {
+    if(!/^(B|STRONG|I|EM|BR)$/.test(el.tagName)){
+      el.replaceWith(...el.childNodes);
+    } else {
+      [...el.attributes].forEach(attr => el.removeAttribute(attr.name));
+    }
+  });
+  return box.innerHTML;
+}
 function sessSourcesHtml(list){
   const arr = Array.isArray(list) ? list.filter(Boolean) : [];
   if(!arr.length) return '';
-  return '<h2>Источники вдохновения</h2><ul>' + arr.map(s=>'<li>'+s+'</li>').join('') + '</ul>';
+  return '<h2>Источники вдохновения</h2><ul>' + arr.map(s=>'<li>'+safeSourceHtml(s)+'</li>').join('') + '</ul>';
 }
 function sessTemplateHtml(t){
   return String((t && t.html) || '') + sessSourcesHtml(t && t.sources);

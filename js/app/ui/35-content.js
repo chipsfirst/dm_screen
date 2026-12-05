@@ -109,12 +109,11 @@
     }).filter(Boolean).slice(0, 40);
   }
   function loadPacks(){
-    try{ return sanitizePacks(JSON.parse(localStorage.getItem(PACK_KEY) || '[]')); }
-    catch(e){ return []; }
+    return sanitizePacks(window.ShiraStore.json(PACK_KEY, []));
   }
   function savePacks(){
-    try{ localStorage.setItem(PACK_KEY, JSON.stringify(userPacks)); }
-    catch(e){ toast('Не удалось сохранить пак: хранилище переполнено'); }
+    if(!window.ShiraStore.setJson(PACK_KEY, userPacks)) toast('Не удалось сохранить пак: хранилище переполнено');
+    try{ document.dispatchEvent(new CustomEvent('shirma:packs-changed')); }catch(e){}
   }
   function presets(){
     return (Array.isArray(window.CONTENT_PACK_PRESETS) ? window.CONTENT_PACK_PRESETS : [])
@@ -484,4 +483,44 @@
 
   window.openContentPacks = open;
   window.sanitizeContentPacks = sanitizePacks;
+
+  /* Публичный API для менеджера паков и авторского режима */
+  window.ShiraPacks = {
+    packs(){
+      return allPacks().map(p => ({
+        id:p.id,
+        title:p.title,
+        description:p.description || '',
+        license:p.license || '',
+        kind:p.kind || 'content',
+        builtin:!!p.builtin,
+        private:!!p.private,
+        items:(p.items || []).map(x => Object.assign({}, x))
+      }));
+    },
+    add(raw){
+      const list = sanitizePacks([raw]);
+      if(!list.length) return null;
+      const p = list[0];
+      p.private = true;
+      const i = userPacks.findIndex(x => x.id === p.id);
+      if(i >= 0) userPacks[i] = p;
+      else userPacks.push(p);
+      savePacks();
+      renderPackSelect();
+      if(activeTab === 'import') renderImport();
+      selectedPack = p.id;
+      return JSON.parse(JSON.stringify(p));
+    },
+    remove(id){ return deletePack(id); },
+    openContent(id){
+      const p = allPacks().find(x => x.id === id);
+      if(!p) return;
+      selectedPack = id;
+      query = '';
+      if(search) search.value = '';
+      setTab(p.kind === 'adventure' ? 'adventure' : (TYPE_ORDER.includes(p.items[0] && p.items[0].type) ? p.items[0].type : 'treasure'));
+      open();
+    }
+  };
 })();
