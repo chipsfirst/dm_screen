@@ -101,12 +101,18 @@ jobs:
           security find-identity -v -p codesigning build.keychain
 
       - name: Собрать установщики
+        shell: bash
         env:
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: tauri build --target ${{ matrix.target }}
+        run: |
+          if [ -z "$APPLE_SIGNING_IDENTITY" ]; then
+            export APPLE_SIGNING_IDENTITY="-"
+            echo "Сертификат не задан — ad-hoc подпись"
+          fi
+          tauri build --target ${{ matrix.target }}
 
       - name: Загрузить артефакты
         uses: actions/upload-artifact@v4
