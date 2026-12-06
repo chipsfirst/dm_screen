@@ -3,11 +3,11 @@
   const KEY = 'shirma_favorites_v1';
   let set = new Set();
   try{
-    const a = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const a = JSON.parse(ShiraStore.text(KEY) || '[]');
     if(Array.isArray(a)) set = new Set(a.filter(x=>typeof x === 'string'));
   }catch(e){}
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify([...set])); }catch(e){}
+    try{ ShiraStore.setText(KEY, JSON.stringify([...set])); }catch(e){}
   }
   function has(key){ return set.has(key); }
   function toggle(key){
@@ -48,7 +48,7 @@
       b.setAttribute('aria-pressed', window[flag] ? 'true' : 'false');
     }
     b.addEventListener('click', ()=>{
-      window[flag] = !window[flag];
+      const w = /** @type {any} */ (window); w[flag] = !w[flag];
       sync();
       if(typeof render === 'function') render();
     });

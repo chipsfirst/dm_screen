@@ -110,16 +110,17 @@ const BUILTIN_SESS_TPLS = [
 ];
 let sessTemplates = [];
 try{
-  const raw = JSON.parse(localStorage.getItem(SESS_TPL_KEY) || '[]');
+  const raw = JSON.parse(ShiraStore.text(SESS_TPL_KEY) || '[]');
   if(Array.isArray(raw)) sessTemplates = raw.filter(t=> t && typeof t==='object' && t.name && typeof t.html==='string').slice(0,20);
 }catch(e){}
 function persistSessTemplates(){
-  try{ localStorage.setItem(SESS_TPL_KEY, JSON.stringify(sessTemplates)); }
+  try{ ShiraStore.setText(SESS_TPL_KEY, JSON.stringify(sessTemplates)); }
   catch(e){ toast('Шаблоны сессий не сохранились: хранилище переполнено'); }
 }
 function safeSourceHtml(value){
   const box = document.createElement('div');
   box.innerHTML = String(value == null ? '' : value);
+  box.querySelectorAll('script,style,noscript,template,iframe,object,embed').forEach(el => el.remove());
   box.querySelectorAll('*').forEach(el => {
     if(!/^(B|STRONG|I|EM|BR)$/.test(el.tagName)){
       el.replaceWith(...el.childNodes);

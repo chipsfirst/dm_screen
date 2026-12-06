@@ -1,0 +1,38 @@
+/* ═══ Ленивая загрузка печатных мелочей ═══ */
+(function(){
+  let loading = null;
+
+  function load(){
+    if(window.openPrintKit) return Promise.resolve(window.openPrintKit);
+    if(loading) return loading;
+    loading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'js/app/ui/34-print-kit.js?v=1.10.0';
+      script.onload = () => resolve(window.openPrintKit);
+      script.onerror = () => {
+        loading = null;
+        reject(new Error('не удалось загрузить модуль печати'));
+      };
+      document.head.appendChild(script);
+    });
+    return loading;
+  }
+
+  function open(kind){
+    load().then(() => {
+      if(typeof window.openPrintKit === 'function') window.openPrintKit(kind);
+    }).catch(() => {
+      if(typeof toast === 'function') toast('Не удалось загрузить печатные мелочи');
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('#btnPrintKit, #btnPartySheet') : null;
+    if(!btn || typeof window.openPrintKit === 'function') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open(btn.id === 'btnPartySheet' ? 'party' : undefined);
+  }, true);
+
+  window.ShiraLazyPrint = { load, open };
+})();

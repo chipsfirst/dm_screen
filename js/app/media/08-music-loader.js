@@ -1,0 +1,31 @@
+/* ═══ Ленивая загрузка музыки ═══ */
+(function(){
+  const SRC = 'js/app/media/09-music.js?v=1.10.0';
+  let loading = null;
+  function ensure(){
+    if(typeof window.musicInit === 'function') return Promise.resolve();
+    if(loading) return loading;
+    loading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = SRC;
+      script.onload = () => {
+        try{ if(typeof window.musicInit === 'function') window.musicInit(); }catch(e){}
+        resolve();
+      };
+      script.onerror = () => { loading = null; reject(new Error('не удалось загрузить музыку')); };
+      document.head.appendChild(script);
+    });
+    loading.catch(() => {});
+    return loading;
+  }
+  window.ShiraMusic = { ensure };
+  const open = () => ensure().catch(() => {
+    if(typeof toast === 'function') toast('Не удалось загрузить музыку');
+  });
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if(!t || !t.closest || typeof window.musicInit === 'function') return;
+    if(t.closest('[data-tab="music"]') || t.closest('#view-music') ||
+       t.closest('#mbPlay,#mbPrev,#mbNext,#mbMute,#mbTitle,#mbVol')) open();
+  }, true);
+})();

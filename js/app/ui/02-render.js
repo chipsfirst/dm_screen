@@ -5,10 +5,10 @@ let canvasQuery = '';
 let canvasView = 'grid';
 let sectionCollapsed = new Set();
 try{
-  const v = +localStorage.getItem('shirma_canvas_cols');
+  const v = +ShiraStore.text('shirma_canvas_cols');
   if(v >= 2 && v <= 4) canvasCols = v;
-  if(localStorage.getItem('shirma_canvas_view') === 'list') canvasView = 'list';
-  const sc = JSON.parse(localStorage.getItem('shirma_canvas_sections') || '[]');
+  if(ShiraStore.text('shirma_canvas_view') === 'list') canvasView = 'list';
+  const sc = JSON.parse(ShiraStore.text('shirma_canvas_sections') || '[]');
   if(Array.isArray(sc)) sectionCollapsed = new Set(sc.map(String));
 }catch(e){}
 function canvasEffectiveCols(){
@@ -20,8 +20,8 @@ function canvasEffectiveCols(){
 }
 function saveCanvasView(){
   try{
-    localStorage.setItem('shirma_canvas_view', canvasView);
-    localStorage.setItem('shirma_canvas_sections', JSON.stringify([...sectionCollapsed]));
+    ShiraStore.setText('shirma_canvas_view', canvasView);
+    ShiraStore.setText('shirma_canvas_sections', JSON.stringify([...sectionCollapsed]));
   }catch(e){}
 }
 function canvasGroups(list){
@@ -414,7 +414,7 @@ function hpApply(bid, op){
   if(syncBlockToTokens(b) && currentTab==='map') renderMap();
   const el=document.querySelector('[data-hp-val="'+b.id+'"]');
   if(el){
-    el.textContent = cur;
+    el.textContent = String(cur);
     el.classList.toggle('knocked', cur<=0 && hpMax>0);
     const row=el.closest('.hp-row');
     const tag=row && row.querySelector('.hp-dead');
@@ -510,7 +510,7 @@ function docIcon(name){
 /* ════════════ Helpers ════════════ */
 function modf(s){ return Math.floor((s-10)/2); }
 function signed(n){ return (n>=0?'+':'')+n; }
-function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escapeHtml(s){ return ShiraHtml.esc(s); }
 function matches(b){
   if(!searchFilter) return true;
   const q = searchFilter.toLowerCase();

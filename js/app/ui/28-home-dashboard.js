@@ -8,7 +8,7 @@
 
   function sessionsCount(){
     if(typeof sessions !== 'undefined' && sessionsInited) return sessions;
-    try { const a = JSON.parse(localStorage.getItem('shirma_sessions_v1') || '[]'); return Array.isArray(a) ? a : []; }
+    try { const a = JSON.parse(ShiraStore.text('shirma_sessions_v1') || '[]'); return Array.isArray(a) ? a : []; }
     catch(e){ return []; }
   }
   function mapLabel(){
@@ -17,7 +17,7 @@
         const m = maps.find(x => x.id === activeMapId) || maps[0];
         return m ? m.name : '';
       }
-      const a = JSON.parse(localStorage.getItem('shirma_map_v1') || '[]');
+      const a = JSON.parse(ShiraStore.text('shirma_map_v1') || '[]');
       return Array.isArray(a) && a[0] ? a[0].name : '';
     } catch(e){ return ''; }
   }
@@ -112,6 +112,7 @@
   function openPrint(kind){
     if(kind === 'hub'){
       if(typeof window.openPrintKit === 'function') window.openPrintKit();
+      else if(window.ShiraLazyPrint) window.ShiraLazyPrint.open();
       else toast('Печать недоступна');
       return;
     }

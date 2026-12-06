@@ -4,7 +4,7 @@ const tablesModal = document.getElementById('tablesModal');
 const tablesSelect = document.getElementById('tablesSelect');
 const tablesResult = document.getElementById('tablesResult');
 function fillTableSelect(){
-  tablesSelect.innerHTML = Object.keys(RANDOM_TABLES).map((k,i)=>`<option value="${i}">${escapeHtml(k)}</option>`).join('');
+  tablesSelect.innerHTML = ShiraHtml.html`${Object.keys(RANDOM_TABLES).map((k,i)=>ShiraHtml.html`<option value="${i}">${k}</option>`)}`;
 }
 document.getElementById('btnTables').addEventListener('click', ()=>{
   fillTableSelect();
@@ -71,11 +71,11 @@ function renderGo(qRaw){
   if(!rows.length){ goResults.innerHTML='<div class="lib-empty">Ничего не найдено.</div>'; return; }
   const badge={block:'Блок',monster:'Монстр',spell:'Закл.',item:'Предм.',shop:'Магазин',feat:'Черта',rule:'Прав.'};
   const canAdd = r => r.kind!=='block';
-  goResults.innerHTML = rows.map((r,i)=>`<div class="lib-row go-row" data-go="${i}">
+  goResults.innerHTML = ShiraHtml.html`${rows.map((r,i)=>ShiraHtml.html`<div class="lib-row go-row" data-go="${i}">
     <span class="lib-kind">${badge[r.kind]||''}</span>
-    <div class="lib-main"><div class="lib-title">${escapeHtml(r.label)}</div>${r.meta?`<div class="lib-meta">${escapeHtml(r.meta)}</div>`:''}</div>
-    ${canAdd(r)?`<span class="lib-add go-add" data-add="${i}" title="Добавить на ширму" aria-label="Добавить на ширму">＋</span>`:''}
-  </div>`).join('');
+    <div class="lib-main"><div class="lib-title">${r.label}</div>${r.meta?ShiraHtml.html`<div class="lib-meta">${r.meta}</div>`:''}</div>
+    ${canAdd(r)?ShiraHtml.html`<span class="lib-add go-add" data-add="${i}" title="Добавить на ширму" aria-label="Добавить на ширму">＋</span>`:''}
+  </div>`)}`;
   goResults.querySelectorAll('[data-add]').forEach(el=> el.addEventListener('click', e=>{
     e.stopPropagation();
     const r=rows[+el.dataset.add]; if(!r) return;
@@ -142,10 +142,10 @@ document.getElementById('tablesRoll').addEventListener('click', ()=>{
   const list = RANDOM_TABLES[key];
   const roll = 1 + Math.floor(Math.random()*list.length);
   const val = list[roll-1];
-  tablesResult.innerHTML = `<div class="lib-row"><span class="lib-kind k-rule">d${list.length}</span>
+  tablesResult.innerHTML = ShiraHtml.html`<div class="lib-row"><span class="lib-kind k-rule">d${list.length}</span>
     <div class="lib-main">
-      <div class="lib-meta">${escapeHtml(key)} · бросок: ${roll}</div>
-      <div class="lib-title" style="margin-top:6px; font-size:15px">${escapeHtml(val)}</div>
+      <div class="lib-meta">${key} · бросок: ${roll}</div>
+      <div class="lib-title" style="margin-top:6px; font-size:15px">${val}</div>
     </div></div>
     <div class="gen-row"><button class="btn" data-tables-add="1">Добавить на ширму</button></div>`;
   const addBtn = tablesResult.querySelector('[data-tables-add]');

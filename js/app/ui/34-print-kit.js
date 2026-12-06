@@ -3,11 +3,8 @@
   const modal = document.getElementById('printKitModal');
   if(!modal) return;
 
-  const esc = v => (typeof escapeHtml === 'function'
-    ? escapeHtml(String(v == null ? '' : v))
-    : String(v == null ? '' : v));
+  const esc = v => ShiraHtml.esc(v);
   const ABBR = ['Сил','Лов','Тел','Инт','Муд','Хар'];
-  const FULL = ['Сила','Ловкость','Телосложение','Интеллект','Мудрость','Харизма'];
   const ALIASES = [
     ['сила','сил','str','strength'],
     ['ловкость','лов','dex','dexterity'],

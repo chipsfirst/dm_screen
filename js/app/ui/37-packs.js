@@ -19,7 +19,7 @@
     monster:[['chapter','Глава'],['bestiary','Имя в бестиарии']]
   };
 
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const { html } = ShiraHtml;
   const norm = v => String(v == null ? '' : v).toLowerCase().replace(/ё/g,'е').trim();
   const safeName = v => String(v || 'pack').replace(/[\/\\:*?"<>|]+/g,'_').slice(0,80);
 
@@ -44,24 +44,24 @@
     const el = document.getElementById('packsList');
     if(!el) return;
     el.innerHTML = rows.length
-      ? rows.map(p => {
+      ? html`${rows.map(p => {
           const count = (p.items || []).length;
           const badge = p.builtin ? 'Встроенный' : 'Мой пак';
           const kind = p.kind === 'adventure' ? 'приключение' : 'контент';
-          return `<article class="pack-row" data-pack-id="${esc(p.id)}">
+          return html`<article class="pack-row" data-pack-id="${p.id}">
             <div class="pack-row-main">
-              <div class="pack-row-title"><b>${esc(p.title)}</b><span class="pack-badge${p.builtin ? ' builtin' : ''}">${badge}</span></div>
-              ${p.description ? `<p>${esc(p.description)}</p>` : '<p class="pack-empty">Без описания</p>'}
-              <div class="pack-meta"><span>${count} записей</span><span>${kind}</span>${p.license ? `<span>${esc(p.license)}</span>` : ''}</div>
+              <div class="pack-row-title"><b>${p.title}</b><span class="pack-badge${p.builtin ? ' builtin' : ''}">${badge}</span></div>
+              ${p.description ? html`<p>${p.description}</p>` : html`<p class="pack-empty">Без описания</p>`}
+              <div class="pack-meta"><span>${count} записей</span><span>${kind}</span>${p.license ? html`<span>${p.license}</span>` : ''}</div>
             </div>
             <div class="pack-row-actions">
-              <button type="button" data-pack-open="${esc(p.id)}">Открыть</button>
-              <button type="button" data-pack-export="${esc(p.id)}">Экспорт</button>
-              ${p.builtin ? '' : `<button type="button" data-pack-edit="${esc(p.id)}">Изменить</button><button type="button" class="pack-del" data-pack-del="${esc(p.id)}">Удалить</button>`}
+              <button type="button" data-pack-open="${p.id}">Открыть</button>
+              <button type="button" data-pack-export="${p.id}">Экспорт</button>
+              ${p.builtin ? '' : html`<button type="button" data-pack-edit="${p.id}">Изменить</button><button type="button" class="pack-del" data-pack-del="${p.id}">Удалить</button>`}
             </div>
           </article>`;
-        }).join('')
-      : '<div class="lib-empty">Паки не найдены. Создайте свой или импортируйте JSON.</div>';
+        })}`
+      : html`<div class="lib-empty">Паки не найдены. Создайте свой или импортируйте JSON.</div>`;
     setStatus(status || (list.length ? `Всего паков: ${list.length}` : ''));
   }
 
@@ -105,10 +105,10 @@
     if(!box) return;
     const fields = EXTRA_FIELDS[type] || [];
     box.innerHTML = fields.length
-      ? `<div class="pack-extra-grid">${fields.map(([key,label]) =>
-          `<label>${esc(label)}<input type="text" data-pack-field="${key}" maxlength="900"></label>`
-        ).join('')}</div>`
-      : '';
+      ? html`<div class="pack-extra-grid">${fields.map(([key,label]) =>
+          html`<label>${label}<input type="text" data-pack-field="${key}" maxlength="900"></label>`
+        )}</div>`
+      : html``;
   }
 
   function resetItemForm(){
@@ -125,12 +125,12 @@
     if(count) count.textContent = `${draft.length} ${draft.length === 1 ? 'запись' : (draft.length < 5 ? 'записи' : 'записей')}`;
     if(!list) return;
     list.innerHTML = draft.length
-      ? draft.map((it, i) => `<div class="pack-draft-row">
-          <span class="pack-draft-kind">${esc(TYPE_LABEL[it.type] || it.type)}</span>
-          <b>${esc(it.title)}</b>
+      ? html`${draft.map((it, i) => html`<div class="pack-draft-row">
+          <span class="pack-draft-kind">${TYPE_LABEL[it.type] || it.type}</span>
+          <b>${it.title}</b>
           <button type="button" data-draft-del="${i}" aria-label="Убрать запись">✕</button>
-        </div>`).join('')
-      : '<div class="pack-draft-empty">Пока пусто. Добавьте первую запись ниже.</div>';
+        </div>`)}`
+      : html`<div class="pack-draft-empty">Пока пусто. Добавьте первую запись ниже.</div>`;
     const st = document.getElementById('packItemStatus');
     if(st) st.textContent = draftStatus;
   }

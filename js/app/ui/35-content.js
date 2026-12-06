@@ -44,7 +44,8 @@
     bestiary:['bestiary','бестиарий','монстр_бестиария']
   };
 
-  const esc = v => (typeof escapeHtml === 'function' ? escapeHtml(String(v == null ? '' : v)) : String(v == null ? '' : v));
+  const { html, raw } = ShiraHtml;
+  const esc = v => ShiraHtml.esc(v);
   const norm = v => String(v == null ? '' : v).toLowerCase().replace(/ё/g, 'е').trim();
   const clean = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n || 500);
   const tagsOf = v => Array.isArray(v)
@@ -165,18 +166,19 @@
   }
   function cardHtml(it){
     const meta = metaOf(it);
-    const tags = (it.tags || []).map(t => `<span>${esc(t)}</span>`).join('');
-    return `<article class="content-card${featured === it._id ? ' is-featured' : ''}" data-content-id="${esc(it._id)}">
+    const details = detailsOf(it);
+    const tags = (it.tags || []).map(t => html`<span>${t}</span>`);
+    return html`<article class="content-card${featured === it._id ? ' is-featured' : ''}" data-content-id="${it._id}">
       <div class="content-card-top">
-        <span class="content-kind k-${esc(it.type)}">${esc(TYPE_LABEL[it.type])}</span>
-        <span class="content-pack">${esc(it._pack)}${it._private ? ' · приватный' : ''}</span>
+        <span class="content-kind k-${it.type}">${TYPE_LABEL[it.type]}</span>
+        <span class="content-pack">${it._pack}${it._private ? ' · приватный' : ''}</span>
       </div>
-      <h3>${esc(it.title)}</h3>
-      ${meta ? `<div class="content-meta">${esc(meta)}</div>` : ''}
-      ${it.text ? `<p>${esc(it.text)}</p>` : ''}
-      ${detailsOf(it)}
-      ${tags ? `<div class="content-tags">${tags}</div>` : ''}
-      <div class="content-actions"><button type="button" data-content-add="${esc(it._id)}">${it.type === 'monster' && it.bestiary ? 'В бестиарий' : 'На ширму'}</button></div>
+      <h3>${it.title}</h3>
+      ${meta ? html`<div class="content-meta">${meta}</div>` : ''}
+      ${it.text ? html`<p>${it.text}</p>` : ''}
+      ${details ? raw(details) : ''}
+      ${tags.length ? html`<div class="content-tags">${tags}</div>` : ''}
+      <div class="content-actions"><button type="button" data-content-add="${it._id}">${it.type === 'monster' && it.bestiary ? 'В бестиарий' : 'На ширму'}</button></div>
     </article>`;
   }
 
@@ -191,9 +193,9 @@
 
   function renderPackSelect(){
     const packs = allPacks();
-    packSelect.innerHTML = '<option value="all">Все паки</option>' + packs.map(p =>
-      `<option value="${esc(p.id)}">${esc(p.title)}${p.kind === 'adventure' ? ' · приключение' : ''}${p.builtin ? '' : ' · приватный'}</option>`
-    ).join('');
+    packSelect.innerHTML = html`<option value="all">Все паки</option>${packs.map(p =>
+      html`<option value="${p.id}">${p.title}${p.kind === 'adventure' ? ' · приключение' : ''}${p.builtin ? '' : ' · приватный'}</option>`
+    )}`;
     if(!packs.some(p => p.id === selectedPack)) selectedPack = 'all';
     packSelect.value = selectedPack;
   }
@@ -225,19 +227,19 @@
     }
     const list = currentItems();
     body.innerHTML = list.length
-      ? list.map(cardHtml).join('')
-      : '<div class="lib-empty">Ничего не найдено. Попробуйте другой запрос или пак.</div>';
+      ? html`${list.map(cardHtml)}`
+      : html`<div class="lib-empty">Ничего не найдено. Попробуйте другой запрос или пак.</div>`;
     count.textContent = `Найдено: ${list.length} · пакетов: ${allPacks().length}`;
     body.scrollTop = 0;
   }
   function renderImport(){
     if(importStatusEl) importStatusEl.textContent = importStatus;
     packsList.innerHTML = userPacks.length
-      ? userPacks.map(p => `<div class="content-pack-row">
-          <div><b>${esc(p.title)}</b><span>${p.items.length} записей</span></div>
-          <button type="button" data-pack-del="${esc(p.id)}">Удалить</button>
-        </div>`).join('')
-      : '<div class="lib-empty">Своих паков пока нет. Загрузите CSV или скачайте шаблон.</div>';
+      ? html`${userPacks.map(p => html`<div class="content-pack-row">
+          <div><b>${p.title}</b><span>${p.items.length} записей</span></div>
+          <button type="button" data-pack-del="${p.id}">Удалить</button>
+        </div>`)}`
+      : html`<div class="lib-empty">Своих паков пока нет. Загрузите CSV или скачайте шаблон.</div>`;
   }
   function setTab(tab){
     activeTab = TAB_ORDER.includes(tab) ? tab : 'treasure';
@@ -359,7 +361,7 @@
       builtin:false,
       items
     };
-    userPacks.push(pack);
+    /** @type {any} */ (userPacks).push(pack);
     savePacks();
     selectedPack = pack.id;
     importStatus = `Импортировано ${items.length} записей в пак «${pack.title}».`;

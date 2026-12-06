@@ -29,7 +29,7 @@
     master:80
   };
   try{
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const saved = JSON.parse(ShiraStore.text(KEY) || 'null');
     if(saved && saved.v === 2 && saved.levels && typeof saved.levels === 'object'){
       CHANNELS.forEach(ch=>{
         const v = +saved.levels[ch.id];
@@ -45,7 +45,7 @@
   const nodes = {};
 
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    try{ ShiraStore.setText(KEY, JSON.stringify(state)); }catch(e){}
   }
   function apply(){
     if(!ctx || !masterGain) return;

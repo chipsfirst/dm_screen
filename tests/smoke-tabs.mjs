@@ -103,6 +103,18 @@ try {
   await persisted.waitForSelector('.tabbar [role="tab"]');
   await persisted.waitForTimeout(120);
   assert(await persisted.locator('#view-tools').isVisible(), 'вкладка tools не восстановилась после перезапуска');
+  assert(await persisted.evaluate(() => typeof window.musicInit) === 'undefined', 'музыка загрузилась сразу, а не лениво');
+  await persisted.locator('.tabbar [data-tab="music"]').click();
+  await persisted.waitForFunction(() => typeof window.musicInit === 'function');
+  assert(await persisted.locator('#view-music').isVisible(), 'вкладка music не открылась после ленивой загрузки');
+  assert(await persisted.evaluate(() => typeof window.openPrintKit) === 'undefined', 'печатные мелочи загрузились сразу, а не лениво');
+  await persisted.evaluate(() => document.getElementById('btnPrintKit').click());
+  await persisted.waitForSelector('#printKitModal:not([hidden])');
+  assert(await persisted.evaluate(() => typeof window.openPrintKit) === 'function', 'ленивый модуль печати не загрузился');
+  await persisted.locator('#printKitClose').click();
+  const safeSource = await persisted.evaluate(() => safeSourceHtml('<b>ok</b><img src=x onerror="alert(1)"><script>alert(1)</script><i>it</i>'));
+  assert(safeSource.includes('<b>ok</b>') && safeSource.includes('<i>it</i>'), 'allowlist санитайзера сломан');
+  assert(!safeSource.includes('<img') && !safeSource.includes('<script'), 'санитайзер пропустил опасный тег');
   await persisted.close();
 
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);

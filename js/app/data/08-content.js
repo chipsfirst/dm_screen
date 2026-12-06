@@ -108,12 +108,9 @@ function srdShow(b, kind, item){
   }
   const list = document.getElementById('srdList');
   if(list){
-    list.innerHTML = groups.map(g=>
-      '<label class="srd-group"><input type="checkbox" data-srd-group="' + escapeHtml(g.id) + '" checked>'
-      + '<span class="srd-group-main"><b>' + escapeHtml(g.title) + '</b>'
-      + g.rows.map(r=> '<span class="srd-row">' + escapeHtml(r) + '</span>').join('')
-      + '</span></label>'
-    ).join('');
+    list.innerHTML = ShiraHtml.html`${groups.map(g=>
+      ShiraHtml.html`<label class="srd-group"><input type="checkbox" data-srd-group="${g.id}" checked><span class="srd-group-main"><b>${g.title}</b>${g.rows.map(r=> ShiraHtml.html`<span class="srd-row">${r}</span>`)}</span></label>`
+    )}`;
     list.querySelectorAll('[data-srd-group]').forEach(cb=>{
       cb.addEventListener('change', ()=>{
         if(!srdState) return;
@@ -224,7 +221,7 @@ function renderLib(){
     rows = rows.filter(r => window.favHas && window.favHas(window.libFavKey ? window.libFavKey(r) : ''));
   }
   if(!rows.length){
-    libResults.innerHTML=`<div class="lib-empty">${window.libFavOnly ? 'В избранном пока пусто. Отметьте записи звёздочкой.' : 'Ничего не найдено. Попробуйте другое слово.'}</div>`;
+    libResults.innerHTML=ShiraHtml.html`<div class="lib-empty">${window.libFavOnly ? 'В избранном пока пусто. Отметьте записи звёздочкой.' : 'Ничего не найдено. Попробуйте другое слово.'}</div>`;
     return;
   }
 
@@ -417,7 +414,7 @@ document.getElementById('fileInput').addEventListener('change', e=>{
   const r=new FileReader();
   r.onload=async ()=>{
     try{
-      let data=JSON.parse(r.result);
+      let data=JSON.parse(String(r.result));
       let arr, media=null;
       if(Array.isArray(data)) arr=data;                                  // старый формат: просто массив блоков
       else if(data && Array.isArray(data.blocks)){ arr=data.blocks; media=data.media; } // v2: блоки + медиа
@@ -439,13 +436,13 @@ document.getElementById('fileInput').addEventListener('change', e=>{
       toast('Импортировано блоков: '+arr.length);
       if(data && !Array.isArray(data)){
         let extra=false;
-        if(data.sessions!==undefined){ try{ localStorage.setItem('shirma_sessions_v1', JSON.stringify(data.sessions)); extra=true; }catch(e){} }
-        if(data.map!==undefined){ try{ localStorage.setItem('shirma_map_v1', JSON.stringify(data.map)); extra=true; }catch(e){} }
-        if(data.battle!==undefined){ try{ localStorage.setItem('shirma_battle_v1', JSON.stringify(data.battle)); extra=true; }catch(e){} }
-        if(Array.isArray(data.battleLog)){ try{ localStorage.setItem('shirma_battle_log_v1', JSON.stringify(data.battleLog.slice(0,200))); battleLog=data.battleLog.slice(0,200); extra=true; }catch(e){} }
-        if(data.battleTurn && typeof data.battleTurn==='object'){ try{ localStorage.setItem('shirma_battle_turn_v1', JSON.stringify(data.battleTurn)); battleTurn=data.battleTurn; extra=true; }catch(e){} }
+        if(data.sessions!==undefined){ try{ ShiraStore.setText('shirma_sessions_v1', JSON.stringify(data.sessions)); extra=true; }catch(e){} }
+        if(data.map!==undefined){ try{ ShiraStore.setText('shirma_map_v1', JSON.stringify(data.map)); extra=true; }catch(e){} }
+        if(data.battle!==undefined){ try{ ShiraStore.setText('shirma_battle_v1', JSON.stringify(data.battle)); extra=true; }catch(e){} }
+        if(Array.isArray(data.battleLog)){ try{ ShiraStore.setText('shirma_battle_log_v1', JSON.stringify(data.battleLog.slice(0,200))); battleLog=data.battleLog.slice(0,200); extra=true; }catch(e){} }
+        if(data.battleTurn && typeof data.battleTurn==='object'){ try{ ShiraStore.setText('shirma_battle_turn_v1', JSON.stringify(data.battleTurn)); battleTurn=data.battleTurn; extra=true; }catch(e){} }
         if(data.music && typeof data.music==='object' && musicMetaRestore(data.music)) extra=true;
-        if(data.ambience!==undefined){ try{ localStorage.setItem('shirma_ambience_v1', JSON.stringify(data.ambience)); extra=true; }catch(e){} }
+        if(data.ambience!==undefined){ try{ ShiraStore.setText('shirma_ambience_v1', JSON.stringify(data.ambience)); extra=true; }catch(e){} }
         if(Array.isArray(data.templates)){
           try{
             const okTypes=['pc','mob','note','rule','img'];
@@ -463,7 +460,7 @@ document.getElementById('fileInput').addEventListener('change', e=>{
               w:Math.max(200,Math.min(1600,+t.w||820)),
               created:+t.created||Date.now()
             }));
-            localStorage.setItem('shirma_templates_v1', JSON.stringify(tpls));
+            ShiraStore.setText('shirma_templates_v1', JSON.stringify(tpls));
             if(typeof blockTemplates!=='undefined') blockTemplates=tpls;
             if(tpls.length) extra=true;
           }catch(e){}
@@ -476,7 +473,7 @@ document.getElementById('fileInput').addEventListener('change', e=>{
               html:String(t.html||'').slice(0,200000),
               created:+t.created||Date.now()
             }));
-            localStorage.setItem('shirma_session_templates_v1', JSON.stringify(st));
+            ShiraStore.setText('shirma_session_templates_v1', JSON.stringify(st));
             if(typeof sessTemplates!=='undefined') sessTemplates=st;
             extra=true;
           }catch(e){}
@@ -486,7 +483,7 @@ document.getElementById('fileInput').addEventListener('change', e=>{
             const packs = typeof window.sanitizeContentPacks === 'function'
               ? window.sanitizeContentPacks(data.contentPacks)
               : data.contentPacks;
-            localStorage.setItem('shirma_content_packs_v1', JSON.stringify(packs));
+            ShiraStore.setText('shirma_content_packs_v1', JSON.stringify(packs));
             if(packs.length) extra=true;
           }catch(e){}
         }
@@ -551,7 +548,7 @@ function renderShop(){
 function fillShopCats(){
   const cats=shopCats();
   const prev=shopCat.value;
-  shopCat.innerHTML = '<option value="all">Все категории</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  shopCat.innerHTML = ShiraHtml.html`<option value="all">Все категории</option>${cats.map(c=>ShiraHtml.html`<option value="${c}">${c}</option>`)}`;
   if(prev && Array.from(shopCat.options).some(o=>o.value===prev)) shopCat.value=prev;
 }
 document.getElementById('btnShop').addEventListener('click', ()=>{
@@ -571,13 +568,13 @@ shopSearch.addEventListener('input', ()=> shopSearchDebounced());
 shopCat.addEventListener('change', renderShop);
 const SHOP_FILTER_KEY = 'shirma_shop_filter_v1';
 function saveShopFilter(){
-  try{ localStorage.setItem(SHOP_FILTER_KEY, JSON.stringify({ q: shopSearch.value, cat: shopCat.value })); }catch(err){}
+  try{ ShiraStore.setText(SHOP_FILTER_KEY, JSON.stringify({ q: shopSearch.value, cat: shopCat.value })); }catch(err){}
 }
 document.addEventListener('input', e=>{ if(e.target===shopSearch) saveShopFilter(); });
 document.addEventListener('change', e=>{ if(e.target===shopCat) saveShopFilter(); });
 setTimeout(()=>{
   try{
-    const f = JSON.parse(localStorage.getItem(SHOP_FILTER_KEY)||'null');
+    const f = JSON.parse(ShiraStore.text(SHOP_FILTER_KEY)||'null');
     if(!f) return;
     if(f.q) shopSearch.value = f.q;
     if(f.cat && Array.from(shopCat.options).some(o=>o.value===f.cat)) shopCat.value = f.cat;
@@ -617,7 +614,8 @@ function showTab(name){
   } else if(name==='battle'){
     renderBattle();
   } else if(name==='music'){
-    musicRenderAll();
+    if(window.ShiraMusic) window.ShiraMusic.ensure();
+    if(typeof musicRenderAll === 'function') musicRenderAll();
   }
   if(activeView) activeView.setAttribute('aria-labelledby', 'tab-'+name);
   save();

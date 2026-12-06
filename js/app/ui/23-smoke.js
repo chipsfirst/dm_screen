@@ -3,7 +3,7 @@
   const btn = document.getElementById('btnDataCheck');
   if(!btn) return;
   function read(key, fallback){
-    try{ const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }
+    try{ const v = JSON.parse(ShiraStore.text(key) || 'null'); return v == null ? fallback : v; }
     catch(e){ return null; }
   }
   function run(){

@@ -29,8 +29,8 @@
   function fillParty(){
     const lvl = document.getElementById('encLevel');
     const size = document.getElementById('encSize');
-    if(lvl && !lvl.options.length) lvl.innerHTML = Array.from({length:20},(_,i)=>`<option value="${i+1}"${i+1===5?' selected':''}>${i+1}</option>`).join('');
-    if(size && !size.options.length) size.innerHTML = Array.from({length:8},(_,i)=>`<option value="${i+1}"${i+1===4?' selected':''}>${i+1}</option>`).join('');
+    if(lvl && !lvl.options.length) lvl.innerHTML = ShiraHtml.html`${Array.from({length:20},(_,i)=>ShiraHtml.html`<option value="${i+1}"${i+1===5?' selected':''}>${i+1}</option>`)}`;
+    if(size && !size.options.length) size.innerHTML = ShiraHtml.html`${Array.from({length:8},(_,i)=>ShiraHtml.html`<option value="${i+1}"${i+1===4?' selected':''}>${i+1}</option>`)}`;
     updateBudget();
   }
 
@@ -70,10 +70,10 @@
       listEl.innerHTML = '<div class="lib-empty">Ничего не найдено.</div>';
       return;
     }
-    listEl.innerHTML = rows.map((m, i) => `<button type="button" class="encounter-row" data-enc-i="${i}">
-      <b>${escapeHtml(m.n || 'Без имени')}</b><em>CR ${escapeHtml(String(m.cr || '').split(' ')[0])}</em>
-      <small>${escapeHtml(m.type || '')} · ${xpNum(m.cr) || '—'} XP</small>
-    </button>`).join('');
+    listEl.innerHTML = ShiraHtml.html`${rows.map((m, i) => ShiraHtml.html`<button type="button" class="encounter-row" data-enc-i="${i}">
+      <b>${m.n || 'Без имени'}</b><em>CR ${String(m.cr || '').split(' ')[0]}</em>
+      <small>${m.type || ''} · ${xpNum(m.cr) || '—'} XP</small>
+    </button>`)}`;
   }
   function renderPicked(){
     if(!selected.size){
@@ -83,17 +83,17 @@
       return;
     }
     let count = 0, xp = 0;
-    pickedEl.innerHTML = Array.from(selected.entries()).map(([name, it]) => {
+    pickedEl.innerHTML = ShiraHtml.html`${Array.from(selected.entries()).map(([name, it]) => {
       count += it.count;
       xp += (xpNum(it.m.cr) || 0) * it.count;
-      return `<div class="encounter-pick"><b>${escapeHtml(name)}</b>
+      return ShiraHtml.html`<div class="encounter-pick"><b>${name}</b>
         <div class="encounter-pick-ctl">
-          <button type="button" data-pick-dec="${escapeHtml(name)}">−</button>
+          <button type="button" data-pick-dec="${name}">−</button>
           <span>${it.count}</span>
-          <button type="button" data-pick-inc="${escapeHtml(name)}">＋</button>
-          <button type="button" data-pick-del="${escapeHtml(name)}" title="Убрать">✕</button>
+          <button type="button" data-pick-inc="${name}">＋</button>
+          <button type="button" data-pick-del="${name}" title="Убрать">✕</button>
         </div></div>`;
-    }).join('');
+    })}`;
     totalEl.textContent = `Существ: ${count} · ${xp} XP · бюджет ${budget()} XP`;
     addBtn.disabled = false;
   }

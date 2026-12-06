@@ -14,7 +14,7 @@
   function readSessions(){
     if(typeof sessions !== 'undefined' && sessionsInited) return sessions.length;
     try{
-      const a = JSON.parse(localStorage.getItem('shirma_sessions_v1') || '[]');
+      const a = JSON.parse(ShiraStore.text('shirma_sessions_v1') || '[]');
       return Array.isArray(a) ? a.length : 0;
     }catch(e){ return 0; }
   }
@@ -43,7 +43,7 @@
   ];
 
   function render(){
-    const hidden = (()=>{ try{ return localStorage.getItem(HIDE_KEY)==='1'; }catch(e){ return false; } })();
+    const hidden = (()=>{ try{ return ShiraStore.text(HIDE_KEY)==='1'; }catch(e){ return false; } })();
     const d = data();
     const n = STEPS.filter(s=> d[s.key]).length;
     const showDash = (hidden || n === STEPS.length) && !forceTraining;
@@ -103,12 +103,12 @@
   });
   if(hideBtn) hideBtn.addEventListener('click', ()=>{
     forceTraining = false;
-    try{ localStorage.setItem(HIDE_KEY,'1'); }catch(e){}
+    try{ ShiraStore.setText(HIDE_KEY,'1'); }catch(e){}
     render();
   });
   if(showBtn) showBtn.addEventListener('click', ()=>{
     forceTraining = true;
-    try{ localStorage.removeItem(HIDE_KEY); }catch(e){}
+    try{ ShiraStore.remove(HIDE_KEY); }catch(e){}
     render();
   });
   document.querySelectorAll('.tab').forEach(t=>{
@@ -116,7 +116,7 @@
   });
   window.startQuickStart = ()=>{
     forceTraining = true;
-    try{ localStorage.removeItem(HIDE_KEY); }catch(e){}
+    try{ ShiraStore.remove(HIDE_KEY); }catch(e){}
     render();
   };
   render();
@@ -176,7 +176,7 @@
       if(hint) hint.hidden = true;
     }
     if(persist){
-      try{ localStorage.setItem(KEY, mode); }catch(e){}
+      try{ ShiraStore.setText(KEY, mode); }catch(e){}
     }
   }
   box.addEventListener('click', e=>{
@@ -195,7 +195,7 @@
     if(el) el.click();
   });
   let saved = 'prep';
-  try{ saved = localStorage.getItem(KEY) || 'prep'; }catch(e){}
+  try{ saved = ShiraStore.text(KEY) || 'prep'; }catch(e){}
   apply(saved, false);
 })();
 
@@ -246,7 +246,7 @@
   });
   document.addEventListener('click', e=>{
     if(panel.hidden) return;
-    if(box.contains(e.target)) return;
+    if(box.contains(/** @type {Node} */ (e.target))) return;
     close();
   });
   document.addEventListener('keydown', e=>{

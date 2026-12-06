@@ -1,0 +1,104 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const ROOT = path.resolve('dist');
+const PORT = 8808;
+const WIDTHS = [390, 768, 1024, 1280, 1360, 1440];
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2' };
+
+function serve(){
+  const server = http.createServer((req, res) => {
+    const rel = decodeURIComponent((req.url || '/').split('?')[0]);
+    const file = path.resolve(ROOT, '.' + (rel === '/' ? '/index.html' : rel));
+    if(!file.startsWith(ROOT + path.sep)){ res.writeHead(403).end(); return; }
+    fs.readFile(file, (err, data) => {
+      if(err){ res.writeHead(404).end(); return; }
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  return new Promise(resolve => server.listen(PORT, '127.0.0.1', () => resolve(server)));
+}
+
+function assert(ok, msg){ if(!ok) throw new Error(msg); }
+function inside(rect, width, height){
+  return rect && rect.x >= -1 && rect.y >= -1 && rect.x + rect.width <= width + 1 && rect.y + rect.height <= height + 1;
+}
+
+async function headerBoxes(page){
+  return page.evaluate(() => {
+    const ids = ['.topbar .tabbar','.musicbar','.view-controls','.theme-picker','#btnGameTimer','#btnMenu'];
+    return ids.map(sel => {
+      const el = document.querySelector(sel);
+      if(!el || el.offsetParent === null) return null;
+      const r = el.getBoundingClientRect();
+      return { sel, x:r.x, y:r.y, w:r.width, h:r.height };
+    }).filter(Boolean);
+  });
+}
+function assertNoOverlap(boxes, width, label){
+  for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++){
+    const a=boxes[i], b=boxes[j];
+    const vertical = Math.min(a.y+a.h,b.y+b.h) - Math.max(a.y,b.y) > 1;
+    const horizontal = Math.min(a.x+a.w,b.x+b.w) - Math.max(a.x,b.x) > 1;
+    assert(!(vertical && horizontal), `[${width}] ${label}: пересекаются ${a.sel} и ${b.sel}`);
+  }
+}
+
+const server = await serve();
+const browser = await chromium.launch({ headless:true });
+const errors = [];
+try{
+  for(const width of WIDTHS){
+    const page = await browser.newPage({ viewport:{ width, height:900 } });
+    page.on('pageerror', e => errors.push(`[${width}] ${e.message}`));
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
+    await page.waitForSelector('.tabbar [role="tab"]');
+    await page.waitForTimeout(180);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(overflow <= 1, `[${width}] горизонтальное переполнение страницы: ${overflow}px`);
+
+    assertNoOverlap(await headerBoxes(page), width, 'home');
+
+    for(const tab of ['home','chars','map','battle','tools']){
+      await page.locator(`.tabbar [data-tab="${tab}"]`).click();
+      await page.waitForTimeout(80);
+      const h = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert(h <= 1, `[${width}] ${tab}: переполнение ${h}px`);
+      assertNoOverlap(await headerBoxes(page), width, tab);
+    }
+
+    await page.evaluate(() => window.openHelp());
+    await page.waitForSelector('#helpModal:not([hidden])');
+    const helpRect = await page.locator('#helpModal .modal-box').boundingBox();
+    assert(inside(helpRect,width,900), `[${width}] справка выходит за экран`);
+    await page.locator('#helpClose').click();
+
+    await page.evaluate(() => window.openPacksManager());
+    await page.waitForSelector('#packsModal:not([hidden])');
+    const packsRect = await page.locator('#packsModal .modal-box').boundingBox();
+    assert(inside(packsRect,width,900), `[${width}] менеджер паков выходит за экран`);
+    await page.locator('#packNew').click();
+    await page.waitForSelector('#packEditorModal:not([hidden])');
+    const editorRect = await page.locator('#packEditorModal .modal-box').boundingBox();
+    assert(inside(editorRect,width,900), `[${width}] редактор пака выходит за экран`);
+    await page.locator('#packEditorClose').click();
+
+    await page.locator('#btnTheme').click();
+    await page.waitForTimeout(80);
+    const themeRect = await page.locator('#themeMenu').boundingBox();
+    assert(inside(themeRect,width,900), `[${width}] меню тем выходит за экран`);
+    await page.locator('#btnTheme').click();
+
+    console.log(`OK: ${width}px — без переполнений и пересечений, модалки в экране`);
+    await page.close();
+  }
+  assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
+  console.log('OK: визуальный smoke пройден');
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

@@ -57,7 +57,6 @@ function initCanvasEvents(){
     }
     const hpBtn = t.closest('[data-hp-op]');
     if(hpBtn){ hpApply(hpBtn.dataset.hpId, hpBtn.dataset.hpOp); return; }
-    const hpIn = t.closest('[data-hp-in]') || t.closest('.hp-dmg-in');
     // кнопки действий блока: delete / collapse / expand
     const act = t.closest('[data-action]');
     if(act){
@@ -368,7 +367,7 @@ function setTheme(id){
     document.addEventListener('click', e=>{
       if(!menu.classList.contains('open')) return;
       const t = e && e.target;
-      if(menu.contains(t) || (b && b.contains(t))) return;
+      if(menu.contains(/** @type {Node} */ (t)) || (b && b.contains(/** @type {Node} */ (t)))) return;
       close();
     });
     document.addEventListener('keydown', e=>{ if(e && e.key === 'Escape') close(); });
@@ -591,7 +590,7 @@ function uiZoomApply(v){
     const t=e.target;
     if(!t || t.tagName!=='BUTTON') return;
     const list=visibleMenuButtons();
-    const i=list.indexOf(t);
+    const i=/** @type {any[]} */ (list).indexOf(t);
     if(i<0) return;
     e.preventDefault();
     const next=list[(i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length];
@@ -612,7 +611,7 @@ function uiZoomApply(v){
 
 /* ═══ Верхняя панель больше не сворачивается — сбрасываем сохранённое состояние ═══ */
 (function(){
-  try{ localStorage.removeItem('shirma_topcollapsed_v1'); }catch(e){}
+  try{ ShiraStore.remove('shirma_topcollapsed_v1'); }catch(e){}
   document.body.classList.remove('top-collapsed');
 })();
 
@@ -622,8 +621,8 @@ const ALARM_VOL_KEY = 'shirma_sound_alarm_v1';
 let soundOn = true;
 let alarmVol = 1;
 try{
-  soundOn = localStorage.getItem(SOUND_KEY) !== '0';
-  const a = parseFloat(localStorage.getItem(ALARM_VOL_KEY));
+  soundOn = ShiraStore.text(SOUND_KEY) !== '0';
+  const a = parseFloat(ShiraStore.text(ALARM_VOL_KEY));
   if(isFinite(a)) alarmVol = Math.min(1, Math.max(0, a));
 }catch(e){}
 let audioCtx = null;
@@ -704,12 +703,12 @@ if(soundBtn && soundMenu){
 }
 if(soundEnabled) soundEnabled.addEventListener('change', ()=>{
   soundOn = !!soundEnabled.checked;
-  try{ localStorage.setItem(SOUND_KEY, soundOn?'1':'0'); }catch(e){}
+  try{ ShiraStore.setText(SOUND_KEY, soundOn?'1':'0'); }catch(e){}
   soundBtnState();
 });
 if(soundAlarmVol) soundAlarmVol.addEventListener('input', ()=>{
   alarmVol = Math.min(1, Math.max(0, (parseInt(soundAlarmVol.value,10)||0)/100));
-  try{ localStorage.setItem(ALARM_VOL_KEY, String(alarmVol)); }catch(e){}
+  try{ ShiraStore.setText(ALARM_VOL_KEY, String(alarmVol)); }catch(e){}
 });
 if(soundAlarmVol) soundAlarmVol.addEventListener('change', ()=> playSound('alarm'));
 syncSoundUI();
@@ -756,7 +755,7 @@ function applyDensity(v){
 }
 (function(){
   let v = '';
-  try{ v = localStorage.getItem(DENSITY_KEY) || ''; }catch(e){}
+  try{ v = ShiraStore.text(DENSITY_KEY) || ''; }catch(e){}
   if(DENSITY_MODES.indexOf(v) < 0) v = '';
   applyDensity(v);
 })();
@@ -774,7 +773,7 @@ function applyDensity(v){
     const v = cur();
     const next = DENSITY_MODES[(DENSITY_MODES.indexOf(v) + 1) % DENSITY_MODES.length];
     applyDensity(next);
-    try{ localStorage.setItem(DENSITY_KEY, next); }catch(e){}
+    try{ ShiraStore.setText(DENSITY_KEY, next); }catch(e){}
     sync();
     toast(DENSITY_LABEL[next]);
   });

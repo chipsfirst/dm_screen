@@ -11,7 +11,7 @@
   const d = n => 1 + Math.floor(Math.random()*n);
   const roll = (n, s) => { let t=0; for(let i=0;i<n;i++) t += d(s); return t; };
   const pick = a => a[Math.floor(Math.random()*a.length)];
-  const esc = s => escapeHtml(String(s));
+  const esc = s => ShiraHtml.esc(s);
   const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const cnt = x => typeof x === 'number' ? x : d(parseInt(String(x).slice(1), 10) || 1);
 
@@ -80,7 +80,6 @@
     }
     return { name:pick(COMMON_ITEMS), rarity:'обычный', value:100, desc:'', att:false, type:'' };
   }
-  function magicItem(letter){ return magicItemInfo(letter).name; }
 
   /* ── клад по полосе КР ── */
   const HOARD = {
@@ -217,7 +216,7 @@
   ];
   function injury(){
     const r = d(20);
-    const row = INJURIES.find(x => r >= x[0] && r <= x[1]);
+    const row = INJURIES.find(x => r >= Number(x[0]) && r <= Number(x[1]));
     return {
       html: '<div class="gen-big">d20 = '+r+'</div><div class="gen-block"><b>'+esc(row[2])+'</b><div>'+esc(row[3])+'</div></div>',
       text: 'Травма (d20='+r+'): '+row[2]+'. '+row[3]

@@ -33,10 +33,10 @@
   const sgn = v => (v >= 0 ? '+' : '') + v;
 
   function fill(){
-    $('charSpecies').innerHTML = species.map(([id,n]) => `<option value="${id}">${n}</option>`).join('');
-    $('charBackground').innerHTML = Object.entries(backgrounds).map(([id,b]) => `<option value="${id}">${b.label}</option>`).join('');
-    $('charClass').innerHTML = Object.entries(classes).map(([id,c]) => `<option value="${id}">${c.label}</option>`).join('');
-    $('charLevel').innerHTML = Array.from({length:20}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join('');
+    $('charSpecies').innerHTML = ShiraHtml.html`${species.map(([id,n]) => ShiraHtml.html`<option value="${id}">${n}</option>`)}`;
+    $('charBackground').innerHTML = ShiraHtml.html`${Object.entries(backgrounds).map(([id,b]) => ShiraHtml.html`<option value="${id}">${b.label}</option>`)}`;
+    $('charClass').innerHTML = ShiraHtml.html`${Object.entries(classes).map(([id,c]) => ShiraHtml.html`<option value="${id}">${c.label}</option>`)}`;
+    $('charLevel').innerHTML = ShiraHtml.html`${Array.from({length:20}, (_,i) => ShiraHtml.html`<option value="${i+1}">${i+1}</option>`)}`;
     $('charSpecies').value = 'human';
     $('charBackground').value = 'soldier';
     $('charClass').value = 'fighter';

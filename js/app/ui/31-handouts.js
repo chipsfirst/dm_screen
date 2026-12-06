@@ -48,9 +48,9 @@
     if(footer) footer.value = t.footer;
     render();
   }
+  const { html, raw } = ShiraHtml;
   function esc(v){
-    return (typeof escapeHtml === 'function' ? escapeHtml(String(v || '')) : String(v || ''))
-      .replace(/\n/g, '<br>');
+    return raw(ShiraHtml.esc(v).replace(/\n/g, '<br>'));
   }
   function values(){
     const id = (template && template.value) || 'letter';
@@ -64,16 +64,16 @@
     };
   }
   function sheetHtml(v){
-    return `<div class="hs-kicker">Раздатка</div>
+    return html`<div class="hs-kicker">Раздатка</div>
       <h2>${esc(v.title)}</h2>
-      ${v.subtitle ? `<div class="hs-sub">${esc(v.subtitle)}</div>` : ''}
+      ${v.subtitle ? html`<div class="hs-sub">${esc(v.subtitle)}</div>` : ''}
       <div class="hs-body">${esc(v.body)}</div>
-      ${v.footer ? `<div class="hs-foot">${esc(v.footer)}</div>` : ''}`;
+      ${v.footer ? html`<div class="hs-foot">${esc(v.footer)}</div>` : ''}`;
   }
   function render(){
     const v = values();
     if(preview){
-      preview.innerHTML = `<article class="handout-sheet hs-${v.cls}">${sheetHtml(v)}</article>`;
+      preview.innerHTML = html`<article class="handout-sheet hs-${v.cls}">${sheetHtml(v)}</article>`;
     }
   }
   function open(){

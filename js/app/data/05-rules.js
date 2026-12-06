@@ -206,7 +206,7 @@ function mergeWowShop(list){
 /* правила книг — в «Правила» (вызывается после объявления RULES_FOR_LIB) */
 function mergeBooksRules(){
   (BOOKS.rules||[]).forEach(r=>{
-    RULES_FOR_LIB.push({ title: r.n + ' · ' + (r.sec||''), text: r.text + '\n\nИсточник: ' + (r.src||'DMG') });
+    RULES_FOR_LIB.push(/** @type {any} */ ({ title: r.n + ' · ' + (r.sec||''), text: r.text + '\n\nИсточник: ' + (r.src||'DMG') }));
   });
 }
 /* таблицы книг — в «Случайные таблицы» */

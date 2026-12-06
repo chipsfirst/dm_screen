@@ -16,6 +16,18 @@ jobs:
         with:
           node-version: 20
 
+      - name: Установка зависимостей
+        run: npm ci
+
+      - name: Линтер
+        run: npm run lint
+
+      - name: Типы ядра
+        run: npm run typecheck
+
+      - name: Unit-тесты хранилища
+        run: node tests/unit-storage.mjs
+
       - name: Загрузка приложения (node)
         run: node tests/check-app.mjs
 
@@ -47,3 +59,15 @@ jobs:
 
       - name: Smoke-тест вкладок
         run: node tests/smoke-tabs.mjs
+
+      - name: Визуальный smoke
+        run: node tests/visual-smoke.mjs
+
+      - name: E2E-сценарии
+        run: node tests/e2e-flows.mjs
+
+      - name: Доменные функции
+        run: node tests/unit-domain.mjs
+
+      - name: Устойчивость к битым данным
+        run: node tests/e2e-resilience.mjs

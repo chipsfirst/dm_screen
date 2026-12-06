@@ -7,18 +7,19 @@
   const closeBtn = document.getElementById('chronicleClose');
   const exportBtn = document.getElementById('chronicleExport');
 
-  function esc(v){ return (typeof escapeHtml === 'function' ? escapeHtml(String(v || '')) : String(v || '')); }
+  const { html, raw } = ShiraHtml;
+  function esc(v){ return ShiraHtml.esc(v); }
   function items(){
     try{
       if(typeof sessions !== 'undefined' && Array.isArray(sessions)) return sessions;
-      const a = JSON.parse(localStorage.getItem('shirma_sessions_v1') || '[]');
+      const a = JSON.parse(ShiraStore.text('shirma_sessions_v1') || '[]');
       return Array.isArray(a) ? a : [];
     }catch(e){ return []; }
   }
   function logItems(){
     try{
       if(typeof battleLog !== 'undefined' && Array.isArray(battleLog)) return battleLog;
-      const a = JSON.parse(localStorage.getItem('shirma_battle_log_v1') || '[]');
+      const a = JSON.parse(ShiraStore.text('shirma_battle_log_v1') || '[]');
       return Array.isArray(a) ? a : [];
     }catch(e){ return []; }
   }
@@ -40,8 +41,8 @@
       <p>${esc(text(s.html) || 'Нет заметок.')}</p>
     </article>`).join('') : '<p class="hint">Пока нет сессий.</p>';
     const logHtml = log.length ? log.map(x=>`<div class="chr-log">${esc(typeof x === 'string' ? x : JSON.stringify(x))}</div>`).join('') : '<p class="hint">Журнал боя пуст.</p>';
-    body.innerHTML = `<section class="chronicle-sec"><h3>Сессии</h3>${sessionsHtml}</section>
-      <section class="chronicle-sec"><h3>Последние события боя</h3>${logHtml}</section>`;
+    body.innerHTML = html`<section class="chronicle-sec"><h3>Сессии</h3>${raw(sessionsHtml)}</section>
+      <section class="chronicle-sec"><h3>Последние события боя</h3>${raw(logHtml)}</section>`;
   }
   function open(){
     build();

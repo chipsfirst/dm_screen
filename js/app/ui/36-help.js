@@ -76,7 +76,7 @@
   let current = ARTICLES[0].id;
   let query = '';
 
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const { html, raw } = ShiraHtml;
   function filtered(){
     const q = query.trim().toLowerCase().replace(/ё/g,'е');
     if(!q) return ARTICLES;
@@ -92,16 +92,16 @@
       g.items.push(a);
     });
     topics.innerHTML = groups.length
-      ? groups.map(g => `<div class="help-group"><div class="help-cat">${esc(g.cat)}</div>${g.items.map(a =>
-          `<button type="button" class="help-topic${a.id === current ? ' on' : ''}" data-help-id="${a.id}">${esc(a.title)}</button>`
-        ).join('')}</div>`).join('')
-      : '<div class="lib-empty">Ничего не найдено. Попробуйте «карта», «бой» или «паки».</div>';
+      ? html`${groups.map(g => html`<div class="help-group"><div class="help-cat">${g.cat}</div>${g.items.map(a =>
+          html`<button type="button" class="help-topic${a.id === current ? ' on' : ''}" data-help-id="${a.id}">${a.title}</button>`
+        )}</div>`)}`
+      : html`<div class="lib-empty">Ничего не найдено. Попробуйте «карта», «бой» или «паки».</div>`;
     renderArticle();
   }
   function renderArticle(){
     const a = ARTICLES.find(x => x.id === current);
-    if(!a){ article.innerHTML = '<div class="lib-empty">Выберите тему слева.</div>'; return; }
-    article.innerHTML = `<div class="help-kicker">${esc(a.cat)}</div><h2>${esc(a.title)}</h2>${a.body}`;
+    if(!a){ article.innerHTML = html`<div class="lib-empty">Выберите тему слева.</div>`; return; }
+    article.innerHTML = html`<div class="help-kicker">${a.cat}</div><h2>${a.title}</h2>${raw(a.body)}`;
     article.scrollTop = 0;
   }
   function open(id){

@@ -60,6 +60,6 @@
       close();
     }
   });
-  try{ if(localStorage.getItem(KEY) === '1' && !sessionStorage.getItem(KEY)) open(); }catch(e){}
-  window.addEventListener('beforeunload', ()=>{ try{ localStorage.setItem(KEY, document.body.classList.contains('table-mode') ? '1' : '0'); }catch(e){} });
+  try{ if(ShiraStore.text(KEY) === '1' && !sessionStorage.getItem(KEY)) open(); }catch(e){}
+  window.addEventListener('beforeunload', ()=>{ try{ ShiraStore.setText(KEY, document.body.classList.contains('table-mode') ? '1' : '0'); }catch(e){} });
 })();

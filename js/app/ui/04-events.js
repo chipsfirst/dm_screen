@@ -274,7 +274,7 @@ document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
     btn.addEventListener('click', ()=>{
       const n = +btn.dataset.cols || 3;
       canvasCols = Math.max(2, Math.min(4, n));
-      try{ localStorage.setItem('shirma_canvas_cols', String(canvasCols)); }catch(e){}
+      try{ ShiraStore.setText('shirma_canvas_cols', String(canvasCols)); }catch(e){}
       render();
     });
   });

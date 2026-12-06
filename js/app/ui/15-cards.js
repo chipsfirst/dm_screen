@@ -102,11 +102,11 @@ function closeLinksDialog(){
 const TPL_KEY = 'shirma_templates_v1';
 let blockTemplates = [];
 try{
-  const raw = JSON.parse(localStorage.getItem(TPL_KEY) || '[]');
+  const raw = JSON.parse(ShiraStore.text(TPL_KEY) || '[]');
   if(Array.isArray(raw)) blockTemplates = raw.filter(t=> t && typeof t==='object' && t.type);
 }catch(e){}
 function persistTemplates(){
-  try{ localStorage.setItem(TPL_KEY, JSON.stringify(blockTemplates)); }
+  try{ ShiraStore.setText(TPL_KEY, JSON.stringify(blockTemplates)); }
   catch(e){ toast('Шаблоны не сохранились: хранилище переполнено'); }
 }
 function tplSummary(t){

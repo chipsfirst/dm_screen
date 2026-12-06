@@ -6,6 +6,7 @@ const root = path.resolve(new URL('..', import.meta.url).pathname);
 /* Части приложения подключаются в этом порядке в index.html — здесь тот же порядок. */
 const APP_PARTS = [
   'js/app/core/00-storage.js',
+  'js/app/core/00-html.js',
   'js/app/core/01-state.js',
   'js/app/ui/02-render.js',
   'js/app/ui/03-ui.js',
@@ -14,11 +15,16 @@ const APP_PARTS = [
   'js/app/ui/06-modals.js',
   'js/app/data/07-bestiary.js',
   'js/app/data/08-content.js',
+  'js/app/media/08-music-loader.js',
   'js/app/media/09-music.js',
   'js/app/media/10-map.js',
+  'js/app/media/10-map-ui.js',
+  'js/app/media/10-map-ext.js',
   'js/app/ui/11-search.js',
   'js/app/pages/12-sessions.js',
   'js/app/pages/13-battle.js',
+  'js/app/pages/13-battle-ui.js',
+  'js/app/pages/13-battle-effects.js',
   'js/app/pages/14-generators.js',
   'js/app/ui/15-cards.js',
   'js/app/ui/16-print.js',
@@ -44,6 +50,7 @@ const APP_PARTS = [
   'js/app/ui/37-packs.js',
   'js/app/ui/38-tools.js',
   'js/app/ui/39-commands.js',
+  'js/app/ui/40-lazy-print.js',
 ];
 const files = [
   'tests/dom-stub.js',
@@ -180,7 +187,7 @@ console.log(`OK: элементы плеера на месте (${musicIds.lengt
 const appSrc = APP_PARTS.map(read).join('');
 const exportLine = appSrc.split('\n').find((l) => l.includes('version:5') && l.includes('return {'));
 if (!exportLine) fail('в экспорте нет version:5');
-if (!exportLine.includes('music: musicMetaSnapshot()')) fail('в экспорте нет описания плейлистов');
+if (!exportLine.includes('musicMetaSnapshot()')) fail('в экспорте нет описания плейлистов');
 if (/music:\s*music\b/.test(exportLine)) fail('в экспорт попали сами треки, а не описание');
 console.log('OK: резервная копия v5 с плейлистами и без аудио');
 
@@ -289,7 +296,8 @@ if(duplicateIds.size) fail(`дубли id: ${[...duplicateIds].join(', ')}`);
 
 const appScripts = [...html.matchAll(/<script[^>]+src="(js\/app\/[^"?]+)(?:\?[^"]*)?"/g)].map((m) => m[1]);
 const missingFromTests = appScripts.filter((f) => !APP_PARTS.includes(f));
-const extraInTests = APP_PARTS.filter((f) => !appScripts.includes(f));
+const lazyParts = ['js/app/ui/34-print-kit.js', 'js/app/media/09-music.js'];
+const extraInTests = APP_PARTS.filter((f) => !appScripts.includes(f) && !lazyParts.includes(f));
 if(missingFromTests.length) fail(`скрипты не проверяются: ${missingFromTests.join(', ')}`);
 if(extraInTests.length) fail(`в тестах лишние скрипты: ${extraInTests.join(', ')}`);
 console.log(`OK: id уникальны (${allIds.length}), все app-скрипты в тестах (${appScripts.length})`);

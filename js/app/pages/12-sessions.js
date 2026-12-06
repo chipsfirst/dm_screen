@@ -1,11 +1,12 @@
 /* ════════════ Сессии (редактор в стиле Obsidian) ════════════ */
 const STORE_SESSIONS = KEYS.sessions;
+/** @type {Session[]} */
 let sessions = [];
 let activeSessionId = null;
 let sessionsInited = false;
 
 function loadSessions(){
-  const data = safeParseRaw(localStorage.getItem(STORE_SESSIONS), 'shirma_sessions');
+  const data = safeParseRaw(ShiraStore.text(STORE_SESSIONS), 'shirma_sessions');
   if(Array.isArray(data)){
     sessions = data.map(s=> Object.assign({}, s, { links: Array.isArray(s.links) ? s.links.filter(x=>typeof x==='string') : [] }));
     return sessions.length>0;
@@ -26,7 +27,7 @@ const persistSessions = debounce(()=>{
   try{
     const out=sessions.map(s=>({...s, html:stripSessionHtml(s.html)}));
     const str=JSON.stringify(out);
-    try{ localStorage.setItem(STORE_SESSIONS, str); }catch(e){ console.warn('Сессии не влезли в localStorage — храним в IndexedDB'); }
+    if(!ShiraStore.setText(STORE_SESSIONS, str)) console.warn('Сессии не влезли в localStorage — храним в IndexedDB');
     idbPut(SESS_IDB_KEY, str); // всегда дублируем в IndexedDB
   }catch(e){ console.warn('Не удалось сохранить сессии:', e); }
 }, 300);
@@ -158,12 +159,12 @@ function bindSessionControls(){
     };
     const narrow=()=> !!(window.matchMedia && window.matchMedia('(max-width:820px)').matches);
     let stored=null;
-    try{ stored=localStorage.getItem(KEY); }catch(e){}
+    try{ stored=ShiraStore.text(KEY); }catch(e){}
     applyList(narrow() ? true : stored==='1');
     listToggle.addEventListener('click', ()=>{
       const now=!sessWrap.classList.contains('list-collapsed');
       applyList(now);
-      try{ localStorage.setItem(KEY, now ? '1' : '0'); }catch(e){}
+      try{ ShiraStore.setText(KEY, now ? '1' : '0'); }catch(e){}
     });
     const listEl=document.getElementById('sessionsList');
     if(listEl) listEl.addEventListener('click', e=>{
@@ -436,7 +437,7 @@ function insertImageIntoSession(file){
     const key='sessimg_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     mediaCache[key]=data; idbPut(key,data);
     const img=document.createElement('img');
-    img.setAttribute('src',data);
+    img.setAttribute('src',String(data));
     img.setAttribute('data-mkey',key);
     img.setAttribute('alt','');
     const sel=window.getSelection();

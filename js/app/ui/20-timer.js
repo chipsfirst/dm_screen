@@ -37,7 +37,7 @@
   function startTick(){ stopTick(); tick = setInterval(onTick, 250); }
   function save(){
     try{
-      localStorage.setItem(KEY, JSON.stringify({ v:1, mode, total, remain, elapsed, running, endAt, startAt }));
+      ShiraStore.setText(KEY, JSON.stringify({ v:1, mode, total, remain, elapsed, running, endAt, startAt }));
     }catch(e){}
   }
   function render(){
@@ -154,7 +154,7 @@
   const closeBtn = document.getElementById('gtClose'); if(closeBtn) closeBtn.addEventListener('click', close);
   document.addEventListener('click', e=>{
     if(panel.hidden) return;
-    if(panel.contains(e.target) || btn.contains(e.target)) return;
+    if(panel.contains(/** @type {Node} */ (e.target)) || btn.contains(/** @type {Node} */ (e.target))) return;
     close();
   });
   document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !panel.hidden) close(); });
@@ -185,7 +185,7 @@
   });
 
   try{
-    const st = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const st = JSON.parse(ShiraStore.text(KEY) || 'null');
     if(st && st.v === 1){
       mode = st.mode === 'up' ? 'up' : 'down';
       total = Math.max(1000, +st.total || total);
@@ -232,7 +232,7 @@
     return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   }
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(items)); }catch(e){}
+    try{ ShiraStore.setText(KEY, JSON.stringify(items)); }catch(e){}
   }
   function ensureTick(){
     const any = items.some(t=>t.running);
@@ -295,7 +295,7 @@
     save(); render();
   });
   try{
-    const a=JSON.parse(localStorage.getItem(KEY)||'[]');
+    const a=JSON.parse(ShiraStore.text(KEY)||'[]');
     if(Array.isArray(a)){
       items=a.filter(t=>t&&typeof t==='object').map((t,i)=>({
         id:String(t.id||('t'+i)), name:String(t.name||'Таймер').slice(0,24),

@@ -20,7 +20,7 @@
   let zoom = 1;
   const selected = new Set();
   try{
-    const z = +localStorage.getItem(ZOOM_KEY);
+    const z = +ShiraStore.text(ZOOM_KEY);
     if(Number.isFinite(z) && z >= 0.5 && z <= 1.5) zoom = z;
   }catch(e){}
 
@@ -40,7 +40,7 @@
     sync();
     scheduleLinks();
     drawMinimap();
-    try{ localStorage.setItem(ZOOM_KEY, String(zoom)); }catch(e){}
+    try{ ShiraStore.setText(ZOOM_KEY, String(zoom)); }catch(e){}
   }
   function setZoom(z){
     zoom = Math.max(0.5, Math.min(1.5, Math.round(z * 100) / 100));
@@ -48,7 +48,7 @@
   }
   function setMode(free){
     freeLayout = !!free;
-    try{ localStorage.setItem(MODE_KEY, freeLayout ? '1' : '0'); }catch(e){}
+    try{ ShiraStore.setText(MODE_KEY, freeLayout ? '1' : '0'); }catch(e){}
     if(typeof render === 'function') render();
     applyZoom();
   }
@@ -67,8 +67,8 @@
       maxX = Math.max(maxX, w.offsetLeft + w.offsetWidth + 200);
       maxY = Math.max(maxY, w.offsetTop + w.offsetHeight + 200);
     });
-    svg.setAttribute('width', maxX);
-    svg.setAttribute('height', maxY);
+    svg.setAttribute('width', String(maxX));
+    svg.setAttribute('height', String(maxY));
     svg.innerHTML = '';
     const ns = 'http://www.w3.org/2000/svg';
     const defs = document.createElementNS(ns, 'defs');
@@ -329,7 +329,7 @@
   if(linkModal) linkModal.addEventListener('click', e=>{ if(e.target === linkModal) closeModal(linkModal); });
 
   let initial = false;
-  try{ initial = localStorage.getItem(MODE_KEY) === '1'; }catch(e){}
+  try{ initial = ShiraStore.text(MODE_KEY) === '1'; }catch(e){}
   if(initial){
     freeLayout = true;
     if(typeof render === 'function') render();

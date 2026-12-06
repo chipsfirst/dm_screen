@@ -16,6 +16,7 @@ function hydrateIcons(root){
   });
 }
 
+/** @type {Block[]} */
 let blocks = [];
 let activeParentId = null;   // какой блок сейчас "раскрыт" как коллекция (null = корень)
 let collapsed = new Set();   // id блоков, свёрнутых на дашборде
@@ -119,7 +120,7 @@ function safeParseRaw(raw, label){
   }
 }
 function load(){
-  const raw = localStorage.getItem(STORE_KEY);
+  const raw = ShiraStore.text(STORE_KEY);
   const data = safeParseRaw(raw, 'shirma_blocks');
   if(Array.isArray(data) && data.length){ blocks = data; return true; }
   return false;
@@ -189,7 +190,7 @@ function persistBlocks(){
 }
 const persistBlocksDebounced = debounce(persistBlocks, 250);
 function save(){
-  const fc=document.getElementById('footerCount'); if(fc) fc.textContent=blocks.length;
+  const fc=document.getElementById('footerCount'); if(fc) fc.textContent=String(blocks.length);
   persistBlocksDebounced();
   scheduleDirSave();
 }
@@ -208,13 +209,13 @@ function buildBackupPayload(){
   (typeof blocks!=='undefined'?blocks:[]).forEach(b=> collect(b.dataKey));
   (typeof maps!=='undefined'?maps:[]).forEach(m=>{ collect(m.bgKey); (m.markers||[]).forEach(k=> collect(k.imgKey)); });
   let sessions=null, map=null, battle=null, battleLogData=null;
-  try{ sessions = JSON.parse(localStorage.getItem('shirma_sessions_v1')||'null'); }catch(e){}
-  try{ map = JSON.parse(localStorage.getItem('shirma_map_v1')||'null'); }catch(e){}
-  try{ battle = JSON.parse(localStorage.getItem('shirma_battle_v1')||'null'); }catch(e){}
-  try{ battleLogData = JSON.parse(localStorage.getItem('shirma_battle_log_v1')||'null'); }catch(e){}
+  try{ sessions = JSON.parse(ShiraStore.text('shirma_sessions_v1')||'null'); }catch(e){}
+  try{ map = JSON.parse(ShiraStore.text('shirma_map_v1')||'null'); }catch(e){}
+  try{ battle = JSON.parse(ShiraStore.text('shirma_battle_v1')||'null'); }catch(e){}
+  try{ battleLogData = JSON.parse(ShiraStore.text('shirma_battle_log_v1')||'null'); }catch(e){}
   let turn = null;
-  try{ turn = JSON.parse(localStorage.getItem('shirma_battle_turn_v1')||'null'); }catch(e){}
-  return { version:5, exported:Date.now(), blocks, media, sessions, map, battle, battleLog: battleLogData, battleTurn: turn, music: musicMetaSnapshot(), ambience: (()=>{ try{ return JSON.parse(localStorage.getItem('shirma_ambience_v1')||'null'); }catch(e){ return null; } })(), templates: (typeof blockTemplates!=='undefined' ? blockTemplates : []), sessionTemplates: (()=>{ try{ return JSON.parse(localStorage.getItem('shirma_session_templates_v1')||'[]'); }catch(e){ return []; } })(), contentPacks: (()=>{ try{ return JSON.parse(localStorage.getItem('shirma_content_packs_v1')||'[]'); }catch(e){ return []; } })() };
+  try{ turn = JSON.parse(ShiraStore.text('shirma_battle_turn_v1')||'null'); }catch(e){}
+  return { version:5, exported:Date.now(), blocks, media, sessions, map, battle, battleLog: battleLogData, battleTurn: turn, music: (typeof musicMetaSnapshot === 'function' ? musicMetaSnapshot() : null), ambience: (()=>{ try{ return JSON.parse(ShiraStore.text('shirma_ambience_v1')||'null'); }catch(e){ return null; } })(), templates: (typeof blockTemplates!=='undefined' ? blockTemplates : []), sessionTemplates: (()=>{ try{ return JSON.parse(ShiraStore.text('shirma_session_templates_v1')||'[]'); }catch(e){ return []; } })(), contentPacks: (()=>{ try{ return JSON.parse(ShiraStore.text('shirma_content_packs_v1')||'[]'); }catch(e){ return []; } })() };
 }
 function scheduleDirSave(){
   if(!saveDirHandle) return;
@@ -289,7 +290,7 @@ const UNDO_MAX = 30;
 const UNDO_BYTES = 1200000;   // бюджет кольца: ~1,2 МБ, чтобы не упереться в квоту localStorage
 function undoStack(){
   let stack=[];
-  try{ stack=JSON.parse(localStorage.getItem(UNDO_KEY)); }catch(e){}
+  try{ stack=JSON.parse(ShiraStore.text(UNDO_KEY)); }catch(e){}
   return Array.isArray(stack)? stack : [];
 }
 function pushUndo(label){

@@ -8,7 +8,7 @@
   const timerEl = document.getElementById('hudTimer');
   const condsEl = document.getElementById('hudConds');
   let enabled = false;
-  try{ enabled = localStorage.getItem(KEY) === '1'; }catch(e){}
+  try{ enabled = ShiraStore.text(KEY) === '1'; }catch(e){}
 
   function fmt(ms){
     const s=Math.max(0,Math.ceil(ms/1000));
@@ -19,7 +19,7 @@
     const badge = document.getElementById('gameTimerBadge');
     if(badge && !badge.hidden){ best = badge.textContent; }
     try{
-      const extra = JSON.parse(localStorage.getItem('shirma_extra_timers_v1')||'[]');
+      const extra = JSON.parse(ShiraStore.text('shirma_extra_timers_v1')||'[]');
       if(Array.isArray(extra)){
         extra.forEach(t=>{
           if(!t || !t.running || !t.endAt) return;
@@ -53,7 +53,7 @@
   }
   btn.addEventListener('click', ()=>{
     enabled = !enabled;
-    try{ localStorage.setItem(KEY, enabled ? '1' : '0'); }catch(e){}
+    try{ ShiraStore.setText(KEY, enabled ? '1' : '0'); }catch(e){}
     apply();
   });
   if(turnEl) turnEl.addEventListener('click', e=>{ e.stopPropagation(); showTab('battle'); });
@@ -61,7 +61,7 @@
   if(document.getElementById('hudDice')) document.getElementById('hudDice').addEventListener('click', e=>{ e.stopPropagation(); document.getElementById('diceTrayToggle')?.click(); });
   if(condsEl) condsEl.addEventListener('click', e=>{ e.stopPropagation(); showTab('battle'); });
   if(document.getElementById('hudClose')) document.getElementById('hudClose').addEventListener('click', ()=>{
-    enabled = false; try{ localStorage.setItem(KEY,'0'); }catch(e){} apply();
+    enabled = false; try{ ShiraStore.setText(KEY,'0'); }catch(e){} apply();
   });
   setInterval(tick, 500);
   apply();

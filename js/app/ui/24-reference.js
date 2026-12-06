@@ -18,7 +18,7 @@
   let favs = new Set();
 
   try {
-    const saved = JSON.parse(localStorage.getItem(favKey) || '[]');
+    const saved = JSON.parse(ShiraStore.text(favKey) || '[]');
     if(Array.isArray(saved)) favs = new Set(saved.filter(id => byId.has(id)));
   } catch(e) {}
 
@@ -30,7 +30,7 @@
     return c ? c.label : 'Правила';
   }
   function saveFavs(){
-    try { localStorage.setItem(favKey, JSON.stringify(Array.from(favs))); } catch(e) {}
+    try { ShiraStore.setText(favKey, JSON.stringify(Array.from(favs))); } catch(e) {}
   }
   function plural(n){
     const n10 = n % 10, n100 = n % 100;

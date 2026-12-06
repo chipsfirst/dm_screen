@@ -61,24 +61,24 @@ function renderBestiary(){
     list = list.filter(m => window.favHas && window.favHas('best:'+m.id));
   }
   if(!list.length){
-    bestResults.innerHTML=`<div class="lib-empty">${window.bestFavOnly ? 'В избранном пока пусто. Отметьте монстров звёздочкой.' : 'Ничего не найдено.'}</div>`;
+    bestResults.innerHTML=ShiraHtml.html`<div class="lib-empty">${window.bestFavOnly ? 'В избранном пока пусто. Отметьте монстров звёздочкой.' : 'Ничего не найдено.'}</div>`;
     return;
   }
   bestResultClose.style.display='none';
-  bestResults.innerHTML = list.map(m=>{
+  bestResults.innerHTML = ShiraHtml.html`${list.map(m=>{
     const favKey='best:'+m.id, fav=window.favHas && window.favHas(favKey);
-    return `
+    return ShiraHtml.html`
     <div class="lib-row" data-type="librow" data-best="${m.id}" style="cursor:pointer">
-      <span class="lib-kind k-rule">${escapeHtml(shortCr(m.cr))}</span>
+      <span class="lib-kind k-rule">${shortCr(m.cr)}</span>
       <div class="lib-main">
-        <div class="lib-title">${escapeHtml(m.n)}</div>
-        <div class="lib-meta">${escapeHtml(m.type)} · КД ${escapeHtml(m.ac)} · ХП ${escapeHtml(m.hp)}</div>
+        <div class="lib-title">${m.n}</div>
+        <div class="lib-meta">${m.type} · КД ${m.ac} · ХП ${m.hp}</div>
       </div>
       <button type="button" class="lib-fav${fav ? ' on' : ''}" data-fav="${favKey}" title="${fav ? 'Убрать из избранного' : 'В избранное'}">${fav ? '★' : '☆'}</button>
       <span class="lib-add" title="Открыть">›</span>
     </div>`;
-  }).join('');
-  if(!q && bestShowCount < bestAll.length) bestResults.innerHTML += `<div class="lib-empty" style="text-align:center"><button id="bestMore" style="margin:auto">Показать ещё (${bestShowCount} / ${bestAll.length})</button></div>`;
+  })}`;
+  if(!q && bestShowCount < bestAll.length) bestResults.innerHTML += String(ShiraHtml.html`<div class="lib-empty" style="text-align:center"><button id="bestMore" style="margin:auto">Показать ещё (${bestShowCount} / ${bestAll.length})</button></div>`);
   if(list.length){ /* bind */ bestResults.querySelectorAll('[data-best]').forEach(row=>{
     row.addEventListener('click', ()=>{
       const m = bestAll.find(x=>x.id==row.dataset.best);
@@ -234,7 +234,6 @@ function addMonsterBlock(m){
     sav: m.sav||'', imm: m.imm||'',
     acts: m.acts||[]
   };
-  const order=['Str','Dex','Con','Int','Wis','Cha'];
   b.stats = (m.ab_list&&m.ab_list.length)? m.ab_list.map(x=>x.v) : [10,10,10,10,10,10];
   b.text = '';
   blocks.push(b);
@@ -259,7 +258,7 @@ document.getElementById('btnBestiary').addEventListener('click', ()=>{
     renderBestiary();
   }).catch(err=>{
     openModal(bestModal, document.getElementById('btnBestiary'));
-    bestResults.innerHTML = `<div class="lib-empty">Ошибка загрузки бестиария: ${escapeHtml(String(err.message||err))}. Проверьте, что файл bestiary-data.js лежит рядом с index.html.</div>`;
+    bestResults.innerHTML = ShiraHtml.html`<div class="lib-empty">Ошибка загрузки бестиария: ${String(err.message||err)}. Проверьте, что файл bestiary-data.js лежит рядом с index.html.</div>`;
   });
 });
 document.getElementById('bestClose').addEventListener('click', ()=> closeModal(bestModal));
@@ -279,7 +278,7 @@ document.getElementById('btnLibrary').addEventListener('click', ()=>{
     libSearch.focus();
     renderLib();
   }).catch(err=>{
-    libResults.innerHTML = `<div class="lib-empty">Ошибка загрузки библиотеки: ${escapeHtml(String(err.message||err))}. Проверьте, что файл library-data.js лежит рядом с index.html.</div>`;
+    libResults.innerHTML = ShiraHtml.html`<div class="lib-empty">Ошибка загрузки библиотеки: ${String(err.message||err)}. Проверьте, что файл library-data.js лежит рядом с index.html.</div>`;
   });
 });
 document.getElementById('libClose').addEventListener('click', ()=> closeModal(libModal));

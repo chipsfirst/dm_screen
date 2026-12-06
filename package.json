@@ -3,9 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:smoke": "node tests/smoke-tabs.mjs"
+    "test:unit": "node tests/unit-storage.mjs",
+    "test:static": "node tests/check-app.mjs",
+    "test:smoke": "node tests/smoke-tabs.mjs",
+    "test": "npm run test:unit && npm run test:static",
+    "test:visual": "node tests/visual-smoke.mjs",
+    "style:record": "bash packaging/pack_web.sh dist && node tests/style-regression.mjs --record test-results/style-baseline.json",
+    "style:check": "node tests/style-regression.mjs --check test-results/style-baseline.json",
+    "test:e2e": "node tests/e2e-flows.mjs",
+    "lint": "eslint js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:domain": "node tests/unit-domain.mjs",
+    "test:resilience": "node tests/e2e-resilience.mjs",
+    "test:perf": "node tests/perf-budget.mjs"
   },
   "devDependencies": {
-    "playwright": "1.49.1"
+    "eslint": "^9.39.5",
+    "playwright": "1.49.1",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,380 @@
+function bindBattleKeyboard(){
+  const pal = document.getElementById('battleStatusPalette');
+  if(pal){
+    pal.addEventListener('change', e=>{
+      const sel = e.target.closest('[data-turns-status]');
+      if(!sel) return;
+      const p = battleParts.find(x=>x.id===sel.dataset.turnsBid);
+      if(!p) return;
+      p.statusTurns = p.statusTurns || {};
+      const n = Math.max(0, +sel.value || 0);
+      if(n > 0) p.statusTurns[sel.dataset.turnsStatus] = n;
+      else delete p.statusTurns[sel.dataset.turnsStatus];
+      saveBattle();
+      renderStatusPalette(p.id, paletteAnchor);
+    });
+    pal.addEventListener('click', e=>{
+      e.stopPropagation();
+      const bid = paletteBid;
+      if(e.target.closest('[data-bp-close]')){ closeStatusPalette(); return; }
+      const stDel = e.target.closest('[data-status-del-pal]');
+      if(stDel){
+        const p = battleParts.find(x=>x.id===stDel.dataset.statusDelPal);
+        if(p && Array.isArray(p.statuses)){
+          p.statuses = p.statuses.filter(x=> x!==stDel.dataset.name);
+          if(p.statusTurns) delete p.statusTurns[stDel.dataset.name];
+          saveBattle(); renderBattle();
+          renderStatusPalette(p.id, paletteAnchor);
+        }
+        return;
+      }
+      const stBtn = e.target.closest('[data-bp-stat]');
+      if(stBtn){
+        const p = battleParts.find(x=>x.id===stBtn.dataset.bpStat);
+        closeStatusPalette();
+        if(p) openStatBlock(p);
+        return;
+      }
+      if(!bid) return;
+      const b = e.target.closest('[data-pst]');
+      if(b){ toggleStatus(bid, b.dataset.pst); renderStatusPalette(bid, paletteAnchor); return; }
+      const actBtn = e.target.closest('[data-bp-act]');
+      if(actBtn){
+        const p = battleParts.find(x=>x.id===bid);
+        const a = p && (p.acts||[])[+actBtn.dataset.bpAct];
+        if(!p || !a) return;
+        const txt = (a.tag? a.tag+': ' : '') + a.text;
+        battleLogPush(`«${p.name}» → ${txt}`);
+        return;
+      }
+      const chip = e.target.closest('[data-achip]');
+      if(chip){
+        const p = battleParts.find(x=>x.id===chip.dataset.achip);
+        if(p && Array.isArray(p.applied)){ p.applied.splice(+chip.dataset.ai,1); saveBattle(); renderBattle(); renderStatusPalette(p.id, paletteAnchor); }
+        return;
+      }
+    });
+  }
+
+  document.addEventListener('keydown', e=>{
+    if(currentTab !== 'battle') return;
+    if(e.altKey || e.ctrlKey || e.metaKey) return;   // служебные сочетания — не наши
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const typing = tag==='input' || tag==='textarea' || tag==='select' || (e.target && e.target.isContentEditable);
+
+    if(e.key === 'Escape' && paletteIsOpen()){ closeStatusPalette(); return; }
+    if(typing) return;
+
+    if(e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т'){
+      e.preventDefault(); battleNextTurn(); return;
+    }
+
+    if(paletteIsOpen() && /^[1-9]$/.test(e.key)){
+      const st = BATTLE_STATUSES[+e.key - 1];
+      const bid = paletteBid;
+      if(st && bid){ e.preventDefault(); toggleStatus(bid, st); if(paletteIsOpen()) renderStatusPalette(bid, paletteAnchor); }
+      return;
+    }
+
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      const list = battleSorted();
+      if(!list.length) return;
+      e.preventDefault();
+      let i = list.findIndex(p=>p.id===battleSelId);
+      if(i < 0) i = e.key === 'ArrowDown' ? -1 : list.length;
+      const j = e.key === 'ArrowDown' ? Math.min(list.length-1, i+1) : Math.max(0, i-1);
+      battleSelId = list[j].id;
+      renderBattle();
+      const card = document.querySelector(`.battle-card[data-bid="${battleSelId}"]`);
+      if(card) card.scrollIntoView({ block:'nearest' });
+      return;
+    }
+
+    const sel = battleSelId ? battleParts.find(p=>p.id===battleSelId) : null;
+    if(!sel) return;
+
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      renderStatusPalette(sel.id);
+      return;
+    }
+    if(e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы'){
+      e.preventDefault();
+      renderStatusPalette(sel.id);
+      return;
+    }
+    if(e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В'){
+      e.preventDefault();
+      battleDamageDialog();
+      return;
+    }
+    if(e.key === 'Delete' && e.shiftKey){
+      e.preventDefault();
+      const gone = sel;
+      battleParts = battleParts.filter(x=>x.id!==sel.id);
+      battleSelId = null; saveBattle(); renderBattle();
+      battleLogPush(`«${gone.name}» убран из боя`);
+    }
+  });
+}
+
+/* Модификатор Телосложения участника: из карточки-источника, если она есть */
+function conModOf(p){
+  try{
+    const b = (p && p.srcId && typeof findBlock==='function') ? findBlock(p.srcId) : null;
+    if(b && Array.isArray(b.stats) && b.stats.length >= 3){
+      const v = +b.stats[2];
+      if(isFinite(v)) return Math.floor((v-10)/2);
+    }
+  }catch(e){}
+  return 0;
+}
+/* ХП на нуле → концентрация снимается без броска */
+function dropConcentrationIfDown(p){
+  if(!p || p.hp==='' || p.hp==null) return false;
+  if((+p.hp || 0) > 0) return false;
+  const arr = p.statuses || [];
+  const i = arr.indexOf('Концентрация');
+  if(i < 0) return false;
+  arr.splice(i, 1);
+  saveBattle();
+  battleLogPush(`«${p.name}»: ХП 0 — концентрация снята`);
+  return true;
+}
+function checkConcentration(p, dmg){
+  if(!p || !(p.statuses||[]).includes('Концентрация') || !(dmg>0)) return;
+  if(p.hp!=='' && (+p.hp || 0) <= 0){
+    if(dropConcentrationIfDown(p)) renderBattle();
+    return;
+  }
+  const dc = Math.max(10, Math.floor(dmg/2));
+  const mod = conModOf(p);
+  const roll = 1 + Math.floor(Math.random()*20);
+  const total = roll + mod;
+  const ok = total >= dc;
+  const modTxt = mod ? (' ' + (mod>0?'+':'') + mod) : '';
+  battleLogPush(`«${p.name}»: концентрация Сл ${dc} — бросок ${roll}${modTxt} = ${total}, ${ok?'успех':'провал'}`);
+  if(ok) toast(`Концентрация удержана: ${total} ≥ ${dc}`);
+  else toast(`Концентрация сорвана: ${total} < ${dc}`);
+  if(!ok){
+    p.statuses = (p.statuses||[]).filter(x=>x!=='Концентрация');
+    saveBattle();
+  }
+  renderBattle();
+}
+function bindBattle(){
+  const addOpp = document.getElementById('battleAddOpp');
+  const addChar = document.getElementById('battleAddChar');
+  const nextBtn = document.getElementById('battleNextTurn');
+  if(nextBtn) nextBtn.addEventListener('click', battleNextTurn);
+  const clr = document.getElementById('battleClear');
+  if(addOpp) addOpp.addEventListener('click', ()=> battleAdd('opp'));
+  if(addChar) addChar.addEventListener('click', ()=> battleAdd('char'));
+  if(clr){
+    let armed=false, timer=null;
+    const disarm=()=>{ armed=false; clr.classList.remove('armed'); clr.textContent='✕ Очистить'; };
+    clr.addEventListener('click', ()=>{
+      if(!battleParts.length) return;
+      if(!armed){
+        armed=true; clr.classList.add('armed'); clr.textContent='Точно очистить?';
+        timer=setTimeout(disarm, 3000);
+        return;
+      }
+      clearTimeout(timer); disarm();
+      battleParts=[]; battleTurn={round:1, turnId:null}; closeStatBlock(); saveBattle(); saveBattleTurn(); renderBattle(); battleLogPush('Бой очищен');
+    });
+  }
+  const list = document.getElementById('battleList');
+  if(list){
+    list.addEventListener('input', e=>{
+      const inp = e.target.closest('[data-field]');
+      if(!inp) return;
+      const p = battleParts.find(x=>x.id===inp.dataset.bid);
+      if(!p) return;
+      const f = inp.dataset.field;
+      if(f==='name'){ p.name = inp.value.slice(0,60); }
+      else { p[f] = numField(inp.value); }
+      if(f==='hp'){ ensureHpMax(p); if(dropConcentrationIfDown(p)) renderBattle(); refreshBattleState(p); }
+      saveBattle();
+    });
+    /* порядок пересобираем только когда ввод закончен: иначе карточка
+       переезжает на первом же символе и поле теряет фокус */
+    list.addEventListener('change', e=>{
+      const inp = e.target.closest('[data-field="init"]');
+      if(!inp) return;
+      const p = battleParts.find(x=>x.id===inp.dataset.bid);
+      if(!p) return;
+      const v = numField(inp.value);
+      if(p.init !== v){ p.init = v; saveBattle(); }
+      const order = battleSorted().map(x=>x.id);
+      const els = [...list.querySelectorAll('.battle-card')];
+      els.sort((x,y)=> order.indexOf(x.dataset.bid) - order.indexOf(y.dataset.bid));
+      els.forEach(el=> { if(el.parentNode) el.parentNode.appendChild(el); });
+    });
+    list.addEventListener('click', e=>{
+      const card = e.target.closest('.battle-card');
+      if(card){ battleSelId = card.dataset.bid; }
+      const statBtn = e.target.closest('[data-stat]');
+      if(statBtn){
+        const p = battleParts.find(x=>x.id===statBtn.dataset.stat);
+        if(p) openStatBlock(p);
+        return;
+      }
+      const detBtn = e.target.closest('[data-details]');
+      if(detBtn){
+        const p = battleParts.find(x=>x.id===detBtn.dataset.details);
+        if(p) renderStatusPalette(p.id, detBtn);
+        return;
+      }
+      if(card && !e.target.closest('input,button,select,textarea,label,[contenteditable]')){
+        const p = battleParts.find(x=>x.id===card.dataset.bid);
+        if(p && statBlockOf(p)) openStatBlock(p);
+        else if(battleStatBid) closeStatBlock();
+      }
+      const del = e.target.closest('[data-del]');
+      if(del){
+        const gone = battleParts.find(x=>x.id===del.dataset.del);
+        battleParts = battleParts.filter(x=>x.id!==del.dataset.del);
+        if(battleStatBid === del.dataset.del) closeStatBlock();
+        saveBattle(); renderBattle();
+        if(gone) battleLogPush(`«${gone.name}» убран из боя`);
+        return;
+      }
+      const chip = e.target.closest('[data-achip]');
+      if(chip){
+        const p = battleParts.find(x=>x.id===chip.dataset.achip);
+        if(p && Array.isArray(p.applied)){ p.applied.splice(+chip.dataset.ai,1); saveBattle(); renderBattle(); }
+        return;
+      }
+      const stDel = e.target.closest('[data-status-del]');
+      if(stDel){
+        const p = battleParts.find(x=>x.id===stDel.dataset.statusDel);
+        if(p && Array.isArray(p.statuses)){
+          const removed = p.statuses[+stDel.dataset.si];
+          p.statuses.splice(+stDel.dataset.si,1);
+          saveBattle(); renderBattle();
+          if(removed) battleLogPush(`«${p.name}» — снят статус: ${removed}`);
+        }
+        return;
+      }
+      const acBtn = e.target.closest('[data-ac-op]');
+      if(acBtn){
+        const p = battleParts.find(x=>x.id===acBtn.dataset.bid);
+        if(!p) return;
+        const cur = p.ac==='' ? 0 : (+p.ac||0);
+        const nv = Math.max(0, acBtn.dataset.acOp==='dec' ? cur-1 : cur+1);
+        p.ac = nv; saveBattle();
+        const inp = list.querySelector(`[data-bid="${p.id}"][data-field="ac"]`);
+        if(inp) inp.value = nv;
+        return;
+      }
+      const dmgBtn = e.target.closest('[data-dmg-op]');
+      if(dmgBtn){
+        const p = battleParts.find(x=>x.id===dmgBtn.dataset.bid);
+        if(!p) return;
+        ensureHpMax(p);
+        const woundBefore = woundState(p);
+        const cur = p.hp==='' ? 0 : (+p.hp||0);
+        p.hp = dmgBtn.dataset.dmgOp==='inc' ? Math.max(0, cur-1) : cur+1;
+        saveBattle();
+        const hpInp = list.querySelector(`[data-bid="${p.id}"][data-field="hp"]`);
+        if(hpInp) hpInp.value = p.hp;
+        refreshBattleState(p);
+        logWoundChange(p, woundBefore);
+        const dmgInp = list.querySelector(`[data-bid="${p.id}"][data-dmg]`);
+        if(dmgInp) dmgInp.value = '';
+        battleLogPush(dmgBtn.dataset.dmgOp==='inc'
+          ? `«${p.name}» получил 1 урон → ХП ${p.hp}`
+          : `«${p.name}» вылечен на 1 → ХП ${p.hp}`);
+        if(dmgBtn.dataset.dmgOp==='inc' && p.hp===0 && dropConcentrationIfDown(p)) renderBattle();
+        return;
+      }
+      const hpBtn = e.target.closest('[data-hp-op]');
+      if(hpBtn){
+        const p = battleParts.find(x=>x.id===hpBtn.dataset.bid);
+        if(!p) return;
+        ensureHpMax(p);
+        const woundBefore = woundState(p);
+        const cur = p.hp==='' ? 0 : (p.hp||0);
+        const nv = hpBtn.dataset.hpOp==='dec' ? Math.max(0, cur-1) : cur+1;
+        p.hp = nv; saveBattle();
+        const hpInput = list.querySelector(`[data-bid="${p.id}"][data-field="hp"]`);
+        if(hpInput) hpInput.value = nv;
+        refreshBattleState(p);
+        logWoundChange(p, woundBefore);
+        battleLogPush(`«${p.name}»: ХП ${nv}`);
+        if(dropConcentrationIfDown(p)) renderBattle();
+        return;
+      }
+      const atkBtn = e.target.closest('[data-attack]');
+      if(atkBtn){
+        const p = battleParts.find(x=>x.id===atkBtn.dataset.bid);
+        if(!p) return;
+        const bonus = p.atk==='' ? 0 : (p.atk||0);
+        const roll = 1+Math.floor(Math.random()*20);
+        const total = roll+bonus;
+        let note='';
+        if(roll===20) note=' — КРИТ!';
+        else if(roll===1) note=' — промах';
+        else if(p.ac!=='' && p.ac!=null) note = total >= p.ac ? ' — попадание' : ' — промах';
+        toast(`Атака «${p.name}»: d20 ${roll} + ${bonus} = ${total}${note}`);
+        return;
+      }
+    });
+    list.addEventListener('keydown', e=>{
+      const dmg = e.target.closest('[data-dmg]');
+      if(!dmg) return;
+      if(e.key==='Enter'){ applyBattleDamage(dmg); e.preventDefault(); }
+    });
+    list.addEventListener('change', e=>{
+      const dmg = e.target.closest('[data-dmg]');
+      if(dmg){ applyBattleDamage(dmg); return; }
+    });
+  }
+  loadBattle();
+  loadBattleTurn();
+  loadBattleLog();
+  renderBattleLog();
+  const logClear = document.getElementById('battleLogClear');
+  if(logClear) logClear.addEventListener('click', ()=>{ battleLog=[]; saveBattleLog(); renderBattleLog(); });
+  loadBattleNote();
+  const qn=document.getElementById('battleQuickNote');
+  const qa=document.getElementById('battleQuickNoteAdd');
+  if(qn){
+    qn.addEventListener('input', ()=> saveBattleNote(qn.value));
+    const pushNote=()=>{
+      const v=qn.value.trim(); if(!v) return;
+      battleLogPush('📝 '+v);
+      qn.value=''; saveBattleNote('');
+    };
+    qn.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); pushNote(); } });
+    if(qa) qa.addEventListener('click', pushNote);
+  }
+  const statBodyEl = document.getElementById('battleStatBody');
+  if(statBodyEl) statBodyEl.addEventListener('click', e=>{
+    const p = battleParts.find(x=>x.id === battleStatBid);
+    if(!p) return;
+    const ab = e.target.closest('[data-ab-roll]');
+    if(ab){ battleRoll(p, 'проверка ' + ab.dataset.abRoll, +ab.dataset.abMod); return; }
+    const sv = e.target.closest('[data-save-bonus]');
+    if(sv){ battleRoll(p, 'спасбросок ' + sv.dataset.saveLabel, +sv.dataset.saveBonus); return; }
+    const at = e.target.closest('[data-atk-bonus]');
+    if(at){ battleRoll(p, 'атака' + (at.dataset.actName ? ' «' + at.dataset.actName + '»' : ''), +at.dataset.atkBonus); return; }
+  });
+  const statBox = document.getElementById('battleStat');
+  if(statBox){
+    const statClose = document.getElementById('battleStatClose');
+    const statGrow = document.getElementById('battleStatGrow');
+    if(statClose) statClose.addEventListener('click', closeStatBlock);
+    if(statGrow) statGrow.addEventListener('click', ()=>{
+      statBox.classList.toggle('grow');
+      statGrow.textContent = statBox.classList.contains('grow') ? '⤡' : '⤢';
+      statGrow.title = statBox.classList.contains('grow') ? 'Свернуть по высоте' : 'Развернуть по высоте';
+    });
+  }
+  document.addEventListener('click', e=>{
+    if(!paletteIsOpen()) return;
+    if(e.target.closest('#battleStatusPalette') || e.target.closest('[data-details]')) return;
+    closeStatusPalette();
+  });
+}
