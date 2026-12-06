@@ -112,6 +112,10 @@ jobs:
             export APPLE_SIGNING_IDENTITY="-"
             echo "Сертификат не задан — ad-hoc подпись"
           fi
+          if [ -z "$APPLE_ID" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+            echo "Apple ID/Team ID не заданы — без нотаризации"
+          fi
           tauri build --target ${{ matrix.target }}
 
       - name: Загрузить артефакты
