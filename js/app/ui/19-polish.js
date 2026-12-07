@@ -53,15 +53,20 @@
     if(showBtn) showBtn.hidden = true;
     if(showDash) return;
 
+    const firstOpen = STEPS.findIndex(s => !d[s.key]);
     list.innerHTML = STEPS.map((s,i)=>{
       const on = !!d[s.key];
-      return `<li class="qs-step${on ? ' done' : ''}">
+      return `<li class="qs-step${on ? ' done' : ''}${i === firstOpen ? ' current' : ''}">
         <span class="qs-check" aria-hidden="true">${on ? '✓' : (i+1)}</span>
         <span class="qs-body"><b>${s.title}</b><small>${s.hint}</small></span>
         <button type="button" class="qs-act" data-qs-act="${s.key}">${on ? 'Открыть' : s.act}</button>
       </li>`;
     }).join('');
     if(bar) bar.style.width = (n/STEPS.length*100) + '%';
+    const ring = document.getElementById('qsRing');
+    if(ring) ring.style.setProperty('--p', String(n/STEPS.length));
+    const rv = document.getElementById('qsRingVal');
+    if(rv) rv.textContent = n + '/' + STEPS.length;
     const track = card.querySelector('.qs-progress');
     if(track) track.setAttribute('aria-valuenow', String(n));
     if(lead) lead.textContent = n===STEPS.length
@@ -199,30 +204,40 @@
   apply(saved, false);
 })();
 
-/* ════════════ Меню «Ещё» в редакторе сессий ════════════ */
-(function sessionMore(){
-  const btn = document.getElementById('sessionMoreBtn');
-  const panel = document.getElementById('sessionMorePanel');
-  if(!btn || !panel) return;
-  function close(){
-    panel.classList.remove('open');
-    btn.setAttribute('aria-expanded', 'false');
+/* ════════════ Меню редактора сессий ════════════ */
+(function sessionMenus(){
+  const pairs = [
+    ['sessionMoreBtn','sessionMorePanel'],
+    ['sessionOutlineBtn','sessionOutlinePanel'],
+    ['sessionActionsBtn','sessionActionsPanel']
+  ].map(([b,p]) => [document.getElementById(b), document.getElementById(p)])
+   .filter(([b,p]) => b && p);
+  if(!pairs.length) return;
+  const closeAll = (except) => {
+    for(const [b,p] of pairs){
+      if(p === except) continue;
+      p.classList.remove('open');
+      b.setAttribute('aria-expanded','false');
+    }
+  };
+  for(const [btn,panel] of pairs){
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const open = panel.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(open) closeAll(panel);
+    });
+    panel.addEventListener('click', e=>{
+      if(e.target.closest('button')) closeAll(null);
+    });
   }
-  btn.addEventListener('click', e=>{
-    e.stopPropagation();
-    const open = panel.classList.toggle('open');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  panel.addEventListener('click', e=>{
-    if(e.target.closest('button')) close();
-  });
   document.addEventListener('click', e=>{
-    if(!panel.classList.contains('open')) return;
-    if(e.target.closest('.menu-wrap') && e.target.closest('.menu-wrap').contains(panel)) return;
-    close();
+    const wrap = e.target.closest('.menu-wrap');
+    if(wrap && pairs.some(([,p]) => wrap.contains(p))) return;
+    closeAll(null);
   });
   document.addEventListener('keydown', e=>{
-    if(e.key === 'Escape' && panel.classList.contains('open')){ close(); }
+    if(e.key === 'Escape') closeAll(null);
   });
 })();
 

@@ -14,6 +14,7 @@ FILES=(
   features.css
   manifest.json
   assets/logo.png
+  assets/home-hero.jpg
   assets/logo.svg
   assets/icon.svg
   assets/hex.svg

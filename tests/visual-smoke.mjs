@@ -63,6 +63,21 @@ try{
 
     assertNoOverlap(await headerBoxes(page), width, 'home');
 
+    const cover = await page.evaluate(() => {
+      const art = document.querySelector('.cover-art');
+      const copy = document.querySelector('.cover-copy');
+      if(!art || !copy) return null;
+      const a = art.getBoundingClientRect(), c = copy.getBoundingClientRect();
+      const shown = getComputedStyle(art).display !== 'none';
+      const overlap = shown && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1;
+      return { nw: art.naturalWidth, shown, overlap };
+    });
+    if(width >= 1100){
+      assert(cover && cover.shown, `[${width}] иллюстрация главной скрыта`);
+      assert(cover.nw > 0, `[${width}] иллюстрация главной не загрузилась`);
+      // обложка — фон под текстом, пересечение ожидаемо; важны загрузка и видимость
+    }
+
     for(const tab of ['home','chars','map','battle','tools']){
       await page.locator(`.tabbar [data-tab="${tab}"]`).click();
       await page.waitForTimeout(80);

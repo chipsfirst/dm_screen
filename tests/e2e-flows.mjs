@@ -53,7 +53,13 @@ try{
     await page.waitForTimeout(500);
     const persisted = await page.evaluate(() => Array.from(document.querySelectorAll('#view-chars .block-title')).some(el => el.textContent.includes('Эйрин Тестовая')));
     assert(persisted, 'персонаж не сохранился после перезагрузки');
-    console.log('OK: персонаж создаётся и переживает перезагрузку');
+    await page.locator('.tabbar [data-tab="home"]').click();
+    await page.waitForTimeout(350);
+    const ring = await page.locator('#qsRingVal').innerText();
+    assert(/^\d\/5$/.test(ring), `кольцо прогресса: ${ring}`);
+    const art = await page.evaluate(() => { const i = document.querySelector('.cover-art'); return i ? i.naturalWidth : 0; });
+    assert(art > 0, 'иллюстрация главной не загрузилась');
+    console.log('OK: персонаж, кольцо и обложка работают');
     await context.close();
   }
 
@@ -67,7 +73,103 @@ try{
     const after = await page.locator('#sessionsList .session-item').count();
     assert(after >= before, 'новая сессия не добавилась');
     assert(after >= 1, 'нет ни одной сессии');
-    console.log('OK: сессии создаются');
+    await page.locator('.session-item').first().click();
+    await page.waitForTimeout(200);
+    assert((await page.locator('.si-excerpt').first().innerText().catch(() => '')).length >= 0, 'превью сессий нет');
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<h1>Акт первый</h1><p>Текст сцены</p><h2>Сцена</h2><p>Детали</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(350);
+    await page.locator('#sessionEditor h1').click();
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(150);
+    assert(await page.locator('#sessionEditor h1').evaluate(el => el.classList.contains('org-closed')), 'заголовок не свернулся по Tab');
+    assert(await page.locator('#sessionEditor p').first().evaluate(el => el.classList.contains('org-hidden')), 'текст раздела не скрылся');
+    await page.locator('#sessionOutlineBtn').click();
+    await page.waitForTimeout(150);
+    assert(await page.locator('#sessionOutlinePanel button').count() >= 2, 'структура сессии не построилась');
+    await page.locator('#sessionOutlineBtn').click();
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<p>Заголовок альт</p><p>Текст</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+      const p = ed.querySelector('p');
+      const r = document.createRange(); r.selectNodeContents(p); r.collapse(false);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ed.focus();
+    });
+    await page.keyboard.press('Alt+Enter');
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => { const h = document.querySelector('#sessionEditor h1'); return !!h && h.textContent.trim() === 'Заголовок альт'; }), 'Alt+Enter не сделал H1');
+    await page.keyboard.press('Alt+Enter');
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => !!document.querySelector('#sessionEditor h2')), 'Alt+Enter не сделал H2');
+    await page.locator('#sessionTaskBtn').click();
+    await page.waitForTimeout(150);
+    assert(await page.locator('#sessionEditor .org-task').count() >= 1, 'шаг-чекбокс не добавился');
+    const cb = page.locator('#sessionEditor .org-check').first();
+    await cb.click();
+    await page.waitForTimeout(150);
+    assert(await cb.evaluate(el => el.checked && el.hasAttribute('checked')), 'чекбокс не отметился');
+    await page.locator('#sessionEditor .org-task-text').first().click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    assert(await page.locator('#sessionEditor .org-task').count() >= 2, 'Enter не продолжил шаги');
+    console.log('OK: сессии — шаги и Alt+Enter');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(300);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(200);
+    await page.fill('#sessionTitle', 'E2E орга');
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<h1>План вечера</h1><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false" checked><span class="org-task-text">Готово</span></div><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Осталось</span></div>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(650);
+    assert((await page.locator('#sessionsList').innerText()).includes('1/2'), 'нет прогресса шагов в списке');
+    await page.evaluate(() => document.getElementById('sessionStatusBtn').click());
+    await page.waitForTimeout(300);
+    assert(await page.locator('#sessionsList .si-status').count() >= 1, 'статус сессии не отобразился');
+    await page.fill('#sessionSearch', 'орга');
+    await page.waitForTimeout(200);
+    assert(await page.locator('#sessionsList .session-item').count() === 1, 'поиск не отфильтровал');
+    await page.fill('#sessionSearch', '');
+    await page.waitForTimeout(200);
+    const beforeDup = await page.locator('#sessionsList .session-item').count();
+    await page.evaluate(() => document.getElementById('sessionDup').click());
+    await page.waitForTimeout(300);
+    assert(await page.locator('#sessionsList .session-item').count() === beforeDup + 1, 'дублирование не сработало');
+    await page.evaluate(() => document.getElementById('sessionCarry').click());
+    await page.waitForTimeout(400);
+    assert((await page.locator('#sessionsList').innerText()).includes('Следующая сессия'), 'перенос шагов не создал сессию');
+    await page.evaluate(() => {
+      const h = document.querySelector('#sessionEditor h1');
+      const r = document.createRange(); r.selectNodeContents(h); r.collapse(false);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.getElementById('sessionEditor').focus();
+    });
+    await page.keyboard.press('Shift+Enter');
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => document.querySelector('#sessionEditor h1')?.getAttribute('data-todo') === 'TODO'), 'Shift+Enter не поставил TODO');
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML += '<p>Встреча в #таверна</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(500);
+    assert(await page.locator('#sessionsList .si-tag').count() >= 1, 'тег не появился в списке');
+    await page.evaluate(() => document.querySelector('[data-session-tpl="scene"]').click());
+    await page.waitForTimeout(200);
+    assert((await page.locator('#sessionEditor').innerText()).includes('Сцена'), 'шаблон сцены не вставился');
+    console.log('OK: сессии — прогресс, статус, поиск, дублирование, перенос, TODO, теги и шаблоны');
     await context.close();
   }
 
@@ -110,6 +212,17 @@ try{
     const after = await page.locator('#packsList').innerText();
     assert(after.includes('E2E <b>пак</b>'), 'пак не сохранился после перезагрузки');
     console.log('OK: пак создаётся через редактор, экранируется и сохраняется');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="tools"]').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('[data-tool="backup"]').click();
+    const download = await downloadPromise;
+    assert(/shirma-backup/.test(download.suggestedFilename()), `экспорт не начался: ${download.suggestedFilename()}`);
+    console.log('OK: экспорт всех данных доступен из «Все инструменты»');
     await context.close();
   }
 

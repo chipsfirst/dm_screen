@@ -9,6 +9,10 @@ interface Session {
   links?: string[];
   updated?: number;
   created?: number;
+  date?: string;
+  participants?: string[];
+  status?: string;
+  folds?: number[];
 }
 interface MapMarker {
   id: string;

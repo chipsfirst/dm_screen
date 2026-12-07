@@ -205,6 +205,20 @@ function mapRowHtml(b){
   if(!list.length) return '';
   return `<div class="card-links card-map"><span class="cl-lbl">На карте</span>${list.map(({map,marker})=>`<button type="button" class="cl-chip" data-map-open="${map.id}" data-map-marker="${marker.id}" title="Перейти к метке на карте">${escapeHtml(map.name||'Карта')}: ${escapeHtml(marker.label||'метка')}</button>`).join('')}</div>`;
 }
+function sessionsMentioning(b){
+  const title=String(b && b.title || '').trim();
+  if(!title) return [];
+  try{
+    if(typeof sessions === 'undefined' || !Array.isArray(sessions)) return [];
+    const re=new RegExp('\\[\\['+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\]\\]', 'i');
+    return sessions.filter(s=> re.test(String(s.html||'')));
+  }catch(e){ return []; }
+}
+function mentionsRowHtml(b){
+  const list=sessionsMentioning(b);
+  if(!list.length) return '';
+  return `<div class="card-links card-mentions"><span class="cl-lbl">Упоминается в</span>${list.map(s=>`<button type="button" class="cl-chip" data-session-open="${s.id}" title="Открыть сессию">${escapeHtml(s.title||'Сессия')}</button>`).join('')}</div>`;
+}
 function sessionsRowHtml(b){
   const list = sessionsForBlock(b);
   if(!list.length) return '';
@@ -219,7 +233,7 @@ function linksHtml(b){
   return `<div class="card-links">
     <span class="cl-lbl">Связи</span>${chips}
     <button type="button" class="cl-add" data-link-edit="${b.id}" title="Добавить или убрать связи">＋ Связь</button>
-  </div>` + sessionsRowHtml(b) + mapRowHtml(b);
+  </div>` + sessionsRowHtml(b) + mentionsRowHtml(b) + mapRowHtml(b);
 }
 function blockCard(b){
   const open = !collapsed.has(b.id);

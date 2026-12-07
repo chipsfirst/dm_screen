@@ -12,7 +12,8 @@
     shop:'btnShop',
     packs:'btnPacks',
     help:'btnHelp',
-    print:'btnPrintKit'
+    print:'btnPrintKit',
+    backup:'btnExport'
   };
 
   function run(name){

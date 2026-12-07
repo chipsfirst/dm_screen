@@ -124,13 +124,13 @@
               </details>
 
               <details class="menu-group">
-                <summary data-search="данные сохранения"><span class="gi" data-gi="folder"></span> Данные <span class="menu-chevron">▾</span></summary>
+                <summary data-search="данные сохранения экспорт резервная копия бэкап backup"><span class="gi" data-gi="folder"></span> Данные <span class="menu-chevron">▾</span></summary>
                 <div class="menu-sub">
                   <button id="btnDataCheck" title="Проверить связи, ссылки и сохранённые данные"><span class="gi" data-gi="shield"></span> Проверка данных</button>
                   <button id="btnImportJson" title="Импорт персонажа или монстра из JSON"><span class="gi" data-gi="import"></span> Импорт карточки</button>
                   <button id="btnSaveDir" title="Выбрать папку для автосохранения резервной копии"><span class="gi" data-gi="folder"></span> Папка сохранений…</button>
-                  <button id="btnExport" title="Скачать все данные кампании одним JSON-файлом"><span class="gi" data-gi="export"></span> Резервная копия</button>
-                  <button id="btnImport" title="Восстановить карточки и данные кампании из JSON"><span class="gi" data-gi="import"></span> Восстановить копию</button>
+                  <button id="btnExport" title="Скачать все данные кампании одним JSON-файлом"><span class="gi" data-gi="export"></span> Экспорт всех данных</button>
+                  <button id="btnImport" title="Восстановить карточки и данные кампании из JSON"><span class="gi" data-gi="import"></span> Импорт резервной копии</button>
                   <button id="btnReset" class="menu-danger" title="Сбросить все данные к демонстрационному набору"><span class="gi" data-gi="trash"></span> Сброс к демо-данным</button>
                 </div>
               </details>
@@ -144,6 +144,7 @@
     <div class="tabview" id="view-home" role="tabpanel" aria-labelledby="tab-home">
       <div class="home-wrap home-cover">
       <section class="cover-hero">
+        <img class="cover-art" src="assets/home-hero.jpg" alt="" loading="lazy" decoding="async">
         <img class="home-logo" src="assets/logo.png" alt="d20">
         <div class="cover-copy">
           <div class="cover-kicker">D&amp;D 5.5 (2024) · офлайн · данные остаются у вас</div>
@@ -179,6 +180,7 @@
       <section class="home-card home-quickstart" id="homeQuickStart" aria-labelledby="qsTitle">
         <div class="qs-head">
           <h2 id="qsTitle">Быстрый старт</h2>
+          <span class="qs-ring" id="qsRing" aria-hidden="true"><b id="qsRingVal">0/5</b></span>
           <button type="button" id="qsHide" class="qs-hide" title="Скрыть быстрый старт">Скрыть</button>
         </div>
         <p class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться: герой, монстр, сессия, карта и бой.</p>
@@ -241,76 +243,50 @@
             <button id="sessionNew" title="Новая сессия">＋ Сессия</button>
             <button id="sessionTplBtn" title="Шаблоны сессий">Шаблоны</button>
           </div>
+          <input id="sessionSearch" class="sessions-search" type="search" placeholder="Поиск по сессиям…" aria-label="Поиск по сессиям" autocomplete="off">
           <div id="sessionsList" class="sessions-list-items"></div>
         </aside>
         <div class="sessions-editor">
           <div class="editor-toolbar" id="sessionToolbar">
-            <button data-cmd="undo" title="Отменить последнее действие (Ctrl+Z)">Отменить</button>
-            <button data-cmd="redo" title="Повторить отменённое действие (Ctrl+Shift+Z)">Повторить</button>
+            <button data-block="h1" title="Заголовок 1 · Alt+Enter">H1</button>
+            <button data-block="h2" title="Заголовок 2 · Alt+Enter">H2</button>
+            <button data-block="h3" title="Заголовок 3 · Alt+Enter">H3</button>
+            <button id="sessionTaskBtn" type="button" title="Шаг-чекбокс (Alt+Shift+Enter)">☐ Шаг</button>
             <span class="acts-sep"></span>
-            <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button>
-            <button data-cmd="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
-            <span class="acts-sep"></span>
-            <button data-block="h1" title="Заголовок 1">H1</button>
-            <button data-block="h2" title="Заголовок 2">H2</button>
-            <button data-block="h3" title="Заголовок 3">H3</button>
-            <button data-block="p" title="Обычный текст">¶</button>
-            <button data-cmd="insertUnorderedList" title="Маркированный список">• —</button>
-            <button data-cmd="insertOrderedList" title="Нумерованный список">1.</button>
-            <span class="acts-sep"></span>
-            <button data-link="1" title="Вставить ссылку"><span class="gi" data-gi="link"></span></button>
+            <button data-cmd="insertUnorderedList" title="Маркированный список">•</button>
             <button id="sessionCardLink" type="button" title="Вставить ссылку на карточку ([[название]])" aria-label="Вставить ссылку на карточку">[[ ]]</button>
-            <button id="sessionImgBtn" type="button" title="Вставить картинку" aria-label="Вставить картинку">IMG</button>
-            <input type="file" id="sessionImgInput" accept="image/*" class="hidden" aria-label="Выбрать картинку">
+            <span class="menu-wrap">
+              <button id="sessionOutlineBtn" type="button" aria-expanded="false" title="Структура сессии: заголовки и переходы">Структура ▾</button>
+              <div class="menu-panel" id="sessionOutlinePanel"></div>
+            </span>
             <span class="menu-wrap">
               <button id="sessionMoreBtn" type="button" aria-expanded="false" title="Дополнительное форматирование">Ещё ▾</button>
               <div class="menu-panel" id="sessionMorePanel">
+                <span class="menu-caption">История</span>
+                <button data-cmd="undo" title="Отменить (Ctrl+Z)">Отменить</button>
+                <button data-cmd="redo" title="Повторить (Ctrl+Shift+Z)">Повторить</button>
+                <span class="menu-caption">Начертание</span>
+                <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Жирный</b></button>
+                <button data-cmd="italic" title="Курсив (Ctrl+I)"><i>Курсив</i></button>
+                <span class="menu-caption">Абзац</span>
+                <button data-block="p" title="Обычный текст">Обычный текст</button>
+                <button data-cmd="insertOrderedList" title="Нумерованный список">Нумерованный список</button>
                 <span class="menu-caption">Начертание</span>
                 <button data-cmd="underline" title="Подчёркнутый"><u>Подчёркнутый</u></button>
                 <button data-cmd="strikeThrough" title="Зачёркнутый"><s>Зачёркнутый</s></button>
-                <span class="menu-caption">Абзац</span>
-                <button data-block="blockquote" title="Цитата; повторно — обычный текст">Цитата</button>
+                <span class="menu-caption">Блоки</span>
+                <button data-block="blockquote" title="Цитата">Цитата</button>
                 <button data-block="pre" title="Блок кода">Код</button>
-                <span class="menu-caption">Выравнивание</span>
-                <button data-cmd="justifyLeft" title="По левому краю">По левому краю</button>
-                <button data-cmd="justifyCenter" title="По центру">По центру</button>
-                <button data-cmd="justifyRight" title="По правому краю">По правому краю</button>
-                <button data-cmd="justifyFull" title="По ширине">По ширине</button>
-                <span class="menu-caption">Шрифт</span>
-                <select id="sessionFontSize" class="editor-select" title="Размер шрифта (в пикселях)" aria-label="Размер шрифта">
-                  <option value="">Размер</option>
-                  <option value="11">11</option>
-                  <option value="12">12</option>
-                  <option value="13">13</option>
-                  <option value="14">14</option>
-                  <option value="15">15</option>
-                  <option value="16">16</option>
-                  <option value="17">17</option>
-                  <option value="18">18</option>
-                  <option value="20">20</option>
-                  <option value="22">22</option>
-                  <option value="24">24</option>
-                  <option value="28">28</option>
-                  <option value="32">32</option>
-                  <option value="36">36</option>
-                  <option value="42">42</option>
-                </select>
-                <select id="sessionFontFamily" class="editor-select" title="Шрифт" aria-label="Шрифт">
-                  <option value="">Шрифт</option>
-                  <option value="'Cormorant Garamond', serif">Классика</option>
-                  <option value="'PT Serif', serif">PT Serif</option>
-                  <option value="Alegreya, serif">Alegreya</option>
-                  <option value="Forum, serif">Forum</option>
-                  <option value="'Cinzel', serif">Cinzel</option>
-                  <option value="Inter, sans-serif">Inter</option>
-                  <option value="'Book Antiqua', 'Palatino Linotype', serif">Book Antiqua</option>
-                  <option value="Georgia, serif">Georgia</option>
-                  <option value="'Times New Roman', serif">Times</option>
-                  <option value="Palatino, serif">Palatino</option>
-                  <option value="ui-monospace, Menlo, monospace">Моноширинный</option>
-                </select>
+                <span class="menu-caption">Вставить</span>
+                <button type="button" data-session-tpl="scene">Сцена</button>
+                <button type="button" data-session-tpl="npc">НПС</button>
+                <button type="button" data-session-tpl="treasure">Сокровище</button>
+                <button type="button" data-session-tpl="summary">Итоги</button>
+                <span class="menu-caption">Структура</span>
+                <button data-org-fold="all" title="Свернуть все разделы">Свернуть все разделы</button>
+                <button data-org-fold="none" title="Развернуть все разделы">Развернуть все</button>
                 <span class="menu-caption">Оформление</span>
-                <button data-cmd="removeFormat" title="Убрать жирный, курсив, цвет и другие стили">Очистить формат</button>
+                <button data-cmd="removeFormat" title="Убрать стили">Очистить формат</button>
               </div>
             </span>
           </div>
@@ -318,9 +294,20 @@
             <button id="sessionsListToggle" class="sess-list-toggle" title="Список сессий" aria-label="Показать или скрыть список сессий" aria-expanded="true">☰</button>
             <input id="sessionTitle" class="session-title-input" placeholder="Название сессии" aria-label="Название сессии">
             <span class="hint" id="sessionSaved"></span>
-            <button id="sessionExportMd" title="Экспорт в Markdown">⬇ MD</button>
-            <button id="sessionExportPdf" title="Экспорт в PDF (печать)">PDF</button>
-            <button id="sessionDelete" title="Удалить сессию" class="del"><span class="gi" data-gi="trash"></span></button>
+            <span class="hint" id="sessionStats"></span>
+            <span class="menu-wrap">
+              <button id="sessionActionsBtn" type="button" aria-expanded="false" title="Действия с сессией" aria-label="Действия с сессией">⋯</button>
+              <div class="menu-panel" id="sessionActionsPanel">
+                <button id="sessionExportMd" title="Экспорт в Markdown">⬇ Markdown</button>
+                <button id="sessionExportTxt" title="Экспорт простым текстом">⬇ Текст</button>
+                <button id="sessionExportPdf" title="Экспорт в PDF (печать)">PDF</button>
+                <button id="sessionRead" title="Только чтение без панелей">Только чтение</button>
+                <button id="sessionStatusBtn" title="Отметить сессию проведённой или запланированной">Статус: запланирована</button>
+                <button id="sessionDup" title="Создать копию сессии">Дублировать</button>
+                <button id="sessionCarry" title="Перенести незакрытые шаги в новую сессию">Перенести шаги</button>
+                <button id="sessionDelete" class="menu-danger" title="Удалить сессию">Удалить сессию</button>
+              </div>
+            </span>
           </div>
           <div class="session-links" id="sessionLinks"></div>
           <div id="sessionEditor" class="session-editor" contenteditable="true" spellcheck="false" aria-label="Текст сессии"></div>
@@ -679,6 +666,7 @@
             <button type="button" class="tool-card" id="btnHelp"><span class="gi" data-gi="book"></span><span><b>Центр помощи</b><small>Короткие инструкции и поиск</small></span><em>→</em></button>
             <button type="button" class="tool-card" data-tool="print"><span class="gi" data-gi="export"></span><span><b>Печать и раздатки</b><small>Ширма, бой и мелочи</small></span><em>→</em></button>
             <button type="button" class="tool-card" id="btnShop"><span class="gi" data-gi="shop"></span><span><b>Магазин</b><small>Снаряжение и цены</small></span><em>→</em></button>
+            <button type="button" class="tool-card" data-tool="backup"><span class="gi" data-gi="export"></span><span><b>Экспорт всех данных</b><small>Резервная копия кампании в JSON</small></span><em>→</em></button>
           </div>
         </section>
         <div class="tools-empty" id="toolsEmpty" hidden>Ничего не найдено. Попробуйте «паки», «печать» или «карта».</div>
@@ -691,7 +679,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.10.1</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.10.2</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener">Репозиторий на GitHub ↗</a>
           </span>
@@ -1592,66 +1580,66 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.10.1"></script>
-<script src="js/data/shop-catalog-data.js?v=1.10.1"></script>
-<script src="js/data/app-data.js?v=1.10.1"></script>
-<script src="js/data/rules-data.js?v=1.10.1"></script>
-<script src="js/data/class-progress-data.js?v=1.10.1"></script>
-<script src="js/data/books-data.js?v=1.10.1"></script>
-<script src="js/data/srd-data.js?v=1.10.1"></script>
-<script src="js/data/srd-chars-data.js?v=1.10.1"></script>
-<script src="js/data/conditions-data.js?v=1.10.1"></script>
-<script src="js/data/content-packs.js?v=1.10.1"></script>
-<script src="js/data/content-packs-extra.js?v=1.10.1"></script>
-<script src="js/data/content-packs-more.js?v=1.10.1"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.10.1"></script>
-<script src="js/data/feats-data.js?v=1.10.1"></script>
-<script src="js/data/adventure-cast.js?v=1.10.1"></script>
-<script src="js/data/tiles-data.js?v=1.10.1"></script>
-<script src="js/icons.js?v=1.10.1"></script>
-<script src="js/app/core/00-storage.js?v=1.10.1"></script>
-<script src="js/app/core/00-html.js?v=1.10.1"></script>
-<script src="js/app/core/01-state.js?v=1.10.1"></script>
-<script src="js/app/ui/02-render.js?v=1.10.1"></script>
-<script src="js/app/ui/03-ui.js?v=1.10.1"></script>
-<script src="js/app/ui/04-events.js?v=1.10.1"></script>
-<script src="js/app/data/05-rules.js?v=1.10.1"></script>
-<script src="js/app/ui/06-modals.js?v=1.10.1"></script>
-<script src="js/app/data/07-bestiary.js?v=1.10.1"></script>
-<script src="js/app/data/08-content.js?v=1.10.1"></script>
-<script src="js/app/media/08-music-loader.js?v=1.10.1"></script>
-<script src="js/app/media/10-map.js?v=1.10.1"></script>
-<script src="js/app/media/10-map-ui.js?v=1.10.1"></script>
-<script src="js/app/media/10-map-ext.js?v=1.10.1"></script>
-<script src="js/app/ui/11-search.js?v=1.10.1"></script>
-<script src="js/app/pages/12-sessions.js?v=1.10.1"></script>
-<script src="js/app/pages/13-battle.js?v=1.10.1"></script>
-<script src="js/app/pages/13-battle-ui.js?v=1.10.1"></script>
-<script src="js/app/pages/13-battle-effects.js?v=1.10.1"></script>
-<script src="js/app/pages/14-generators.js?v=1.10.1"></script>
-<script src="js/app/ui/15-cards.js?v=1.10.1"></script>
-<script src="js/app/ui/16-print.js?v=1.10.1"></script>
-<script src="js/app/ui/17-sessions-ext.js?v=1.10.1"></script>
-<script src="js/app/ui/18-map-ext.js?v=1.10.1"></script>
-<script src="js/app/ui/19-polish.js?v=1.10.1"></script>
-<script src="js/app/ui/20-timer.js?v=1.10.1"></script>
-<script src="js/app/ui/21-favorites.js?v=1.10.1"></script>
-<script src="js/app/ui/22-hud.js?v=1.10.1"></script>
-<script src="js/app/ui/23-smoke.js?v=1.10.1"></script>
-<script src="js/app/ui/24-reference.js?v=1.10.1"></script>
-<script src="js/app/ui/26-encounter.js?v=1.10.1"></script>
-<script src="js/app/ui/27-character.js?v=1.10.1"></script>
-<script src="js/app/ui/28-home-dashboard.js?v=1.10.1"></script>
-<script src="js/app/ui/29-table-mode.js?v=1.10.1"></script>
-<script src="js/app/media/30-ambience.js?v=1.10.1"></script>
-<script src="js/app/ui/31-handouts.js?v=1.10.1"></script>
-<script src="js/app/ui/32-chronicle.js?v=1.10.1"></script>
-<script src="js/app/ui/33-canvas.js?v=1.10.1"></script>
-<script src="js/app/ui/35-content.js?v=1.10.1"></script>
-<script src="js/app/ui/36-help.js?v=1.10.1"></script>
-<script src="js/app/ui/37-packs.js?v=1.10.1"></script>
-<script src="js/app/ui/38-tools.js?v=1.10.1"></script>
-<script src="js/app/ui/39-commands.js?v=1.10.1"></script>
-<script src="js/app/ui/40-lazy-print.js?v=1.10.1"></script>
+<script src="js/data/shop-data.js?v=1.10.2"></script>
+<script src="js/data/shop-catalog-data.js?v=1.10.2"></script>
+<script src="js/data/app-data.js?v=1.10.2"></script>
+<script src="js/data/rules-data.js?v=1.10.2"></script>
+<script src="js/data/class-progress-data.js?v=1.10.2"></script>
+<script src="js/data/books-data.js?v=1.10.2"></script>
+<script src="js/data/srd-data.js?v=1.10.2"></script>
+<script src="js/data/srd-chars-data.js?v=1.10.2"></script>
+<script src="js/data/conditions-data.js?v=1.10.2"></script>
+<script src="js/data/content-packs.js?v=1.10.2"></script>
+<script src="js/data/content-packs-extra.js?v=1.10.2"></script>
+<script src="js/data/content-packs-more.js?v=1.10.2"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.10.2"></script>
+<script src="js/data/feats-data.js?v=1.10.2"></script>
+<script src="js/data/adventure-cast.js?v=1.10.2"></script>
+<script src="js/data/tiles-data.js?v=1.10.2"></script>
+<script src="js/icons.js?v=1.10.2"></script>
+<script src="js/app/core/00-storage.js?v=1.10.2"></script>
+<script src="js/app/core/00-html.js?v=1.10.2"></script>
+<script src="js/app/core/01-state.js?v=1.10.2"></script>
+<script src="js/app/ui/02-render.js?v=1.10.2"></script>
+<script src="js/app/ui/03-ui.js?v=1.10.2"></script>
+<script src="js/app/ui/04-events.js?v=1.10.2"></script>
+<script src="js/app/data/05-rules.js?v=1.10.2"></script>
+<script src="js/app/ui/06-modals.js?v=1.10.2"></script>
+<script src="js/app/data/07-bestiary.js?v=1.10.2"></script>
+<script src="js/app/data/08-content.js?v=1.10.2"></script>
+<script src="js/app/media/08-music-loader.js?v=1.10.2"></script>
+<script src="js/app/media/10-map.js?v=1.10.2"></script>
+<script src="js/app/media/10-map-ui.js?v=1.10.2"></script>
+<script src="js/app/media/10-map-ext.js?v=1.10.2"></script>
+<script src="js/app/ui/11-search.js?v=1.10.2"></script>
+<script src="js/app/pages/12-sessions.js?v=1.10.2"></script>
+<script src="js/app/pages/13-battle.js?v=1.10.2"></script>
+<script src="js/app/pages/13-battle-ui.js?v=1.10.2"></script>
+<script src="js/app/pages/13-battle-effects.js?v=1.10.2"></script>
+<script src="js/app/pages/14-generators.js?v=1.10.2"></script>
+<script src="js/app/ui/15-cards.js?v=1.10.2"></script>
+<script src="js/app/ui/16-print.js?v=1.10.2"></script>
+<script src="js/app/ui/17-sessions-ext.js?v=1.10.2"></script>
+<script src="js/app/ui/18-map-ext.js?v=1.10.2"></script>
+<script src="js/app/ui/19-polish.js?v=1.10.2"></script>
+<script src="js/app/ui/20-timer.js?v=1.10.2"></script>
+<script src="js/app/ui/21-favorites.js?v=1.10.2"></script>
+<script src="js/app/ui/22-hud.js?v=1.10.2"></script>
+<script src="js/app/ui/23-smoke.js?v=1.10.2"></script>
+<script src="js/app/ui/24-reference.js?v=1.10.2"></script>
+<script src="js/app/ui/26-encounter.js?v=1.10.2"></script>
+<script src="js/app/ui/27-character.js?v=1.10.2"></script>
+<script src="js/app/ui/28-home-dashboard.js?v=1.10.2"></script>
+<script src="js/app/ui/29-table-mode.js?v=1.10.2"></script>
+<script src="js/app/media/30-ambience.js?v=1.10.2"></script>
+<script src="js/app/ui/31-handouts.js?v=1.10.2"></script>
+<script src="js/app/ui/32-chronicle.js?v=1.10.2"></script>
+<script src="js/app/ui/33-canvas.js?v=1.10.2"></script>
+<script src="js/app/ui/35-content.js?v=1.10.2"></script>
+<script src="js/app/ui/36-help.js?v=1.10.2"></script>
+<script src="js/app/ui/37-packs.js?v=1.10.2"></script>
+<script src="js/app/ui/38-tools.js?v=1.10.2"></script>
+<script src="js/app/ui/39-commands.js?v=1.10.2"></script>
+<script src="js/app/ui/40-lazy-print.js?v=1.10.2"></script>
 </body>
 </html>

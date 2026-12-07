@@ -70,6 +70,14 @@
     if(title) title.textContent = empty ? 'Начать кампанию' : 'За столом';
     dash.dataset.ready = '1';
   }
+  function openPcById(id){
+    showTab('chars');
+    setTimeout(()=>{
+      const safe = String(id).replace(/"/g, '\\"');
+      const el = document.querySelector('#canvas [data-id="' + safe + '"]');
+      if(el) el.scrollIntoView({ block:'center', behavior:'smooth' });
+    }, 90);
+  }
   function openPcCard(){
     const pc = lastPc();
     if(!pc){
@@ -77,12 +85,7 @@
       else showTab('chars');
       return;
     }
-    showTab('chars');
-    setTimeout(()=>{
-      const id = String(pc.id).replace(/"/g, '\\"');
-      const el = document.querySelector('#canvas [data-id="' + id + '"]');
-      if(el) el.scrollIntoView({ block:'center', behavior:'smooth' });
-    }, 60);
+    openPcById(pc.id);
   }
   function open(kind){
     if(kind === 'newsession'){
