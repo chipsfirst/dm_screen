@@ -22,6 +22,7 @@ function serve(){
 }
 
 function assert(ok, msg){ if(!ok) throw new Error(msg); }
+const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
 
 const server = await serve();
 const browser = await chromium.launch({ headless:true });
@@ -272,7 +273,7 @@ try{
     });
     await page.waitForTimeout(150);
     await page.locator('#sessionEditor p').click();
-    await page.keyboard.press('Meta+A');
+    await page.keyboard.press(SELECT_ALL);
     await page.waitForTimeout(250);
     assert(await page.locator('#sessionFloat').isVisible(), 'плавающая панель не появилась');
     await page.locator('#sessionFloat [data-fc="bold"]').click();
