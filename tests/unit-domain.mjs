@@ -63,6 +63,43 @@ try{
     eq('html.raw', String(ShiraHtml.html`${ShiraHtml.raw('<u>')}`), '<u>');
     eq('safeSourceHtml', safeSourceHtml('<b>ok</b><img src=x onerror="alert(1)"><script>alert(1)</script><i>it</i>'), '<b>ok</b><i>it</i>');
 
+    eq('crNumber 1/8', crNumber('1/8'), 0.125);
+    eq('crNumber 4 ПO', crNumber('4 (1 100 ПО; БУ +2)'), 4);
+    eq('crKey 0.125', crKey('0.125'), '1/8');
+    eq('xpForCr 1/4', xpForCr('1/4 (50 ПО)'), 50);
+    eq('xpForCr 10 логово', xpForCr('10 (5 900 или 7 200 ПО в логове)'), 5900);
+    eq('xpForCr fallback', xpForCr('12'), 8400);
+    eq('encounterBudget', encounterBudget(5, 4, 'medium'), 2000);
+    eq('encounterBudget easy', encounterBudget(1, 1, 'easy'), 25);
+    eq('parseHabitat', parseHabitat('Лес, Луга'), ['Лес', 'Луга']);
+    eq('habitatMatches Любая', habitatMatches('Любая', 'Лес'), true);
+    eq('habitatMatches чужая', habitatMatches('Подземье', 'Лес'), false);
+    eq('habitatMatches план', habitatMatches('План: Бездна', 'any-plan'), true);
+    eq('ruPlural 1', ruPlural(1, 'существо', 'существа', 'существ'), 'существо');
+    eq('ruPlural 2', ruPlural(2, 'существо', 'существа', 'существ'), 'существа');
+    eq('ruPlural 5', ruPlural(5, 'существо', 'существа', 'существ'), 'существ');
+    eq('ruPlural 11', ruPlural(11, 'существо', 'существа', 'существ'), 'существ');
+    eq('ruPlural 21', ruPlural(21, 'существо', 'существа', 'существ'), 'существо');
+    const sample = buildEncounter([
+      { n:'A', cr:'1', hab:'Лес' },
+      { n:'B', cr:'1/2', hab:'Лес' },
+      { n:'C', cr:'2', hab:'Любая' }
+    ], { level:5, size:1, diff:'medium', terrain:'Лес', random:() => 0 });
+    eq('buildEncounter target', sample.target, 500);
+    eq('buildEncounter count', sample.count, 3);
+    eq('buildEncounter xp', sample.xp, 500);
+    eq('buildEncounter picks', sample.picks.map(x => x.m.n + '×' + x.count), ['A×2', 'B×1']);
+
+    eq('numField empty', numField(''), '');
+    eq('numField signed', numField('+3 (13)'), 3);
+    const participant = makeBattleParticipant({ name:'Тест', side:'char', ac:'15', hp:'20', init:'+3', xp:50 });
+    eq('participant fields', [participant.side, participant.ac, participant.hp, participant.init, participant.initMod, participant.xp], ['char',15,20,3,3,50]);
+    eq('participant defaults', [participant.tempHp, participant.deathOk, participant.deathFail, participant.cr], [0,0,0,'']);
+    const monster = battleParticipantFromMonster({ n:'Гоблин', ac:'15', hp:'7', init:'+2', cr:'1/4 (50 ПО)', acts:[{tag:'Действия',text:'Скимитар'}] }, 2, 3);
+    eq('monster participant', [monster.name, monster.side, monster.xp, monster.initMod, monster.acts[0].tag], ['Гоблин 2','opp',50,2,'Действия']);
+    const pc = battleParticipantFromBlock({ id:'pc1', type:'pc', title:'Арин', props:{ 'Броня КК':'15', 'ХП':'24', 'Инициат':'+3' } });
+    eq('pc participant', [pc.srcId, pc.side, pc.name, pc.ac, pc.hp, pc.hpMax, pc.init], ['pc1','char','Арин',15,24,24,3]);
+
     return out;
   });
 

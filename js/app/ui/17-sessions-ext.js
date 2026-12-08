@@ -208,6 +208,8 @@ function renderSessionLinks(){
   box.innerHTML = '<span class="cl-lbl">Карточки</span>' +
     items.map(b=>`<button type="button" class="cl-chip" data-sess-open-card="${b.id}" title="${escapeHtml((TYPE_LABEL[b.type]||'Карточка')+': '+(b.title||''))}">${escapeHtml(b.title||'(без названия)')}</button>`).join('') +
     '<button type="button" class="cl-add" data-sess-link-edit="1" title="Связать карточки с сессией">＋ Связь</button>';
+  if(typeof updateSessionMeta==='function') updateSessionMeta();
+  if(typeof renderSessionRail==='function') renderSessionRail();
 }
 function sessCandidates(){
   return blocks.slice().sort((a,c)=>{

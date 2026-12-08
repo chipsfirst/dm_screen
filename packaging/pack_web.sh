@@ -11,6 +11,8 @@ FILES=(
   index.html
   themes.css
   style.css
+  screens.css
+  layout.css
   features.css
   manifest.json
   assets/logo.png

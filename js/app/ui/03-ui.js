@@ -23,13 +23,21 @@ function initCanvasEvents(){
 
   canvas.addEventListener('click', e=>{
     const t = e.target;
-    // клик по заголовку блока — свернуть/развернуть
-    if(t.closest('[data-toggle]') && !t.closest('.block-title') && !t.closest('[data-action]') && !t.closest('[data-session-open]') && !t.closest('[data-link-open]') && !t.closest('[data-map-open]')){
+    if(t.closest('[data-drawer-close]') || t.closest('.card-drawer-scrim')){ closeCardDrawer(); return; }
+    if(t.closest('.card-drawer')) return;
+    if(typeof freeLayout !== 'undefined' && freeLayout && (e.shiftKey || e.metaKey || e.ctrlKey)) return;
+    // на свободном холсте клик по карточке выделяет её, панель открывается двойным кликом
+    const freeCard = typeof freeLayout !== 'undefined' && freeLayout && t.closest('.canvas-free-wrap') && !window.matchMedia('(pointer:coarse)').matches;
+    // клик по заголовку или шапке блока открывает карточку в панели
+    if(t.closest('[data-toggle]') && !t.closest('[data-action]') && !t.closest('[data-session-open]') && !t.closest('[data-link-open]') && !t.closest('[data-map-open]')){
       const blockEl=t.closest('.block');
-      if(blockEl) toggleBlock(blockEl.dataset.id);
+      if(blockEl){ if(!freeCard) openCardDrawer(blockEl.dataset.id); return; }
+    }
+    if(t.closest('.block-title')){
+      const blockEl=t.closest('.block');
+      if(blockEl && !freeCard) openCardDrawer(blockEl.dataset.id);
       return;
     }
-    if(t.closest('.block-title')) return; // contenteditable: сама обрабатывает
     const statMod = t.closest('.stat .mod');
     if(statMod){
       const b=findBlock(statMod.dataset.rollId); if(!b) return;
@@ -160,6 +168,7 @@ function initCanvasEvents(){
     if(t.matches('.block-title')){
       const b=findBlock(t.dataset.title); if(!b) return;
       const val=t.textContent.trim();
+      t.contentEditable='false';
       if(!val){ t.textContent=b.title||''; return; }
       b.title=val; save(); render();
       return;
@@ -191,9 +200,41 @@ function initCanvasEvents(){
       if(head) startBlockDrag(e, head);
     }
   });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeCardDrawer(); });
 }
 
 /* Точечная перерисовка одной карточки (и внешнего wrapper в свободном холсте) */
+function closeCardDrawer(){
+  document.querySelectorAll('#canvas .card-drawer,#canvas .card-drawer-scrim').forEach(el=> el.remove());
+}
+function refreshCardDrawer(id){
+  const drawer=document.querySelector('#canvas .card-drawer[data-id="'+id+'"]');
+  if(!drawer) return;
+  const b=findBlock(id); if(!b) return;
+  const body=drawer.querySelector('.card-drawer-body');
+  if(body) body.innerHTML=bodyHtml(b);
+}
+function openCardDrawer(id){
+  const host=document.getElementById('canvas');
+  const b=findBlock(id); if(!b || !host) return;
+  closeCardDrawer();
+  const scrim=document.createElement('div'); scrim.className='card-drawer-scrim';
+  const drawer=document.createElement('aside');
+  drawer.className='block card-drawer'; drawer.dataset.id=id;
+  drawer.innerHTML='<div class="card-drawer-head">'+
+    '<input class="drawer-title" data-drawer-title="'+escapeHtml(b.id)+'" value="'+escapeHtml(b.title||'')+'" aria-label="Название карточки">'+
+    '<span class="type-tag '+b.type+'">'+escapeHtml(TYPE_LABEL[b.type]||'Карточка')+'</span>'+
+    '<button type="button" data-drawer-close="1" aria-label="Закрыть карточку">✕</button></div>'+
+    '<div class="card-drawer-body">'+bodyHtml(b)+'</div>';
+  host.appendChild(scrim); host.appendChild(drawer);
+  const z = canvasZoomFactor();
+  if(z !== 1) drawer.style.zoom = String(1 / z);
+  const input=drawer.querySelector('[data-drawer-title]');
+  if(input){
+    input.addEventListener('input', ()=>{ b.title=input.value; save(); const t=host.querySelector('.block[data-id="'+id+'"] .block-title'); if(t) t.textContent=input.value; });
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') input.blur(); });
+  }
+}
 function renderBlockOnly(id){
   const b=findBlock(id); if(!b) return;
   const el=document.querySelector('#canvas .block[data-id="'+id+'"]');
@@ -205,6 +246,7 @@ function renderBlockOnly(id){
   } else {
     el.outerHTML = blockCard(b);
   }
+  refreshCardDrawer(id);
 }
 function canvasZoomFactor(){
   return typeof window.canvasZoomFactor === 'function' ? window.canvasZoomFactor() : 1;
@@ -248,17 +290,25 @@ function startBlockDrag(e, head){
     it.b._z = Math.max(1,(it.b._z||0)+1);
     it.wrap.style.zIndex = it.b._z;
   });
+  let undoPushed = false;
   pointerDrag(e, ev=>{
     const dx=(ev.clientX-startX)/z, dy=(ev.clientY-startY)/z;
+    if(Math.abs(dx) > 1 || Math.abs(dy) > 1) window.canvasJustDragged = true;
+    if(!undoPushed && (Math.abs(dx) > 1 || Math.abs(dy) > 1)){
+      if(typeof pushUndo === 'function') pushUndo('перемещение карточек');
+      undoPushed = true;
+    }
+    const snap = window.canvasSnapEnabled ? 24 : 1;
     items.forEach(it=>{
-      it.b.x = Math.max(0, it.x + dx);
-      it.b.y = Math.max(0, it.y + dy);
+      it.b.x = Math.max(0, Math.round((it.x + dx)/snap)*snap);
+      it.b.y = Math.max(0, Math.round((it.y + dy)/snap)*snap);
       it.wrap.style.left = it.b.x + 'px';
       it.wrap.style.top = it.b.y + 'px';
     });
   }, ()=>{
     items.forEach(it=> it.block.classList.remove('dragging'));
     save();
+    setTimeout(()=>{ window.canvasJustDragged = false; }, 0);
   });
 }
 function toggleBlock(id){

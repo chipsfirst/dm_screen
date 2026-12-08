@@ -8,6 +8,7 @@ const APP_PARTS = [
   'js/app/core/00-storage.js',
   'js/app/core/00-html.js',
   'js/app/core/01-state.js',
+  'js/app/core/02-rules.js',
   'js/app/ui/02-render.js',
   'js/app/ui/03-ui.js',
   'js/app/ui/04-events.js',
@@ -51,6 +52,7 @@ const APP_PARTS = [
   'js/app/ui/38-tools.js',
   'js/app/ui/39-commands.js',
   'js/app/ui/40-lazy-print.js',
+  'js/app/ui/41-home-quote.js',
 ];
 const files = [
   'tests/dom-stub.js',

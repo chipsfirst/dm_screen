@@ -8,7 +8,7 @@ const PORT = 8811;
 const MODE = process.argv[2];
 const FILE = process.argv[3] || 'test-results/style-baseline.json';
 const WIDTHS = [390, 768, 1440];
-const TABS = ['home', 'sessions', 'chars', 'monsters', 'map', 'battle', 'music', 'tools'];
+const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music', 'tools'];
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2' };
 
 function serve(){

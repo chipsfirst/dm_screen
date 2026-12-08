@@ -107,7 +107,7 @@ function renderBestMonster(m){
       <button data-best-add="${m.id}" title="Добавить монстра как блок на ширму">＋ Добавить на ширму</button>
       <button data-best-token="${m.id}" title="Добавить токен на карту боя с инициативой и ХП">⬤ На карту боя</button>
       <button data-best-map="${m.id}" title="Поставить маркер монстра на карту">${gi('map')} На карту</button>
-      <span class="hint" style="margin-left:8px">Блок — во вкладке «Монстры», токен — на карте боя</span>
+      <span class="hint" style="margin-left:8px">Блок — на «Ширме», фильтр «Монстры»; токен — на карте боя</span>
     </div>
     <div class="best-meta">
       <span class="tag"><b>Опасн.</b> ${escapeHtml(shortCr(m.cr))}</span>
@@ -238,14 +238,14 @@ function addMonsterBlock(m){
   b.text = '';
   blocks.push(b);
   save();
-  // переключаемся на вкладку «Монстры», чтобы добавленный монстр был виден
-  if(currentTab!=='monsters'){ showTab('monsters'); } else { render(); }
+  // показываем карточку на «Ширме» с фильтром монстров
+  showTab('monsters');
   // прокручиваем канвас к добавленному блоку
   setTimeout(()=>{
     const el=document.querySelector('#canvas [data-id="'+b.id+'"]');
     if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
   }, 30);
-  toast('Монстр «'+m.n+'» добавлен во вкладку «Монстры»');
+  toast('Монстр «'+m.n+'» добавлен на Ширму');
 }
 bestResultClose.addEventListener('click', ()=>{ bestState.list=true; bestState.monster=null; renderBestiary(); });
 document.getElementById('btnBestiary').addEventListener('click', ()=>{

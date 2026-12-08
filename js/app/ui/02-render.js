@@ -3,6 +3,7 @@
 let canvasCols = 3;
 let canvasQuery = '';
 let canvasView = 'grid';
+let canvasTypeFilter = 'all';
 let sectionCollapsed = new Set();
 try{
   const v = +ShiraStore.text('shirma_canvas_cols');
@@ -25,7 +26,7 @@ function saveCanvasView(){
   }catch(e){}
 }
 function canvasGroups(list){
-  const defs = [['pc','Персонажи'],['note','Заметки'],['rule','Правила'],['img','Файлы']];
+  const defs = [['pc','Персонажи'],['mob','Монстры'],['note','Заметки'],['rule','Правила'],['img','Файлы']];
   const groups = [];
   defs.forEach(([type,title])=>{
     const items = list.filter(b=> b.type === type);
@@ -48,28 +49,23 @@ function updateCanvasTools(){
   document.querySelectorAll('.canvas-view button').forEach(b=>{
     b.classList.toggle('on', (b.dataset.view || 'grid') === canvasView);
   });
+  document.querySelectorAll('[data-type-filter]').forEach(b=>{
+    b.setAttribute('aria-pressed', b.dataset.typeFilter===canvasTypeFilter ? 'true' : 'false');
+  });
   const tools = document.querySelector('.canvas-tools');
   if(tools) tools.classList.toggle('mode-list', canvasView === 'list');
-  const btn = document.getElementById('canvasCollapseAll');
-  if(!btn) return;
-  const base = blocksTab==='monsters' ? blocks.filter(b=> b.type==='mob') : blocks.filter(b=> b.type!=='mob');
-  const anyOpen = base.some(b=> !collapsed.has(b.id));
-  btn.textContent = anyOpen ? 'Свернуть всё' : 'Развернуть всё';
 }
 function render(){
   const canvas = document.getElementById('canvas');
   canvas.classList.toggle('free', freeLayout);
   canvas.style.setProperty('--canvas-cols', canvasEffectiveCols());
-  const viewChars = document.getElementById('view-chars');
-  if(viewChars) viewChars.classList.toggle('show-monsters', blocksTab==='monsters');
-  let base = blocksTab==='monsters'
-    ? blocks.filter(b=> b.type==='mob')
-    : blocks.filter(b=> b.type!=='mob');
+  let base = blocks;
+  if(canvasTypeFilter!=='all') base=base.filter(b=>b.type===canvasTypeFilter);
   let list = searchFilter ? base.filter(matches) : (activeParentId===null ? base : base.filter(b=>b.id===activeParentId));
   const q = canvasQuery.trim().toLowerCase();
   if(q) list = list.filter(b=> cardMatchesQuery(b, q));
   const crumbEl = document.getElementById('crumbsRoot');
-  if(crumbEl) crumbEl.textContent = (blocksTab==='monsters'?'Монстры':'Персонажи')
+  if(crumbEl) crumbEl.textContent = 'Карточки'
     + (searchFilter?' · результаты поиска':'') + (q?' · фильтр: '+canvasQuery.trim():'')
     + (activeParentId===null?'':(' / '+(findBlock(activeParentId)?.title||'корень')));
 
@@ -81,7 +77,7 @@ function render(){
         <p>По фильтру «${escapeHtml(canvasQuery.trim())}» карточек нет.</p>
         <div class="ce-actions"><button type="button" data-empty-action="reset-filter">Сбросить фильтр</button></div>
       </div>`;
-    } else if(blocksTab==='monsters'){
+    } else if(canvasTypeFilter==='mob'){
       canvas.innerHTML = `<div class="canvas-empty">
         <span class="ce-icon">${gi('monsters')}</span>
         <h3>Монстров пока нет</h3>
@@ -123,9 +119,7 @@ function render(){
       }).join('');
     } else {
       const flowCls = 'canvas-flow' + (canvasView === 'list' ? ' view-list' : '');
-      if(blocksTab === 'monsters'){
-        canvas.innerHTML = `<div class="${flowCls}">` + list.map(safeCard).join('') + `</div>`;
-      } else {
+      {
         let html = '';
         canvasGroups(list).forEach(g=>{
           const closed = sectionCollapsed.has(g.key);
@@ -235,38 +229,43 @@ function linksHtml(b){
     <button type="button" class="cl-add" data-link-edit="${b.id}" title="Добавить или убрать связи">＋ Связь</button>
   </div>` + sessionsRowHtml(b) + mentionsRowHtml(b) + mapRowHtml(b);
 }
+function blockPreview(b){
+  const txt=String(b.text||'').replace(/\s+/g,' ').trim();
+  if(txt) return txt.slice(0,140);
+  if(b.type==='img') return 'Файл';
+  if(b.type==='mob') return 'Монстр';
+  return 'Пустая карточка';
+}
 function blockCard(b){
-  const open = !collapsed.has(b.id);
   const border = 'border-'+b.type;
   const ttype = TYPE_LABEL[b.type];
   const w = b.w || 820;
   const wide = blockIsWide(b) ? ' block-wide' : '';
-  const sum = open ? '' : blockSummary(b);
-  const sessList = open ? [] : sessionsForBlock(b);
+  const summary = blockSummary(b) || blockPreview(b);
+  const sessList = sessionsForBlock(b);
   const sessBadge = sessList.length
     ? `<button type="button" class="sess-badge" data-session-open="${sessList[0].id}" title="${escapeHtml(sessList.map(s=>s.title||'Сессия').join(', '))}">◈ ${sessList.length}</button>`
     : '';
-  const mapList = open ? [] : mapMarkersForBlock(b);
+  const mapList = mapMarkersForBlock(b);
   const mapBadge = mapList.length
     ? `<button type="button" class="sess-badge map-badge" data-map-open="${mapList[0].map.id}" data-map-marker="${mapList[0].marker.id}" title="${escapeHtml(mapList.map(x=>x.map.name||'Карта').join(', '))}">⌖ ${mapList.length}</button>`
     : '';
-  const li = `<div class="block ${border}${wide}" data-id="${b.id}" style="width:${w}px">
+  const widthStyle = (typeof freeLayout !== 'undefined' && freeLayout) ? ` style="width:${w}px"` : '';
+  return `<div class="block ${border}${wide}" data-id="${b.id}"${widthStyle}>
     <div class="block-head" data-toggle>
-      <span class="collapse ${open?'':'collapsed'}">▸</span>
-      <div class="ttl-note">
-        <span class="block-title" data-title="${b.id}" contenteditable="true" spellcheck="false" title="Кликните, чтобы переименовать">${escapeHtml(b.title||'(без названия)')}</span>
-        <span class="type-tag ${b.type}">${ttype}</span>
-        ${b.type==='pc' ? blockHpBarHtml(b) : ''}
-        ${sum ? `<span class="block-sum" title="${escapeHtml(sum)}">${escapeHtml(sum)}</span>` : ''}
-        ${sessBadge}
-        ${mapBadge}
-        ${open ? '' : `<button class="del del-head" data-action="delete" data-id="${b.id}" title="Удалить блок" aria-label="Удалить блок">✕</button>`}
+      <span class="collapse">›</span>
+      <div class="block-main">
+        <div class="block-title-row">
+          <span class="block-title" data-title="${b.id}" contenteditable="false" spellcheck="false" title="Открыть карточку">${escapeHtml(b.title||'(без названия)')}</span>
+          <span class="type-tag ${b.type}">${ttype}</span>
+          ${b.type==='pc' ? blockHpBarHtml(b) : ''}
+        </div>
+        ${summary ? `<div class="block-sub" title="${escapeHtml(summary)}">${escapeHtml(summary)}</div>` : ''}
       </div>
+      <span class="block-badges">${sessBadge}${mapBadge}</span>
     </div>
-    ${ open ? bodyHtml(b) : '' }
     <div class="resize-handle" data-resize="${b.id}" title="Изменить размер"></div>
   </div>`;
-  return li;
 }
 
 function statsInput(b){
@@ -534,3 +533,40 @@ function matches(b){
     || props.includes(q) || resNames.toLowerCase().includes(q);
 }
 
+
+/* Панель «Ширма»: тип-фильтры и компактные меню «Вид / Ещё» */
+(function(){
+  document.querySelectorAll('[data-type-filter]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      canvasTypeFilter=b.dataset.typeFilter||'all';
+      render();
+    });
+  });
+  const pairs=[['canvasViewBtn','canvasViewPanel'],['canvasMoreBtn','canvasMorePanel']];
+  const closeAll=(except)=>{
+    pairs.forEach(([bid,pid])=>{
+      const panel=document.getElementById(pid); const btn=document.getElementById(bid);
+      if(panel && panel!==except){ panel.classList.remove('open'); btn?.setAttribute('aria-expanded','false'); }
+    });
+  };
+  pairs.forEach(([bid,pid])=>{
+    const btn=document.getElementById(bid); const panel=document.getElementById(pid);
+    if(!btn || !panel) return;
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const on=!panel.classList.contains('open');
+      closeAll(panel);
+      panel.classList.toggle('open',on);
+      btn.setAttribute('aria-expanded',on?'true':'false');
+    });
+    panel.addEventListener('click', e=>{
+      if(e.target.closest('button') && !e.target.closest('.canvas-zoom')){
+        panel.classList.remove('open'); btn.setAttribute('aria-expanded','false');
+      }
+    });
+  });
+  document.addEventListener('click', e=>{
+    if(!e.target.closest('#canvasViewPanel') && !e.target.closest('#canvasMorePanel') && !e.target.closest('#canvasViewBtn') && !e.target.closest('#canvasMoreBtn')) closeAll();
+  });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
+})();

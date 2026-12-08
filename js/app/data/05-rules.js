@@ -30,6 +30,7 @@ function importFile(file){
 }
 function addBlock(type){
   prepareCanvasForAdd();
+  if(typeof canvasTypeFilter!=='undefined') canvasTypeFilter='all';
   const b=makeBlock(type, TYPE_LABEL[type]+' — новый');
   Object.assign(b, freeCascadePos());
   blocks.push(b);

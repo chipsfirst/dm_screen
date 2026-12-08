@@ -12,7 +12,10 @@ interface Session {
   date?: string;
   participants?: string[];
   status?: string;
+  mode?: string;
   folds?: number[];
+  snapshot?: { html?: string; title?: string; at?: number };
+  versions?: { html?: string; title?: string; at?: number; reason?: string }[];
 }
 interface MapMarker {
   id: string;

@@ -1,26 +1,27 @@
-/* Сборщик встречи: выбор монстров из бестиария и добавление в бой. */
+/* Конструктор боев: подбор сражения из бестиария по бюджету и местности. */
 (function(){
   const modal = document.getElementById('encounterModal');
   const btn = document.getElementById('battleEncounter');
   if(!modal || !btn) return;
   const search = document.getElementById('encounterSearch');
   const crSel = document.getElementById('encounterCr');
+  const terrainSel = document.getElementById('encTerrain');
   const listEl = document.getElementById('encounterList');
   const pickedEl = document.getElementById('encounterPicked');
   const totalEl = document.getElementById('encounterTotal');
   const hint = document.getElementById('encounterHint');
   const addBtn = document.getElementById('encounterToBattle');
+  const savedSel = document.getElementById('encSaved');
+  const savedHint = document.getElementById('encSavedHint');
+  const SAVED_KEY = 'shirma_encounters_v1';
+  let saved = [];
   let all = [];
   let selected = new Map();
   let loaded = false;
-  const XP = {1:[25,50,75,100],2:[50,100,150,200],3:[75,150,225,400],4:[125,250,375,500],5:[250,500,750,1100],6:[300,600,900,1400],7:[350,750,1100,1700],8:[450,900,1400,2100],9:[550,1100,1600,2400],10:[600,1200,1900,2800],11:[800,1600,2400,3600],12:[1000,2000,3000,4500],13:[1100,2200,3400,5100],14:[1250,2500,3800,5700],15:[1400,2800,4300,6400],16:[1600,3200,4800,7200],17:[2000,3900,5900,8800],18:[2100,4200,6300,9500],19:[2400,4900,7300,10900],20:[2800,5700,8500,12700]};
-  const DIFF = {easy:0,medium:1,hard:2,deadly:3};
-  const pick = a => a[Math.floor(Math.random()*a.length)];
   function partyLevel(){ return Math.max(1, Math.min(20, +document.getElementById('encLevel').value || 5)); }
   function partySize(){ return Math.max(1, Math.min(8, +document.getElementById('encSize').value || 4)); }
   function budget(){
-    const diff = document.getElementById('encDiff').value || 'medium';
-    return XP[partyLevel()][DIFF[diff]] * partySize();
+    return encounterBudget(partyLevel(), partySize(), document.getElementById('encDiff').value || 'medium');
   }
   function updateBudget(){
     const el = document.getElementById('encBudget');
@@ -34,35 +35,24 @@
     updateBudget();
   }
 
-  function crNum(s){
-    const raw = String(s || '').trim().split(/[\s(]/)[0];
-    if(!raw) return 0;
-    if(raw.includes('/')){
-      const p = raw.split('/').map(Number);
-      return p[1] ? p[0] / p[1] : 0;
-    }
-    return Number(raw) || 0;
-  }
-  function xpNum(s){
-    const m = String(s || '').match(/опыт\s*([\d\s]+)/i);
-    return m ? Number(m[1].replace(/\s/g, '')) || 0 : 0;
-  }
   function matchesCr(cr){
-    const v = crNum(cr);
+    const v = crNumber(cr);
     if(crSel.value === 'all') return true;
     if(crSel.value === '0') return v === 0;
-    if(crSel.value === '1/8' || crSel.value === '1/4' || crSel.value === '1/2') return Math.abs(v - crNum(crSel.value)) < 0.001;
+    if(crSel.value === '1/8' || crSel.value === '1/4' || crSel.value === '1/2') return Math.abs(v - crNumber(crSel.value)) < 0.001;
     if(crSel.value === '1-4') return v >= 1 && v <= 4;
     if(crSel.value === '5-10') return v >= 5 && v <= 10;
     return v >= 11;
   }
-  function filtered(){
+  function filtered(limit = true){
     const q = String(search.value || '').trim().toLowerCase();
-    return all.filter(m => {
+    const rows = all.filter(m => {
       if(!matchesCr(m.cr)) return false;
+      if(terrainSel && !habitatMatches(m.hab, terrainSel.value)) return false;
       if(!q) return true;
-      return ((m.n || '') + ' ' + (m.en || '') + ' ' + (m.type || '') + ' ' + (m.cr || '')).toLowerCase().includes(q);
-    }).slice(0, 120);
+      return ((m.n || '') + ' ' + (m.en || '') + ' ' + (m.type || '') + ' ' + (m.cr || '') + ' ' + (m.hab || '')).toLowerCase().includes(q);
+    });
+    return limit ? rows.slice(0, 120) : rows;
   }
   function renderList(){
     const rows = filtered();
@@ -72,7 +62,7 @@
     }
     listEl.innerHTML = ShiraHtml.html`${rows.map((m, i) => ShiraHtml.html`<button type="button" class="encounter-row" data-enc-i="${i}">
       <b>${m.n || 'Без имени'}</b><em>CR ${String(m.cr || '').split(' ')[0]}</em>
-      <small>${m.type || ''} · ${xpNum(m.cr) || '—'} XP</small>
+      <small>${[m.type || '', m.hab || '', `${xpForCr(m.cr) || '—'} XP`].filter(Boolean).join(' · ')}</small>
     </button>`)}`;
   }
   function renderPicked(){
@@ -85,7 +75,7 @@
     let count = 0, xp = 0;
     pickedEl.innerHTML = ShiraHtml.html`${Array.from(selected.entries()).map(([name, it]) => {
       count += it.count;
-      xp += (xpNum(it.m.cr) || 0) * it.count;
+      xp += xpForCr(it.m.cr) * it.count;
       return ShiraHtml.html`<div class="encounter-pick"><b>${name}</b>
         <div class="encounter-pick-ctl">
           <button type="button" data-pick-dec="${name}">−</button>
@@ -97,25 +87,105 @@
     totalEl.textContent = `Существ: ${count} · ${xp} XP · бюджет ${budget()} XP`;
     addBtn.disabled = false;
   }
-  function autoPick(){
-    const pool = filtered();
-    if(!pool.length){ hint.textContent = 'Под фильтр не подошёл ни один монстр.'; return; }
-    selected = new Map();
-    let sum = 0, guard = 0;
-    const target = budget();
-    while(sum < target * 0.8 && guard < 40){
-      const affordable = pool.filter(m => (xpNum(m.cr) || 0) <= target - sum);
-      const m = pick(affordable.length ? affordable : pool);
-      if(!m) break;
-      const key = m.n || 'Монстр';
-      const it = selected.get(key) || { m, count: 0 };
-      it.count++;
-      selected.set(key, it);
-      sum += xpNum(m.cr) || 0;
-      guard++;
+  function terrainLabel(v){
+    if(!v || v === 'all') return 'Любая местность';
+    if(v === 'any-plan') return 'Иные планы';
+    return v;
+  }
+  function diffLabel(v){
+    return ({ easy:'Легко', medium:'Средне', hard:'Сложно', deadly:'Смертельно' })[v] || 'Средне';
+  }
+  function loadSaved(){
+    try{
+      const d = JSON.parse(ShiraStore.text(SAVED_KEY) || '[]');
+      saved = Array.isArray(d) ? d.filter(x => x && x.id && Array.isArray(x.picks)).slice(0, 30) : [];
+    }catch(e){ saved = []; }
+  }
+  function persistSaved(){
+    try{ ShiraStore.setText(SAVED_KEY, JSON.stringify(saved.slice(0, 30))); }catch(e){}
+  }
+  function renderSaved(selectedId){
+    if(!savedSel) return;
+    savedSel.innerHTML = '<option value="">Сохранённые встречи…</option>' + saved.map(e => {
+      const n = e.picks.reduce((sum, x) => sum + Math.max(1, +x.count || 1), 0);
+      return `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name || 'Встреча')} · ${n} сущ.</option>`;
+    }).join('');
+    if(selectedId) savedSel.value = selectedId;
+  }
+  function saveEncounter(){
+    if(!selected.size){ if(savedHint) savedHint.textContent = 'Сначала подберите или выберите монстров.'; return; }
+    const def = `${terrainLabel(terrainSel ? terrainSel.value : 'all')} · ${partyLevel()} ур. · ${diffLabel(document.getElementById('encDiff').value)}`;
+    uiPrompt('Название встречи:', def).then(name => {
+      if(name === null) return;
+      const picks = Array.from(selected.values()).map(it => ({ name: it.m.n, count: it.count }));
+      const rec = {
+        id: (typeof uniq === 'function' ? uniq() : 'e' + Date.now()),
+        name: String(name || '').trim().slice(0, 80) || def,
+        terrain: terrainSel ? terrainSel.value : 'all',
+        level: partyLevel(), size: partySize(),
+        diff: document.getElementById('encDiff').value || 'medium',
+        picks, ts: Date.now()
+      };
+      saved.unshift(rec);
+      saved = saved.slice(0, 30);
+      persistSaved(); renderSaved(rec.id);
+      if(savedHint) savedHint.textContent = `Сохранено: ${rec.name}`;
+    });
+  }
+  function loadEncounter(id){
+    const rec = saved.find(x => String(x.id) === String(id));
+    if(!rec) return;
+    if(!all.length){ if(savedHint) savedHint.textContent = 'Бестиарий ещё загружается — попробуйте через секунду.'; return; }
+    const lvl = document.getElementById('encLevel');
+    const size = document.getElementById('encSize');
+    const diff = document.getElementById('encDiff');
+    if(lvl) lvl.value = String(Math.max(1, Math.min(20, +rec.level || 5)));
+    if(size) size.value = String(Math.max(1, Math.min(8, +rec.size || 4)));
+    if(diff) diff.value = ['easy','medium','hard','deadly'].includes(rec.diff) ? rec.diff : 'medium';
+    if(terrainSel){
+      const v = rec.terrain || 'all';
+      terrainSel.value = Array.from(terrainSel.options).some(o => o.value === v) ? v : 'all';
     }
+    selected = new Map();
+    let missing = 0;
+    rec.picks.forEach(it => {
+      const m = all.find(x => x.n === it.name);
+      if(!m){ missing++; return; }
+      selected.set(m.n, { m, count: Math.max(1, Math.min(30, +it.count || 1)) });
+    });
+    updateBudget(); renderPicked();
+    if(savedHint) savedHint.textContent = `Загружено: ${rec.name}` + (missing ? ` · ${missing} не найдено` : '');
+  }
+  function deleteEncounter(){
+    const id = savedSel ? savedSel.value : '';
+    if(!id){ if(savedHint) savedHint.textContent = 'Выберите встречу для удаления.'; return; }
+    const rec = saved.find(x => String(x.id) === String(id));
+    if(!rec) return;
+    uiConfirm(`Удалить встречу «${rec.name}»?`).then(ok => {
+      if(!ok) return;
+      saved = saved.filter(x => String(x.id) !== String(id));
+      persistSaved(); renderSaved();
+      if(savedHint) savedHint.textContent = 'Встреча удалена.';
+    });
+  }
+  function autoPick(){
+    const pool = filtered(false);
+    const terrain = terrainSel ? terrainSel.value : 'all';
+    const result = buildEncounter(pool, {
+      level: partyLevel(), size: partySize(),
+      diff: document.getElementById('encDiff').value || 'medium',
+      terrain, random: Math.random
+    });
+    selected = new Map();
+    result.picks.forEach(it => selected.set(it.m.n || 'Монстр', { m: it.m, count: it.count }));
     renderPicked();
-    hint.textContent = 'Подобрано по бюджету; проверьте состав перед боем.';
+    if(!result.count){
+      hint.textContent = 'Под эту местность и CR не подошёл ни один монстр. Выберите «Любая местность».';
+      return;
+    }
+    const parts = Array.from(selected.values()).map(it => `${it.count} × ${it.m.n}`).join(', ');
+    const place = terrain === 'all' ? 'любая местность' : (terrain === 'any-plan' ? 'иные планы' : terrain);
+    hint.textContent = `${parts} — ${result.count} ${ruPlural(result.count, 'существо', 'существа', 'существ')}, ${result.xp} XP из ${result.target} · ${place}.`;
   }
   function render(){ renderList(); renderPicked(); }
   function load(){
@@ -134,6 +204,9 @@
     selected = new Map();
     search.value = '';
     crSel.value = 'all';
+    if(terrainSel) terrainSel.value = 'all';
+    if(savedHint) savedHint.textContent = '';
+    loadSaved(); renderSaved();
     hint.textContent = 'Выберите монстров — они добавятся в трекер боя.';
     if(all.length) render(); else { listEl.innerHTML = '<div class="lib-empty">Загрузка бестиария…</div>'; load(); }
     openModal(modal, btn);
@@ -145,8 +218,15 @@
   modal.addEventListener('click', e => { if(e.target === modal) closeModal(modal); });
   search.addEventListener('input', renderList);
   crSel.addEventListener('change', renderList);
-  ['encLevel','encSize','encDiff'].forEach(id => document.getElementById(id)?.addEventListener('change', updateBudget));
+  terrainSel?.addEventListener('change', renderList);
+  ['encLevel','encSize','encDiff'].forEach(id => document.getElementById(id)?.addEventListener('change', ()=>{
+    updateBudget();
+    if(selected.size) renderPicked();
+  }));
   document.getElementById('encAuto')?.addEventListener('click', autoPick);
+  document.getElementById('encSave')?.addEventListener('click', saveEncounter);
+  document.getElementById('encDel')?.addEventListener('click', deleteEncounter);
+  savedSel?.addEventListener('change', ()=> { if(savedSel.value) loadEncounter(savedSel.value); });
   listEl.addEventListener('click', e => {
     const row = e.target.closest('[data-enc-i]');
     if(!row) return;
@@ -169,25 +249,20 @@
   });
   addBtn.addEventListener('click', () => {
     if(!selected.size) return;
-    if(typeof battleParts === 'undefined' || typeof saveBattle !== 'function'){ hint.textContent = 'Трекер боя недоступен.'; return; }
+    if(typeof battleParts === 'undefined' || typeof saveBattle !== 'function' || typeof battleParticipantFromMonster !== 'function'){ hint.textContent = 'Трекер боя недоступен.'; return; }
     let added = 0;
     selected.forEach(({ m, count }) => {
       for(let i = 0; i < count; i++){
-        const hp = (typeof numField === 'function') ? numField(m.hp) : (parseInt(m.hp, 10) || 0);
-        battleParts.push({
-          srcId: '', id: (typeof uniq === 'function' ? uniq() : 'b' + Date.now() + Math.random()),
-          name: count > 1 ? `${m.n} ${i + 1}` : m.n, side: 'opp',
-          ac: (typeof numField === 'function') ? numField(m.ac) : (parseInt(m.ac, 10) || 0),
-          hp, hpMax: hp,
-          init: (typeof numField === 'function') ? numField(m.init) : (parseInt(m.init, 10) || 0),
-          atk: '', acts: (m.acts || []).map(a => ({ tag: a.tag || '', text: a.text || '' })),
-          applied: [], statuses: [], statusTurns: {}
-        });
+        battleParts.push(battleParticipantFromMonster(m, count > 1 ? i + 1 : 0, count));
         added++;
       }
     });
     saveBattle();
     if(typeof renderBattle === 'function') renderBattle();
+    const place = terrainSel && terrainSel.value !== 'all'
+      ? (terrainSel.value === 'any-plan' ? 'Иные планы' : terrainSel.value)
+      : '';
+    if(typeof setBattlePlace === 'function') setBattlePlace(place);
     closeModal(modal);
     if(typeof showTab === 'function') showTab('battle');
     toast(`Встреча добавлена: ${added}`);

@@ -56,6 +56,10 @@ try{
     page.on('pageerror', e => errors.push(`[${width}] ${e.message}`));
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
     await page.waitForSelector('.tabbar [role="tab"]');
+    await page.waitForFunction(() => {
+      const img = document.querySelector('.cover-art');
+      return img && img.complete;
+    }, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(180);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

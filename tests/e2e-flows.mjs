@@ -59,7 +59,24 @@ try{
     assert(/^\d\/5$/.test(ring), `кольцо прогресса: ${ring}`);
     const art = await page.evaluate(() => { const i = document.querySelector('.cover-art'); return i ? i.naturalWidth : 0; });
     assert(art > 0, 'иллюстрация главной не загрузилась');
-    console.log('OK: персонаж, кольцо и обложка работают');
+    const q1 = await page.locator('#hqText').innerText();
+    assert(q1.trim().length > 20, 'совет на главной не заполнен');
+    await page.locator('#hqNext').click();
+    await page.waitForTimeout(120);
+    const q2 = await page.locator('#hqText').innerText();
+    assert(q2.trim().length > 20 && q2 !== q1, 'кнопка «Ещё» не сменила совет');
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(350);
+    await page.locator('[data-type-filter="note"]').click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('#canvas .block').count() > 0, 'фильтр заметок ничего не показал');
+    assert(await page.evaluate(() => Array.from(document.querySelectorAll('#canvas .block')).every(el => el.classList.contains('border-note'))), 'фильтр типов пропускает чужие карточки');
+    await page.locator('[data-type-filter="all"]').click();
+    await page.locator('.block-title').first().click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('#canvas .card-drawer').isVisible(), 'клик по карточке не открыл боковую панель');
+    assert((await page.locator('#canvas .drawer-title').inputValue()).length > 0, 'в панели нет названия карточки');
+    console.log('OK: персонаж, кольцо, обложка, совет дня и карточки');
     await context.close();
   }
 
@@ -87,6 +104,7 @@ try{
     await page.waitForTimeout(150);
     assert(await page.locator('#sessionEditor h1').evaluate(el => el.classList.contains('org-closed')), 'заголовок не свернулся по Tab');
     assert(await page.locator('#sessionEditor p').first().evaluate(el => el.classList.contains('org-hidden')), 'текст раздела не скрылся');
+    await page.locator('#sessionFormatBtn').click();
     await page.locator('#sessionOutlineBtn').click();
     await page.waitForTimeout(150);
     assert(await page.locator('#sessionOutlinePanel button').count() >= 2, 'структура сессии не построилась');
@@ -105,6 +123,7 @@ try{
     await page.keyboard.press('Alt+Enter');
     await page.waitForTimeout(150);
     assert(await page.evaluate(() => !!document.querySelector('#sessionEditor h2')), 'Alt+Enter не сделал H2');
+    if(!(await page.locator('#sessionFormatBtn').getAttribute('aria-expanded') === 'true')) await page.locator('#sessionFormatBtn').click();
     await page.locator('#sessionTaskBtn').click();
     await page.waitForTimeout(150);
     assert(await page.locator('#sessionEditor .org-task').count() >= 1, 'шаг-чекбокс не добавился');
@@ -117,6 +136,19 @@ try{
     await page.keyboard.press('Enter');
     await page.waitForTimeout(150);
     assert(await page.locator('#sessionEditor .org-task').count() >= 2, 'Enter не продолжил шаги');
+    while(await page.locator('#sessionEditor .org-task-del').count()){
+      await page.locator('#sessionEditor .org-task-del').first().click();
+      await page.waitForTimeout(80);
+    }
+    assert(await page.locator('#sessionEditor .org-task').count() === 0, 'кнопка удаления не убрала шаги');
+    await page.locator('#sessionFormatBtn').click();
+    await page.locator('#sessionTaskBtn').click();
+    await page.waitForTimeout(150);
+    await page.locator('#sessionEditor .org-task-text').first().click();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Backspace');
+    await page.waitForTimeout(150);
+    assert(await page.locator('#sessionEditor .org-task').count() === 0, 'Backspace в начале не удалил единственный шаг');
     console.log('OK: сессии — шаги и Alt+Enter');
     await context.close();
   }
@@ -170,6 +202,240 @@ try{
     await page.waitForTimeout(200);
     assert((await page.locator('#sessionEditor').innerText()).includes('Сцена'), 'шаблон сцены не вставился');
     console.log('OK: сессии — прогресс, статус, поиск, дублирование, перенос, TODO, теги и шаблоны');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(300);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(300);
+    assert(await page.locator('#sessionEmpty').isVisible(), 'пустое состояние не показалось');
+    await page.locator('#sessionFormatBtn').click();
+    await page.locator('#sessionTaskBtn').click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionEditor .org-task').count() === 1, 'одиночный шаг не добавился');
+    await page.locator('#sessionEditor .org-task-del').click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionEditor .org-task').count() === 0, 'одиночный шаг не удалился');
+
+    await page.locator('#sessionEditor').click();
+    await page.keyboard.type('Заголовок с нуля');
+    await page.keyboard.press('Alt+Enter');
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => document.querySelector('#sessionEditor h1')?.textContent.trim() === 'Заголовок с нуля'), 'Alt+Enter не сделал заголовок из голого текста');
+    await page.keyboard.press('Alt+Shift+Enter');
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionEditor .org-task').count() === 1, 'Alt+Shift+Enter не вставил шаг');
+    assert(await page.evaluate(() => !document.querySelector('#sessionEditor h1')?.hasAttribute('data-todo')), 'Alt+Shift+Enter переключил TODO вместо шага');
+    await page.keyboard.press('Control+/');
+    await page.waitForTimeout(200);
+    assert(await page.locator('#slashMenu').isVisible(), 'Ctrl+/ не открыл команды');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(200);
+    await page.locator('[data-empty-tpl="npc"]').click();
+    await page.waitForTimeout(300);
+    assert(!(await page.locator('#sessionEmpty').isVisible()), 'пустое состояние не исчезло после шаблона');
+    assert((await page.locator('#sessionEditor').innerText()).includes('НПС'), 'шаблон НПС не вставился');
+
+    await page.locator('#sessionEditor').fill('');
+    await page.waitForTimeout(200);
+    await page.locator('#sessionEditor').click();
+    await page.keyboard.type('/');
+    await page.waitForTimeout(150);
+    assert(await page.locator('#slashMenu').isVisible(), 'slash-меню не открылось');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionEditor h2').count() === 1, 'slash-команда не создала заголовок');
+
+    await page.locator('#sessionEditor').fill('');
+    await page.locator('#sessionEditor').click();
+    await page.keyboard.type('[[');
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionSuggest .sp-item').count() > 0, 'подсказки карточек не появились');
+    const cardTitle = (await page.locator('#sessionSuggest .sp-item b').first().innerText()).trim();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    assert((await page.locator('#sessionEditor').innerText()).includes(cardTitle), 'название карточки не вставилось из подсказки');
+    assert(await page.locator('#sessionEditor a.sess-card-link[data-card-open]').count() === 1, 'подсказка не создала ссылку на карточку');
+
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<p>Текст для выделения</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(150);
+    await page.locator('#sessionEditor p').click();
+    await page.keyboard.press('Meta+A');
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionFloat').isVisible(), 'плавающая панель не появилась');
+    await page.locator('#sessionFloat [data-fc="bold"]').click();
+    await page.waitForTimeout(200);
+    const boldHtml = await page.locator('#sessionEditor').innerHTML();
+    assert(/<(b|strong)[ >]|font-weight:\s*(bold|700)/i.test(boldHtml), 'жирный не применился из панели: ' + boldHtml);
+
+    await page.keyboard.press('Alt+F');
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => document.querySelector('.sessions-wrap').classList.contains('focus-mode')), 'режим фокуса не включился');
+    assert(!(await page.locator('.sessions-list').isVisible()), 'список не скрылся в фокусе');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    assert(!(await page.evaluate(() => document.querySelector('.sessions-wrap').classList.contains('focus-mode'))), 'Escape не выключил фокус');
+
+    await page.waitForTimeout(450);
+    assert((await page.locator('#sessionSaved').innerText()).includes('Сохранено в'), 'нет времени сохранения');
+    assert(!(await page.locator('#sessionUndoBtn').isDisabled()), 'Undo не активировался после правок');
+
+    await page.evaluate(() => document.getElementById('sessionStatusBtn').click());
+    await page.waitForTimeout(250);
+    await page.locator('#sessionEditor').fill('Новый текст после завершения');
+    await page.waitForTimeout(200);
+    await page.evaluate(() => document.getElementById('sessionRestore').click());
+    await page.waitForSelector('#uiModal:not([hidden])');
+    await page.locator('#uiOk').click();
+    await page.waitForTimeout(300);
+    assert((await page.locator('#sessionEditor').innerText()).includes('Текст для выделения'), 'снимок версии не восстановился');
+    console.log('OK: сессии — пустое состояние, slash, подсказки, панель, фокус и снимок');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(300);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<h1>Первый акт</h1><p>Сцена в таверне</p><h2>Вторая сцена</h2><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Отыграть сцену</span></div>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(500);
+    assert(await page.locator('#sessionMeta').isVisible(), 'шапка сессии не показалась');
+    assert((await page.locator('#sessionDate').inputValue()).length === 10, 'дата сессии не заполнена');
+    assert(await page.locator('#sessionRail').isVisible(), 'панель сессии не показалась');
+    const railText = await page.locator('#sessionRailBody').innerText();
+    assert(railText.includes('Первый акт') && railText.includes('Отыграть сцену'), 'панель не показывает структуру и шаги');
+
+    await page.locator('[data-sstatus="play"]').click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('[data-sstatus="play"]').getAttribute('aria-pressed') === 'true', 'статус «идёт» не включился');
+    assert((await page.locator('#sessionsList').innerText()).includes('идёт'), 'статус не попал в список');
+    await page.locator('[data-sfilter="play"]').click();
+    await page.waitForTimeout(200);
+    assert(await page.locator('#sessionsList .session-item').count() === 1, 'фильтр «идут» не сработал');
+    await page.locator('[data-sfilter="done"]').click();
+    await page.waitForTimeout(200);
+    assert(await page.locator('#sessionsList .session-item').count() === 0, 'фильтр «проведены» не сработал');
+    await page.locator('[data-sfilter="all"]').click();
+
+    await page.evaluate(() => document.getElementById('sessionHistoryBtn').click());
+    await page.waitForTimeout(200);
+    assert(await page.locator('#sessionHistoryList .sh-row').count() >= 1, 'история версий пуста');
+    await page.locator('#sessionVersionSave').click();
+    await page.waitForTimeout(200);
+    await page.locator('#sessionHistoryClose').click();
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<h1>Первый акт</h1><p>Второй вариант текста</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(400);
+    await page.evaluate(() => document.getElementById('sessionHistoryBtn').click());
+    await page.waitForTimeout(150);
+    await page.locator('#sessionVersionSave').click();
+    await page.waitForTimeout(150);
+    assert(await page.locator('#sessionHistoryList .sh-row').count() >= 2, 'новая версия не сохранилась');
+    await page.locator('#sessionHistoryList [data-version-restore]').last().click();
+    await page.waitForSelector('#uiModal:not([hidden])');
+    await page.locator('#uiOk').click();
+    await page.waitForTimeout(400);
+    assert((await page.locator('#sessionEditor').innerText()).includes('Сцена в таверне'), 'версия не восстановилась');
+
+    await page.locator('#sessionFindBtn').click();
+    await page.fill('#sessionFindInput', 'сцен');
+    await page.waitForTimeout(200);
+    assert((await page.locator('#sessionFindCount').innerText()).includes('/'), 'нет счётчика поиска');
+    await page.fill('#sessionReplaceInput', 'место');
+    await page.locator('#sessionReplaceAll').click();
+    await page.waitForTimeout(250);
+    assert((await page.locator('#sessionEditor').innerText()).includes('место'), 'замена по документу не сработала');
+    await page.locator('#sessionFindClose').click();
+
+    await page.locator('#sessionRailBtn').click();
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => document.querySelector('.sessions-wrap').classList.contains('rail-collapsed')), 'панель не сворачивается');
+    await page.locator('#sessionRailBtn').click();
+
+    await page.locator('#sessionFormatBtn').click();
+    await page.locator('#sessionCmdBtn').click();
+    await page.waitForTimeout(100);
+    await page.locator('#slashMenu .sp-item', { hasText:'Статблок' }).click();
+    await page.waitForTimeout(900);
+    assert(await page.locator('#sessionMobList .session-pick-row').count() > 0, 'бестиарий пуст в выборе статблока');
+    await page.locator('#sessionMobList .session-pick-row').first().click();
+    await page.waitForTimeout(350);
+    assert(await page.locator('#sessionEditor .sess-statblock').count() === 1, 'статблок не вставился');
+
+    await page.locator('#sessionFormatBtn').click();
+    await page.locator('#sessionCmdBtn').click();
+    await page.waitForTimeout(100);
+    await page.locator('#slashMenu .sp-item', { hasText:'Бросок' }).click();
+    await page.waitForSelector('#uiModal:not([hidden])');
+    await page.fill('#uiInput', '2d6+1');
+    await page.locator('#uiOk').click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('#sessionEditor .sess-dice').count() === 1, 'кубик не вставился');
+    await page.locator('#sessionEditor .sess-dice').click();
+    await page.waitForTimeout(200);
+    assert((await page.locator('#sessionEditor .sess-dice').innerText()).includes('='), 'кубик не бросил');
+
+    await page.locator('[data-smode="play"]').click();
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => document.querySelector('.sessions-wrap').classList.contains('mode-play')), 'режим игры не включился');
+    assert(!(await page.locator('.sessions-list').isVisible()), 'список не скрылся в режиме игры');
+    await page.locator('[data-smode="prep"]').click();
+    console.log('OK: сессии — шапка, фильтры, панель, история, поиск и блоки');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(300);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Первый</span></div><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Второй</span></div>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(300);
+    assert(await page.locator('#sessionEditor .org-task-grip').count() === 2, 'у шагов нет ручек');
+    await page.locator('#sessionEditor .org-task-grip').nth(1).dragTo(page.locator('#sessionEditor .org-task').nth(0));
+    await page.waitForTimeout(300);
+    const order = await page.locator('#sessionEditor .org-task-text').allInnerTexts();
+    assert(order[0].includes('Второй') && order[1].includes('Первый'), 'шаги не переставились перетаскиванием');
+
+    const mobile = await context.newPage();
+    await mobile.setViewportSize({ width:390, height:844 });
+    await mobile.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
+    await mobile.waitForSelector('.tabbar [role="tab"]');
+    await mobile.locator('.tabbar [data-tab="sessions"]').click();
+    await mobile.waitForTimeout(250);
+    await mobile.locator('#sessionEditor').click();
+    await mobile.waitForTimeout(250);
+    assert(await mobile.locator('#sessionMobileBar').isVisible(), 'мобильная панель не появилась');
+    await mobile.locator('#sessionMobileBar [data-mb="task"]').click();
+    await mobile.waitForTimeout(250);
+    assert(await mobile.locator('#sessionEditor .org-task').count() >= 1, 'мобильная панель не добавила шаг');
+    console.log('OK: сессии — перетаскивание шагов и мобильная панель');
     await context.close();
   }
 
@@ -287,12 +553,65 @@ try{
     await page.locator('#battleEncounter').click();
     await page.waitForSelector('#encounterModal:not([hidden])');
     await page.waitForTimeout(300);
-    assert(await page.locator('.encounter-row').count() > 0, 'встреча не показала монстров');
+    assert(await page.locator('.encounter-row').count() > 0, 'конструктор не показал монстров');
+    assert((await page.locator('#encounterModal .modal-head strong').innerText()).includes('Конструктор боев'), 'конструктор не переименован');
+    await page.locator('#encTerrain').selectOption('Арктика');
+    await page.waitForTimeout(200);
+    const badTerrain = await page.evaluate(() => [...document.querySelectorAll('.encounter-row small')].filter(el => !/Арктика|Любая/.test(el.textContent)).length);
+    assert(badTerrain === 0, `фильтр местности пропустил чужих монстров: ${badTerrain}`);
+    await page.locator('#encLevel').selectOption('5');
+    await page.locator('#encSize').selectOption('4');
+    await page.locator('#encDiff').selectOption('medium');
+    await page.locator('#encTerrain').selectOption('Лес');
+    await page.waitForTimeout(150);
+    await page.locator('#encAuto').click();
+    await page.waitForTimeout(300);
+    const total = await page.locator('#encounterTotal').innerText();
+    const tm = total.match(/Существ:\s*(\d+)\s*·\s*(\d+)\s*XP\s*·\s*бюджет\s*(\d+)\s*XP/);
+    assert(tm, `не разобрать итог подбора: ${total}`);
+    const count = +tm[1], xp = +tm[2], budget = +tm[3];
+    assert(count >= 1 && count <= 12, `подбор собрал небоевой состав: ${count}`);
+    assert(xp <= budget * 1.1, `подбор превысил бюджет: ${xp} > ${budget}`);
+    assert(await page.locator('.encounter-pick').count() > 0, 'подбор ничего не выбрал');
+    await page.locator('#encSave').click();
+    await page.waitForSelector('#uiInput:not([hidden])');
+    await page.fill('#uiInput', 'Тестовая засада');
+    await page.click('#uiOk');
+    await page.waitForTimeout(250);
+    assert(await page.locator('#encSaved option').count() === 2, 'встреча не сохранилась');
+    await page.selectOption('#encSaved', { index:1 });
+    await page.waitForTimeout(250);
+    assert((await page.locator('#encSavedHint').innerText()).includes('Тестовая засада'), 'сохранённая встреча не загрузилась');
     await page.locator('#encounterClose').click();
     await page.locator('#battleAddOpp').click();
     await page.locator('#battleAddChar').click();
-    await page.waitForTimeout(200);
-    assert(await page.locator('.battle-card').count() === 2, 'участники боя не добавились');
+    await page.waitForSelector('#battlePartyModal:not([hidden])');
+    await page.locator('.battle-party-row').first().click();
+    await page.locator('#battlePartyAdd').click();
+    await page.waitForTimeout(300);
+    assert(await page.locator('.battle-card').count() === 2, 'партия не добавилась в бой');
+    const initsBefore = await page.locator('.bt-init').evaluateAll(els => els.map(e => e.value));
+    await page.locator('#battleRollInit').click();
+    await page.waitForTimeout(250);
+    const initsAfter = await page.locator('.bt-init').evaluateAll(els => els.map(e => e.value));
+    assert(initsAfter.every(v => +v >= 1), `инициатива не брошена: ${initsAfter.join(',')}`);
+    assert(initsAfter.some((v, i) => v !== initsBefore[i]), 'инициатива не изменилась');
+    const picks = page.locator('.bt-pick');
+    await picks.nth(0).check();
+    await picks.nth(1).check();
+    await page.locator('#battleDamagePicked').click();
+    await page.waitForSelector('#uiInput:not([hidden])');
+    await page.fill('#uiInput', '3');
+    await page.click('#uiOk');
+    await page.waitForTimeout(300);
+    assert((await page.locator('#battleLogItems').innerText()).includes('получил 3 урона'), 'урон по выбранным не применился');
+    const cid = await page.evaluate(() => { const x = battleParts.find(p => p.side === 'char'); x.hp = 0; x.deathOk = 0; x.deathFail = 0; saveBattle(); renderBattle(); return x.id; });
+    await page.locator(`.battle-card[data-bid="${cid}"] [data-details]`).click();
+    await page.waitForTimeout(150);
+    for(let i = 0; i < 3; i++){ await page.locator('[data-death="fail"]').click(); await page.waitForTimeout(120); }
+    assert((await page.locator(`.battle-card[data-bid="${cid}"] .bt-death`).innerText()).includes('мёртв'), 'спасброски от смерти не сработали');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
     await page.locator('#battleNextTurn').click();
     await page.locator('#battleNextTurn').click();
     await page.locator('#battleNextTurn').click();
@@ -344,6 +663,63 @@ try{
     const text = await page.locator('#printKitModal').innerText();
     assert(text.trim().length > 20, 'окно печати пустое');
     console.log('OK: печатные мелочи открываются лениво');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(250);
+    await page.locator('#canvasViewBtn').click();
+    await page.locator('#canvasFreeToggle').click();
+    await page.waitForTimeout(700);
+    assert(await page.evaluate(() => freeLayout), 'свободный холст не включился');
+    assert(await page.locator('#canvasFabBar').isVisible(), 'панель холста не появилась');
+    assert(/^\d+%$/.test(await page.locator('#canvasZoomVal').innerText()), 'масштаб не показан');
+    const firstHead = page.locator('.canvas-free-wrap').first().locator('.block-head');
+    await firstHead.click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('.card-drawer').count() === 0, 'клик по карточке открыл панель на весь экран');
+    assert(await page.evaluate(() => window.canvasSelected.size) === 1, 'клик по карточке не выделил её');
+    await firstHead.dblclick();
+    await page.waitForTimeout(350);
+    const drawerWidth = await page.evaluate(() => { const d = document.querySelector('.card-drawer'); return d ? d.getBoundingClientRect().width : 0; });
+    assert(drawerWidth > 200 && drawerWidth < 700, `панель карточки слишком широкая: ${drawerWidth}`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    await page.locator('#canvasArrangeBtn').click();
+    await page.waitForTimeout(200);
+    const menuRect = await page.evaluate(() => { const r = document.getElementById('canvasArrangePanel').getBoundingClientRect(); return { t: r.top, b: r.bottom, vh: innerHeight }; });
+    assert(menuRect.t >= 0 && menuRect.b <= menuRect.vh, `меню «Разложить» выходит за экран: ${JSON.stringify(menuRect)}`);
+    await page.locator('#canvasArrangeBtn').click();
+    await page.waitForTimeout(150);
+    const box = await page.locator('#canvas').boundingBox();
+    const before = await page.evaluate(() => blocks.length);
+    await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => blocks.length);
+    assert(after === before + 1, `двойной клик не создал заметку: ${before} → ${after}`);
+    const cards = page.locator('.canvas-free-wrap');
+    await page.keyboard.down('Shift');
+    await cards.nth(0).locator('.block-head').click();
+    await cards.nth(1).locator('.block-head').click();
+    await page.keyboard.up('Shift');
+    await page.waitForTimeout(250);
+    assert(await page.locator('#canvasAlignBar').isVisible(), 'панель выравнивания не показалась');
+    await page.locator('[data-align="left"]').click();
+    await page.waitForTimeout(300);
+    const xs = await page.evaluate(() => [...new Set([...document.querySelectorAll('.canvas-free-wrap.selected')].map(w => w.offsetLeft))]);
+    assert(xs.length === 1, `выравнивание не сработало: ${xs.join(',')}`);
+    await page.locator('#canvasArrangeBtn').click();
+    await page.locator('[data-arrange="grid"]').click();
+    await page.waitForTimeout(500);
+    const ys = await page.evaluate(() => [...new Set([...document.querySelectorAll('.canvas-free-wrap')].map(w => w.offsetTop))].length);
+    assert(ys >= 2, 'раскладка сеткой не разнесла карточки по строкам');
+    await page.locator('#canvasViewBtn').click();
+    await page.locator('#canvasFreeToggle').click();
+    await page.waitForTimeout(350);
+    assert(!(await page.locator('#canvasFabBar').isVisible()), 'панель осталась после выхода с холста');
+    console.log('OK: свободный холст — создание, выбор, выравнивание и раскладка');
     await context.close();
   }
 

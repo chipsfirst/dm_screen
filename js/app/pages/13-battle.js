@@ -5,6 +5,20 @@ let battleParts = [];   // {id,name,side:'opp'|'char',ac,hp,init}
 let battleTurn = { round: 1, turnId: null };
 const STORE_BATTLE_TURN = 'shirma_battle_turn_v1';
 const STORE_BATTLE_NOTE = 'shirma_battle_note_v1';
+const STORE_BATTLE_PLACE = 'shirma_battle_place_v1';
+function renderBattlePlace(){
+  const el = document.getElementById('battlePlace');
+  if(!el) return;
+  let v = '';
+  try{ v = ShiraStore.text(STORE_BATTLE_PLACE) || ''; }catch(e){}
+  el.textContent = v;
+  el.hidden = !v;
+  el.title = v ? 'Местность боя: ' + v : '';
+}
+function setBattlePlace(v){
+  try{ ShiraStore.setText(STORE_BATTLE_PLACE, String(v || '')); }catch(e){}
+  renderBattlePlace();
+}
 function loadBattleTurn(){
   try{
     const d = JSON.parse(ShiraStore.text(STORE_BATTLE_TURN)||'null');
@@ -43,6 +57,12 @@ function loadBattle(){
     battleParts = data.map(p=>({ id:String(p.id||uniq()), name:String(p.name||'Участник').slice(0,60),
       side: p.side==='char'?'char':'opp', ac: numField(p.ac), hp: numField(p.hp), hpMax: numField(p.hpMax), init: numField(p.init),
       atk: p.atk===undefined ? '' : numField(p.atk),
+      initMod: p.initMod!==undefined ? numField(p.initMod) : (p.init!==undefined && p.init!=='' ? numField(p.init) : ''),
+      tempHp: Math.max(0, Math.round(+p.tempHp || 0)),
+      deathOk: Math.max(0, Math.min(3, Math.round(+p.deathOk || 0))),
+      deathFail: Math.max(0, Math.min(3, Math.round(+p.deathFail || 0))),
+      xp: Math.max(0, Math.round(+p.xp || 0)),
+      cr: p.cr ? String(p.cr) : '',
       statuses: Array.isArray(p.statuses) ? p.statuses.slice(0,20).map(x=>String(x)) : [],
       statusTurns: (p.statusTurns && typeof p.statusTurns === 'object')
         ? Object.fromEntries(Object.entries(p.statusTurns).filter(([k,v])=> typeof v==='number' && v>0).slice(0,20))
@@ -55,11 +75,67 @@ function loadBattle(){
   }
   battleParts = []; return false;
 }
-function numField(v){
-  const n = parseFloat(v);
-  return isNaN(n) ? '' : n;
-}
 function saveBattle(){ try{ ShiraStore.setText(STORE_BATTLE, JSON.stringify(battleParts)); }catch(e){} }
+function battleInitMod(p){
+  if(!p) return 0;
+  const mod = Number(p.initMod);
+  if(p.initMod !== '' && p.initMod != null && isFinite(mod)) return mod;
+  const cur = Number(p.init);
+  return isFinite(cur) ? cur : 0;
+}
+function battleRollInit(){
+  if(!battleParts.length){ toast('В бою никого нет'); return; }
+  battleParts.forEach(p=>{
+    const mod = battleInitMod(p);
+    const roll = 1 + Math.floor(Math.random()*20);
+    p.initMod = mod;
+    p.init = roll + mod;
+    battleLogPush(`«${p.name}» — инициатива: d20 ${roll} ${mod>=0?'+':''}${mod} = ${p.init}`);
+  });
+  battleTurn = { round:1, turnId:null };
+  saveBattle(); saveBattleTurn(); renderBattle();
+  const first = battleSorted()[0];
+  toast(first ? `Первый ход: ${first.name} (${first.init})` : 'Инициатива брошена');
+}
+function battleDeathSave(bid, kind){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p || p.side !== 'char') return;
+  p.deathOk = Math.max(0, Math.min(3, +p.deathOk || 0));
+  p.deathFail = Math.max(0, Math.min(3, +p.deathFail || 0));
+  if(kind === 'reset'){ p.deathOk = 0; p.deathFail = 0; }
+  else if(kind === 'ok'){ p.deathOk = Math.min(3, p.deathOk + 1); }
+  else if(kind === 'fail'){ p.deathFail = Math.min(3, p.deathFail + 1); }
+  else if(kind === 'roll'){
+    const roll = 1 + Math.floor(Math.random()*20);
+    if(roll === 20) p.deathOk = Math.min(3, p.deathOk + 2);
+    else if(roll === 1) p.deathFail = Math.min(3, p.deathFail + 2);
+    else if(roll >= 10) p.deathOk = Math.min(3, p.deathOk + 1);
+    else p.deathFail = Math.min(3, p.deathFail + 1);
+    battleLogPush(`«${p.name}»: спасбросок от смерти d20 ${roll} — ${roll >= 10 ? 'успех' : 'провал'}`);
+  }
+  if(p.deathFail >= 3){
+    p.deathOk = 0;
+    p.statuses = Array.isArray(p.statuses) ? p.statuses : [];
+    if(!p.statuses.includes('Без сознания')) p.statuses.push('Без сознания');
+    battleLogPush(`«${p.name}» погибает: три провала спасбросков от смерти`);
+  } else if(p.deathOk >= 3){
+    p.deathOk = 3;
+    p.statuses = Array.isArray(p.statuses) ? p.statuses : [];
+    if(!p.statuses.includes('Стабилен')) p.statuses.push('Стабилен');
+    battleLogPush(`«${p.name}» стабилизирован: три успеха спасбросков от смерти`);
+  }
+  saveBattle(); renderBattle(); renderStatusPalette(p.id, null);
+}
+function battleSummary(){
+  const opp = battleParts.filter(p=>p.side==='opp');
+  if(!opp.length){ toast('В бою нет противников'); return; }
+  const defeated = opp.filter(p=>p.hp!=='' && p.hp!=null && +p.hp<=0);
+  const sum = list => list.reduce((n,p)=> n + (p.xp || xpForCr(p.cr || (statBlockOf(p) && statBlockOf(p).mdata && statBlockOf(p).mdata.cr)) || 0), 0);
+  const got = sum(defeated), total = sum(opp);
+  const text = `Побеждено ${defeated.length} из ${opp.length}. Опыт за побеждённых: ${got} XP` + (total ? ` · всего в бою: ${total} XP` : '');
+  battleLogPush('Итог боя: ' + text);
+  if(typeof uiAlert === 'function') uiAlert(text, 'Итог боя'); else toast(text);
+}
 function battleSorted(){
   return battleParts.slice().sort((a,b)=>{
     const ae = a.init==='' || a.init==null, be = b.init==='' || b.init==null;
@@ -85,11 +161,11 @@ function renderBattle(){
     return `
     <tbody class="battle-card ${p.side==='opp'?'opp':''}${p.id===battleSelId?' sel':''}${p.id===battleTurn.turnId?' turn':''}" data-bid="${p.id}">
       <tr class="battle-row-main" tabindex="0">
-        <td class="bt-cell-chev">${(p.srcId && statBlockOf(p)) ? `<button type="button" class="bt-side bt-side-btn" data-stat="${p.id}" title="Открыть статблок" aria-label="Открыть статблок">${gi(p.side==='opp'?'monsters':'character')}</button>` : `<span class="bt-side">${gi(p.side==='opp'?'monsters':'character')}</span>`}</td>
+        <td class="bt-cell-chev"><input type="checkbox" class="bt-pick" data-pick-bid="${p.id}"${battlePicked.has(p.id)?' checked':''} aria-label="Отметить для общего урона">${(p.srcId && statBlockOf(p)) ? `<button type="button" class="bt-side bt-side-btn" data-stat="${p.id}" title="Открыть статблок" aria-label="Открыть статблок">${gi(p.side==='opp'?'monsters':'character')}</button>` : `<span class="bt-side">${gi(p.side==='opp'?'monsters':'character')}</span>`}</td>
         <td class="bt-cell-name"><div class="bt-name-wrap"><input class="bt-name" data-field="name" data-bid="${p.id}" value="${escapeHtml(p.name)}" spellcheck="false" aria-label="Имя">${woundTag(p)}</div></td>
-        <td class="bt-cell-init"><input class="bt-in bt-init" data-field="init" data-bid="${p.id}" type="number" value="${p.init}" aria-label="Инициатива"></td>
+        <td class="bt-cell-init"><input class="bt-in bt-init" data-field="init" data-bid="${p.id}" type="number" value="${p.init}" aria-label="Инициатива" title="Инициатива; модификатор ${(Number(p.initMod)||0)>=0?'+':''}${Number(p.initMod)||0}"></td>
         <td class="bt-cell-ac"><input class="bt-in bt-ac" data-field="ac" data-bid="${p.id}" type="number" value="${p.ac}" aria-label="КД"></td>
-        <td class="bt-cell-hp">${hpBarTag(p)}<input class="bt-in bt-hp" data-field="hp" data-bid="${p.id}" type="number" value="${p.hp}" aria-label="ХП">${hpMaxTag(p)}<span class="bt-step">
+        <td class="bt-cell-hp">${hpBarTag(p)}<input class="bt-in bt-hp" data-field="hp" data-bid="${p.id}" type="number" value="${p.hp}" aria-label="ХП">${hpMaxTag(p)}${tempHpTag(p)}${deathTag(p)}<span class="bt-step">
           <button class="bt-stepbtn" data-hp-op="inc" data-bid="${p.id}" title="+1 ХП" aria-label="+1 ХП">+</button>
           <button class="bt-stepbtn" data-hp-op="dec" data-bid="${p.id}" title="−1 ХП" aria-label="−1 ХП">−</button>
         </span></td>
@@ -102,11 +178,20 @@ function renderBattle(){
       </tr>
     </tbody>`;}).join('');
   list.innerHTML = `<table class="battle-table">
-    <colgroup><col style="width:30px"><col><col style="width:58px"><col style="width:54px"><col style="width:180px"><col style="width:92px"><col style="width:150px"><col style="width:30px"></colgroup>
+    <colgroup><col style="width:46px"><col><col style="width:58px"><col style="width:54px"><col style="width:180px"><col style="width:92px"><col style="width:150px"><col style="width:30px"></colgroup>
     <thead><tr><th></th><th>Имя</th><th>Иниц</th><th>КД</th><th>ХП</th><th>Урон</th><th>Статусы</th><th></th></tr></thead>
     ${rows}
   </table>`;
+  battlePicked.forEach(id => { if(!battleParts.some(p => p.id === id)) battlePicked.delete(id); });
   renderBattleTurn();
+  updateBattlePickBtn();
+}
+function updateBattlePickBtn(){
+  const btn = document.getElementById('battleDamagePicked');
+  if(!btn) return;
+  const n = battlePicked.size;
+  btn.disabled = n === 0;
+  btn.textContent = n ? `Урон выбранным (${n})` : 'Урон выбранным';
 }
 function renderBattleTurn(){
   const label = document.getElementById('battleRound');
@@ -303,14 +388,28 @@ function battleNextTurn(){
 function applyBattleDamage(inp){
   const p = battleParts.find(x=>x.id===inp.dataset.bid);
   if(!p) return;
-  const dmg = Math.max(0, Math.round(+inp.value)||0);
+  let dmg = Math.max(0, Math.round(+inp.value)||0);
   inp.value='';
   if(dmg<=0){ if(p.hp==='') return; }
   ensureHpMax(p);
+  const temp = Math.max(0, Math.round(+p.tempHp || 0));
+  if(dmg > 0 && temp > 0){
+    const absorbed = Math.min(temp, dmg);
+    p.tempHp = temp - absorbed;
+    dmg -= absorbed;
+    battleLogPush(`«${p.name}»: временные ХП поглотили ${absorbed}${p.tempHp ? `, осталось ${p.tempHp}` : ' — запас исчерпан'}`);
+    if(dmg === 0){ saveBattle(); renderBattle(); toast(`«${p.name}»: урон поглощён временными ХП`); return; }
+  }
   const woundBefore = woundState(p);
   const cur = p.hp==='' ? 0 : (p.hp||0);
   p.hp = Math.max(0, cur - dmg);
+  const deathEdge = p.side === 'char' && ((cur > 0 && p.hp === 0) || (cur === 0 && p.hp > 0));
+  if(p.side === 'char'){
+    if(p.hp > 0){ p.deathOk = 0; p.deathFail = 0; }
+    else if(cur > 0){ p.deathOk = 0; p.deathFail = 0; }
+  }
   saveBattle();
+  if(deathEdge) renderBattle();
   const hpInput = document.querySelector(`.battle-list [data-bid="${p.id}"][data-field="hp"]`);
   if(hpInput) hpInput.value = p.hp;
   refreshBattleState(p);
@@ -324,12 +423,28 @@ function applyAmountTo(p, delta){
   if(!p) return;
   const hasHp = !(p.hp==='' || p.hp==null) || (p.hpMax!=='' && +p.hpMax>0);
   ensureHpMax(p);
+  if(delta < 0){
+    const temp = Math.max(0, Math.round(+p.tempHp || 0));
+    if(temp > 0){
+      const absorbed = Math.min(temp, -delta);
+      p.tempHp = temp - absorbed;
+      delta += absorbed;
+      battleLogPush(`«${p.name}»: временные ХП поглотили ${absorbed}${p.tempHp ? `, осталось ${p.tempHp}` : ' — запас исчерпан'}`);
+    }
+    if(delta === 0){ saveBattle(); refreshBattleState(p); toast(`«${p.name}»: урон поглощён временными ХП`); return; }
+  }
   const woundBefore = woundState(p);
   const cur = (p.hp==='' || p.hp==null) ? 0 : (+p.hp || 0);
   const maxHp = (+p.hpMax > 0) ? +p.hpMax : 9999;
   p.hp = Math.max(0, Math.min(maxHp, cur + delta));
+  const deathEdge = p.side === 'char' && ((cur > 0 && p.hp === 0) || (cur === 0 && p.hp > 0));
+  if(p.side === 'char'){
+    if(p.hp > 0){ p.deathOk = 0; p.deathFail = 0; }
+    else if(cur > 0){ p.deathOk = 0; p.deathFail = 0; }
+  }
   saveBattle();
   refreshBattleState(p);
+  if(deathEdge) renderBattle();
   logWoundChange(p, woundBefore);
   if(delta < 0){
     battleLogPush(`«${p.name}» получил ${-delta} урона → ХП ${p.hp}`);
@@ -342,6 +457,41 @@ function applyAmountTo(p, delta){
   if(!hasHp) toast('Подсказка: укажите ХП в карточке, чтобы видеть полоску здоровья');
 }
 
+/* Разбор значения урона: 7, 2d6+3, +5 — лечение */
+function parseDamageInput(raw){
+  const text = String(raw || '').replace(/\s+/g, '');
+  if(!text) return null;
+  if(/^\+\d+$/.test(text)) return { amount: parseInt(text.replace(/\D/g, ''), 10), heal: true };
+  if(/^-?\d+$/.test(text)){
+    const n = parseInt(text, 10);
+    return n < 0 ? { amount: -n, heal: true } : { amount: n, heal: false };
+  }
+  const m = /^(\d+)d(\d+)(?:([+-])(\d+))?$/i.exec(text);
+  if(!m) return null;
+  const n = Math.min(100, +m[1]), d = Math.min(1000, +m[2]);
+  let total = 0;
+  for(let i = 0; i < n; i++) total += 1 + Math.floor(Math.random()*d);
+  total += (m[3] === '-' ? -1 : 1) * (+m[4] || 0);
+  return { amount: Math.max(0, total), heal: false, rolled: text };
+}
+function battleDamagePicked(){
+  closeStatusPalette();
+  const ids = [...battlePicked];
+  if(!ids.length){ toast('Отметьте участников галочками'); return; }
+  uiPrompt(`Урон по отмеченным (${ids.length}); можно 2d6+3, «+5» — лечение:`, '').then(v=>{
+    if(v === null) return;
+    const parsed = parseDamageInput(v);
+    if(!parsed){ uiAlert('Не понял значение: «' + String(v) + '»'); return; }
+    if(parsed.rolled) battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`);
+    ids.forEach(id => {
+      const p = battleParts.find(x => x.id === id);
+      if(p) applyAmountTo(p, parsed.heal ? parsed.amount : -parsed.amount);
+    });
+    battlePicked.clear();
+    renderBattle();
+  });
+}
+
 /* Диалог быстрого урона: число, 2d6+3 или +5 для лечения */
 function battleDamageDialog(){
   closeStatusPalette();
@@ -349,28 +499,10 @@ function battleDamageDialog(){
   if(!p){ toast('Сначала выберите карточку (↑↓)'); return; }
   uiPrompt(`Урон по «${p.name}» (можно 2d6+3, «+5» — лечение):`, '').then(v=>{
     if(v===null) return;
-    const raw = String(v).trim();
-    if(!raw) return;
-    let amount = null, heal = false;
-
-    if(/^\+\s*\d+$/.test(raw)){ heal = true; amount = parseInt(raw.replace(/\D/g,''),10); }
-    else if(/^-?\s*\d+$/.test(raw)){
-      const n = parseInt(raw.replace(/\s/g,''),10);
-      if(n < 0){ heal = true; amount = -n; } else { amount = n; }
-    } else {
-      const m = /^(\d+)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?$/i.exec(raw.replace(/\s+/g,''));
-      if(m){
-        const n = Math.min(100, +m[1]), d = Math.min(1000, +m[2]);
-        let total = 0;
-        for(let i=0;i<n;i++) total += 1 + Math.floor(Math.random()*d);
-        total += (m[3] === '-' ? -1 : 1) * (+m[4] || 0);
-        amount = Math.max(0, total);
-        battleLogPush(`Бросок урона: ${raw} = ${amount}`);
-        toast(`${raw} → ${amount}`);
-      }
-    }
-    if(amount === null || !isFinite(amount)){ uiAlert('Не понял значение: «'+raw+'»'); return; }
-    applyAmountTo(p, heal ? amount : -amount);
+    const parsed = parseDamageInput(v);
+    if(!parsed){ uiAlert('Не понял значение: «'+String(v)+'»'); return; }
+    if(parsed.rolled){ battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`); toast(`${parsed.rolled} → ${parsed.amount}`); }
+    applyAmountTo(p, parsed.heal ? parsed.amount : -parsed.amount);
   });
 }
 
@@ -413,6 +545,20 @@ function hpBarTag(p){
   const cls = (st==='critical' || st==='dead') ? ' crit' : (st==='wounded' ? ' warn' : '');
   return `<span class="bt-hpbar${cls}" title="ХП ${p.hp}/${p.hpMax}"><i style="width:${pct}%"></i></span>`;
 }
+function deathTag(p){
+  if(!p || p.side !== 'char') return '';
+  const hp = (p.hp === '' || p.hp == null) ? null : +p.hp;
+  if(hp === null || hp > 0) return '';
+  const ok = Math.min(3, Math.max(0, +p.deathOk || 0));
+  const fail = Math.min(3, Math.max(0, +p.deathFail || 0));
+  if(fail >= 3) return '<span class="bt-death dead" title="Три провала спасбросков от смерти">☠ мёртв</span>';
+  if(ok >= 3) return '<span class="bt-death ok" title="Стабилизирован">＋ стабилен</span>';
+  return `<span class="bt-death" title="Спасброски от смерти: ${ok}/3 успехов, ${fail}/3 провалов">☠ ${fail}✕ ${ok}✓</span>`;
+}
+function tempHpTag(p){
+  const t = Math.max(0, Math.round(+p.tempHp || 0));
+  return t ? `<span class="bt-temp" title="Временные ХП">+${t}</span>` : '';
+}
 function hpMaxTag(p){
   const max = (p.hpMax!=='' && p.hpMax!=null && +p.hpMax>0) ? +p.hpMax : 0;
   if(!max) return '';
@@ -446,28 +592,69 @@ function refreshBattleState(p){
   if(hpInput.value !== String(p.hp)) hpInput.value = p.hp;
 }
 
-function addBlockToBattle(b){
+/**
+ * Единая точка создания участника боя.
+ * @param {Object} input
+ * @returns {Object}
+ */
+function makeBattleParticipant(input){
+  const o = input || {};
+  const side = o.side === 'char' ? 'char' : 'opp';
+  const hp = o.hp;
+  return {
+    id: o.id || uniq(),
+    srcId: o.srcId ? String(o.srcId) : '',
+    name: String(o.name || 'Участник').slice(0, 60),
+    side,
+    ac: numField(o.ac),
+    hp: numField(hp),
+    hpMax: numField(o.hpMax !== undefined ? o.hpMax : hp),
+    init: numField(o.init),
+    initMod: o.initMod !== undefined ? numField(o.initMod) : numField(o.init),
+    tempHp: Math.max(0, Math.round(+o.tempHp || 0)),
+    deathOk: 0,
+    deathFail: 0,
+    xp: Math.max(0, Math.round(+o.xp || 0)),
+    cr: o.cr ? String(o.cr) : '',
+    atk: o.atk === undefined ? '' : numField(o.atk),
+    acts: Array.isArray(o.acts) ? o.acts.map(a => ({ tag:String((a && a.tag) || ''), text:String((a && a.text) || '') })) : [],
+    applied: [], statuses: [], statusTurns: {}
+  };
+}
+function battleParticipantFromBlock(b){
+  const side = b.type === 'mob' ? 'opp' : 'char';
+  const md = b.mdata || {};
+  const pr = b.props || {};
+  const ac = side === 'opp' ? (md.ac !== undefined ? md.ac : '') : (pr['Броня КК'] ?? pr['КД'] ?? pr['AC'] ?? '');
+  const hp = side === 'opp' ? (md.hp !== undefined ? md.hp : '') : (hpMaxOf(b) || (pr['ХП'] ?? pr['HP'] ?? ''));
+  const init = side === 'opp' ? (md.init !== undefined ? md.init : '') : (pr['Инициат'] ?? pr['Иниц'] ?? '');
+  return makeBattleParticipant({
+    srcId: b.id, name: b.title || 'Участник', side,
+    ac, hp, hpMax: hp, init, initMod: init,
+    xp: side === 'opp' ? xpForCr(md.cr) : 0,
+    cr: md.cr ? String(md.cr) : '',
+    acts: side === 'opp' ? (md.acts || []) : []
+  });
+}
+function battleParticipantFromMonster(m, index, total){
+  const name = m.n || 'Монстр';
+  return makeBattleParticipant({
+    name: total > 1 ? `${name} ${index}` : name,
+    side: 'opp', ac: m.ac, hp: m.hp, hpMax: m.hp,
+    init: m.init, initMod: m.init,
+    xp: xpForCr(m.cr), cr: m.cr,
+    acts: m.acts || []
+  });
+}
+function addBlockToBattle(b, quiet){
   if(!b) return;
-  const side = b.type==='mob' ? 'opp' : 'char';
-  const md = b.mdata||{};
-  const p = b.props||{};
-  const name = b.title || 'Участник';
-  const ac = side==='opp'
-    ? (md.ac!==undefined ? md.ac : '')
-    : (p['Броня КК'] ?? p['КД'] ?? p['AC'] ?? '');
-  const hp = side==='opp'
-    ? (md.hp!==undefined ? md.hp : '')
-    : (hpMaxOf(b) || (p['ХП'] ?? p['HP'] ?? ''));
-  const init = side==='opp'
-    ? (md.init!==undefined ? md.init : '')
-    : (p['Инициат'] ?? p['Иниц'] ?? '');
-  const acts = side==='opp' ? ((md.acts||[]).map(a=>({tag:String(a.tag||''),text:String(a.text||'')}))) : [];
-  const hpNum = numField(hp);
-  battleParts.push({ srcId: b.id, id:uniq(), name:String(name).slice(0,60), side,
-    ac: numField(ac), hp: hpNum, hpMax: hpNum, init: numField(init), atk: '', acts, applied: [], statuses: [], statusTurns: {} });
+  const rec = battleParticipantFromBlock(b);
+  battleParts.push(rec);
   saveBattle(); renderBattle();
-  toast('«'+name+'» добавлен(а) в бой');
-  showTab('battle');
+  if(quiet !== true){
+    toast('«'+rec.name+'» добавлен(а) в бой');
+    showTab('battle');
+  }
 }
 function battleAdd(side, preset){
   const base = (preset !== undefined && preset !== null && String(preset).trim())
@@ -475,7 +662,7 @@ function battleAdd(side, preset){
     : (side==='opp' ? 'Противник' : 'Персонаж');
   const same = battleParts.filter(p => p.name === base || p.name.indexOf(base + ' ') === 0).length;
   const name = (same ? base + ' ' + (same + 1) : base).slice(0,60);
-  const rec = { id:uniq(), name, side, ac:'', hp:'', hpMax:'', init:'', atk:'', acts:[], applied:[], statuses:[], statusTurns:{} };
+  const rec = makeBattleParticipant({ name, side });
   battleParts.push(rec);
   battleSelId = rec.id;
   saveBattle(); renderBattle();
@@ -491,6 +678,7 @@ function battleAdd(side, preset){
 let paletteBid = null;
 let paletteAnchor = null;
 let battleSelId = null;
+const battlePicked = new Set();
 
 function toggleStatus(bid, name){
   const p = battleParts.find(x=>x.id===bid);
@@ -528,6 +716,15 @@ function renderStatusPalette(bid, anchor){
     <div class="bp-grid">
       ${BATTLE_STATUSES.map((st,i)=>`<button type="button" class="${on.includes(st)?'on':''}" data-pst="${escapeHtml(st)}"><span class="num">${i+1}</span>${escapeHtml(st)}</button>`).join('')}
     </div>
+    <div class="bp-vitals"><label>Временные ХП <input type="number" min="0" value="${Math.max(0, Math.round(+p.tempHp || 0))}" data-temp-bid="${p.id}" aria-label="Временные ХП"></label></div>
+    ${p.side === 'char' && p.hp !== '' && p.hp != null && +p.hp <= 0 ? `<div class="bp-sub">Спасброски от смерти</div>
+      <div class="bp-death">
+        <span>Провалы: <b>${Math.min(3, Math.max(0, +p.deathFail || 0))}</b>/3 · Успехи: <b>${Math.min(3, Math.max(0, +p.deathOk || 0))}</b>/3</span>
+        <button type="button" data-death="fail" data-death-bid="${p.id}">Провал</button>
+        <button type="button" data-death="ok" data-death-bid="${p.id}">Успех</button>
+        <button type="button" data-death="roll" data-death-bid="${p.id}">d20</button>
+        <button type="button" data-death="reset" data-death-bid="${p.id}">Сброс</button>
+      </div>` : ''}
     ${on.length ? `<div class="bp-sub">Активные</div><div class="bp-active">${on.map(st=>{
       const turns = p.statusTurns || {};
       const t = Math.max(0, +turns[st] || 0);

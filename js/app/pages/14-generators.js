@@ -259,22 +259,6 @@
   }
 
   /* ── бой ── */
-  const XP = {
-    1:[25,50,75,100], 2:[50,100,150,200], 3:[75,150,225,400], 4:[125,250,375,500],
-    5:[250,500,750,1100], 6:[300,600,900,1400], 7:[350,750,1100,1700], 8:[450,900,1400,2100],
-    9:[550,1100,1600,2400], 10:[600,1200,1900,2800], 11:[800,1600,2400,3600], 12:[1000,2000,3000,4500],
-    13:[1100,2200,3400,5100], 14:[1250,2500,3800,5700], 15:[1400,2800,4300,6400], 16:[1600,3200,4800,7200],
-    17:[2000,3900,5900,8800], 18:[2100,4200,6300,9500], 19:[2400,4900,7300,10900], 20:[2800,5700,8500,12700]
-  };
-  const XP_DIFF = { easy:0, medium:1, hard:2, deadly:3 };
-  const CR2XP = {'0':10,'0.125':25,'0.25':50,'0.5':100,'1':200,'2':450,'3':700,'4':1100,'5':1800,'6':2300,'7':2900,'8':3900,'9':5000,'10':5900,'11':7200,'12':8400,'13':10000,'14':11500,'15':13000,'16':15000,'17':18000,'18':20000,'19':22000,'20':25000,'21':33000,'22':41000,'23':50000,'24':62000,'25':75000,'26':90000,'27':105000,'28':120000,'29':135000,'30':155000};
-  function crNum(s){
-    const t = String(s||'').trim();
-    const f = t.match(/^(\d+)\s*\/\s*(\d+)/);
-    if(f) return String(+f[1]/+f[2]);
-    const n = t.match(/^(\d+)/);
-    return n ? String(+n[1]) : null;
-  }
   function mult(n){ return n<=1?1 : n===2?1.5 : n<=6?2 : n<=10?2.5 : 3; }
   function habitats(){
     const set = {};
@@ -297,7 +281,7 @@
     const hab = st.habitat;
     return (window.BESTIARY||[])
       .filter(m => m._src !== 'CoS')
-      .map(m => ({ m, cr: crNum(m.cr), hab: String(m.hab||''), xp: CR2XP[crNum(m.cr)] }))
+      .map(m => ({ m, cr: crNumber(m.cr), hab: String(m.hab||''), xp: xpForCr(m.cr) }))
       .filter(x => x.xp && parseFloat(x.cr) <= st.level + 3)
       .filter(x => hab === 'all' || !x.hab ? hab === 'all' : (x.hab.split(', ').indexOf(hab) >= 0 || x.hab.indexOf('Любая') >= 0))
       .map(x => ({ m: x.m, cr: x.cr, xp: x.xp }));
@@ -311,7 +295,7 @@
     if(!pool.length) return null;
     const lvl = Math.max(1, Math.min(20, st.level));
     const c = Math.max(1, Math.min(8, st.count));
-    const target = XP[lvl][XP_DIFF[st.diff]] * c;
+    const target = encounterBudget(lvl, c, st.diff);
     let best = null;
     for(let a=0; a<400; a++){
       const picks = [];

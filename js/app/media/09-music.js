@@ -351,7 +351,7 @@ function musicRenderBar(){
   const tr = music.currentId ? musicTrack(music.currentId) : null;
   const bar = document.getElementById('musicBar');
   if(bar) bar.classList.toggle('is-empty', !Object.keys(music.tracks).length);
-  if(titleEl) titleEl.textContent = tr ? tr.title : (Object.keys(music.tracks).length ? 'Выберите трек' : 'Треки не добавлены');
+  if(titleEl) titleEl.textContent = tr ? tr.title : (Object.keys(music.tracks).length ? 'Выберите трек' : 'Нет треков');
   if(playBtn){
     const playing = !!(tr && musicAudio && !musicAudio.paused);
     playBtn.innerHTML = playing ? gi('pause') : gi('play');

@@ -2,6 +2,14 @@ function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
     pal.addEventListener('change', e=>{
+      const tmp = e.target.closest('[data-temp-bid]');
+      if(tmp){
+        const p = battleParts.find(x=>x.id===tmp.dataset.tempBid);
+        if(!p) return;
+        p.tempHp = Math.max(0, Math.round(+tmp.value || 0));
+        saveBattle(); renderBattle(); renderStatusPalette(p.id, null);
+        return;
+      }
       const sel = e.target.closest('[data-turns-status]');
       if(!sel) return;
       const p = battleParts.find(x=>x.id===sel.dataset.turnsBid);
@@ -17,6 +25,11 @@ function bindBattleKeyboard(){
       e.stopPropagation();
       const bid = paletteBid;
       if(e.target.closest('[data-bp-close]')){ closeStatusPalette(); return; }
+      const death = e.target.closest('[data-death]');
+      if(death){
+        battleDeathSave(death.dataset.deathBid, death.dataset.death);
+        return;
+      }
       const stDel = e.target.closest('[data-status-del-pal]');
       if(stDel){
         const p = battleParts.find(x=>x.id===stDel.dataset.statusDelPal);
@@ -162,6 +175,69 @@ function checkConcentration(p, dmg){
   }
   renderBattle();
 }
+function openBattleParty(){
+  const modal = document.getElementById('battlePartyModal');
+  const list = document.getElementById('battlePartyList');
+  const count = document.getElementById('battlePartyCount');
+  const add = document.getElementById('battlePartyAdd');
+  if(!modal || !list) return;
+  const pcs = (typeof blocks !== 'undefined' && Array.isArray(blocks)) ? blocks.filter(b => b && b.type === 'pc') : [];
+  const busy = new Set(battleParts.filter(p => p.side === 'char' && p.srcId).map(p => p.srcId));
+  if(add) add.disabled = true;
+  function render(){
+    if(!pcs.length){
+      list.innerHTML = '<div class="lib-empty">На «Ширме» пока нет персонажей. Создайте героя и вернитесь.</div>';
+      if(add) add.disabled = true;
+      if(count) count.textContent = '';
+      return;
+    }
+    list.innerHTML = pcs.map(b => {
+      const pr = b.props || {};
+      const sub = [pr['Класс'], pr['Раса'], pr['Уровень'] ? 'ур. ' + pr['Уровень'] : ''].filter(Boolean).join(' · ');
+      const ac = pr['Броня КК'] || pr['КД'] || pr['AC'] || '—';
+      const hp = (typeof hpMaxOf === 'function' ? hpMaxOf(b) : 0) || '—';
+      const used = busy.has(b.id);
+      return `<label class="battle-party-row${used ? ' in-battle' : ''}">
+        <input type="checkbox" data-party-id="${b.id}"${used ? ' disabled' : ''}>
+        <span><b>${escapeHtml(b.title || 'Без имени')}</b><small>${escapeHtml(sub || 'Персонаж')}</small></span>
+        <span class="bp-meta">КД ${escapeHtml(String(ac))} · ХП ${escapeHtml(String(hp))}${used ? ' · уже в бою' : ''}</span>
+      </label>`;
+    }).join('');
+    if(add) add.disabled = false;
+    updateCount();
+  }
+  function updateCount(){
+    if(!count) return;
+    const n = list.querySelectorAll('[data-party-id]:checked').length;
+    count.textContent = `Выбрано: ${n}`;
+    if(add) add.disabled = n === 0;
+  }
+  list.onchange = updateCount;
+  const all = document.getElementById('battlePartyAll');
+  if(all) all.onclick = () => {
+    const boxes = [...list.querySelectorAll('[data-party-id]:not(:disabled)')];
+    const on = boxes.some(x => !x.checked);
+    boxes.forEach(x => { x.checked = on; });
+    updateCount();
+  };
+  if(add) add.onclick = () => {
+    const ids = [...list.querySelectorAll('[data-party-id]:checked')].map(x => x.dataset.partyId);
+    if(!ids.length) return;
+    ids.forEach(id => {
+      const b = findBlock(id);
+      if(b) addBlockToBattle(b, true);
+    });
+    closeModal(modal);
+    showTab('battle');
+    toast(`В бой добавлено: ${ids.length}`);
+  };
+  const close = document.getElementById('battlePartyClose');
+  if(close) close.onclick = () => closeModal(modal);
+  modal.onclick = e => { if(e.target === modal) closeModal(modal); };
+  render();
+  openModal(modal, document.getElementById('battleAddChar'));
+}
+
 function bindBattle(){
   const addOpp = document.getElementById('battleAddOpp');
   const addChar = document.getElementById('battleAddChar');
@@ -169,7 +245,10 @@ function bindBattle(){
   if(nextBtn) nextBtn.addEventListener('click', battleNextTurn);
   const clr = document.getElementById('battleClear');
   if(addOpp) addOpp.addEventListener('click', ()=> battleAdd('opp'));
-  if(addChar) addChar.addEventListener('click', ()=> battleAdd('char'));
+  if(addChar) addChar.addEventListener('click', openBattleParty);
+  document.getElementById('battleRollInit')?.addEventListener('click', battleRollInit);
+  document.getElementById('battleSummary')?.addEventListener('click', battleSummary);
+  document.getElementById('battleDamagePicked')?.addEventListener('click', battleDamagePicked);
   if(clr){
     let armed=false, timer=null;
     const disarm=()=>{ armed=false; clr.classList.remove('armed'); clr.textContent='✕ Очистить'; };
@@ -181,7 +260,7 @@ function bindBattle(){
         return;
       }
       clearTimeout(timer); disarm();
-      battleParts=[]; battleTurn={round:1, turnId:null}; closeStatBlock(); saveBattle(); saveBattleTurn(); renderBattle(); battleLogPush('Бой очищен');
+      battleParts=[]; battleTurn={round:1, turnId:null}; battlePicked.clear(); closeStatBlock(); saveBattle(); saveBattleTurn(); renderBattle(); setBattlePlace(''); battleLogPush('Бой очищен');
     });
   }
   const list = document.getElementById('battleList');
@@ -200,6 +279,12 @@ function bindBattle(){
     /* порядок пересобираем только когда ввод закончен: иначе карточка
        переезжает на первом же символе и поле теряет фокус */
     list.addEventListener('change', e=>{
+      const pick = e.target.closest('[data-pick-bid]');
+      if(pick){
+        if(pick.checked) battlePicked.add(pick.dataset.pickBid); else battlePicked.delete(pick.dataset.pickBid);
+        updateBattlePickBtn();
+        return;
+      }
       const inp = e.target.closest('[data-field="init"]');
       if(!inp) return;
       const p = battleParts.find(x=>x.id===inp.dataset.bid);
@@ -332,6 +417,7 @@ function bindBattle(){
     });
   }
   loadBattle();
+  renderBattlePlace();
   loadBattleTurn();
   loadBattleLog();
   renderBattleLog();

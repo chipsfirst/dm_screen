@@ -534,3 +534,28 @@ html[data-theme="light"] .cover-hero::before{
   border:1px solid var(--line); color:var(--accent2); cursor:pointer;
 }
 .si-tag:hover{border-color:var(--accent2)}
+/* Удаление шага: кнопка справа, появляется при наведении */
+.session-editor .org-task-text{min-width:0}
+.session-editor .org-task-del{
+  flex:0 0 auto; width:22px; height:22px; margin:0; padding:0; min-height:0;
+  border:1px solid var(--line); border-radius:5px; background:var(--panel2); color:var(--muted);
+  font-size:0; line-height:1; cursor:pointer; opacity:1; align-self:flex-start;
+}
+.session-editor .org-task-del::before{content:'×'; font-size:16px; line-height:20px; font-weight:600}
+.session-editor .org-task-del:hover,
+.session-editor .org-task-del:focus-visible{color:var(--danger); background:var(--panel2); opacity:1; outline:none}
+.session-editor .org-task:hover .org-task-del,
+.session-editor .org-task:focus-within .org-task-del{opacity:1}
+@media (max-width:820px){
+  .session-editor .org-task-del{opacity:1}
+}
+
+/* Перетаскивание шагов */
+.session-editor .org-task-grip{
+  flex:0 0 auto; width:14px; padding:0; color:var(--muted); font-size:12px; line-height:22px;
+  cursor:grab; user-select:none; opacity:.45; text-align:center;
+}
+.session-editor .org-task:hover .org-task-grip{opacity:1}
+.session-editor .org-task.dragging{opacity:.45}
+.session-editor .org-task.drag-over-top{box-shadow:0 -2px 0 var(--accent2)}
+.session-editor .org-task.drag-over-bottom{box-shadow:0 2px 0 var(--accent2)}

@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve('dist');
 const PORT = 8766;
-const TABS = ['home', 'sessions', 'chars', 'monsters', 'map', 'battle', 'music', 'tools'];
+const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music', 'tools'];
 const WIDTHS = [390, 768, 1440];
 
 const MIME = {
@@ -93,7 +93,7 @@ try {
       assert(active === 'tab-sessions', `клавиатура: после ArrowRight фокус ${active}`);
     }
 
-    console.log(`OK: ${width}px — 8 вкладок, панели видимы и связаны`);
+    console.log(`OK: ${width}px — ${TABS.length} вкладок, панели видимы и связаны`);
     await page.close();
   }
 

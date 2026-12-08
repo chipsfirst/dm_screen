@@ -11,9 +11,9 @@ function openLinkedBlock(id){
   }
   activeParentId = null;
   collapsed.delete(b.id);
-  const onBlocks = (typeof currentTab !== 'undefined' && (currentTab === 'chars' || currentTab === 'monsters'));
-  if(!onBlocks || wantMonsters !== (blocksTab==='monsters')) showTab(wantMonsters ? 'monsters' : 'chars');
-  else render();
+  if(currentTab !== 'chars') showTab('chars');
+  if(typeof canvasTypeFilter!=='undefined') canvasTypeFilter = wantMonsters ? 'mob' : (b.type==='img'?'all':b.type);
+  render();
   setTimeout(()=>{
     const el = document.querySelector('#canvas [data-id="'+b.id+'"]');
     if(!el) return;
@@ -155,8 +155,9 @@ function addFromTemplate(tplId){
   b.text = t.text || '';
   b.w = t.w || b.w;
   blocks.push(b);
-  const mon = b.type==='mob';
-  if(mon !== (blocksTab==='monsters')) showTab(mon ? 'monsters' : 'chars'); else render();
+  if(currentTab !== 'chars') showTab('chars');
+  if(typeof canvasTypeFilter!=='undefined') canvasTypeFilter = b.type==='mob' ? 'mob' : (b.type==='img'?'all':b.type);
+  render();
   save();
   const m = document.getElementById('tplModal'); if(m) closeModal(m);
   setTimeout(()=>{

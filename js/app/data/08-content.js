@@ -591,6 +591,7 @@ document.querySelectorAll('.tabview[id^="view-"]').forEach(view => {
   tabs[view.id.replace(/^view-/, '')] = view;
 });
 function showTab(name){
+  if(name==='monsters'){ name='chars'; if(typeof canvasTypeFilter!=='undefined') canvasTypeFilter='mob'; }
   currentTab = name;
   document.body.dataset.tab = name;
   window.ShiraStore.setText(KEYS.tab, name);
@@ -600,12 +601,12 @@ function showTab(name){
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
   });
-  const viewName = name === 'monsters' ? 'chars' : name;
+  const viewName = name;
   const activeView = tabs[viewName];
   Object.values(tabs).forEach(view => { view.hidden = true; });
   if(activeView) activeView.hidden = false;
-  if(name==='chars'||name==='monsters'){
-    blocksTab = name;
+  if(name==='chars'){
+    blocksTab = 'chars';
     render();
   } else if(name==='sessions'){
     ensureSessions();
@@ -643,7 +644,7 @@ document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> s
 })();
 
 /* ════════════ Карты ════════════ */
-/* Быстрое переключение вкладок: Alt+1…6, Alt+←/→ */
+/* Быстрое переключение вкладок: Alt+1…7, Alt+←/→ */
 /* Номер цифровой клавиши независимо от раскладки и модификаторов (macOS Option+1 = «¡») */
 function digitFromEvent(e){
   const code = e.code || '';

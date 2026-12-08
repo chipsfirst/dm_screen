@@ -139,6 +139,10 @@ function sanitizeRes(list){
   return out;
 }
 function freeCascadePos(){
+  if(typeof window.canvasInsertPoint === 'function'){
+    const p = window.canvasInsertPoint();
+    if(p) return p;
+  }
   const n = blocks.length % 12;
   return { x: 40 + (n%4)*400, y: 40 + Math.floor(n/4)*280 };
 }
@@ -338,7 +342,7 @@ function undoLast(){
   // переоткрыть сессии из восстановленного состояния
   sessionsInited=true; activeSessionId=(sessions.length? sessions[0].id : null);
   if(currentTab==='sessions'){ renderSessionsList(); if(activeSessionId) selectSession(activeSessionId); }
-  if(blocksTab==='monsters') showTab('monsters'); else showTab('chars');
+  showTab('chars');
   save(); render();
   toast('Отменено: '+(snap.label||'последнее изменение'));
 }
