@@ -1,8 +1,7 @@
 /* ════════════ Вкладка «Бой» ════════════ */
 const STORE_BATTLE = 'shirma_battle_v1';
 const STORE_BATTLE_LOG = 'shirma_battle_log_v1';
-let battleParts = [];   // {id,name,side:'opp'|'char',ac,hp,init}
-let battleTurn = { round: 1, turnId: null };
+/* battleParts и battleTurn живут в 01-state-data.js. */
 const STORE_BATTLE_TURN = 'shirma_battle_turn_v1';
 const STORE_BATTLE_NOTE = 'shirma_battle_note_v1';
 const STORE_BATTLE_PLACE = 'shirma_battle_place_v1';
@@ -26,7 +25,7 @@ function loadBattleTurn(){
   }catch(e){}
 }
 function saveBattleTurn(){ try{ ShiraStore.setText(STORE_BATTLE_TURN, JSON.stringify(battleTurn)); }catch(e){} }
-let battleLog = [];     // {t:ms, text}
+/* battleLog живёт в 01-state-data.js. */
 function saveBattleLog(){ try{ ShiraStore.setText(STORE_BATTLE_LOG, JSON.stringify(battleLog.slice(0,200))); }catch(e){} }
 function loadBattleLog(){ try{ const d=JSON.parse(ShiraStore.text(STORE_BATTLE_LOG)||'[]'); battleLog=Array.isArray(d)?d.slice(0,200):[]; }catch(e){ battleLog=[]; } }
 function battleLogPush(text){

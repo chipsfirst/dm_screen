@@ -389,7 +389,7 @@ function setTheme(id){
   window.ShiraStore.setText(THEME_KEY, id);
   applyTheme(id);
 }
-(function(){
+function initThemeUI(){
   applyTheme(currentTheme());
   const b = document.getElementById('btnTheme');
   const menu = document.getElementById('themeMenu');
@@ -422,7 +422,7 @@ function setTheme(id){
     });
     document.addEventListener('keydown', e=>{ if(e && e.key === 'Escape') close(); });
   }
-})();
+}
 
 /* ═══ Масштаб интерфейса (шрифт всей ширмы) ═══ */
 const ZOOM_KEY = 'shirma_ui_zoom_v1';
@@ -447,7 +447,7 @@ function uiZoomApply(v){
   }catch(e){} }, 0);
   return z;
 }
-(function(){
+function initUiZoom(){
   try{ uiZoomApply(uiZoomGet()); }catch(e){ /* масштаб не должен ломать запуск */ }
   const plus=document.getElementById('btnFontPlus');
   const minus=document.getElementById('btnFontMinus');
@@ -460,7 +460,7 @@ function uiZoomApply(v){
     else if(e.key==='-'){ e.preventDefault(); uiZoomApply(uiZoomGet()-0.05); }
     else if(e.key==='0'){ e.preventDefault(); uiZoomApply(1); }
   });
-})();
+}
 
 /* ═══ Полноэкранный режим ═══ */
 (function(){
@@ -660,21 +660,23 @@ function uiZoomApply(v){
 })();
 
 /* ═══ Верхняя панель больше не сворачивается — сбрасываем сохранённое состояние ═══ */
-(function(){
+function initTopCollapsed(){
   try{ ShiraStore.remove('shirma_topcollapsed_v1'); }catch(e){}
   document.body.classList.remove('top-collapsed');
-})();
+}
 
 /* ═══ Звуки (Web Audio, синтез — файлов нет) ═══ */
 const SOUND_KEY = 'shirma_sound_v1';
 const ALARM_VOL_KEY = 'shirma_sound_alarm_v1';
 let soundOn = true;
 let alarmVol = 1;
-try{
-  soundOn = ShiraStore.text(SOUND_KEY) !== '0';
-  const a = parseFloat(ShiraStore.text(ALARM_VOL_KEY));
-  if(isFinite(a)) alarmVol = Math.min(1, Math.max(0, a));
-}catch(e){}
+function initSoundPrefs(){
+  try{
+    soundOn = ShiraStore.text(SOUND_KEY) !== '0';
+    const a = parseFloat(ShiraStore.text(ALARM_VOL_KEY));
+    if(isFinite(a)) alarmVol = Math.min(1, Math.max(0, a));
+  }catch(e){}
+}
 let audioCtx = null;
 let soundScale = 1;
 function audioReady(){
@@ -803,12 +805,12 @@ function applyDensity(v){
   if(v === 'compact') document.documentElement.setAttribute('data-density', v);
   else document.documentElement.removeAttribute('data-density');
 }
-(function(){
+function initDensity(){
   let v = '';
   try{ v = ShiraStore.text(DENSITY_KEY) || ''; }catch(e){}
   if(DENSITY_MODES.indexOf(v) < 0) v = '';
   applyDensity(v);
-})();
+}
 (function(){
   const btn = document.getElementById('btnDensity');
   if(!btn) return;
@@ -828,3 +830,16 @@ function applyDensity(v){
     toast(DENSITY_LABEL[next]);
   });
 })();
+
+function onUiReady(fn){
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', fn, { once:true });
+  } else {
+    fn();
+  }
+}
+onUiReady(initThemeUI);
+onUiReady(initUiZoom);
+onUiReady(initTopCollapsed);
+onUiReady(initSoundPrefs);
+onUiReady(initDensity);

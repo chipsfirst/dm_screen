@@ -1,5 +1,5 @@
 /* ═══ Контент-паки: сокровища, лут, НПС и советы ═══ */
-(function(){
+function initContentPacks(){
   const modal = document.getElementById('contentModal');
   if(!modal) return;
 
@@ -525,4 +525,9 @@
       open();
     }
   };
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initContentPacks, { once:true });
+} else {
+  initContentPacks();
+}

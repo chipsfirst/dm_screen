@@ -140,33 +140,4 @@ document.getElementById('monEffClose').addEventListener('click', ()=> closeModal
 monEffModal.addEventListener('click', e=>{ if(e.target===monEffModal) closeModal(monEffModal); });
 if(monEffType) monEffType.addEventListener('change', renderMonEff);
 
-(function init(){
-  initCanvasEvents();
-  collapsed = new Set();
-  if(!load()){ blocks = SAMPLES.map(s=>makeBlock(s.type,s.title,{title:s.title, links:s.links, stats:s.stats||[10,10,10,10,10,10], props:s.props||{}, res:sanitizeRes(s.res), text:s.text||''})); }
-  blocks.forEach(b=>{ collapsed.add(b.id); });
-  if(ensureBgProp()) persistBlocks();
-  loadMap();
-  // загрузка медиа из IndexedDB + миграция старых base64 из localStorage
-  loadAllMedia().then(()=>{
-    let migrated=false;
-    blocks.forEach(b=>{
-      if(b.data && (b.kind==='image'||b.kind==='doc') && !b.dataKey){
-        const key='media_'+b.id; mediaCache[key]=b.data; idbPut(key,b.data); b.dataKey=key; b.data=''; migrated=true;
-      }
-    });
-    maps.forEach(m=>{
-      if(m.bg && !m.bgKey){
-        const key='mapbg_'+m.id; mediaCache[key]=m.bg; idbPut(key,m.bg); m.bgKey=key; m.bg=''; migrated=true;
-      }
-    });
-    if(migrated){ persistBlocks(); saveMap(); }
-    render(); renderMap();
-  });
-  let savedTab = window.ShiraStore.text(KEYS.tab, 'home');
-  if(typeof TAB_ORDER === 'undefined' || !TAB_ORDER.includes(savedTab)) savedTab='home';
-  bindBattle();
-  bindBattleKeyboard();
-  showTab(savedTab);   // remember последняя вкладка
-  hydrateIcons();
-})();
+/* Инициализация приложения вынесена в js/app/99-boot.js. */

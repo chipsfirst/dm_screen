@@ -549,6 +549,47 @@ try{
 
   {
     const { context, page } = await fresh();
+    const oldBackup = {
+      version: 3,
+      blocks: [{ type: 'note', title: 'Старый блок', text: 'старый текст' }],
+      sessions: [{ id: 'old-s', title: 'Старая сессия', status: 'bad', html: '<p>#тег</p>' }],
+      battle: [{ id: 'old-b', name: 'Старый враг', side: '???', hp: '5' }],
+      battleLog: ['старая строка'],
+      battleTurn: { round: '2', turnId: 'missing' }
+    };
+    const oldFile = '/tmp/shirma-e2e-old-backup.json';
+    fs.writeFileSync(oldFile, JSON.stringify(oldBackup));
+    await page.setInputFiles('#fileInput', oldFile);
+    await page.waitForSelector('#uiModal:not([hidden])');
+    await page.locator('#uiOk').click();
+    await page.waitForTimeout(1200);
+    const migrated = await page.evaluate(() => {
+      const session = JSON.parse(ShiraStore.text('shirma_sessions_v1') || '[]')[0] || {};
+      const battle = JSON.parse(ShiraStore.text('shirma_battle_v1') || '[]')[0] || {};
+      const log = JSON.parse(ShiraStore.text('shirma_battle_log_v1') || '[]')[0] || {};
+      const turn = JSON.parse(ShiraStore.text('shirma_battle_turn_v1') || 'null') || {};
+      return {
+        block: (blocks[0] || {}).title,
+        status: session.status,
+        side: battle.side,
+        hp: battle.hp,
+        hpMax: battle.hpMax,
+        log: log.text,
+        round: turn.round,
+        turnId: turn.turnId
+      };
+    });
+    assert(migrated.block === 'Старый блок', `старый блок не импортирован: ${migrated.block}`);
+    assert(migrated.status === 'plan', `статус сессии не мигрировал: ${migrated.status}`);
+    assert(migrated.side === 'opp' && migrated.hp === 5 && migrated.hpMax === 5, `бой не мигрировал: ${JSON.stringify(migrated)}`);
+    assert(migrated.log === 'старая строка', `журнал не мигрировал: ${migrated.log}`);
+    assert(migrated.round === 2 && migrated.turnId === null, `ход не мигрировал: ${JSON.stringify(migrated)}`);
+    console.log('OK: старая резервная копия мигрирует');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
     await page.locator('.tabbar [data-tab="battle"]').click();
     await page.waitForTimeout(200);
     await page.locator('#battleEncounter').click();

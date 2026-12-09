@@ -29,4 +29,14 @@ export default [
       'no-unused-vars': ['warn', { vars:'local', args:'none', caughtErrors:'none' }],
     },
   },
+  {
+    files: [
+      'js/app/core/01-state-data.js',
+      'js/app/core/02-rules.js',
+      'js/app/core/03-battle-model.js',
+      'js/app/core/04-schema.js',
+      'js/app/ui/26-encounter.js',
+    ],
+    languageOptions: { sourceType: 'module' },
+  },
 ];

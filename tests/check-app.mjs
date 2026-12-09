@@ -7,10 +7,12 @@ const root = path.resolve(new URL('..', import.meta.url).pathname);
 const APP_PARTS = [
   'js/app/core/00-storage.js',
   'js/app/core/00-html.js',
+  'js/app/core/01-state-data.js',
   'js/app/core/01-state.js',
   'js/app/core/02-rules.js',
   'js/app/core/03-battle-model.js',
   'js/app/core/04-schema.js',
+  'js/app/core/05-boot-data.js',
   'js/app/ui/02-render.js',
   'js/app/ui/03-ui.js',
   'js/app/ui/04-events.js',
@@ -26,6 +28,7 @@ const APP_PARTS = [
   'js/app/ui/11-search.js',
   'js/app/pages/12-sessions-model.js',
   'js/app/pages/12-sessions-html.js',
+  'js/app/pages/12-sessions-org.js',
   'js/app/pages/12-sessions.js',
   'js/app/pages/12-sessions-export.js',
   'js/app/pages/13-battle.js',
@@ -58,6 +61,7 @@ const APP_PARTS = [
   'js/app/ui/39-commands.js',
   'js/app/ui/40-lazy-print.js',
   'js/app/ui/41-home-quote.js',
+  'js/app/99-boot.js',
 ];
 const files = [
   'tests/dom-stub.js',
@@ -78,13 +82,37 @@ const files = [
   ...APP_PARTS,
 ];
 
+const CORE_MODULES = [
+  'js/app/core/00-storage.js',
+  'js/app/core/00-html.js',
+  'js/app/core/01-state-data.js',
+  'js/app/core/02-rules.js',
+  'js/app/core/03-battle-model.js',
+  'js/app/core/04-schema.js',
+  'js/app/core/05-boot-data.js',
+  'js/app/ui/26-encounter.js',
+];
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const f of CORE_MODULES) {
+  if (!indexHtml.includes(`type="module" src="${f}`)) {
+    console.error(`МОДУЛЬ не подключён как module: ${f}`);
+    process.exit(1);
+  }
+}
+
 const ctx = vm.createContext({ console, process });
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const ESM_PARTS = new Set(CORE_MODULES.filter((f) => f.endsWith('.js')));
+const stripModule = (src) => src
+  .replace(/^import\s+[^;]+;\s*$/gm, '')
+  .replace(/^export\s*\{[^}]*\};\s*$/gm, '')
+  .replace(/^export\s+(?=(?:const|let|var|function|class)\b)/gm, '');
+const readVm = (f) => ESM_PARTS.has(f) ? stripModule(read(f)) : read(f);
 
 /* 1. Каждая часть должна быть синтаксически целой сама по себе. */
 for (const f of APP_PARTS) {
   try {
-    new vm.Script(read(f), { filename: f });
+    new vm.Script(readVm(f), { filename: f });
   } catch (err) {
     console.error(`СИНТАКСИС в ${f}: ${err && err.message}`);
     process.exit(1);
@@ -101,7 +129,7 @@ for (const f of files.filter((f) => !APP_PARTS.includes(f))) {
   }
 }
 try {
-  vm.runInContext(APP_PARTS.map(read).join(''), ctx, { filename: 'app.js' });
+  vm.runInContext(APP_PARTS.map(readVm).join(''), ctx, { filename: 'app.js' });
 } catch (err) {
   console.error(`ОШИБКА при загрузке приложения: ${err && err.message}`);
   process.exit(1);

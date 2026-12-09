@@ -1,5 +1,5 @@
 /* ═══ Центр помощи: короткие инструкции по месту ═══ */
-(function(){
+function initHelp(){
   const modal = document.getElementById('helpModal');
   if(!modal) return;
 
@@ -139,4 +139,9 @@
   });
 
   window.openHelp = open;
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initHelp, { once:true });
+} else {
+  initHelp();
+}

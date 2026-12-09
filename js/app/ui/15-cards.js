@@ -101,10 +101,18 @@ function closeLinksDialog(){
 /* ── Шаблоны карточек ── */
 const TPL_KEY = 'shirma_templates_v1';
 let blockTemplates = [];
-try{
-  const raw = JSON.parse(ShiraStore.text(TPL_KEY) || '[]');
-  if(Array.isArray(raw)) blockTemplates = raw.filter(t=> t && typeof t==='object' && t.type);
-}catch(e){}
+function initCardTemplates(){
+  try{
+    const raw = JSON.parse(ShiraStore.text(TPL_KEY) || '[]');
+    if(Array.isArray(raw)) blockTemplates = raw.filter(t=> t && typeof t==='object' && t.type);
+  }catch(e){}
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initCardTemplates, { once:true });
+} else {
+  initCardTemplates();
+}
+
 function persistTemplates(){
   try{ ShiraStore.setText(TPL_KEY, JSON.stringify(blockTemplates)); }
   catch(e){ toast('Шаблоны не сохранились: хранилище переполнено'); }

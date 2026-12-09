@@ -1,5 +1,7 @@
+import { normalizeBattleParticipant } from './03-battle-model.js';
+
 /* Границы данных: версия схемы и нормализация сохранённых сущностей. */
-const SHIRA_SCHEMA_VERSION = 1;
+const SHIRA_SCHEMA_VERSION = 2;
 const SHIRA_SCHEMA_KEY = 'shirma_schema_version';
 
 function schemaVersion(){
@@ -104,3 +106,55 @@ function normalizeSessions(data){
 function normalizeBlockList(data){
   return (typeof sanitizeBlocks === 'function') ? sanitizeBlocks(data) : [];
 }
+
+/**
+ * Нормализует список участников боя из сохранения или резервной копии.
+ * @param {*} data
+ * @returns {Array<Object>}
+ */
+function normalizeBattleList(data){
+  return (Array.isArray(data) ? data : []).filter(x => x && typeof x === 'object').map(normalizeBattleParticipant);
+}
+
+/**
+ * Приводит резервную копию к текущей схеме, не теряя неизвестные поля.
+ * @param {*} data
+ * @returns {*}
+ */
+function normalizeBackupData(data){
+  if(Array.isArray(data)) return normalizeBlockList(data);
+  if(!data || typeof data !== 'object') return data;
+  const out = Object.assign({}, data);
+  out.schema = SHIRA_SCHEMA_VERSION;
+  if(data.blocks !== undefined) out.blocks = normalizeBlockList(data.blocks);
+  if(data.sessions !== undefined) out.sessions = normalizeSessions(data.sessions);
+  if(data.battle !== undefined) out.battle = normalizeBattleList(data.battle);
+  if(Array.isArray(data.battleLog)){
+    out.battleLog = data.battleLog.slice(0, 200).map(x => {
+      if(typeof x === 'string') return { t:Date.now(), text:x.slice(0, 2000) };
+      if(!x || typeof x !== 'object') return null;
+      return { t:Number.isFinite(+x.t) ? +x.t : Date.now(), text:String(x.text || '').slice(0, 2000) };
+    }).filter(Boolean);
+  }
+  if(data.battleTurn && typeof data.battleTurn === 'object'){
+    const ids = new Set((out.battle || []).map(p => p.id));
+    out.battleTurn = {
+      round:Math.max(1, Math.min(9999, Math.round(+data.battleTurn.round) || 1)),
+      turnId:ids.has(String(data.battleTurn.turnId)) ? String(data.battleTurn.turnId) : null
+    };
+  }
+  return out;
+}
+
+/* Пилот ES-модуля: схема и нормализация доступны классическому коду через window. */
+Object.assign(window, {
+  SHIRA_SCHEMA_VERSION, SHIRA_SCHEMA_KEY, schemaVersion, markSchemaVersion,
+  sanitizeSessionHtml, normalizeSession, normalizeSessions, normalizeBlockList,
+  normalizeBattleList, normalizeBackupData
+});
+
+export {
+  SHIRA_SCHEMA_VERSION, SHIRA_SCHEMA_KEY, schemaVersion, markSchemaVersion,
+  sanitizeSessionHtml, normalizeSession, normalizeSessions, normalizeBlockList,
+  normalizeBattleList, normalizeBackupData
+};

@@ -1,3 +1,4 @@
+import { crNumber, encounterBudget, habitatMatches, xpForCr, buildEncounter, ruPlural } from '../core/02-rules.js';
 /* Конструктор боев: подбор сражения из бестиария по бюджету и местности. */
 (function(){
   const modal = document.getElementById('encounterModal');

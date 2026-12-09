@@ -1,5 +1,5 @@
 /* ════════════ Компактный HUD «За столом» ════════════ */
-(function tableHud(){
+function tableHud(){
   const bar = document.getElementById('tableHud');
   const btn = document.getElementById('btnTableHud');
   if(!bar || !btn) return;
@@ -65,4 +65,9 @@
   });
   setInterval(tick, 500);
   apply();
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', tableHud, { once:true });
+} else {
+  tableHud();
+}

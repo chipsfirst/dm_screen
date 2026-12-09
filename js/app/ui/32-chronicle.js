@@ -1,5 +1,5 @@
 /* Хроника кампании: таймлайн сессий и последние события боя. */
-(function(){
+function initChronicle(){
   const modal = document.getElementById('chronicleModal');
   const btn = document.getElementById('btnChronicle');
   if(!modal || !btn) return;
@@ -60,4 +60,9 @@
   modal.addEventListener('click', e=>{ if(e.target === modal) closeModal(modal); });
   if(exportBtn) exportBtn.addEventListener('click', exportMd);
   window.renderChronicle = build;
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initChronicle, { once:true });
+} else {
+  initChronicle();
+}

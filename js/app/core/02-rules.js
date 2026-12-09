@@ -166,3 +166,16 @@ function buildEncounter(pool, opts){
   result.count = count();
   return result;
 }
+
+/* Пилот ES-модуля: правила живут в области модуля, классический код получает их через window. */
+Object.assign(window, {
+  DND_CR_XP, DND_ENCOUNTER_XP, DND_DIFFICULTY,
+  numField, crNumber, crKey, xpForCr, encounterBudget,
+  parseHabitat, habitatMatches, ruPlural, buildEncounter
+});
+
+export {
+  DND_CR_XP, DND_ENCOUNTER_XP, DND_DIFFICULTY,
+  numField, crNumber, crKey, xpForCr, encounterBudget,
+  parseHabitat, habitatMatches, ruPlural, buildEncounter
+};

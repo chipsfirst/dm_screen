@@ -1,5 +1,5 @@
 /* Мастерская раздаток: письма, розыск, меню, записки и карточки предметов. */
-(function(){
+function initHandouts(){
   const modal = document.getElementById('handoutModal');
   const btn = document.getElementById('btnHandouts');
   if(!modal || !btn) return;
@@ -103,4 +103,9 @@
   if(template) template.addEventListener('change', ()=> load(template.value));
   if(printBtn) printBtn.addEventListener('click', print);
   load('letter');
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initHandouts, { once:true });
+} else {
+  initHandouts();
+}

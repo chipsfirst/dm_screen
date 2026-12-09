@@ -1,5 +1,5 @@
 /* ════════════ Полировка интерфейса: быстрый старт, пустые состояния, режимы карты ════════════ */
-(function quickStart(){
+function quickStart(){
   const card = document.getElementById('homeQuickStart');
   const list = document.getElementById('qsList');
   if(!card || !list) return;
@@ -126,7 +126,12 @@
   };
   render();
   window.renderQuickStart = render;
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', quickStart, { once:true });
+} else {
+  quickStart();
+}
 
 /* ════════════ Пустые состояния: действия ════════════ */
 (function emptyStates(){
@@ -156,7 +161,7 @@
 })();
 
 /* ════════════ Режимы карты: подготовка и игра ════════════ */
-(function mapModes(){
+function mapModes(){
   const view = document.getElementById('view-map');
   const box = document.getElementById('mapMode');
   const bar = document.getElementById('mapPlayBar');
@@ -202,7 +207,12 @@
   let saved = 'prep';
   try{ saved = ShiraStore.text(KEY) || 'prep'; }catch(e){}
   apply(saved, false);
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', mapModes, { once:true });
+} else {
+  mapModes();
+}
 
 /* ════════════ Меню редактора сессий ════════════ */
 (function sessionMenus(){

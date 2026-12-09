@@ -1,5 +1,5 @@
 /* Режим «За столом»: крупная навигация без верхней панели. */
-(function(){
+function initTableMode(){
   const btn = document.getElementById('btnTableMode');
   const bar = document.getElementById('tableBar');
   if(!btn || !bar) return;
@@ -62,4 +62,9 @@
   });
   try{ if(ShiraStore.text(KEY) === '1' && !sessionStorage.getItem(KEY)) open(); }catch(e){}
   window.addEventListener('beforeunload', ()=>{ try{ ShiraStore.setText(KEY, document.body.classList.contains('table-mode') ? '1' : '0'); }catch(e){} });
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initTableMode, { once:true });
+} else {
+  initTableMode();
+}

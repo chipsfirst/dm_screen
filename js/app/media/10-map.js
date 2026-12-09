@@ -1,21 +1,7 @@
 const STORE_MAP = KEYS.map;
 const MAP_MAX_BYTES = 8*1024*1024;      // лимит размера файла карты
 const MAP_ALLOWED = ['image/png','image/jpeg','image/webp'];
-/** @type {ShirmaMap[]} */
-let maps = [];                 // {id,name,bgKey,bg,baseW,baseH,zoom,scrollX,scrollY,markers:[],draw:[]}
-let activeMapId = null;
-let mapLocked = false;
-let mapPenOn = false;
-let mapGridOn = false;  // сетка отключена
-let mapGridStep = 18;   // шаг сетки, px
-let mapPlaceOn = false; // режим расстановки маркеров кликом
-let selectedMarkerId = null;
-let selectedPropId = null;
-let mapRulerOn = false;
-let mapFogMode = 'off';       // 'off' | 'hide' | 'reveal'
-let mapZoneType = 'none';     // 'none' | 'circle' | 'cone' | 'line' | 'cube'
-let rulerPt = null;     // {x,y} точка начала измерения (в координатах карты)
-let rulerPts = [];      // маршрут линейки
+/* Состояние карты живёт в 01-state-data.js. */
 
 function curMap(){ return maps.find(m=>m.id===activeMapId) || null; }
 function loadMap(){
@@ -502,7 +488,7 @@ function renderMap(){
   });
 }
 /* ── Шаблоны зон (AoE) ── */
-let zoneFeet = 20;
+/* zoneFeet живёт в 01-state-data.js. */
 function zoneRadiusPx(m){
   const feet = Math.max(5, Math.min(240, zoneFeet||20));
   return Math.max(10, (feet / Math.max(1, m.feetPerCell||5)) * mapCellPx(m));

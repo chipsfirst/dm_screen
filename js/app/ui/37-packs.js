@@ -1,5 +1,5 @@
 /* ═══ Менеджер паков и авторский режим ═══ */
-(function(){
+function initPacks(){
   const manager = document.getElementById('packsModal');
   const editor = document.getElementById('packEditorModal');
   if(!manager || !editor) return;
@@ -280,4 +280,9 @@
   renderDraft();
 
   window.openPacksManager = openManager;
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initPacks, { once:true });
+} else {
+  initPacks();
+}

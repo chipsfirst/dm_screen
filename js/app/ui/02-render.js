@@ -5,13 +5,21 @@ let canvasQuery = '';
 let canvasView = 'grid';
 let canvasTypeFilter = 'all';
 let sectionCollapsed = new Set();
-try{
-  const v = +ShiraStore.text('shirma_canvas_cols');
-  if(v >= 2 && v <= 4) canvasCols = v;
-  if(ShiraStore.text('shirma_canvas_view') === 'list') canvasView = 'list';
-  const sc = JSON.parse(ShiraStore.text('shirma_canvas_sections') || '[]');
-  if(Array.isArray(sc)) sectionCollapsed = new Set(sc.map(String));
-}catch(e){}
+function initCanvasPrefs(){
+  try{
+    const v = +ShiraStore.text('shirma_canvas_cols');
+    if(v >= 2 && v <= 4) canvasCols = v;
+    if(ShiraStore.text('shirma_canvas_view') === 'list') canvasView = 'list';
+    const sc = JSON.parse(ShiraStore.text('shirma_canvas_sections') || '[]');
+    if(Array.isArray(sc)) sectionCollapsed = new Set(sc.map(String));
+  }catch(e){}
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initCanvasPrefs, { once:true });
+} else {
+  initCanvasPrefs();
+}
+
 function canvasEffectiveCols(){
   if(freeLayout) return canvasCols;
   if(canvasView === 'list') return 1;

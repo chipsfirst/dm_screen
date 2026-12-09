@@ -19,9 +19,9 @@ function srdBgNames(){
   return (SRD.backgrounds || []).map(x=> x && x.name).filter(Boolean);
 }
 /* Предыстория есть в карточках, созданных до её появления — досоздаём поле */
-function ensureBgProp(){
+function ensureBgProp(list){
   let changed = false;
-  (blocks || []).forEach(b=>{
+  (list || blocks || []).forEach(b=>{
     if(!b || b.type !== 'pc') return;
     const props = b.props || {};
     const keys = Object.keys(props);
@@ -415,6 +415,7 @@ document.getElementById('fileInput').addEventListener('change', e=>{
   r.onload=async ()=>{
     try{
       let data=JSON.parse(String(r.result));
+      if(typeof normalizeBackupData==='function') data=normalizeBackupData(data);
       let arr, media=null;
       if(Array.isArray(data)) arr=data;                                  // старый формат: просто массив блоков
       else if(data && Array.isArray(data.blocks)){ arr=data.blocks; media=data.media; } // v2: блоки + медиа

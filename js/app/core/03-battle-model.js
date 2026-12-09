@@ -1,3 +1,5 @@
+import { numField } from './02-rules.js';
+
 /* Чистые переходы состояния боя: загрузка, инициатива, смерть, разбор урона. */
 
 /**
@@ -14,7 +16,7 @@ function normalizeBattleParticipant(raw){
     side,
     ac: numField(p.ac),
     hp: numField(p.hp),
-    hpMax: numField(p.hpMax),
+    hpMax: numField(p.hpMax !== undefined && p.hpMax !== '' ? p.hpMax : p.hp),
     init: numField(p.init),
     atk: p.atk === undefined ? '' : numField(p.atk),
     initMod: p.initMod !== undefined ? numField(p.initMod) : (p.init !== undefined && p.init !== '' ? numField(p.init) : ''),
@@ -124,3 +126,14 @@ function parseBattleDamage(raw, random){
   total += (m[3] === '-' ? -1 : 1) * (+m[4] || 0);
   return { amount: Math.max(0, total), heal: false, rolled: text };
 }
+
+/* Пилот ES-модуля: переходы боя доступны классическому коду через window. */
+Object.assign(window, {
+  normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
+  applyDeathSave, parseBattleDamage
+});
+
+export {
+  normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
+  applyDeathSave, parseBattleDamage
+};

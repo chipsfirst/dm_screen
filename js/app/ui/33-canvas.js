@@ -522,14 +522,21 @@
     if(e.key==='f' || e.key==='F'){ e.preventDefault(); fitAll(); }
     if(e.key==='0'){ e.preventDefault(); setZoom(1); canvas.scrollTo({left:0,top:0,behavior:'smooth'}); }
   });
-  let initial = false;
-  try{ initial = ShiraStore.text(MODE_KEY) === '1'; }catch(e){}
-  if(initial){
-    freeLayout = true;
-    if(typeof render === 'function') render();
-    setTimeout(()=>fitAll(), 120);
+  function initCanvasLayout(){
+    let initial = false;
+    try{ initial = ShiraStore.text(MODE_KEY) === '1'; }catch(e){}
+    if(initial){
+      freeLayout = true;
+      if(typeof render === 'function') render();
+      setTimeout(()=>fitAll(), 120);
+    }
+    applyZoom();
   }
-  applyZoom();
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', initCanvasLayout, { once:true });
+  } else {
+    initCanvasLayout();
+  }
   document.addEventListener('mouseup', ()=> setTimeout(drawLinks, 30));
   window.addEventListener('resize', scheduleLinks);
   if(typeof MutationObserver !== 'undefined'){

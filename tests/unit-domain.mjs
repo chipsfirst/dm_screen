@@ -169,9 +169,99 @@ try{
     taskBox.innerHTML = '<div class="org-task">шаг</div>';
     ensureTaskDeleteButtons(taskBox);
     eq('task controls', [!!taskBox.querySelector('.org-task-grip'), !!taskBox.querySelector('.org-task-del')], [true,true]);
+    const backup = normalizeBackupData({
+      version:5,
+      blocks:[{ type:'note', title:'A' }, { type:'bad' }],
+      sessions:[{ id:'s1', status:'bad' }, null],
+      battle:[{ id:'b1', name:'X', side:'char', hp:'10' }],
+      battleLog:['old line', { t:1, text:'entry' }],
+      battleTurn:{ round:'2', turnId:'b1' }
+    });
+    eq('backup schema', backup.schema, SHIRA_SCHEMA_VERSION);
+    eq('backup blocks', backup.blocks.length, 1);
+    eq('backup sessions', backup.sessions.map(x => x.id), ['s1']);
+    eq('backup battle', backup.battle[0].side, 'char');
+    eq('backup log', backup.battleLog.length, 2);
+    eq('backup turn', backup.battleTurn, { round:2, turnId:'b1' });
+    eq('backup battle list', normalizeBattleList([{ side:'???', name:'Y' }, null]).length, 1);
+    const h2 = document.createElement('h2');
+    const hp1 = document.createElement('p');
+    const h3 = document.createElement('h3');
+    const hp2 = document.createElement('p');
+    const hbox = document.createElement('div');
+    hbox.append(h2, hp1, h3, hp2);
+    eq('heading section nodes', headingSectionNodes(h2).length, 4);
+    h2.setAttribute('data-todo', 'TODO');
+    cycleHeadingTodo(h2);
+    eq('heading todo cycle', h2.getAttribute('data-todo'), 'WAIT');
+    eq('is session heading', [isSessionHeading(h2), isSessionHeading(hp1)], [true,false]);
+    eq('app boot API', [typeof window.AppBoot, typeof AppBoot.start, typeof AppBoot.loadBlocks], ['object','function','function']);
+    eq('rules module facade', [typeof window.numField, typeof window.DND_CR_XP, window.numField('7')], ['function','object',7]);
+    eq('battle/schema module facade', [typeof window.normalizeBattleParticipant, typeof window.normalizeBattleList, window.SHIRA_SCHEMA_VERSION], ['function','function',2]);
+    const savedBlocks = blocks, token = [];
+    blocks = token;
+    const stateLive = window.ShiraState.blocks === token;
+    blocks = savedBlocks;
+    eq('state module live binding', [typeof window.ShiraState, Array.isArray(blocks), collapsed instanceof Set, stateLive], ['object', true, true, true]);
+    eq('session/battle state live', [Array.isArray(sessions), Array.isArray(battleParts), Array.isArray(battleLog), battleTurn.round], [true, true, true, 1]);
+    eq('map state live', [Array.isArray(maps), mapGridStep, typeof mapFogMode], [true, 18, 'string']);
+    eq('core modules loaded', [typeof window.ShiraStore.text, typeof window.ShiraHtml.html], ['function', 'function']);
 
     return out;
   });
+
+  results.push(...await page.evaluate(async () => {
+    const out = [];
+    const eq = (name, actual, expected) => out.push({ name, ok: JSON.stringify(actual) === JSON.stringify(expected), actual, expected });
+
+    const stored = [{ id:'x' }];
+    const existing = ShiraBootData.loadBlocks({
+      readBlocks: () => ({ ok:true, blocks:stored }),
+      samples: [],
+      makeBlock: () => ({ id:'new' }),
+      sanitizeRes: x => x,
+      ensureBgProp: list => list === stored
+    });
+    eq('boot data existing', [existing.ok, existing.blocks === stored, existing.collapsed.has('x'), existing.bgChanged], [true, true, true, true]);
+
+    const created = [];
+    const empty = ShiraBootData.loadBlocks({
+      readBlocks: () => ({ ok:false, blocks:[] }),
+      samples: [{ type:'note', title:'S', links:['l'], stats:[1], props:{a:1}, res:[], text:'t' }],
+      makeBlock: (type, title, extra) => { const b = Object.assign({ id:'n', type, title }, extra); created.push(b); return b; },
+      sanitizeRes: x => x,
+      ensureBgProp: () => false
+    });
+    eq('boot data seeded', [empty.ok, empty.blocks.length, created[0].title, created[0].links, empty.collapsed.has('n'), empty.bgChanged], [false, 1, 'S', ['l'], true, false]);
+
+    const mediaBlocks = [
+      { id:'i1', kind:'image', data:'data:image/png;base64,x' },
+      { id:'d1', kind:'doc', data:'abc' },
+      { id:'n1', kind:'note', data:'x' }
+    ];
+    const mediaMaps = [{ id:'m1', bg:'bgdata' }, { id:'m2', bgKey:'k' }];
+    const cache = {}, puts = [];
+    let persisted = 0, saved = 0;
+    const migrated = await ShiraBootData.migrateMedia({
+      blocks: mediaBlocks,
+      maps: mediaMaps,
+      mediaCache: cache,
+      idbPut: (k, v) => puts.push([k, v]),
+      loadAllMedia: () => Promise.resolve(),
+      persistBlocks: () => persisted++,
+      saveMap: () => saved++
+    });
+    eq('boot media migrated', [
+      migrated, mediaBlocks[0].dataKey, mediaBlocks[0].data, mediaBlocks[1].dataKey,
+      mediaBlocks[2].data, mediaMaps[0].bgKey, mediaMaps[0].bg,
+      Object.keys(cache).sort(), puts.map(x => x[0]), persisted, saved
+    ], [
+      true, 'media_i1', '', 'media_d1', 'x', 'mapbg_m1', '',
+      ['mapbg_m1', 'media_d1', 'media_i1'], ['media_i1', 'media_d1', 'mapbg_m1'], 1, 1
+    ]);
+
+    return out;
+  }));
 
   let failed = 0;
   for(const r of results){

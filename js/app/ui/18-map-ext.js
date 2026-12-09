@@ -56,7 +56,7 @@ function mapRedoStep(){
   mapApplySnapshot(next);
   toast('Действие повторено');
 }
-(function initMapUndo(){
+function initMapUndo(){
   mapLastFull = JSON.stringify(maps);
   const u = document.getElementById('mapUndo'), r = document.getElementById('mapRedo');
   if(u) u.addEventListener('click', mapUndoStep);
@@ -69,7 +69,12 @@ function mapRedoStep(){
     if(k === 'y'){ e.preventDefault(); mapRedoStep(); }
   });
   updateMapUndoButtons();
-})();
+}
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initMapUndo, { once:true });
+} else {
+  initMapUndo();
+}
 
 /* ── Калибровка сетки ── */
 let mapCalibrateOn = false;
