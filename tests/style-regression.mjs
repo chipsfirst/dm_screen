@@ -29,6 +29,9 @@ const PROPS = ['display','position','width','height','margin-top','margin-right'
 
 async function captureTab(page){
   return page.evaluate((PROPS) => {
+    // «Совет дня» меняется каждый день; фиксируем его скрытым, чтобы baseline не зависел от текста.
+    const quote = document.getElementById('homeQuote');
+    if(quote) quote.style.display = 'none';
     const skip = el => el.closest('#gameTimer,.toast,#musicTime,#musicTotal') || ['CANVAS','SCRIPT','STYLE','LINK','META'].includes(el.tagName);
     const pathOf = el => {
       const parts = [];

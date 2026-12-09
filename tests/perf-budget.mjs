@@ -55,21 +55,21 @@ try{
     for(const tab of ['home','chars','map','battle','tools']){
       const start = Date.now();
       await page.evaluate((t) => window.showTab(t), tab);
-      await page.waitForFunction((t) => {
-        const btn = document.querySelector(`.tabbar [data-tab="${t}"]`);
-        const panel = document.getElementById(btn && btn.getAttribute('aria-controls'));
-        if(!panel || panel.hidden || getComputedStyle(panel).display === 'none') return false;
-        return panel.getBoundingClientRect().height > 1;
-      }, tab, { timeout: 5000 });
+      const panelId = await page.locator(`.tabbar [data-tab="${tab}"]`).getAttribute('aria-controls');
+      await page.locator('#' + panelId).waitFor({ state:'visible', timeout:5000 });
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
       tabs[tab].push(Date.now() - start);
     }
 
     for(const [key, sel] of [['music','.tabbar [data-tab="music"]'], ['print','#printKitModal']]){
       const start = Date.now();
-      if(key === 'music') await page.locator(sel).click();
-      else await page.evaluate(() => document.getElementById('btnPrintKit').click());
-      await page.waitForFunction((k) => k === 'music' ? typeof window.musicInit === 'function' : !!document.querySelector('#printKitModal:not([hidden])'), key);
+      if(key === 'music'){
+        await page.locator(sel).click();
+        await page.locator('#musicLists .music-list').first().waitFor({ state:'attached', timeout:5000 });
+      } else {
+        await page.evaluate(() => document.getElementById('btnPrintKit').click());
+        await page.locator('#printKitModal:not([hidden])').waitFor({ state:'visible', timeout:5000 });
+      }
       lazy[key].push(Date.now() - start);
     }
 

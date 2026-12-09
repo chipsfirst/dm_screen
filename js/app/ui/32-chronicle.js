@@ -25,7 +25,7 @@
   }
   function text(html){
     const d = document.createElement('div');
-    d.innerHTML = html || '';
+    d.innerHTML = (typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(html) : (html || '');
     return (d.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 260);
   }
   function date(ts){

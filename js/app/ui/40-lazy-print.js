@@ -7,7 +7,7 @@
     if(loading) return loading;
     loading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'js/app/ui/34-print-kit.js?v=1.10.0';
+      script.src = 'js/app/ui/34-print-kit.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : '1.11.2');
       script.onload = () => resolve(window.openPrintKit);
       script.onerror = () => {
         loading = null;

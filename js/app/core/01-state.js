@@ -82,6 +82,7 @@ function mediaFor(b){ return (b.dataKey && mediaCache[b.dataKey]) || b.data || '
 /* Защита от подставляемых извне значений: пропускаем только валидные URL/dataURL */
 function safeMediaSrc(s){
   s=String(s||'');
+  if(/^data:(?:text\/html|image\/svg\+xml|application\/xhtml\+xml)/i.test(s)) return '';
   return (/^data:(image|application|text)\//.test(s) || /^(blob:|https?:)/.test(s)) ? s : '';
 }
 
@@ -122,7 +123,12 @@ function safeParseRaw(raw, label){
 function load(){
   const raw = ShiraStore.text(STORE_KEY);
   const data = safeParseRaw(raw, 'shirma_blocks');
-  if(Array.isArray(data) && data.length){ blocks = data; return true; }
+  if(Array.isArray(data) && data.length){
+    const normalized = (typeof normalizeBlockList === 'function') ? normalizeBlockList(data) : data;
+    blocks = normalized.length ? normalized : data;
+    if(typeof markSchemaVersion === 'function') markSchemaVersion();
+    return true;
+  }
   return false;
 }
 function makeBlock(type,title,extra){

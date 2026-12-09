@@ -346,7 +346,7 @@ function bodyHtml(b){
         <span class="doc-name">${escapeHtml(b.fileName||'документ')}</span>
         <span class="doc-size">${escapeHtml(b.sizeLabel||'')}</span>
         <a class="doc-open" href="${escapeHtml(src)}" download="${escapeHtml(b.fileName||'doc')}">Скачать</a>
-        <a class="doc-open" href="${escapeHtml(src)}" target="_blank" rel="noopener">Открыть</a>
+        <a class="doc-open" href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer">Открыть</a>
       </div>`;
     }
   }

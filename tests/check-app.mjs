@@ -9,6 +9,8 @@ const APP_PARTS = [
   'js/app/core/00-html.js',
   'js/app/core/01-state.js',
   'js/app/core/02-rules.js',
+  'js/app/core/03-battle-model.js',
+  'js/app/core/04-schema.js',
   'js/app/ui/02-render.js',
   'js/app/ui/03-ui.js',
   'js/app/ui/04-events.js',
@@ -22,7 +24,10 @@ const APP_PARTS = [
   'js/app/media/10-map-ui.js',
   'js/app/media/10-map-ext.js',
   'js/app/ui/11-search.js',
+  'js/app/pages/12-sessions-model.js',
+  'js/app/pages/12-sessions-html.js',
   'js/app/pages/12-sessions.js',
+  'js/app/pages/12-sessions-export.js',
   'js/app/pages/13-battle.js',
   'js/app/pages/13-battle-ui.js',
   'js/app/pages/13-battle-effects.js',
@@ -208,6 +213,9 @@ console.log(`OK: версия совпадает везде — ${appVersion} ($
 
 if (/fonts\.googleapis|fonts\.gstatic/.test(html)) fail('внешние Google Fonts нарушают офлайн-режим');
 if (!tauriConf.app || !tauriConf.app.security || !tauriConf.app.security.csp) fail('в tauri.conf.json не задан CSP');
+const metaCsp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+if (!metaCsp) fail('в index.html нет meta CSP для веб-версии');
+if (/script-src[^;]*(unsafe-inline|unsafe-eval)/.test(metaCsp)) fail('meta CSP разрешает inline/eval скрипты');
 console.log('OK: шрифты локальные, CSP задан');
 
 /* ── wow-data.js грузится лениво, но обязан попасть в сборку ── */

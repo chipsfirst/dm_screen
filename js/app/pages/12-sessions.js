@@ -11,7 +11,8 @@ let sessionSortNewest = true;
 function loadSessions(){
   const data = safeParseRaw(ShiraStore.text(STORE_SESSIONS), 'shirma_sessions');
   if(Array.isArray(data)){
-    sessions = data.map(s=> Object.assign({}, s, { links: Array.isArray(s.links) ? s.links.filter(x=>typeof x==='string') : [] }));
+    sessions = (typeof normalizeSessions === 'function') ? normalizeSessions(data) : data;
+    if(typeof markSchemaVersion === 'function') markSchemaVersion();
     return sessions.length>0;
   }
   sessions=[]; return false;
@@ -55,45 +56,6 @@ function scheduleSaveSessions(){
   }
 }
 function findSession(id){ return sessions.find(s=>s.id===id); }
-function stripSessionHtml(html){
-  if(!html) return html||'';
-  const d=document.createElement('div'); d.innerHTML=html;
-  d.querySelectorAll('img[data-mkey]').forEach(img=> img.removeAttribute('src'));
-  d.querySelectorAll('.org-hidden,.org-closed').forEach(el=>{
-    el.classList.remove('org-hidden','org-closed');
-    if(!el.className) el.removeAttribute('class');
-  });
-  return d.innerHTML;
-}
-function hydrateSessionHtml(html){
-  if(!html) return html||'';
-  const d=document.createElement('div'); d.innerHTML=html;
-  let changed=false;
-  // старые свёртки разделов убираем полностью: текст всегда развёрнут
-  d.querySelectorAll('.sess-collapse').forEach(w=>{
-    const head=w.querySelector('.sess-collapse-head');
-    const body=w.querySelector('.sess-collapse-body');
-    const h=head ? head.querySelector('h1,h2,h3,h4') : null;
-    if(!h) return;
-    head.querySelectorAll('.sess-collapse-btn').forEach(b=> b.remove());
-    const frag=document.createDocumentFragment();
-    frag.appendChild(h);
-    if(body){ while(body.firstChild) frag.appendChild(body.firstChild); }
-    w.parentNode.insertBefore(frag, w);
-    w.remove();
-    changed=true;
-  });
-  d.querySelectorAll('.sess-collapse-btn').forEach(b=>{ b.remove(); changed=true; });
-  d.querySelectorAll('[data-sess-collapsed]').forEach(el=>{ el.removeAttribute('data-sess-collapsed'); changed=true; });
-  d.querySelectorAll('.sess-folded').forEach(el=>{ el.classList.remove('sess-folded'); changed=true; });
-  d.querySelectorAll('img[data-mkey]').forEach(img=>{
-    const k=img.getAttribute('data-mkey');
-    const src=(k && mediaCache[k]) || '';
-    if(src){ img.setAttribute('src',src); changed=true; }
-  });
-  return changed ? d.innerHTML : (html||'');
-}
-
 function ensureSessions(){
   if(!sessionsInited){
     sessionsInited = true;
@@ -107,33 +69,6 @@ function ensureSessions(){
   } else {
     renderSessionsList();
   }
-}
-function localIsoDate(ts){
-  const d=new Date(ts);
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-function sessionDate(s){
-  if(s && s.date){
-    const d=new Date(s.date+'T00:00:00');
-    if(!Number.isNaN(+d)) return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
-  }
-  const ts=(s && (s.updated||s.created)) || 0;
-  return ts ? new Date(ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}) : '';
-}
-function isSessionHeading(el){
-  return !!(el && el.nodeType===1 && /^H[1-3]$/.test(el.tagName));
-}
-function applySessionFolds(){
-  const ed=document.getElementById('sessionEditor'); if(!ed) return;
-  ed.querySelectorAll('.org-hidden').forEach(el=> el.classList.remove('org-hidden'));
-  ed.querySelectorAll('h1.org-closed,h2.org-closed,h3.org-closed').forEach(h=>{
-    const lvl=+h.tagName[1];
-    let n=h.nextElementSibling;
-    while(n && !(isSessionHeading(n) && +n.tagName[1] <= lvl)){
-      n.classList.add('org-hidden');
-      n=n.nextElementSibling;
-    }
-  });
 }
 function toggleSessionFold(h){
   if(!h) return;
@@ -227,26 +162,6 @@ function renderSessionOutline(){
     selectSession(btn.dataset.agendaSid);
   }));
 }
-function sessionPlain(s){
-  const d=document.createElement('div');
-  d.innerHTML=(s && s.html)||'';
-  d.querySelectorAll('h1,h2,h3,p,li,blockquote,pre,.org-task,summary,a,.sess-dice').forEach(el=> el.append(' '));
-  return (d.textContent||'').replace(/\s+/g,' ').trim();
-}
-function sessionTaskStats(s){
-  const d=document.createElement('div');
-  d.innerHTML=(s && s.html)||'';
-  const tasks=[...d.querySelectorAll('.org-task')];
-  let done=0;
-  tasks.forEach(t=>{
-    const cb=t.querySelector('input[type=checkbox]');
-    if(cb && (cb.checked || cb.hasAttribute('checked'))) done++;
-  });
-  return { total:tasks.length, done };
-}
-function sessionStatusOf(s){ const st=s && s.status; return st==='done' ? 'done' : st==='play' ? 'play' : 'plan'; }
-function sessionStatusLabel(st){ return st==='done' ? 'проведена' : st==='play' ? 'идёт' : 'запланирована'; }
-function sessionModeOf(s){ return s && (s.mode==='play'||s.mode==='recap') ? s.mode : 'prep'; }
 function applySessionMode(){
   const s=findSession(activeSessionId);
   const mode=sessionModeOf(s);
@@ -260,12 +175,6 @@ function setSessionMode(mode){
   s.updated=Date.now();
   scheduleSaveSessions();
   applySessionMode();
-}
-function sessionMonthLabel(s){
-  const raw=s && s.date ? s.date+'T00:00:00' : null;
-  const d=raw ? new Date(raw) : new Date((s && (s.updated||s.created)) || Date.now());
-  if(Number.isNaN(+d)) return 'Без даты';
-  return d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
 }
 function sessionParticipants(s){
   return ((s && s.links)||[]).map(id=> (typeof findBlock==='function' ? findBlock(id) : null)).filter(b=> b && b.type==='pc');
@@ -364,23 +273,6 @@ function caretAtTaskEdge(task, edge){
   after.setStart(r.startContainer, r.startOffset);
   return after.toString()==='';
 }
-function ensureTaskDeleteButtons(ed){
-  if(!ed) return;
-  ed.querySelectorAll('.org-task').forEach(task=>{
-    if(!task.querySelector('.org-task-grip')){
-      const g=document.createElement('span');
-      g.className='org-task-grip'; g.contentEditable='false'; g.draggable=true;
-      g.setAttribute('aria-hidden','true'); g.title='Перетащить шаг';
-      g.textContent='⠿';
-      task.insertBefore(g, task.firstChild);
-    }
-    if(task.querySelector('.org-task-del')) return;
-    const b=document.createElement('button');
-    b.type='button'; b.className='org-task-del'; b.contentEditable='false';
-    b.setAttribute('aria-label','Удалить шаг'); b.title='Удалить шаг';
-    task.appendChild(b);
-  });
-}
 function deleteSessionTask(task){
   const ed=document.getElementById('sessionEditor');
   if(!ed || !task) return;
@@ -472,13 +364,6 @@ function carryOverTasks(){
   newSession(true,{ title:'Следующая сессия', html:'<h1>Следующая сессия</h1>'+open.map(t=>t.outerHTML).join('') });
   renderSessionsList();
   toast('Перенесено шагов: '+open.length);
-}
-function sessionTags(s){
-  const text=sessionPlain(s);
-  const out=[]; const seen=new Set();
-  const re=/(?:^|\s)#([\wа-яёА-ЯЁ-]{2,})/g; let m;
-  while((m=re.exec(text))){ const t=m[1].toLowerCase(); if(!seen.has(t)){ seen.add(t); out.push(t); } }
-  return out.slice(0,4);
 }
 function insertSessionTemplate(kind){
   const ed=document.getElementById('sessionEditor'); if(!ed) return;
@@ -1128,6 +1013,16 @@ function bindSessionToolbar(){
       afterEdit();
     });
   });
+  // вставка форматированного текста проходит через санитайзер
+  ed.addEventListener('paste', e=>{
+    const cd=e.clipboardData; if(!cd) return;
+    const html=cd.getData('text/html');
+    if(!html) return;
+    e.preventDefault();
+    const clean=(typeof sanitizeSessionHtml==='function' ? sanitizeSessionHtml(stripPastedColors(html)) : stripPastedColors(html));
+    if(!clean || !insertHtmlAtCaret(clean)) return;
+    afterEdit();
+  });
   // перетаскивание файла в редактор
   ed.addEventListener('drop', e=>{
     const dt=e.dataTransfer; if(!dt) return;
@@ -1228,46 +1123,6 @@ function insertImageIntoSession(file){
   reader.readAsDataURL(file);
 }
 
-/* ════════════ Экспорт сессии в Markdown / PDF ════════════ */
-function htmlToMarkdown(html){
-  const root=document.createElement('div'); root.innerHTML=html||'';
-  function walk(node){
-    if(node.nodeType===3) return node.nodeValue;
-    if(node.nodeType!==1) return '';
-    const tag=node.nodeName.toLowerCase();
-    const inner=Array.from(node.childNodes).map(walk).join('');
-    switch(tag){
-      case 'h1': return '\n# '+inner.trim()+'\n';
-      case 'h2': return '\n## '+inner.trim()+'\n';
-      case 'h3': return '\n### '+inner.trim()+'\n';
-      case 'h4': return '\n#### '+inner.trim()+'\n';
-      case 'strong': case 'b': return '**'+inner+'**';
-      case 'em': case 'i': return '_'+inner+'_';
-      case 's': case 'strike': case 'del': return '~~'+inner+'~~';
-      case 'u': return inner;
-      case 'code': return '`'+inner+'`';
-      case 'pre': return '\n```\n'+node.textContent.replace(/\n+$/,'')+'\n```\n';
-      case 'blockquote': return '\n> '+inner.trim().replace(/\n/g,'\n> ')+'\n';
-      case 'a': {
-        const cid=node.getAttribute('data-card-open');
-        if(cid) return '[['+inner.trim()+']]';
-        return '['+inner+']('+(node.getAttribute('href')||'')+')';
-      }
-      case 'img': return '!['+(node.getAttribute('alt')||'')+']('+(node.getAttribute('src')||'')+')';
-      case 'ul': return '\n'+Array.from(node.children).map(li=>'- '+li.textContent.trim()).join('\n')+'\n';
-      case 'ol': return '\n'+Array.from(node.children).map((li,i)=>(i+1)+'. '+li.textContent.trim()).join('\n')+'\n';
-      case 'li': return inner;
-      case 'br': return '\n';
-      case 'hr': return '\n---\n';
-      case 'p': case 'div': return '\n'+inner+'\n';
-      case 'button': return '';
-      default: return inner;
-    }
-  }
-  let md=walk(root);
-  md=md.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-  return md;
-}
 /* Сохранение файла: в браузере — скачивание, в Tauri — диалог + запись на диск */
 async function saveFile(name, content, mime){
   const blob = (content instanceof Blob)
@@ -1294,70 +1149,6 @@ async function saveFile(name, content, mime){
   setTimeout(()=>URL.revokeObjectURL(url), 1500);
   return true;
 }
-
-function downloadFile(name, content, mime){
-  saveFile(name, content, mime || 'text/plain;charset=utf-8');
-}
-function safeFileName(name){ return String(name||'session').replace(/[\/\\:*?"<>|]+/g,'_').slice(0,80); }
-
-/* Внешние ссылки: в нативном приложении вебвью не открывает target="_blank" сам */
-function openExternalLink(url){
-  const T = window.__TAURI__;
-  if(T && T.core && typeof T.core.invoke === 'function'){
-    T.core.invoke('open_external', { url }).catch(err=>{
-      toast('Не удалось открыть ссылку: ' + (err && err.message ? err.message : err));
-    });
-    return true;
-  }
-  return false;
-}
-document.addEventListener('click', e=>{
-  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-  if(!a) return;
-  const href = a.getAttribute('href') || '';
-  if(!/^https?:\/\//i.test(href)) return;
-  if(openExternalLink(a.href)) e.preventDefault();
-});
-function exportSessionMd(){
-  const s=findSession(activeSessionId); if(!s){ uiAlert('Нет активной сессии'); return; }
-  let md='# '+(s.title||'Сессия')+'\n\n'+htmlToMarkdown(hydrateSessionHtml(s.html||''));
-  const linked=(s.links||[]).map(id=> (typeof findBlock==='function'? findBlock(id):null)).filter(Boolean);
-  if(linked.length) md += '\n\n## Связанные карточки\n'+linked.map(b=>'- '+(b.title||'Карточка')).join('\n');
-  downloadFile(safeFileName(s.title)+'.md', md, 'text/markdown;charset=utf-8');
-}
-function exportSessionPdf(){
-  const s=findSession(activeSessionId); if(!s){ uiAlert('Нет активной сессии'); return; }
-  const bodyHtml=hydrateSessionHtml(s.html||'');
-  const linked=(s.links||[]).map(id=> (typeof findBlock==='function'? findBlock(id):null)).filter(Boolean);
-  const linkedHtml = linked.length
-    ? `<h2>Связанные карточки</h2><ul>${linked.map(b=>'<li>'+escapeHtml(b.title||'Карточка')+'</li>').join('')}</ul>`
-    : '';
-  const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${escapeHtml(s.title||'Сессия')}</title>
-    <style>
-      body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;max-width:800px;margin:24px auto;padding:0 20px;line-height:1.6;font-size:14px}
-      h1{font-size:24px;margin:0 0 14px}h2{font-size:19px}h3{font-size:16px}
-      blockquote{border-left:3px solid #999;margin:10px 0;padding:4px 12px;color:#555}
-      pre{background:#f4f4f4;padding:10px;border-radius:6px;white-space:pre-wrap;font-size:12px}
-      code{background:#f4f4f4;padding:1px 4px;border-radius:3px}
-      a{color:#1155cc} img{max-width:100%}
-    </style></head><body><h1>${escapeHtml(s.title||'Сессия')}</h1>${bodyHtml}${linkedHtml}</body></html>`;
-  if(window.__TAURI__ && window.__TAURI__.dialog){
-    saveFile(safeFileName(s.title||'Сессия')+'.html', html, 'text/html;charset=utf-8');
-    toast('Файл сохранён — откройте его в браузере и напечатайте в PDF');
-    return;
-  }
-  const frame=document.createElement('iframe');
-  frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-  document.body.appendChild(frame);
-  const doc=frame.contentWindow.document;
-  doc.open(); doc.write(html); doc.close();
-  setTimeout(()=>{
-    try{ frame.contentWindow.focus(); frame.contentWindow.print(); }
-    catch(e){ uiAlert('Не удалось открыть печать: '+e.message); }
-    setTimeout(()=>frame.remove(), 1500);
-  }, 400);
-}
-
 
 /* ════════════ Сессии: пустое состояние, slash-меню, подсказки, фокус ════════════ */
 function updateSessionEmpty(){
@@ -1741,10 +1532,6 @@ function pushSessionVersion(s, reason){
   s.versions.unshift({ html, title, at:Date.now(), reason:reason||'Изменение' });
   s.versions=s.versions.slice(0,20);
 }
-function sessionVersionTime(ts){
-  const d=new Date(ts||Date.now());
-  return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-}
 function renderSessionHistory(){
   const list=document.getElementById('sessionHistoryList');
   if(!list) return;
@@ -1775,7 +1562,7 @@ async function restoreSessionVersion(index){
   if(modal) closeModal(modal);
   if(!(await uiConfirm('Вернуть эту версию? Текущий текст будет заменён.'))){ openSessionHistory(); return; }
   pushSessionVersion(s,'Перед восстановлением');
-  s.html=src.html||'';
+  s.html=(typeof sanitizeSessionHtml==='function') ? sanitizeSessionHtml(src.html||'') : (src.html||'');
   s.title=src.title||s.title;
   s.updated=Date.now();
   selectSession(s.id);

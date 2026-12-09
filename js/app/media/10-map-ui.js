@@ -286,7 +286,7 @@ function shapeHandles(bb){
   return [['nw',bb.x,bb.y],['n',cx,bb.y],['ne',bb.x+bb.w,bb.y],['e',bb.x+bb.w,cy],
           ['se',bb.x+bb.w,bb.y+bb.h],['s',cx,bb.y+bb.h],['sw',bb.x,bb.y+bb.h],['w',bb.x,cy]];
 }
-function pointInPoly(p, pts){
+function pointInPolyPts(p, pts){
   let inside=false;
   for(let i=0,j=pts.length-1;i<pts.length;j=i++){
     const xi=pts[i][0], yi=pts[i][1], xj=pts[j][0], yj=pts[j][1];
@@ -310,10 +310,10 @@ function hitShape(s,p){
     const cx=s.x+s.w/2, cy=s.y+s.h/2, rx=Math.max(1,s.w/2), ry=Math.max(1,s.h/2);
     return ((q[0]-cx)/rx)*((q[0]-cx)/rx)+((q[1]-cy)/ry)*((q[1]-cy)/ry)<=1;
   }
-  if(s.type==='poly'&&s.pts&&s.pts.length>=3) return pointInPoly(q,s.pts);
+  if(s.type==='poly'&&s.pts&&s.pts.length>=3) return pointInPolyPts(q,s.pts);
   if(s.type==='cpath'&&s.pts&&s.pts.length>=2){
     const r=Math.max(4, (+s.w||0)/2);
-    for(let i=0;i<s.pts.length-1;i++){ if(distToSeg(q, s.pts[i], s.pts[i+1])<=r) return true; }
+    for(let i=0;i<s.pts.length-1;i++){ if(distToSegPts(q, s.pts[i], s.pts[i+1])<=r) return true; }
     return false;
   }
   return false;
@@ -340,7 +340,7 @@ function offsetPolyline(pts, d, sign){
   }
   return res;
 }
-function distToSeg(p,a,b){
+function distToSegPts(p,a,b){
   const dx=b[0]-a[0], dy=b[1]-a[1];
   const L2=dx*dx+dy*dy;
   let t= L2 ? ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2 : 0;
@@ -763,10 +763,23 @@ function createMapFromDataUrl(data, name){
   saveMap(); renderMap();
   toast('Карта «'+m.name+'» добавлена');
 }
-/* Карта по ссылке */
+/* Карта по ссылке: только внешний http(s), без локальной сети */
+function safeRemoteImageUrl(raw){
+  try{
+    const u = new URL(String(raw || '').trim());
+    if(!/^https?:$/.test(u.protocol)) return null;
+    const host = u.hostname.toLowerCase();
+    if(host === 'localhost' || host.endsWith('.local') || host === '::1' || host === '[::1]') return null;
+    if(/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host)) return null;
+    if(/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return null;
+    return u.href;
+  }catch(e){ return null; }
+}
 async function mapAddFromUrl(){
-  const url = await uiPrompt('Ссылка на изображение карты (https://…):','');
-  if(!url) return;
+  const raw = await uiPrompt('Ссылка на изображение карты (https://…):','');
+  if(!raw) return;
+  const url = safeRemoteImageUrl(raw);
+  if(!url){ toast('Нужна внешняя http(s)-ссылка, не локальный адрес'); return; }
   try{
     toast('Загружаю карту…');
     const res = await fetch(url, { mode:'cors' });

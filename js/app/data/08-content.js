@@ -436,7 +436,13 @@ document.getElementById('fileInput').addEventListener('change', e=>{
       toast('Импортировано блоков: '+arr.length);
       if(data && !Array.isArray(data)){
         let extra=false;
-        if(data.sessions!==undefined){ try{ ShiraStore.setText('shirma_sessions_v1', JSON.stringify(data.sessions)); extra=true; }catch(e){} }
+        if(data.sessions!==undefined){
+          try{
+            const cleanSessions = (typeof normalizeSessions === 'function') ? normalizeSessions(data.sessions) : data.sessions;
+            ShiraStore.setText('shirma_sessions_v1', JSON.stringify(cleanSessions));
+            extra=true;
+          }catch(e){}
+        }
         if(data.map!==undefined){ try{ ShiraStore.setText('shirma_map_v1', JSON.stringify(data.map)); extra=true; }catch(e){} }
         if(data.battle!==undefined){ try{ ShiraStore.setText('shirma_battle_v1', JSON.stringify(data.battle)); extra=true; }catch(e){} }
         if(Array.isArray(data.battleLog)){ try{ ShiraStore.setText('shirma_battle_log_v1', JSON.stringify(data.battleLog.slice(0,200))); battleLog=data.battleLog.slice(0,200); extra=true; }catch(e){} }
@@ -470,7 +476,7 @@ document.getElementById('fileInput').addEventListener('change', e=>{
             const st=data.sessionTemplates.slice(0,20).filter(t=> t && typeof t==='object' && t.name).map(t=>({
               id:'st'+Math.random().toString(36).slice(2,9),
               name:String(t.name).slice(0,80),
-              html:String(t.html||'').slice(0,200000),
+              html:(typeof sanitizeSessionHtml==='function' ? sanitizeSessionHtml(t.html||'') : String(t.html||'')).slice(0,200000),
               created:+t.created||Date.now()
             }));
             ShiraStore.setText('shirma_session_templates_v1', JSON.stringify(st));

@@ -100,6 +100,76 @@ try{
     const pc = battleParticipantFromBlock({ id:'pc1', type:'pc', title:'Арин', props:{ 'Броня КК':'15', 'ХП':'24', 'Инициат':'+3' } });
     eq('pc participant', [pc.srcId, pc.side, pc.name, pc.ac, pc.hp, pc.hpMax, pc.init], ['pc1','char','Арин',15,24,24,3]);
 
+    const normalized = normalizeBattleParticipant({ id:'x', name:'Очень длинное имя '.repeat(8), side:'???', ac:'15', hp:'7', tempHp:-4, deathOk:9, deathFail:-2, statuses:['Оглох'], statusTurns:{ 'Оглох':2, bad:'x' } });
+    eq('normalize side', normalized.side, 'opp');
+    eq('normalize bounds', [normalized.tempHp, normalized.deathOk, normalized.deathFail, normalized.statusTurns['Оглох']], [0,3,0,2]);
+    eq('normalize name limit', normalized.name.length, 60);
+    const p1 = { name:'A', initMod:3, init:3 };
+    const p2 = { name:'B', initMod:-1, init:-1 };
+    const rolls = rollBattleInitiative([p1, p2], () => 0);
+    eq('initiative rolls', rolls.map(r => [r.roll, r.mod, r.total]), [[1,3,4],[1,-1,0]]);
+    const dead = { side:'char', name:'X', deathOk:0, deathFail:2, statuses:[] };
+    eq('death fail', applyDeathSave(dead, 'fail'), { roll:null, dead:true, stable:false });
+    eq('death statuses', dead.statuses, ['Без сознания']);
+    const stable = { side:'char', name:'Y', deathOk:2, deathFail:0, statuses:[] };
+    eq('death stable', applyDeathSave(stable, 'ok'), { roll:null, dead:false, stable:true });
+    eq('damage parse dice', parseBattleDamage('2d6+3', () => 0), { amount:5, heal:false, rolled:'2d6+3' });
+    eq('damage parse heal', parseBattleDamage('+5'), { amount:5, heal:true });
+    eq('damage parse bad', parseBattleDamage('abc'), null);
+
+    eq('normalizeSession invalid', normalizeSession(null), null);
+    const ns = normalizeSession({ id:'s1', title:'Игра', status:'bad', mode:'bad', links:['a',2,'a'], tags:['x',3], participants:['p',null], versions:'x' });
+    eq('normalizeSession fields', [ns.id, ns.status, ns.mode, ns.links, ns.tags, ns.participants, ns.versions], ['s1','plan','prep',['a','a'],['x'],['p'],[]]);
+    eq('normalizeSessions filter', normalizeSessions([{ id:'a' }, null, 'bad', { id:'b' }]).map(x => x.id), ['a','b']);
+    const nb = normalizeBlockList([
+      { type:'note', title:'A', stats:[99,1,10,10,10,10], links:['x','x',''] },
+      { type:'bad', title:'B' },
+      null
+    ]);
+    eq('normalizeBlockList', nb.length, 1);
+    eq('normalizeBlock bounds', [nb[0].stats[0], nb[0].stats[1], nb[0].links], [30,1,['x']]);
+    markSchemaVersion();
+    eq('schema version', schemaVersion(), SHIRA_SCHEMA_VERSION);
+
+    const dirty = '<p onclick="x">ok</p><script>alert(1)</script><img src="javascript:x" onerror="x"><a href="javascript:alert(1)" target="_blank">bad</a><span style="font-size:14px;background:url(http://evil)">t</span><a data-card-open="c1">card</a>';
+    const clean = sanitizeSessionHtml(dirty);
+    eq('sanitize script', /script|onclick|onerror|javascript:/i.test(clean), false);
+    eq('sanitize style', /background|url\(/i.test(clean), false);
+    eq('sanitize keeps formatting', /font-size:14px/.test(clean), true);
+    eq('sanitize keeps card link', /data-card-open="c1"/.test(clean), true);
+    eq('sanitize rel', /rel="noopener noreferrer"/.test(clean), true);
+    eq('sanitize protocol-relative', /href="\/\/evil"/.test(sanitizeSessionHtml('<a href="//evil">x</a>')), false);
+    const clobber = sanitizeSessionHtml('<p id="x" name="y" contenteditable="true">ok</p><base href="https://evil">');
+    eq('sanitize clobber attrs', /id="x"|name="y"|contenteditable|<base/i.test(clobber), false);
+    eq('sanitize keeps text', clobber.includes('ok'), true);
+    eq('safeMediaSrc html', safeMediaSrc('data:text/html,<script>alert(1)</script>'), '');
+    eq('safeMediaSrc svg', safeMediaSrc('data:image/svg+xml,<svg/>'), '');
+    eq('safeMediaSrc png', safeMediaSrc('data:image/png;base64,AAA'), 'data:image/png;base64,AAA');
+    eq('session html cap', normalizeSession({ id:'long', html:'<p>x</p>'.repeat(80000) }).html.length <= 500000, true);
+    const square = [[0,0],[10,0],[10,10],[0,10]];
+    eq('pointInPolyPts inside', pointInPolyPts([5,5], square), true);
+    eq('pointInPolyPts outside', pointInPolyPts([15,5], square), false);
+    eq('pointInPoly inside', pointInPoly(5,5, square), true);
+    eq('distToSegPts', distToSegPts([0,5],[0,0],[10,0]), 5);
+    eq('distToSeg', distToSeg(0,5,0,0,10,0), 5);
+    const md = htmlToMarkdown('<h2>Заголовок</h2><p>Текст <b>жирный</b></p><script>alert(1)</script>');
+    eq('session markdown heading', md.includes('## Заголовок'), true);
+    eq('session markdown bold', md.includes('**жирный**'), true);
+    eq('session markdown no script', md.includes('alert(1)'), false);
+    eq('safeFileName', safeFileName('a/b:c*'), 'a_b_c_');
+    eq('session status', [sessionStatusOf({status:'done'}), sessionStatusOf({status:'bad'}), sessionStatusLabel('play')], ['done','plan','идёт']);
+    eq('session mode', [sessionModeOf({mode:'recap'}), sessionModeOf({})], ['recap','prep']);
+    eq('session date', localIsoDate(new Date(2026, 0, 5)), '2026-01-05');
+    eq('session tags', sessionTags({ html:'<p>План #Лес и #бой, ещё #лес</p>' }), ['лес','бой']);
+    eq('session task stats', sessionTaskStats({ html:'<div class="org-task"><input type="checkbox" checked></div><div class="org-task"><input type="checkbox"></div>' }), { total:2, done:1 });
+    eq('strip session html', /data-mkey="m" src=/.test(stripSessionHtml('<p class="org-closed">x</p><img data-mkey="m" src="blob:x">')), false);
+    mediaCache['m'] = 'data:image/png;base64,AAA';
+    eq('hydrate session media', /src="data:image\/png/.test(hydrateSessionHtml('<img data-mkey="m">')), true);
+    const taskBox = document.createElement('div');
+    taskBox.innerHTML = '<div class="org-task">шаг</div>';
+    ensureTaskDeleteButtons(taskBox);
+    eq('task controls', [!!taskBox.querySelector('.org-task-grip'), !!taskBox.querySelector('.org-task-del')], [true,true]);
+
     return out;
   });
 

@@ -111,7 +111,9 @@ const BUILTIN_SESS_TPLS = [
 let sessTemplates = [];
 try{
   const raw = JSON.parse(ShiraStore.text(SESS_TPL_KEY) || '[]');
-  if(Array.isArray(raw)) sessTemplates = raw.filter(t=> t && typeof t==='object' && t.name && typeof t.html==='string').slice(0,20);
+  if(Array.isArray(raw)) sessTemplates = raw.filter(t=> t && typeof t==='object' && t.name && typeof t.html==='string').slice(0,20).map(t=> Object.assign({}, t, {
+    html: (typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(t.html) : t.html
+  }));
 }catch(e){}
 function persistSessTemplates(){
   try{ ShiraStore.setText(SESS_TPL_KEY, JSON.stringify(sessTemplates)); }
@@ -136,7 +138,8 @@ function sessSourcesHtml(list){
   return '<h2>Источники вдохновения</h2><ul>' + arr.map(s=>'<li>'+safeSourceHtml(s)+'</li>').join('') + '</ul>';
 }
 function sessTemplateHtml(t){
-  return String((t && t.html) || '') + sessSourcesHtml(t && t.sources);
+  const body = String((t && t.html) || '');
+  return (typeof sanitizeSessionHtml === 'function' ? sanitizeSessionHtml(body) : body) + sessSourcesHtml(t && t.sources);
 }
 function sessTplSections(html){
   const d = document.createElement('div');
