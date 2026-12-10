@@ -63,6 +63,7 @@ export default [
       'js/app/pages/12-sessions-rail.js',
       'js/app/pages/12-sessions.js',
       'js/app/data/07-bestiary.js',
+      'js/app/media/10-map-state.js',
       'js/app/media/10-map-model.js',
       'js/app/media/10-map.js',
       'js/app/media/10-map-fog.js',

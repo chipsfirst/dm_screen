@@ -1,4 +1,6 @@
 /* Зоны и туман карты. */
+import { curMap, saveMap, requestRender } from './10-map-state.js';
+import { mapCellPx, mapFitScale } from './10-map-draw.js';
 function zoneRadiusPx(m){
   const feet = Math.max(5, Math.min(240, zoneFeet||20));
   return Math.max(10, (feet / Math.max(1, m.feetPerCell||5)) * mapCellPx(m));
@@ -10,7 +12,7 @@ function placeZoneAt(m, x, y){
   const feet = Math.max(5, Math.min(240, zoneFeet||20));
   m.zones.push({ id:'z'+Math.random().toString(36).slice(2,7), type, x, y, feet: feet,
     r: zoneRadiusPx(m), rot: 0, color: type==='circle'?'#c0564f':(type==='cone'?'#e68a4a':(type==='line'?'#7fb3e6':'#86c48f')) });
-  saveMap(); renderMap();
+  saveMap(); requestRender();
   toast('Зона '+feet+' фт добавлена — тащите, чтобы переместить, Shift+тащите — повернуть, двойной клик удаляет');
 }
 function addZoneAtCenter(){
@@ -121,18 +123,18 @@ function drawZones(wrapper, m){
           const a1=Math.atan2(b1[1]-z.y, b1[0]-z.x);
           z.rot=(((r0+(a1-a0)*180/Math.PI)%360)+360)%360;
           el.setAttribute('transform', 'rotate('+z.rot+' '+z.x+' '+z.y+')');
-        }, ()=>{ saveMap(); renderMap(); });
+        }, ()=>{ saveMap(); requestRender(); });
         return;
       }
       const sx=e.clientX, sy=e.clientY, ox=z.x, oy=z.y;
       pointerDrag(e, ev=>{
         z.x=ox+(ev.clientX-sx)/z0; z.y=oy+(ev.clientY-sy)/z0;
         el.setAttribute('transform', 'translate('+(z.x-ox)+','+(z.y-oy)+') rotate('+((+z.rot||0))+' '+ox+' '+oy+')');
-      }, ()=>{ saveMap(); renderMap(); });
+      }, ()=>{ saveMap(); requestRender(); });
     });
     el.addEventListener('dblclick', e=>{
       e.preventDefault(); e.stopPropagation();
-      m.zones=m.zones.filter(x=>x.id!==z.id); saveMap(); renderMap();
+      m.zones=m.zones.filter(x=>x.id!==z.id); saveMap(); requestRender();
     });
     svg.appendChild(el);
   });
@@ -213,7 +215,7 @@ function bindFog(fog, wrapper, m, z){
     painting=false;
     if(cur && cur.pts.length){ m.fog.push(cur); m.fogOn=true; saveMap(); }
     cur=null;
-    renderMap();
+    requestRender();
   };
   fog.addEventListener('pointerup', end);
   fog.addEventListener('pointercancel', end);
@@ -222,7 +224,4 @@ function bindFog(fog, wrapper, m, z){
 
 /* Переключатели карты: форма клетки, привязка, размер клетки */
 
-Object.assign(window, {
-  zoneRadiusPx, placeZoneAt, addZoneAtCenter, openZoneDialog, bindZoneDialog, zoneShapeEl, drawZones, fitFog, drawFog, bindFog
-});
-export {};
+export { zoneRadiusPx, placeZoneAt, addZoneAtCenter, openZoneDialog, bindZoneDialog, zoneShapeEl, drawZones, fitFog, drawFog, bindFog };

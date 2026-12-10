@@ -1,12 +1,18 @@
 import { ShiraStore } from '../core/00-storage.js';
-const STORE_MAP = KEYS.map;
-const MAP_MAX_BYTES = 8*1024*1024;      // лимит размера файла карты
-const MAP_ALLOWED = ['image/png','image/jpeg','image/webp'];
+import { curMap, saveMap, defaultScreenMap, mapViewportSize, setMapRenderer, MAP_KEY } from './10-map-state.js';
+import { mapCellPx, tokenInitials, snapPoint, mapFitScale, clampMapScroll, fitCanvas, drawStrokes, mapMonoOn, mapDrawToolValue, pointInPolyPts, distToSegPts } from './10-map-draw.js';
+import { renderMapTabs } from './10-map-files.js';
+import { drawZones, fitFog, drawFog, bindFog } from './10-map-fog.js';
+import { normMap } from './10-map-model.js';
+import { openMarkerNote, showMapNoteTip, hideMapNoteTip } from './10-map-picker.js';
+import { MAP_COND_COLORS, MAP_COND_ICONS, updateTokenPanel, percent, curToken, syncBlockToTokens } from './10-map-token.js';
+import { addFullScreenMap } from './10-map-files.js';
+import { bindDraw } from './10-map-ui.js';
+
 /* Состояние карты живёт в 01-state-data.js. */
 
-function curMap(){ return maps.find(m=>m.id===activeMapId) || null; }
 function loadMap(){
-  const data = safeParseRaw(ShiraStore.text(STORE_MAP), 'shirma_map');
+  const data = safeParseRaw(ShiraStore.text(MAP_KEY), 'shirma_map');
   if(Array.isArray(data) && data.length){ maps = data.map(normMap); }
   else if(data && typeof data==='object' && !Array.isArray(data)){
     // миграция старого формата {bg, tokens, zoom, scrollX, scrollY, locked, combat, concentration}
@@ -23,27 +29,6 @@ function loadMap(){
   if(!maps.length){ maps=[defaultScreenMap()]; }
   if(!activeMapId) activeMapId = maps[0].id;
   return true;
-}
-/* Размер видимой области под карту (с учётом отступов .map-canvas) */
-function mapViewportSize(){
-  const mc=document.getElementById('mapCanvas');
-  const pad=24;
-  const w=Math.max(320, (mc && mc.clientWidth ? mc.clientWidth : window.innerWidth) - pad);
-  const h=Math.max(240, (mc && mc.clientHeight ? mc.clientHeight : window.innerHeight-140) - pad);
-  return { w:Math.round(w), h:Math.round(h) };
-}
-/* Карта по умолчанию: квадратная сетка на всё доступное пространство */
-function defaultScreenMap(name){
-  const v=mapViewportSize();
-  return { id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
-    name:name||'Карта 1', bgKey:null, bg:null, auto:true, shape:'square', snap:false,
-    cellPx:40, feetPerCell:5, baseW:v.w, baseH:v.h,
-    zoom:1, userZoom:1, scrollX:0, scrollY:0, markers:[], draw:[], fog:[], zones:[] };
-}
-
-function saveMap(){
-  if(typeof mapUndoObserve==='function'){ try{ mapUndoObserve(); }catch(e){} }
-  try{ ShiraStore.setText(STORE_MAP, JSON.stringify(maps)); }catch(e){}
 }
 
 /* При изменении окна карта пересчитывает вписывание (с задержкой) */
@@ -85,6 +70,8 @@ function updateMapPenBtn(){
     if(cv) cv.classList.toggle('drawing', !!mapPenOn || mapDrawToolValue()==='select');
   }
 }
+
+setMapRenderer(renderMap);
 
 function renderMap(){
   if(typeof hideMapNoteTip==='function') hideMapNoteTip();
@@ -433,7 +420,8 @@ function syncMapControls(){
 }
 
 Object.assign(window, {
-  MAP_MAX_BYTES, MAP_ALLOWED, curMap, loadMap, normProp, normMap, normMarker, normStroke, defaultScreenMap, saveMap, mapZoom, updateMapPenBtn, renderMap, zoneRadiusPx, placeZoneAt, addZoneAtCenter, openZoneDialog, bindZoneDialog, zoneShapeEl, drawZones, fitFog, drawFog, bindFog
+  loadMap, curMap, saveMap, renderMap, mapZoom, updateMapPenBtn,
+  mapCellPx, mapFitScale, snapPoint, pointInPolyPts, distToSegPts, curToken, syncBlockToTokens, addFullScreenMap
 });
 
-export { loadMap, saveMap, renderMap };
+export { loadMap, saveMap, renderMap, mapZoom, updateMapPenBtn };

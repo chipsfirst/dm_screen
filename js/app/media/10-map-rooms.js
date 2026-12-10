@@ -1,5 +1,7 @@
 /* Библиотека комнат и пресеты подземелий. */
 /* ── Библиотека комнат и пресеты подземелий ── */
+import { curMap, saveMap, requestRender } from './10-map-state.js';
+import { mapCellPx } from './10-map-draw.js';
 const MAP_ROOM_LIB=[
   { id:'room4',  name:'Комната 4×4',   w:4, h:4, k:'room' },
   { id:'room6',  name:'Комната 6×4',   w:6, h:4, k:'room' },
@@ -120,7 +122,7 @@ function insertMapPreset(p){
   window.drawSelectIndex(m.draw.length-1);
   const selTool=document.getElementById('mapDrawTool');
   if(selTool){ selTool.value='select'; selTool.dispatchEvent(new Event('change',{bubbles:true})); }
-  saveMap(); renderMap();
+  saveMap(); requestRender();
   const mbox=document.getElementById('roomLibModal'); if(mbox) closeModal(mbox);
   toast('Пресет «'+p.name+'» добавлен на карту');
 }
@@ -141,4 +143,4 @@ function bindRoomLib(){
 }
 bindRoomLib();
 
-export {};
+export { MAP_ROOM_LIB, MAP_DUNGEON_LIB, presetItems, presetBBox, presetColor, presetPreview, renderRoomLib, insertMapPreset, bindRoomLib };

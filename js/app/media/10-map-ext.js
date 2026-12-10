@@ -1,37 +1,13 @@
+import { curMap, saveMap, requestRender } from './10-map-state.js';
+import { mapCellPx, snapPoint, mapFitScale, clampMapScroll } from './10-map-draw.js';
+import { mapAddFromFile, openMapAddMenu } from './10-map-files.js';
+import { placeZoneAt } from './10-map-fog.js';
+import { normProp, normMap } from './10-map-model.js';
+import { addMapMarker, markerLinkedBlock, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapClearDraw } from './10-map-picker.js';
+import {  } from './10-map-ui.js';
+import { mapZoom, updateMapPenBtn } from './10-map.js';
 import { mapDuplicate, mapSnapPNG } from './10-map-picker.js';
 import { ShiraStore } from '../core/00-storage.js';
-/* ── меню «Добавить карту» ── */
-let mapAddMenuEl=null;
-function openMapAddMenu(btn){
-  if(!mapAddMenuEl){
-    const el=document.createElement('div');
-    el.id='mapAddMenu'; el.className='map-add-menu'; el.hidden=true;
-    el.innerHTML='<button type="button" data-act="file">С компьютера</button>'
-      +'<button type="button" data-act="url">По ссылке</button>'
-      +'<button type="button" data-act="blank">Пустая карта (квадраты)</button>';
-    el.addEventListener('click', e=>{
-      const b=e.target.closest('button'); if(!b) return;
-      const act=b.dataset.act;
-      el.hidden=true;
-      if(act==='file') document.getElementById('mapFileInput')?.click();
-      else if(act==='url') mapAddFromUrl();
-      else if(act==='blank') addFullScreenMap();
-    });
-    document.body.appendChild(el);
-    mapAddMenuEl=el;
-    document.addEventListener('pointerdown', e=>{
-      if(el.hidden) return;
-      if(el.contains(/** @type {Node} */ (e.target)) || e.target.closest('#mapAdd, #mapAddTab')) return;
-      el.hidden=true;
-    });
-    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !el.hidden) el.hidden=true; });
-  }
-  mapAddMenuEl.hidden=false;
-  const r=btn.getBoundingClientRect();
-  const w=mapAddMenuEl.offsetWidth||210;
-  mapAddMenuEl.style.left=Math.max(8, Math.min(window.innerWidth-w-8, r.left))+'px';
-  mapAddMenuEl.style.top=(r.bottom+8)+'px';
-}
 /* ── обработчики карты ── */
 { const fi=document.getElementById('mapFileInput');
   if(fi) fi.addEventListener('change', e=>{ const f=e.target.files && e.target.files[0]; if(f) mapAddFromFile(f); e.target.value=''; });
@@ -45,7 +21,7 @@ function openMapAddMenu(btn){
       updateMapPenBtn();
       const mc=document.getElementById('mapCanvas');
       if(mc){ const m=curMap(); if(m){ m.scrollX=mc.scrollLeft; m.scrollY=mc.scrollTop; } }
-      renderMap();
+      requestRender();
       if(mapPenOn) toast('Рисование включено: тяните по карте');
     });
   }
@@ -76,7 +52,7 @@ function openMapAddMenu(btn){
           if(s.type==='rect'||s.type==='ellipse'||s.type==='corridor'){ s.x+=dx; s.y+=dy; }
           else if(Array.isArray(s.pts)){ s.pts=s.pts.map(p=>[p[0]+dx,p[1]+dy]); }
         });
-        saveMap(); renderMap(); toast('Подземелье выровнено целиком — комнаты и коридоры не разъехались');
+        saveMap(); requestRender(); toast('Подземелье выровнено целиком — комнаты и коридоры не разъехались');
         return;
       }
       let n=0;
@@ -92,7 +68,7 @@ function openMapAddMenu(btn){
         }
       });
       if(!n){ toast('Фигуры уже стоят по сетке'); return; }
-      saveMap(); renderMap(); toast('Выровнено по сетке: '+n);
+      saveMap(); requestRender(); toast('Выровнено по сетке: '+n);
     });
   }
   const drawClr=document.getElementById('mapDrawClear');
@@ -101,7 +77,7 @@ function openMapAddMenu(btn){
     drawClr.addEventListener('click', ()=>{
       const m=curMap(); if(!m) return;
       if(!(m.draw && m.draw.length)){ toast('На карте пока ничего не нарисовано'); return; }
-      m.draw=[]; saveMap(); renderMap(); toast('Рисунок стёрт');
+      m.draw=[]; saveMap(); requestRender(); toast('Рисунок стёрт');
     });
   }
   const moreBtn=document.getElementById('mapMoreBtn');
@@ -153,7 +129,7 @@ function openMapAddMenu(btn){
     });
   }
   const zl=document.getElementById('mapZoomReset');
-  if(zl) zl.addEventListener('click', ()=>{ if(mapLocked) return; const m=curMap(); if(m){ m.userZoom=1; m.scrollX=0; m.scrollY=0; saveMap(); renderMap(); } });
+  if(zl) zl.addEventListener('click', ()=>{ if(mapLocked) return; const m=curMap(); if(m){ m.userZoom=1; m.scrollX=0; m.scrollY=0; saveMap(); requestRender(); } });
   const zi=document.getElementById('mapZoomIn');
   if(zi) zi.addEventListener('click', ()=> mapZoom(1));
   const zo=document.getElementById('mapZoomOut');
@@ -171,19 +147,19 @@ function openMapAddMenu(btn){
     mapLocked=!mapLocked;
     const mc=document.getElementById('mapCanvas');
     if(mc){ const m=curMap(); if(m){ m.scrollX=mc.scrollLeft; m.scrollY=mc.scrollTop; } }
-    renderMap();
+    requestRender();
   });
   document.getElementById('mapAddMarker')&&document.getElementById('mapAddMarker').addEventListener('click', addMapMarker);
   const gridBtn=document.getElementById('mapGrid');
   if(gridBtn){
     function updateGrid(){ gridBtn.classList.toggle('active', !!mapGridOn); }
-    gridBtn.addEventListener('click', ()=>{ mapGridOn=!mapGridOn; saveMap(); renderMap(); updateGrid(); });
+    gridBtn.addEventListener('click', ()=>{ mapGridOn=!mapGridOn; saveMap(); requestRender(); updateGrid(); });
     updateGrid();
   }
   const stepSel=document.getElementById('mapGridStep');
   if(stepSel){
     stepSel.value = String(mapGridStep);
-    stepSel.addEventListener('change', ()=>{ mapGridStep=parseInt(stepSel.value,10)||18; saveMap(); renderMap(); });
+    stepSel.addEventListener('change', ()=>{ mapGridStep=parseInt(stepSel.value,10)||18; saveMap(); requestRender(); });
   }
   const pen=document.getElementById('mapPen'); if(pen) pen.addEventListener('click', ()=>{ mapPenOn=!mapPenOn; updateMapPenBtn(); });
   document.getElementById('mapRuler')&&document.getElementById('mapRuler').addEventListener('click', mapRulerToggle);
@@ -238,12 +214,12 @@ function openMapAddMenu(btn){
           const l=document.getElementById('mapRulerLabel');
           if(l){ l.hidden=false; l.textContent = n===1 ? 'Точка 1 — кликните следующую' : ('Точек: '+n+' · отрезок '+segFt+' фт · всего '+totalFt+' фт'); }
           toast(n===1 ? 'Линейка: точка 1' : 'Всего: '+totalFt+' фт');
-          renderMap();
+          requestRender();
           return;
         }
         if(mapPlaceOn){ const sp=snapPoint(m,x,y); placeMarkerAt(sp.x,sp.y); return; }
         if(mapZoneType!=='none'){ placeZoneAt(m, x, y); return; }
-        if(selectedMarkerId){ selectedMarkerId=null; renderMap(); if(window.updateMapMarkerCtl) window.updateMapMarkerCtl(); }
+        if(selectedMarkerId){ selectedMarkerId=null; requestRender(); if(window.updateMapMarkerCtl) window.updateMapMarkerCtl(); }
       });
     }
     // панель управления выбранным маркером
@@ -262,19 +238,19 @@ function openMapAddMenu(btn){
         nb.title = linked ? 'Перейти к связанной заметке на ширме' : 'Создать заметку на ширме и связать её с меткой';
       }
     }
-    function deselect(){ selectedMarkerId=null; renderMap(); updateMarkerCtl(); }
+    function deselect(){ selectedMarkerId=null; requestRender(); updateMarkerCtl(); }
     document.getElementById('markerRename')&&document.getElementById('markerRename').addEventListener('click', async ()=>{
       const m=curMap(); const k=m&&selectedMarkerId?m.markers.find(x=>x.id===selectedMarkerId):null; if(!k) return;
-      const t=await uiPrompt('Имя маркера:',k.label); if(t===null) return; k.label=(t.trim()||'Маркер').slice(0,40); saveMap(); renderMap(); updateMarkerCtl();
+      const t=await uiPrompt('Имя маркера:',k.label); if(t===null) return; k.label=(t.trim()||'Маркер').slice(0,40); saveMap(); requestRender(); updateMarkerCtl();
     });
     document.getElementById('markerColor')&&document.getElementById('markerColor').addEventListener('click', ()=>{
       const palette=['#7fb3e6','#c0564f','#86c48f','#c9a227','#c9a2e6','#e68a4a','#6ac4c9'];
       const m=curMap(); const k=m&&selectedMarkerId?m.markers.find(x=>x.id===selectedMarkerId):null; if(!k) return;
-      const i=palette.indexOf(k.color); k.color=palette[(i+1)%palette.length]; saveMap(); renderMap(); updateMarkerCtl();
+      const i=palette.indexOf(k.color); k.color=palette[(i+1)%palette.length]; saveMap(); requestRender(); updateMarkerCtl();
     });
     document.getElementById('markerDel')&&document.getElementById('markerDel').addEventListener('click', async ()=>{
       const m=curMap(); if(!m||!selectedMarkerId) return; if(!(await uiConfirm('Удалить маркер?'))) return;
-      m.markers=m.markers.filter(x=>x.id!==selectedMarkerId); selectedMarkerId=null; saveMap(); renderMap(); updateMarkerCtl();
+      m.markers=m.markers.filter(x=>x.id!==selectedMarkerId); selectedMarkerId=null; saveMap(); requestRender(); updateMarkerCtl();
     });
     document.getElementById('markerNote')&&document.getElementById('markerNote').addEventListener('click', ()=>{
       const m=curMap(); const k=m&&selectedMarkerId?m.markers.find(x=>x.id===selectedMarkerId):null; if(!k) return;
@@ -320,7 +296,7 @@ function openMapAddMenu(btn){
     const p=normProp({ file:file, x:c.x, y:c.y });
     (m.props=m.props||[]).push(p);
     selectedPropId=p.id;
-    saveMap(); renderMap();
+    saveMap(); requestRender();
   }
   function updatePropCtl(){
     const ctl=document.getElementById('propCtl'); if(!ctl) return;
@@ -335,29 +311,29 @@ function openMapAddMenu(btn){
   modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(modal); });
   document.getElementById('propRotL')&&document.getElementById('propRotL').addEventListener('click', ()=>{
     const m=curMap(); const p=m&&selectedPropId?(m.props||[]).find(x=>x.id===selectedPropId):null; if(!p) return;
-    p.rot=((p.rot-90)%360+360)%360; saveMap(); renderMap();
+    p.rot=((p.rot-90)%360+360)%360; saveMap(); requestRender();
   });
   document.getElementById('propRotR')&&document.getElementById('propRotR').addEventListener('click', ()=>{
     const m=curMap(); const p=m&&selectedPropId?(m.props||[]).find(x=>x.id===selectedPropId):null; if(!p) return;
-    p.rot=((p.rot+90)%360+360)%360; saveMap(); renderMap();
+    p.rot=((p.rot+90)%360+360)%360; saveMap(); requestRender();
   });
   document.getElementById('propFlip')&&document.getElementById('propFlip').addEventListener('click', ()=>{
     const m=curMap(); const p=m&&selectedPropId?(m.props||[]).find(x=>x.id===selectedPropId):null; if(!p) return;
-    p.flip=!p.flip; saveMap(); renderMap();
+    p.flip=!p.flip; saveMap(); requestRender();
   });
   document.getElementById('propSizeM')&&document.getElementById('propSizeM').addEventListener('click', ()=>{
     const m=curMap(); const p=m&&selectedPropId?(m.props||[]).find(x=>x.id===selectedPropId):null; if(!p) return;
-    p.w=Math.max(0.5, Math.round((p.w-0.5)*100)/100); saveMap(); renderMap();
+    p.w=Math.max(0.5, Math.round((p.w-0.5)*100)/100); saveMap(); requestRender();
   });
   document.getElementById('propSizeP')&&document.getElementById('propSizeP').addEventListener('click', ()=>{
     const m=curMap(); const p=m&&selectedPropId?(m.props||[]).find(x=>x.id===selectedPropId):null; if(!p) return;
-    p.w=Math.min(4, Math.round((p.w+0.5)*100)/100); saveMap(); renderMap();
+    p.w=Math.min(4, Math.round((p.w+0.5)*100)/100); saveMap(); requestRender();
   });
   document.getElementById('propDel')&&document.getElementById('propDel').addEventListener('click', async ()=>{
     const m=curMap(); if(!m||!selectedPropId) return; if(!(await uiConfirm('Удалить пропс?'))) return;
-    m.props=(m.props||[]).filter(x=>x.id!==selectedPropId); selectedPropId=null; saveMap(); renderMap();
+    m.props=(m.props||[]).filter(x=>x.id!==selectedPropId); selectedPropId=null; saveMap(); requestRender();
   });
-  document.getElementById('propDone')&&document.getElementById('propDone').addEventListener('click', ()=>{ selectedPropId=null; renderMap(); });
+  document.getElementById('propDone')&&document.getElementById('propDone').addEventListener('click', ()=>{ selectedPropId=null; requestRender(); });
   window.updatePropCtl=updatePropCtl;
 })();
 
@@ -467,7 +443,7 @@ function openMapAddMenu(btn){
     });
     const doorShapes=doors.map(d=>({type:'rect', x:d.x, y:d.y, w:d.w, h:d.h, color:'#fff', fill:'#fff', width:1, wall:false}));
     m.draw=rooms.concat(doorShapes, corrs);
-    saveMap(); renderMap(); toast('Подземелье сгенерировано');
+    saveMap(); requestRender(); toast('Подземелье сгенерировано');
   }
   function exportMap(){
     const m=curMap(); if(!m) return;
@@ -485,7 +461,7 @@ function openMapAddMenu(btn){
       try{
         const obj=JSON.parse(String(r.result||'{}'));
         const m=normMap(obj);
-        maps.push(m); activeMapId=m.id; saveMap(); renderMap();
+        maps.push(m); activeMapId=m.id; saveMap(); requestRender();
         toast('Карта импортирована');
       }catch(e){ uiAlert('Не удалось прочитать JSON карты'); }
       inp.value='';
@@ -563,7 +539,7 @@ function openMapAddMenu(btn){
   }
   window.updateDrawCtl=updateDrawCtl;
   const dcl=document.getElementById('drawCtlClose');
-  if(dcl) dcl.addEventListener('click', ()=>{ window.drawSelectIndex(-1); renderMap(); });
+  if(dcl) dcl.addEventListener('click', ()=>{ window.drawSelectIndex(-1); requestRender(); });
   const ddel=document.getElementById('drawDelete');
   if(ddel) ddel.addEventListener('click', ()=>{ if(window.deleteDrawSel) window.deleteDrawSel(); });
   function rotateDrawSel(d){
@@ -571,7 +547,7 @@ function openMapAddMenu(btn){
     if(!m||i<0||!(m.draw||[])[i]) return;
     const s=m.draw[i];
     s.rot=(((+s.rot||0)+d)%360+360)%360;
-    saveMap(); renderMap();
+    saveMap(); requestRender();
   }
   const rl=document.getElementById('drawRotL'); if(rl) rl.addEventListener('click', ()=>rotateDrawSel(-15));
   const rr=document.getElementById('drawRotR'); if(rr) rr.addEventListener('click', ()=>rotateDrawSel(15));
@@ -606,8 +582,5 @@ function openMapAddMenu(btn){
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(null); });
 })();
 
-Object.assign(window, {
-  mapPickModal, mapPickSearch, mapPickResults, renderMapPicker, openMapPicker, addMapMarker, markerLinkedBlock, focusBlockOnScreen, openMarkerNote, showMapNoteTip, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapClearDraw, openMapAddMenu, renameMap
-});
 
 export {};

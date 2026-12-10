@@ -1,5 +1,7 @@
 /* Выбор персонажа или монстра для карты. */
 /* ═══ Выбор персонажа/монстра для карты ═══ */
+import { curMap, saveMap, requestRender } from './10-map-state.js';
+import { normMap } from './10-map-model.js';
 const mapPickModal = document.getElementById('mapPickModal');
 const mapPickSearch = document.getElementById('mapPickSearch');
 const mapPickResults = document.getElementById('mapPickResults');
@@ -134,19 +136,19 @@ async function placeMarkerAt(x,y){
   const hint=document.getElementById('mapPlaceHint'); if(hint) hint.hidden=true;
   const btn=document.getElementById('mapAddMarker'); if(btn) btn.classList.remove('active');
   selectedMarkerId=k.id;
-  saveMap(); renderMap();
+  saveMap(); requestRender();
 }
 async function renameMap(id){
   const m=maps.find(x=>x.id===id); if(!m) return;
   const t=await uiPrompt('Название карты:',m.name); if(t===null) return;
-  m.name=(t.trim()||'Карта').slice(0,40); saveMap(); renderMap();
+  m.name=(t.trim()||'Карта').slice(0,40); saveMap(); requestRender();
 }
 function mapRulerToggle(){
   mapRulerOn=!mapRulerOn; rulerPt=null; rulerPts=[];
   const b=document.getElementById('mapRuler'); if(b) b.classList.toggle('active', !!mapRulerOn);
   const l=document.getElementById('mapRulerLabel'); if(l){ l.hidden=!mapRulerOn; l.textContent=mapRulerOn?'Кликните точку маршрута':''; }
   if(mapRulerOn) toast('Линейка: кликайте точки маршрута, Esc — сбросить');
-  renderMap();
+  requestRender();
 }
 function mapDuplicate(){
   const m=curMap(); if(!m) return;
@@ -155,7 +157,7 @@ function mapDuplicate(){
     markers:m.markers.map(k=>({...k,id:'k'+Math.random().toString(36).slice(2,7)})),
     props:(m.props||[]).map(p=>({...p,id:'p'+Math.random().toString(36).slice(2,7)})),
     draw:(m.draw||[]).map(s=>JSON.parse(JSON.stringify(s))) });
-  maps.push(cp); activeMapId=cp.id; saveMap(); renderMap(); toast('Карта дублирована');
+  maps.push(cp); activeMapId=cp.id; saveMap(); requestRender(); toast('Карта дублирована');
 }
 function mapSnapPNG(){
   const m=curMap(); if(!m) return;
@@ -173,10 +175,7 @@ function mapSnapPNG(){
 }
 function mapClearDraw(){
   const m=curMap(); if(!m) return;
-  if(m.draw.length){ uiConfirm('Стереть нарисованное с карты?').then(ok=>{ if(ok){ m.draw=[]; saveMap(); renderMap(); } }); }
+  if(m.draw.length){ uiConfirm('Стереть нарисованное с карты?').then(ok=>{ if(ok){ m.draw=[]; saveMap(); requestRender(); } }); }
 }
 
-Object.assign(window, {
-  mapPickModal, mapPickSearch, mapPickResults, renderMapPicker, openMapPicker, addMapMarker, placeMarkerAt, markerLinkedBlock, focusBlockOnScreen, openMarkerNote, showMapNoteTip, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapDuplicate, mapSnapPNG, mapClearDraw, renameMap
-});
-export { mapDuplicate, mapSnapPNG };
+export { mapPickModal, mapPickSearch, mapPickResults, renderMapPicker, openMapPicker, addMapMarker, placeMarkerAt, markerLinkedBlock, focusBlockOnScreen, openMarkerNote, showMapNoteTip, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapDuplicate, mapSnapPNG, mapClearDraw, renameMap };

@@ -195,7 +195,7 @@ const stripModule = (src) => src
   .replace(/^import\s+[^;]+;\s*$/gm, '')
   .replace(/^export\s*\{[^}]*\};\s*$/gm, '')
   .replace(/^export\s+(?=(?:const|let|var|function|class)\b)/gm, '');
-const readVm = (f) => ESM_PARTS.has(f) ? stripModule(read(f)) : read(f);
+const readVm = (f) => stripModule(read(f));
 
 /* 1. Каждая часть должна быть синтаксически целой сама по себе. */
 for (const f of APP_PARTS) {
@@ -217,7 +217,8 @@ for (const f of files.filter((f) => !APP_PARTS.includes(f))) {
   }
 }
 try {
-  vm.runInContext(APP_PARTS.map(readVm).join(''), ctx, { filename: 'app.js' });
+  const CONCAT_PARTS = (() => { const parts = APP_PARTS.slice(); const i = parts.indexOf('js/app/media/10-map-model.js'); parts.splice(i < 0 ? 0 : i, 0, 'js/app/media/10-map-state.js'); return parts; })();
+vm.runInContext(CONCAT_PARTS.map(readVm).join(''), ctx, { filename: 'app.js' });
 } catch (err) {
   console.error(`ОШИБКА при загрузке приложения: ${err && err.message}`);
   process.exit(1);

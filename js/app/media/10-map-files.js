@@ -1,9 +1,43 @@
 /* Создание карт из файла, ссылки и буфера обмена. */
+import { defaultScreenMap, saveMap, requestRender, MAP_MAX_BYTES, MAP_ALLOWED } from './10-map-state.js';
+import { normMap } from './10-map-model.js';
+/* ── меню «Добавить карту» ── */
+let mapAddMenuEl=null;
+function openMapAddMenu(btn){
+  if(!mapAddMenuEl){
+    const el=document.createElement('div');
+    el.id='mapAddMenu'; el.className='map-add-menu'; el.hidden=true;
+    el.innerHTML='<button type="button" data-act="file">С компьютера</button>'
+      +'<button type="button" data-act="url">По ссылке</button>'
+      +'<button type="button" data-act="blank">Пустая карта (квадраты)</button>';
+    el.addEventListener('click', e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      const act=b.dataset.act;
+      el.hidden=true;
+      if(act==='file') document.getElementById('mapFileInput')?.click();
+      else if(act==='url') mapAddFromUrl();
+      else if(act==='blank') addFullScreenMap();
+    });
+    document.body.appendChild(el);
+    mapAddMenuEl=el;
+    document.addEventListener('pointerdown', e=>{
+      if(el.hidden) return;
+      if(el.contains(/** @type {Node} */ (e.target)) || e.target.closest('#mapAdd, #mapAddTab')) return;
+      el.hidden=true;
+    });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !el.hidden) el.hidden=true; });
+  }
+  mapAddMenuEl.hidden=false;
+  const r=btn.getBoundingClientRect();
+  const w=mapAddMenuEl.offsetWidth||210;
+  mapAddMenuEl.style.left=Math.max(8, Math.min(window.innerWidth-w-8, r.left))+'px';
+  mapAddMenuEl.style.top=(r.bottom+8)+'px';
+}
 /* Создать квадратную карту на весь экран */
 function addFullScreenMap(){
   const m=normMap(defaultScreenMap('Карта '+(maps.length+1)));
   m.auto=true; m.shape='square';
-  maps.push(m); activeMapId=m.id; saveMap(); renderMap();
+  maps.push(m); activeMapId=m.id; saveMap(); requestRender();
   toast('Квадратная карта на весь экран добавлена');
 }
 
@@ -15,7 +49,7 @@ document.addEventListener('keydown', e=>{
   if(e.altKey && e.ctrlKey){
     const d = digitFromEvent(e);
     if(d >= 1 && d <= 9 && maps[d-1]){
-      e.preventDefault(); activeMapId=maps[d-1].id; saveMap(); renderMap();
+      e.preventDefault(); activeMapId=maps[d-1].id; saveMap(); requestRender();
     }
     return;
   }
@@ -27,7 +61,7 @@ document.addEventListener('keydown', e=>{
       if(!maps.length) return;
       const i=Math.max(0, maps.findIndex(m=>m.id===activeMapId));
       const j=isNext ? (i+1)%maps.length : (i-1+maps.length)%maps.length;
-      e.preventDefault(); activeMapId=maps[j].id; saveMap(); renderMap();
+      e.preventDefault(); activeMapId=maps[j].id; saveMap(); requestRender();
     }
   }
 });
@@ -45,7 +79,7 @@ function renderMapTabs(){
   </span>`).join('') + `<button class="map-tab add" id="mapAddTab" title="Добавить карту">＋</button>`;
   box.querySelectorAll('[data-mid]').forEach(el=> el.addEventListener('click', e=>{
     if(e.target.closest('.mt-del')) return;
-    activeMapId=el.dataset.mid; saveMap(); renderMap();
+    activeMapId=el.dataset.mid; saveMap(); requestRender();
   }));
   box.querySelectorAll('[data-md]').forEach(btn=> btn.addEventListener('click', async e=>{
     e.stopPropagation();
@@ -55,7 +89,7 @@ function renderMapTabs(){
     if(m&&m.bgKey){ idbDel(m.bgKey); delete mediaCache[m.bgKey]; }
     maps=maps.filter(x=>x.id!==id);
     if(activeMapId===id) activeMapId=maps[0].id;
-    saveMap(); renderMap();
+    saveMap(); requestRender();
   }));
   const addTab=document.getElementById('mapAddTab');
   if(addTab) addTab.addEventListener('click', ()=> openMapAddMenu(addTab));
@@ -88,10 +122,10 @@ function createMapFromDataUrl(data, name){
     name: String(name||'Карта '+(maps.length+1)).replace(/\.[a-z0-9]+$/i,'').slice(0,40) || ('Карта '+(maps.length+1)),
     bgKey:key, bg:null, baseW:800, baseH:600, zoom:1, scrollX:0, scrollY:0, markers:[], draw:[] };
   const im=new Image();
-  im.onload=()=>{ m.baseW=im.naturalWidth||800; m.baseH=im.naturalHeight||600; saveMap(); renderMap(); };
+  im.onload=()=>{ m.baseW=im.naturalWidth||800; m.baseH=im.naturalHeight||600; saveMap(); requestRender(); };
   im.src=data;
   maps.push(m); activeMapId=m.id;
-  saveMap(); renderMap();
+  saveMap(); requestRender();
   toast('Карта «'+m.name+'» добавлена');
 }
 /* Карта по ссылке: только внешний http(s), без локальной сети */
@@ -136,7 +170,4 @@ function mapAddFromClipboard(e){
   return false;
 }
 
-Object.assign(window, {
-  addFullScreenMap, renderMapTabs, mapAddFromFile, createMapFromDataUrl, safeRemoteImageUrl, mapAddFromClipboard
-});
-export {};
+export { addFullScreenMap, renderMapTabs, mapAddFromFile, createMapFromDataUrl, safeRemoteImageUrl, mapAddFromClipboard, openMapAddMenu };

@@ -1,5 +1,7 @@
 /* Панель токена и синхронизация с карточками. */
 /* ХП/КД: держим токен и карточку персонажа/монстра синхронными */
+import { curMap, saveMap, requestRender } from './10-map-state.js';
+import { tokenInitials } from './10-map-draw.js';
 function tokenToBlock(k){
   if(!k || !k.blockId) return null;
   const b=findBlock(k.blockId);
@@ -68,7 +70,7 @@ function updateTokenPanel(){
 }
 (function bindTokenPanel(){
   const pnl=document.getElementById('tokenPanel'); if(!pnl) return;
-  const upd = ()=>{ saveMap(); renderMap(); };
+  const upd = ()=>{ saveMap(); requestRender(); };
   document.getElementById('tokenName')?.addEventListener('change', e=>{
     const k=curToken(); if(!k) return;
     k.label=(e.target.value.trim()||'Токен').slice(0,40);
@@ -90,33 +92,30 @@ function updateTokenPanel(){
   document.getElementById('tokenHp')?.addEventListener('change', e=>{
     const k=curToken(); if(!k) return;
     k.hp = Math.max(0, Math.round(+e.target.value||0));
-    syncTokenToBlock(k); saveMap(); renderMap();
+    syncTokenToBlock(k); saveMap(); requestRender();
   });
   document.getElementById('tokenHpMax')?.addEventListener('change', e=>{
     const k=curToken(); if(!k) return;
     k.hpMax = Math.max(0, Math.round(+e.target.value||0));
     if(k.hp===null || Number(k.hp)>Number(k.hpMax)) k.hp = k.hpMax;
-    syncTokenToBlock(k); saveMap(); renderMap();
+    syncTokenToBlock(k); saveMap(); requestRender();
   });
   document.getElementById('tokenAc')?.addEventListener('change', e=>{
     const k=curToken(); if(!k) return;
     k.ac = String(Math.max(0, Math.min(40, +e.target.value||0)));
-    syncTokenToBlock(k); saveMap(); renderMap();
+    syncTokenToBlock(k); saveMap(); requestRender();
   });
   document.getElementById('tokenDelete')?.addEventListener('click', ()=>{
     const m=curMap(); const k=curToken(); if(!m||!k) return;
     m.markers=m.markers.filter(x=>x.id!==k.id);
-    selectedMarkerId=null; saveMap(); renderMap();
+    selectedMarkerId=null; saveMap(); requestRender();
     toast('Токен удалён');
   });
   document.getElementById('tokenClose')?.addEventListener('click', ()=>{
-    selectedMarkerId=null; renderMap();
+    selectedMarkerId=null; requestRender();
   });
 })();
 
 function percent(v,total){ return (total>0? (v/total*100) : 0).toFixed(2); }
 
-Object.assign(window, {
-  tokenToBlock, syncTokenToBlock, syncBlockToTokens, MAP_CONDS, MAP_COND_COLORS, MAP_COND_ICONS, curToken, updateTokenPanel, percent
-});
-export {};
+export { tokenToBlock, syncTokenToBlock, syncBlockToTokens, MAP_CONDS, MAP_COND_COLORS, MAP_COND_ICONS, curToken, updateTokenPanel, percent };

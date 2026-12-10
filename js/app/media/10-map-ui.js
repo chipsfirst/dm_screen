@@ -1,8 +1,13 @@
+import { curMap, saveMap, requestRender } from './10-map-state.js';
+import { setDrawSel, shapeBBox, shapeHandles, localPoint, hitShape, drawStrokes, mapDrawToolValue, shapeFromDrag } from './10-map-draw.js';
+import {  } from './10-map-files.js';
+import { openZoneDialog, bindZoneDialog } from './10-map-fog.js';
+import {  } from './10-map-token.js';
 function bindMapControls(){
   document.getElementById('mapShape')?.addEventListener('change', e=>{
     const m=curMap(); if(!m) return;
     m.shape = e.target.value==='square'? 'square' : 'hex';
-    saveMap(); renderMap();
+    saveMap(); requestRender();
   });
   document.getElementById('mapSnap')?.addEventListener('change', e=>{
     const m=curMap(); if(!m) return;
@@ -22,7 +27,7 @@ function bindMapControls(){
   bindZoneDialog();
   document.getElementById('mapZoneClear')?.addEventListener('click', ()=>{
     const m=curMap(); if(!m) return;
-    m.zones=[]; saveMap(); renderMap(); toast('Зоны убраны');
+    m.zones=[]; saveMap(); requestRender(); toast('Зоны убраны');
   });
   document.getElementById('mapFeet')?.addEventListener('change', e=>{
     const m=curMap(); if(!m) return;
@@ -32,13 +37,13 @@ function bindMapControls(){
   document.getElementById('mapFogMode')?.addEventListener('change', e=>{
     mapFogMode = e.target.value;
     const m=curMap(); if(m){ m.fogOn = mapFogMode!=='off'; saveMap(); }
-    renderMap();
+    requestRender();
     if(mapFogMode!=='off') toast(mapFogMode==='hide'?'Туман: закрашиваем области':'Туман: открываем области');
   });
   document.getElementById('mapCellPx')?.addEventListener('change', e=>{
     const m=curMap(); if(!m) return;
     m.cellPx = Math.max(12, Math.min(160, +e.target.value || 34.641));
-    saveMap(); renderMap();
+    saveMap(); requestRender();
   });
 }
 if(document.readyState === 'loading'){
@@ -71,7 +76,7 @@ function bindDraw(cv,wrapper,m,z){
       saveMap(); toast('Полигон добавлен');
     }
     polyPts=null; polyHover=null;
-    renderMap();
+    requestRender();
   }
   cv.addEventListener('pointerdown', e=>{
     const tool=mapDrawToolValue();
@@ -189,7 +194,7 @@ function bindDraw(cv,wrapper,m,z){
     if(mapDrawToolValue()==='poly' && polyPts){ e.preventDefault(); closePoly(); }
   });
   const end=()=>{
-    if(edit){ edit=null; saveMap(); renderMap(); return; }
+    if(edit){ edit=null; saveMap(); requestRender(); return; }
     if(!drawing) return;
     drawing=false;
     if(curStroke && curStroke.pts.length>1){ m.draw.push(curStroke); saveMap(); }
@@ -198,7 +203,7 @@ function bindDraw(cv,wrapper,m,z){
         ? ((curShape.pts||[]).length>=2 && (+curShape.w||0)>=4)
         : (curShape.w>=4 && curShape.h>=4);
       if(okShape){ m.draw.push(curShape); saveMap(); }
-      curShape=null; startPt=null; renderMap();
+      curShape=null; startPt=null; requestRender();
     }
     curStroke=null;
   };
@@ -209,8 +214,5 @@ function bindDraw(cv,wrapper,m,z){
 function markerColor(){
   return '#111';
 }
-Object.assign(window, {
-  tokenToBlock, syncTokenToBlock, syncBlockToTokens, MAP_CONDS, MAP_COND_COLORS, MAP_COND_ICONS, curToken, updateTokenPanel, percent, mapCellPx, tokenInitials, snapPoint, mapFitScale, clampMapScroll, fitCanvas, polyCentroid, offsetPolygon, wallPaths, setDrawSel, shapeBBox, shapeHandles, pointInPolyPts, localPoint, hitShape, offsetPolyline, distToSegPts, drawStrokes, mapWallsEnabled, mapMonoOn, mapDrawToolValue, shapeFromDrag, bindDraw, markerColor, addFullScreenMap, renderMapTabs, mapAddFromFile, createMapFromDataUrl, safeRemoteImageUrl, mapAddFromClipboard
-});
 
-export {};
+export { bindDraw, bindMapControls, markerColor };

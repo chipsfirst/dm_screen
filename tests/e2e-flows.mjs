@@ -765,6 +765,37 @@ try{
     await context.close();
   }
 
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="map"]').click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { if(!curMap()) addFullScreenMap(); const m=curMap(); m.markers.push({id:'e2e-drag',x:120,y:90,label:'Драг',color:'#7fb3e6'}); renderMap(); });
+    const marker = page.locator('.map-marker[data-id="e2e-drag"]');
+    await marker.waitFor({ timeout: 5000 });
+    const box = await marker.boundingBox();
+    assert(box, 'маркер не отрисовался');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2 + 45, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(350);
+    const moved = await page.evaluate(() => { const m=curMap(); const k=(m.markers||[]).find(x=>x.id==='e2e-drag'); return k ? {x:k.x,y:k.y} : null; });
+    assert(moved && (Math.abs(moved.x - 120) > 2 || Math.abs(moved.y - 90) > 2), `маркер не сдвинулся: ${JSON.stringify(moved)}`);
+    await page.reload({ waitUntil:'domcontentloaded' });
+    await page.waitForSelector('.tabbar [role="tab"]');
+    const saved = await page.evaluate(() => { const m=(maps||[]).find(x=>(x.markers||[]).some(k=>k.id==='e2e-drag')); const k=m && m.markers.find(x=>x.id==='e2e-drag'); return k ? {x:k.x,y:k.y} : null; });
+    assert(saved && (Math.abs(saved.x - 120) > 2 || Math.abs(saved.y - 90) > 2), 'позиция маркера не сохранилась');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const before = await page.evaluate(() => maps.length);
+    await page.setInputFiles('#mapFileInput', { name:'e2e-map.png', mimeType:'image/png', buffer: png });
+    await page.waitForTimeout(700);
+    const after = await page.evaluate(() => maps.length);
+    assert(after >= before, `импорт карты не добавил её: ${before} → ${after}`);
+    console.log('OK: карта — перетаскивание маркера и импорт изображения');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {

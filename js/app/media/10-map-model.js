@@ -70,7 +70,4 @@ function normStroke(s){
   return Object.assign(base, { pts: Array.isArray(s.pts)? s.pts.map(p=>[+p[0],+p[1]]) : [] });
 }
 
-Object.assign(window, {
-  normProp, normMap, normMarker, normStroke
-});
 export { normProp, normMap, normMarker, normStroke };

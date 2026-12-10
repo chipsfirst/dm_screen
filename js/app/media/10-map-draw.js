@@ -1,5 +1,6 @@
 /* Геометрия и отрисовка фигур на карте. */
 /* Размер клетки карты в пикселях (гекс из hex.svg — 34.641 × 60) */
+import { curMap, saveMap, requestRender } from './10-map-state.js';
 function mapCellPx(m){
   if(m && m.cellPx) return Math.max(8, +m.cellPx);
   return 34.641;
@@ -108,7 +109,7 @@ window.deleteDrawSel = function(){
   const m=curMap(); if(!m || drawSel<0 || !(m.draw||[])[drawSel]) return;
   m.draw.splice(drawSel,1);
   setDrawSel(-1);
-  saveMap(); renderMap();
+  saveMap(); requestRender();
   if(typeof toast==='function') toast('Фигура удалена');
 };
 function shapeBBox(s){
@@ -347,7 +348,4 @@ function shapeFromDrag(tool, a, b, color, m){
     color:'#111', fill:'rgba(255,255,255,.5)', width: 2, wall: true };
 }
 
-Object.assign(window, {
-  mapCellPx, tokenInitials, snapPoint, mapFitScale, clampMapScroll, fitCanvas, polyCentroid, offsetPolygon, wallPaths, drawSel, setDrawSel, shapeBBox, shapeHandles, pointInPolyPts, localPoint, hitShape, offsetPolyline, distToSegPts, drawStrokes, mapWallsEnabled, mapMonoOn, mapDrawToolValue, shapeFromDrag
-});
-export {};
+export { mapCellPx, tokenInitials, snapPoint, mapFitScale, clampMapScroll, fitCanvas, polyCentroid, offsetPolygon, wallPaths, drawSel, setDrawSel, shapeBBox, shapeHandles, pointInPolyPts, localPoint, hitShape, offsetPolyline, distToSegPts, drawStrokes, mapWallsEnabled, mapMonoOn, mapDrawToolValue, shapeFromDrag };
