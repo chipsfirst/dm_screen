@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Полировка интерфейса: быстрый старт, пустые состояния, режимы карты ════════════ */
 function quickStart(){
   const card = document.getElementById('homeQuickStart');

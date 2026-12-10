@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ═══ Центр помощи: короткие инструкции по месту ═══ */
 function initHelp(){
   const modal = document.getElementById('helpModal');

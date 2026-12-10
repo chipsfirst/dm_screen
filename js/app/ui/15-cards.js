@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ═══ Связи карточек и шаблоны ═══ */
 
 /* ── Переход к связанной карточке ── */
@@ -100,7 +101,7 @@ function closeLinksDialog(){
 
 /* ── Шаблоны карточек ── */
 const TPL_KEY = 'shirma_templates_v1';
-let blockTemplates = [];
+/* blockTemplates живёт в 01-state-data.js. */
 function initCardTemplates(){
   try{
     const raw = JSON.parse(ShiraStore.text(TPL_KEY) || '[]');
@@ -246,3 +247,7 @@ function renderTemplates(){
     if(m) openModal(m, openBtn);
   });
 })();
+
+Object.assign(window, {
+  openLinkedBlock, openLinksDialog, saveBlockAsTemplate
+});

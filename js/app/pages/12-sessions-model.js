@@ -60,3 +60,9 @@ function sessionVersionTime(ts){
   const d = new Date(ts || Date.now());
   return d.toLocaleDateString('ru-RU', { day:'2-digit', month:'short' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
 }
+
+Object.assign(window, {
+  localIsoDate, sessionDate, sessionStatusOf, sessionStatusLabel, sessionModeOf, sessionMonthLabel, sessionPlain, sessionTaskStats, sessionTags, sessionVersionTime
+});
+
+export {};

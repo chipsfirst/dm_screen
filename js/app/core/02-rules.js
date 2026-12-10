@@ -169,9 +169,7 @@ function buildEncounter(pool, opts){
 
 /* Пилот ES-модуля: правила живут в области модуля, классический код получает их через window. */
 Object.assign(window, {
-  DND_CR_XP, DND_ENCOUNTER_XP, DND_DIFFICULTY,
-  numField, crNumber, crKey, xpForCr, encounterBudget,
-  parseHabitat, habitatMatches, ruPlural, buildEncounter
+  DND_CR_XP, numField, crNumber, crKey, xpForCr, encounterBudget, parseHabitat, habitatMatches, ruPlural, buildEncounter
 });
 
 export {

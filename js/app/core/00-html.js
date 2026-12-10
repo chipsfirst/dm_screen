@@ -28,3 +28,5 @@
   }
   window.ShiraHtml = { esc, attrs, html, raw, SafeHtml };
 })();
+
+export const ShiraHtml = window.ShiraHtml;

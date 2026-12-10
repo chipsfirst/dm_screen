@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Избранное в бестиарии и библиотеке ════════════ */
 (function favorites(){
   const KEY = 'shirma_favorites_v1';

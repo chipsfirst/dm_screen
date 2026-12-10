@@ -148,9 +148,7 @@ function normalizeBackupData(data){
 
 /* Пилот ES-модуля: схема и нормализация доступны классическому коду через window. */
 Object.assign(window, {
-  SHIRA_SCHEMA_VERSION, SHIRA_SCHEMA_KEY, schemaVersion, markSchemaVersion,
-  sanitizeSessionHtml, normalizeSession, normalizeSessions, normalizeBlockList,
-  normalizeBattleList, normalizeBackupData
+  SHIRA_SCHEMA_VERSION, schemaVersion, markSchemaVersion, sanitizeSessionHtml, normalizeSession, normalizeSessions, normalizeBlockList, normalizeBattleList, normalizeBackupData
 });
 
 export {

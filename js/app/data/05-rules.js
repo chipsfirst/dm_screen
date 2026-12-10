@@ -124,7 +124,7 @@ function addPresetBlock(p){
   toast('Пресет «'+p.name+'» добавлен — поправьте название и числа');
 }
 
-const renderSearchDebounced = debounce(render, 180);
+const renderSearchDebounced = debounce(() => render(), 180);
 const searchEl=document.getElementById('search');
 if(searchEl) searchEl.addEventListener('input', e=>{ searchFilter=e.target.value.trim(); renderSearchDebounced(); });
 
@@ -222,3 +222,8 @@ function mergeBooksRules(){
   });
 })();
 
+Object.assign(window, {
+  importFile, addBlock, MOB_PRESETS, renderMobPresets, searchEl, BOOKS_CREATURES, booksLibMerged, mergeWowSpells, mergeWowShop, mergeBooksRules
+});
+
+export {};

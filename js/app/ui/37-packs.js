@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ═══ Менеджер паков и авторский режим ═══ */
 function initPacks(){
   const manager = document.getElementById('packsModal');

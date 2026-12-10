@@ -141,3 +141,7 @@ monEffModal.addEventListener('click', e=>{ if(e.target===monEffModal) closeModal
 if(monEffType) monEffType.addEventListener('change', renderMonEff);
 
 /* Инициализация приложения вынесена в js/app/99-boot.js. */
+
+
+
+export {};

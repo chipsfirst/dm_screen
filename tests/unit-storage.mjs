@@ -15,7 +15,7 @@ class MemoryStorage {
 const storage = new MemoryStorage();
 const context = { window:{}, localStorage:storage, console };
 vm.createContext(context);
-vm.runInContext(fs.readFileSync('js/app/core/00-storage.js', 'utf8'), context);
+vm.runInContext(fs.readFileSync('js/app/core/00-storage.js', 'utf8').replace(/^export .*$/gm, ''), context);
 const store = context.window.ShiraStore;
 
 assert.equal(store.text('missing', 'fallback'), 'fallback');

@@ -68,3 +68,9 @@ function ensureTaskDeleteButtons(ed){
     task.appendChild(b);
   });
 }
+
+Object.assign(window, {
+  stripSessionHtml, hydrateSessionHtml, isSessionHeading, applySessionFolds, ensureTaskDeleteButtons
+});
+
+export {};

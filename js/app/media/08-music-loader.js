@@ -7,6 +7,7 @@
     if(loading) return loading;
     loading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
+      script.type = 'module';
       script.src = SRC;
       script.onload = () => {
         try{ if(typeof window.musicInit === 'function') window.musicInit(); }catch(e){}

@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ════════════ Random tables ════════════ */
 
 const tablesModal = document.getElementById('tablesModal');
@@ -155,3 +156,6 @@ document.getElementById('tablesRoll').addEventListener('click', ()=>{
   });
 });
 
+Object.assign(window, {
+  openGo
+});

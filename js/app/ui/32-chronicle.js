@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* Хроника кампании: таймлайн сессий и последние события боя. */
 function initChronicle(){
   const modal = document.getElementById('chronicleModal');

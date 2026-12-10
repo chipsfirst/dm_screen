@@ -129,8 +129,7 @@ function parseBattleDamage(raw, random){
 
 /* Пилот ES-модуля: переходы боя доступны классическому коду через window. */
 Object.assign(window, {
-  normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
-  applyDeathSave, parseBattleDamage
+  normalizeBattleParticipant, rollBattleInitiative, applyDeathSave, parseBattleDamage
 });
 
 export {

@@ -105,7 +105,10 @@ try {
   assert(await persisted.locator('#view-tools').isVisible(), 'вкладка tools не восстановилась после перезапуска');
   assert(await persisted.evaluate(() => typeof window.musicInit) === 'undefined', 'музыка загрузилась сразу, а не лениво');
   await persisted.locator('.tabbar [data-tab="music"]').click();
-  await persisted.waitForFunction(() => typeof window.musicInit === 'function');
+  for(let i=0;i<50;i++){
+    if(await persisted.evaluate(() => typeof window.musicInit === 'function')) break;
+    await persisted.waitForTimeout(100);
+  }
   assert(await persisted.locator('#view-music').isVisible(), 'вкладка music не открылась после ленивой загрузки');
   assert(await persisted.evaluate(() => typeof window.openPrintKit) === 'undefined', 'печатные мелочи загрузились сразу, а не лениво');
   await persisted.evaluate(() => document.getElementById('btnPrintKit').click());

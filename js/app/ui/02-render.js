@@ -1,10 +1,9 @@
 /* ════════════ Render: sidebar tree ════════════ */
 /* ════════════════ Render: canvas ════════════════ */
-let canvasCols = 3;
-let canvasQuery = '';
-let canvasView = 'grid';
-let canvasTypeFilter = 'all';
-let sectionCollapsed = new Set();
+/* Состояние холста живёт в 01-state-data.js. */
+import { ShiraHtml } from '../core/00-html.js';
+import { ShiraStore } from '../core/00-storage.js';
+
 function initCanvasPrefs(){
   try{
     const v = +ShiraStore.text('shirma_canvas_cols');
@@ -578,3 +577,9 @@ function matches(b){
   });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
 })();
+
+Object.assign(window, {
+  saveCanvasView, render, blockSummary, linkTarget, linkedBlocksOf, blockCard, bodyHtml, findBlockRes, hpMaxNum, hpCurNum, woundOf, woundLabel, hpMaxOf, hpCurOf, hpApply, hpInputDamage, mobStatBlockHtml, highlightAct, splitAct, modf, signed, escapeHtml, matches
+});
+
+export { render, escapeHtml, blockSummary, blockCard, bodyHtml, hpMaxOf, hpCurOf, mobStatBlockHtml, modf, signed, matches };

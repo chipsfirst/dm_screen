@@ -1,3 +1,5 @@
+import { ShiraStore } from './00-storage.js';
+import { normalizeBlockList, markSchemaVersion } from './04-schema.js';
 
 /* ════════════ Mодель данных ════════════ */
 const TYPES = { pc:'pc', rule:'rule', note:'note' };
@@ -431,3 +433,8 @@ function seed(){
   save(); render();
 }
 
+Object.assign(window, {
+  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, findBlock, sanitizeBlocks, seed
+});
+
+export { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };

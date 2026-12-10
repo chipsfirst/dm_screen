@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Игровой таймер: отсчёт и секундомер ════════════ */
 (function gameTimer(){
   const panel = document.getElementById('gameTimerPanel');

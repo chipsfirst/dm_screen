@@ -1,4 +1,6 @@
 import { crNumber, encounterBudget, habitatMatches, xpForCr, buildEncounter, ruPlural } from '../core/02-rules.js';
+import { ShiraHtml } from '../core/00-html.js';
+import { ShiraStore } from '../core/00-storage.js';
 /* Конструктор боев: подбор сражения из бестиария по бюджету и местности. */
 (function(){
   const modal = document.getElementById('encounterModal');

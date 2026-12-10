@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ════════════ Генераторы: сокровища, травмы, критические эффекты, бой ════════════ */
 (function(){
   const modal = document.getElementById('genModal');

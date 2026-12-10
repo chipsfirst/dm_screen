@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* Пошаговое создание персонажа: вид, предыстория, класс и уровень. */
 (function(){
   const modal = document.getElementById('characterModal');

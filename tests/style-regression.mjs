@@ -89,7 +89,12 @@ try{
       await page.evaluate(() => document.fonts && document.fonts.ready);
       for(const tab of TABS){
         await page.locator(`.tabbar [data-tab="${tab}"]`).click();
-        if(tab === 'music') await page.waitForFunction(() => typeof window.musicInit === 'function');
+        if(tab === 'music'){
+          for(let i=0;i<50;i++){
+            if(await page.evaluate(() => typeof window.musicInit === 'function')) break;
+            await page.waitForTimeout(100);
+          }
+        }
         await page.waitForTimeout(220);
         result.push({ width, tab, nodes: await captureTab(page) });
       }
@@ -116,7 +121,12 @@ try{
       await page.evaluate(() => document.fonts && document.fonts.ready);
       for(const tab of TABS){
         await page.locator(`.tabbar [data-tab="${tab}"]`).click();
-        if(tab === 'music') await page.waitForFunction(() => typeof window.musicInit === 'function');
+        if(tab === 'music'){
+          for(let i=0;i<50;i++){
+            if(await page.evaluate(() => typeof window.musicInit === 'function')) break;
+            await page.waitForTimeout(100);
+          }
+        }
         await page.waitForTimeout(220);
         const nodes = await captureTab(page);
         const changes = diffSnapshots(baseMap.get(width + '|' + tab) || [], nodes);

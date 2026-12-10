@@ -56,6 +56,9 @@ if [ -d vendor/fonts ]; then
   cp -R vendor/fonts "$OUT/vendor/fonts"
 fi
 
+# Один и тот же ?v= у тегов и импортов, чтобы модули не дублировались.
+node packaging/stamp-modules.mjs "$OUT"
+
 # bestiary-cos.js — промежуточный артефакт сборщика, приложение его не подключает
 rm -f "$OUT/js/data/bestiary-cos.js"
 

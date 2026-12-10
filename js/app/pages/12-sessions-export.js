@@ -104,4 +104,8 @@ function exportSessionPdf(){
   }, 400);
 }
 
+Object.assign(window, {
+  htmlToMarkdown, downloadFile, safeFileName, exportSessionMd, exportSessionPdf
+});
 
+export {};

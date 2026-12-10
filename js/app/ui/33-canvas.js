@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* Свободный холст: режим доски, панорама и масштаб. */
 (function(){
   const canvas = document.getElementById('canvas');

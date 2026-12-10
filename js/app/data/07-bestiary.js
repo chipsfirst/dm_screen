@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 document.addEventListener('error', e => {
   const img = e.target;
   if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
@@ -45,7 +46,7 @@ const bestSearch = document.getElementById('bestSearch');
 const bestResults = document.getElementById('bestResults');
 const bestResultClose = document.getElementById('bestResultClose');
 let bestState = { list:true, monster:null };
-let bestAll = [];
+/* bestAll живёт в 01-state-data.js. */
 
 let bestShowCount = 60;
 function renderBestiary(){
@@ -350,8 +351,8 @@ function acPropItems(key){
 }
 
 /* Сам список */
-let acEl = null;
-const acState = { input:null, all:[], items:[], idx:0 };
+/* acEl живёт в 01-state-data.js. */
+/* acState живёт в 01-state-data.js. */
 
 function acBox(){
   if(acEl) return acEl;
@@ -448,3 +449,8 @@ function acAttach(input, getItems, opts){
   window.addEventListener('resize', ()=>{ if(acState.input === input) acClose(); });
 }
 
+Object.assign(window, {
+  syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, normalizeLib, acNorm, acPropItems, acClose, acAttach
+});
+
+export {};

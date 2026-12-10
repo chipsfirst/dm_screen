@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* Атмосферный микшер: локальные сэмплы через Web Audio. */
 (function(){
   const panel = document.getElementById('ambiencePanel');

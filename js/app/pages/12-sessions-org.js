@@ -114,3 +114,9 @@ function moveCurrentHeading(dir){
   }
   return true;
 }
+
+Object.assign(window, {
+  insertSessionTask, cycleSessionHeading, cycleHeadingTodo, currentHeading, caretAtTaskEdge, headingSectionNodes, moveCurrentHeading
+});
+
+export {};

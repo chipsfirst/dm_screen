@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* Главная «Пульт»: продолжить, инструменты и пустое состояние. */
 (function(){
   const dash = document.getElementById('homeDashboard');

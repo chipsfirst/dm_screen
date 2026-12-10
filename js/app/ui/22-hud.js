@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Компактный HUD «За столом» ════════════ */
 function tableHud(){
   const bar = document.getElementById('tableHud');

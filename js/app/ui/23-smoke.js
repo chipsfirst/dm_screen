@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Проверка целостности данных ════════════ */
 (function smokeCheck(){
   const btn = document.getElementById('btnDataCheck');

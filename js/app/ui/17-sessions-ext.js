@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ═══ Сессии: шаблоны, связи с карточками, ссылки в тексте ═══ */
 
 /* ── Шаблоны сессий ── */
@@ -108,7 +109,7 @@ const BUILTIN_SESS_TPLS = [
       '<h2>Выход</h2>'+
       '<p class="sess-tip"><b>Совет.</b> Закончите последствием: что осталось внизу и кто об этом узнал.</p>' }
 ];
-let sessTemplates = [];
+/* sessTemplates живёт в 01-state-data.js. */
 try{
   const raw = JSON.parse(ShiraStore.text(SESS_TPL_KEY) || '[]');
   if(Array.isArray(raw)) sessTemplates = raw.filter(t=> t && typeof t==='object' && t.name && typeof t.html==='string').slice(0,20).map(t=> Object.assign({}, t, {
@@ -395,3 +396,7 @@ function toggleSessPick(id){
     renderSessionLinks();
   }
 })();
+
+Object.assign(window, {
+  safeSourceHtml, renderSessionLinks, openSessLinks
+});

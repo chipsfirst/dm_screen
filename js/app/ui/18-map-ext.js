@@ -418,3 +418,7 @@ function openMapMarker(mapId, markerId){
     saveMap(); renderMap();
   });
 })();
+
+Object.assign(window, {
+  mapUndoObserve, mapUndoStep, pointInPoly, distToSeg, openMapMarker
+});

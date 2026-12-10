@@ -1,5 +1,4 @@
 /* ═══ Загрузка блоков и миграция медиа без привязки к DOM ═══ */
-(function(){
   function loadBlocks(deps){
     const read = deps.readBlocks();
     let list;
@@ -49,4 +48,5 @@
   }
 
   window.ShiraBootData = { loadBlocks, migrateMedia };
-})();
+
+export { loadBlocks, migrateMedia };

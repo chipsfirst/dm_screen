@@ -1,5 +1,5 @@
 /* ═══ Local library search (ленивая загрузка library-data.js) ═══ */
-const DATA_VER = '1.11.3';
+const DATA_VER = '1.11.4';
 let wowLoadingPromise = null;
 /* Ленивая загрузка wow-data.js (400 КБ): нужна магазину, библиотеке и бестиарию */
 function ensureWow(){
@@ -20,7 +20,7 @@ function applyWowData(){
   if(typeof SHOP!=='undefined') mergeWowShop(SHOP);
   syncHomeBestiaryCount();
 }
-let LIB = null;
+/* LIB живёт в 01-state-data.js. */
 let libLoadingPromise = null;
 function ensureLibrary(){
   if(window.LIBRARY){
@@ -50,6 +50,7 @@ const RULES_FOR_LIB = Array.isArray(window.RULES_DATA)
       short: r.short || ''
     }))
   : (BASE_RULES || []);
+window.RULES_FOR_LIB = RULES_FOR_LIB;
 mergeBooksRules();
 const libModal = document.getElementById('libModal');
 const libSearch = document.getElementById('libSearch');
@@ -203,3 +204,8 @@ function closeModal(m){
   modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(modal); });
 })();
 
+Object.assign(window, {
+  DATA_VER, ensureWow, ensureLibrary, RULES_FOR_LIB, libModal, libSearch, libKind, libResults, openModal, uiAlert, uiConfirm, uiPrompt, closeModal
+});
+
+export { openModal, closeModal, uiAlert, uiConfirm, uiPrompt };

@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Events ════════════ */
 document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
 (function(){

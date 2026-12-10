@@ -464,3 +464,9 @@ function bindBattle(){
     closeStatusPalette();
   });
 }
+
+Object.assign(window, {
+  bindBattleKeyboard, checkConcentration, bindBattle
+});
+
+export { bindBattle, bindBattleKeyboard };

@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* Режим «За столом»: крупная навигация без верхней панели. */
 function initTableMode(){
   const btn = document.getElementById('btnTableMode');

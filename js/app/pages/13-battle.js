@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* ════════════ Вкладка «Бой» ════════════ */
 const STORE_BATTLE = 'shirma_battle_v1';
 const STORE_BATTLE_LOG = 'shirma_battle_log_v1';
@@ -189,7 +190,7 @@ function modOf(v){
   const m = Math.floor((v-10)/2);
   return m>=0 ? ('+' + m) : ('−' + Math.abs(m));
 }
-let battleStatBid = null;
+/* Состояние живёт в 01-state-data.js. */
 
 function splitActsBalanced(acts){
   const len = a => String((typeof a==='string') ? a : ((a && a.text) || '')).length;
@@ -442,7 +443,7 @@ function battleDamageDialog(){
   });
 }
 
-const BATTLE_STATUSES = ['Концентрация','Ослеплён','Оглох','Очарован','Испуган','Отравлен','Парализован','Окаменел','Схвачен','Опутан','Сбит с ног','Ошеломлён','Без сознания','Невидимый','Недееспособен','Истощён','Ускорен','Замедлен'];
+/* Состояние живёт в 01-state-data.js. */
 function ensureHpMax(p){
   if(!p) return;
   const hp = (p.hp==='' || p.hp==null) ? null : +p.hp;
@@ -611,9 +612,9 @@ function battleAdd(side, preset){
   }
 }
 /* ── Быстрые статусы и клавиатура в бою ── */
-let paletteBid = null;
-let paletteAnchor = null;
-let battleSelId = null;
+/* Состояние живёт в 01-state-data.js. */
+/* Состояние живёт в 01-state-data.js. */
+/* Состояние живёт в 01-state-data.js. */
 const battlePicked = new Set();
 
 function toggleStatus(bid, name){
@@ -702,3 +703,8 @@ function paletteIsOpen(){
   return !!(box && !box.hidden);
 }
 
+Object.assign(window, {
+  renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen
+});
+
+export {};

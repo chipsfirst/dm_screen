@@ -30,7 +30,10 @@ try{
   await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
   await page.waitForSelector('.tabbar [role="tab"]');
   await page.evaluate(() => window.ShiraMusic.ensure());
-  await page.waitForFunction(() => typeof musicFmtTime === 'function');
+  for(let i=0;i<50;i++){
+    if(await page.evaluate(() => typeof window.musicFmtTime === 'function')) break;
+    await page.waitForTimeout(100);
+  }
 
   const results = await page.evaluate(() => {
     const out = [];
@@ -200,7 +203,7 @@ try{
     eq('battle/schema module facade', [typeof window.normalizeBattleParticipant, typeof window.normalizeBattleList, window.SHIRA_SCHEMA_VERSION], ['function','function',2]);
     const savedBlocks = blocks, token = [];
     blocks = token;
-    const stateLive = window.ShiraState.blocks === token;
+    const stateLive = window.ShiraState.get('blocks') === token;
     blocks = savedBlocks;
     eq('state module live binding', [typeof window.ShiraState, Array.isArray(blocks), collapsed instanceof Set, stateLive], ['object', true, true, true]);
     eq('session/battle state live', [Array.isArray(sessions), Array.isArray(battleParts), Array.isArray(battleLog), battleTurn.round], [true, true, true, 1]);

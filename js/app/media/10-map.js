@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 const STORE_MAP = KEYS.map;
 const MAP_MAX_BYTES = 8*1024*1024;      // лимит размера файла карты
 const MAP_ALLOWED = ['image/png','image/jpeg','image/webp'];
@@ -23,77 +24,6 @@ function loadMap(){
   if(!activeMapId) activeMapId = maps[0].id;
   return true;
 }
-function normProp(p){
-  return {
-    id:String(p.id||('p'+Math.random().toString(36).slice(2,7))),
-    file:String(p.file||''),
-    x:+p.x||0, y:+p.y||0,
-    w:Math.max(0.25, Math.min(4, +p.w||1)),
-    rot:(((+p.rot||0)%360)+360)%360,
-    flip:!!p.flip
-  };
-}
-function normMap(m){
-  return {
-    id:String(m.id||('m'+Math.random().toString(36).slice(2,7))),
-    name:String(m.name||'Карта').slice(0,40),
-    bgKey:m.bgKey||null, bg:m.bg||null,
-    baseW:Math.max(100, +m.baseW||800), baseH:Math.max(100, +m.baseH||600),
-    zoom: (+m.zoom>0? +m.zoom : 1),
-    userZoom: Math.min(6, Math.max(0.4, +m.userZoom || 1)),
-    scrollX:+m.scrollX||0, scrollY:+m.scrollY||0,
-    shape: m.shape==='square'? 'square' : 'hex',
-    auto: !!m.auto,
-    snap: !!m.snap,
-    cellPx: Math.max(12, Math.min(160, +m.cellPx || 34.641)),
-    cellOffX: Math.max(-240, Math.min(240, +m.cellOffX || 0)),
-    cellOffY: Math.max(-240, Math.min(240, +m.cellOffY || 0)),
-    feetPerCell: Math.max(1, Math.min(60, +m.feetPerCell || 5)),
-    fogOn: !!m.fogOn,
-    fogSoft: !!m.fogSoft,
-    fog: Array.isArray(m.fog)? m.fog.map(s=>({ mode: s.mode==='hide'?'hide':'reveal',
-      type: s.type==='fill'? 'fill' : 'stroke',
-      width: Math.max(0, +s.width||60), pts: Array.isArray(s.pts)? s.pts.map(p=>[+p[0],+p[1]]) : [] })) : [],
-    zones: Array.isArray(m.zones)? m.zones.map(z=>({ id:String(z.id||('z'+Math.random().toString(36).slice(2,7))),
-      type: ['circle','cone','line','cube'].includes(z.type)? z.type : 'circle',
-      x:+z.x||0, y:+z.y||0, r:Math.max(8, +z.r||60), rot:+z.rot||0,
-      color: z.color||'#c0564f' })) : [],
-    markers: Array.isArray(m.markers)? m.markers.map(normMarker) : [],
-    draw: Array.isArray(m.draw)? m.draw.map(normStroke) : [],
-    props: Array.isArray(m.props)? m.props.map(normProp) : []
-  };
-}
-function normMarker(t){
-  const num = v => (v===undefined||v===null||v==='')? null : Math.max(0, Math.round(+v));
-  return { id:String(t.id||('k'+Math.random().toString(36).slice(2,7))),
-    x:+t.x||0, y:+t.y||0, label:String(t.label||'Маркер').slice(0,40), color:t.color||'#7fb3e6',
-    kind: (t.kind==='pc'||t.kind==='mob')? t.kind : 'marker',
-    size: (+t.size===2? 2 : 1),
-    rot: (+t.rot===45? 45 : 0),
-    hp: num(t.hp), hpMax: num(t.hpMax),
-    ac: (t.ac===undefined||t.ac===null||t.ac==='')? '' : String(t.ac).slice(0,6),
-    conds: Array.isArray(t.conds)? t.conds.filter(c=>typeof c==='string').slice(0,8) : [],
-    hidden: !!t.hidden,
-    blockId: t.blockId||null, bestId: t.bestId||null };
-}
-function normStroke(s){
-  const base={ color:s.color||'#c9a227', width:+s.width||2, wall:!!s.wall, rot:+s.rot||0 };
-  if(s.type==='rect' || s.type==='ellipse' || s.type==='corridor'){
-    return Object.assign(base, { type:s.type,
-      x:Math.max(0,+s.x||0), y:Math.max(0,+s.y||0),
-      w:Math.max(1,+s.w||1), h:Math.max(1,+s.h||1) });
-  }
-  if(s.type==='cpath'){
-    return Object.assign(base, { type:'cpath', w:Math.max(2,+s.w||20),
-      pts: Array.isArray(s.pts)? s.pts.map(p=>[+p[0],+p[1]]) : [] });
-  }
-  if(s.type==='poly'){
-    return Object.assign(base, { type:'poly',
-      pts: Array.isArray(s.pts)? s.pts.map(p=>[+p[0],+p[1]]) : [] });
-  }
-  return Object.assign(base, { pts: Array.isArray(s.pts)? s.pts.map(p=>[+p[0],+p[1]]) : [] });
-}
-
 /* Размер видимой области под карту (с учётом отступов .map-canvas) */
 function mapViewportSize(){
   const mc=document.getElementById('mapCanvas');
@@ -117,7 +47,7 @@ function saveMap(){
 }
 
 /* При изменении окна карта пересчитывает вписывание (с задержкой) */
-let mapResizeTimer = null;
+/* mapResizeTimer живёт в 01-state-data.js. */
 window.addEventListener('resize', ()=>{
   if(currentTab!=='map') return;
   clearTimeout(mapResizeTimer);
@@ -489,228 +419,6 @@ function renderMap(){
 }
 /* ── Шаблоны зон (AoE) ── */
 /* zoneFeet живёт в 01-state-data.js. */
-function zoneRadiusPx(m){
-  const feet = Math.max(5, Math.min(240, zoneFeet||20));
-  return Math.max(10, (feet / Math.max(1, m.feetPerCell||5)) * mapCellPx(m));
-}
-function placeZoneAt(m, x, y){
-  const type = mapZoneType;
-  if(type==='none') return;
-  m.zones = m.zones || [];
-  const feet = Math.max(5, Math.min(240, zoneFeet||20));
-  m.zones.push({ id:'z'+Math.random().toString(36).slice(2,7), type, x, y, feet: feet,
-    r: zoneRadiusPx(m), rot: 0, color: type==='circle'?'#c0564f':(type==='cone'?'#e68a4a':(type==='line'?'#7fb3e6':'#86c48f')) });
-  saveMap(); renderMap();
-  toast('Зона '+feet+' фт добавлена — тащите, чтобы переместить, Shift+тащите — повернуть, двойной клик удаляет');
-}
-function addZoneAtCenter(){
-  const m=curMap(); if(!m) return;
-  if(mapZoneType==='none'){ toast('Сначала выберите тип зоны'); return; }
-  const mc=document.getElementById('mapCanvas');
-  let x=m.baseW/2, y=m.baseH/2;
-  if(mc){
-    const z=Math.min(8, Math.max(0.05, mapFitScale(mc,m)*(m.userZoom||1)));
-    x=(mc.scrollLeft + mc.clientWidth/2)/z;
-    y=(mc.scrollTop + mc.clientHeight/2)/z;
-  }
-  placeZoneAt(m, Math.max(0, Math.min(m.baseW, x)), Math.max(0, Math.min(m.baseH, y)));
-  mapZoneType='none';
-  const zt=document.getElementById('mapZoneType'); if(zt) zt.value='none';
-}
-window.addZoneAtCenter = addZoneAtCenter;
-function openZoneDialog(){
-  const mbox=document.getElementById('zoneModal'); if(!mbox) return;
-  const cur = mapZoneType!=='none' ? mapZoneType : 'circle';
-  mbox.querySelectorAll('[data-ztype]').forEach(b=>b.classList.toggle('active', b.dataset.ztype===cur));
-  const ft=document.getElementById('zoneFeetModal'); if(ft) ft.value=zoneFeet;
-  if(typeof openModal==='function') openModal(mbox); else mbox.hidden=false;
-}
-function bindZoneDialog(){
-  const mbox=document.getElementById('zoneModal'); if(!mbox || mbox.dataset.bound) return;
-  mbox.dataset.bound='1';
-  function close(){ if(typeof closeModal==='function') closeModal(mbox); else mbox.hidden=true; }
-  const c=document.getElementById('zoneModalClose'); if(c) c.addEventListener('click', close);
-  const cancel=document.getElementById('zoneAddCancel'); if(cancel) cancel.addEventListener('click', close);
-  const types=Array.prototype.slice.call(mbox.querySelectorAll('[data-ztype]'));
-  types.forEach(b=>b.addEventListener('click', ()=>{ types.forEach(x=>x.classList.toggle('active', x===b)); }));
-  const add=document.getElementById('zoneAddConfirm');
-  if(add) add.addEventListener('click', ()=>{
-    const sel=types.find(b=>b.classList.contains('active')) || types[0];
-    const type=sel ? sel.dataset.ztype : 'circle';
-    const ft=document.getElementById('zoneFeetModal');
-    const feet=Math.max(5, Math.min(240, Math.round((+(ft&&ft.value)||20)/5)*5));
-    if(ft) ft.value=feet;
-    mapZoneType=type; zoneFeet=feet;
-    close();
-    addZoneAtCenter();
-  });
-}
-function zoneShapeEl(ns, z){
-  const fill = (z.color||'#c0564f')+'55';
-  const stroke = z.color||'#c0564f';
-  const sw = 2;
-  if(z.type==='circle'){
-    const c=document.createElementNS(ns,'circle');
-    c.setAttribute('cx',String(z.x)); c.setAttribute('cy',String(z.y)); c.setAttribute('r',String(z.r));
-    c.setAttribute('fill',fill); c.setAttribute('stroke',stroke); c.setAttribute('stroke-width',String(sw));
-    return c;
-  }
-  if(z.type==='cube'){
-    const d=z.r, x=z.x-d/2, y=z.y-d/2;
-    const r=document.createElementNS(ns,'rect');
-    r.setAttribute('x',String(x)); r.setAttribute('y',String(y)); r.setAttribute('width',String(d)); r.setAttribute('height',String(d));
-    r.setAttribute('fill',fill); r.setAttribute('stroke',stroke); r.setAttribute('stroke-width',String(sw));
-    return r;
-  }
-  if(z.type==='line'){
-    const L=z.r, W=z.r*0.12;
-    const dx=1, dy=0;
-    const px=-dy*W/2, py=dx*W/2;
-    const p=document.createElementNS(ns,'polygon');
-    p.setAttribute('points', [
-      [z.x+px, z.y+py],[z.x+dx*L+px, z.y+dy*L+py],
-      [z.x+dx*L-px, z.y+dy*L-py],[z.x-px, z.y-py]
-    ].map(a=>a[0].toFixed(1)+','+a[1].toFixed(1)).join(' '));
-    p.setAttribute('fill',fill); p.setAttribute('stroke',stroke); p.setAttribute('stroke-width',String(sw));
-    return p;
-  }
-  // конус: сектор 53° от точки
-  const rad=0, half=Math.PI*53/180/2;
-  const a1=rad-half, a2=rad+half;
-  const x1=z.x+Math.cos(a1)*z.r, y1=z.y+Math.sin(a1)*z.r;
-  const x2=z.x+Math.cos(a2)*z.r, y2=z.y+Math.sin(a2)*z.r;
-  const p=document.createElementNS(ns,'path');
-  p.setAttribute('d', `M ${z.x} ${z.y} L ${x1} ${y1} A ${z.r} ${z.r} 0 0 1 ${x2} ${y2} Z`);
-  p.setAttribute('fill',fill); p.setAttribute('stroke',stroke); p.setAttribute('stroke-width',String(sw));
-  return p;
-}
-function drawZones(wrapper, m){
-  const list=m.zones||[];
-  if(!list.length) return;
-  const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg');
-  svg.setAttribute('class','map-zones');
-  svg.setAttribute('viewBox', '0 0 '+m.baseW+' '+m.baseH);
-  svg.setAttribute('preserveAspectRatio','none');
-  const z0 = mapFitScale(document.getElementById('mapCanvas'), m);
-  list.forEach(z=>{
-    const el=zoneShapeEl(ns, z);
-    el.classList.add('zone');
-    el.dataset.zid=z.id;
-    el.setAttribute('transform', 'rotate('+((+z.rot||0))+' '+z.x+' '+z.y+')');
-    el.addEventListener('mousedown', e=>{
-      e.preventDefault(); e.stopPropagation();
-      const wr=wrapper.getBoundingClientRect();
-      const toBase=ev=>[ (ev.clientX-wr.left)/z0, (ev.clientY-wr.top)/z0 ];
-      if(e.shiftKey){
-        const b0=toBase(e);
-        const a0=Math.atan2(b0[1]-z.y, b0[0]-z.x);
-        const r0=+z.rot||0;
-        pointerDrag(e, ev=>{
-          const b1=toBase(ev);
-          const a1=Math.atan2(b1[1]-z.y, b1[0]-z.x);
-          z.rot=(((r0+(a1-a0)*180/Math.PI)%360)+360)%360;
-          el.setAttribute('transform', 'rotate('+z.rot+' '+z.x+' '+z.y+')');
-        }, ()=>{ saveMap(); renderMap(); });
-        return;
-      }
-      const sx=e.clientX, sy=e.clientY, ox=z.x, oy=z.y;
-      pointerDrag(e, ev=>{
-        z.x=ox+(ev.clientX-sx)/z0; z.y=oy+(ev.clientY-sy)/z0;
-        el.setAttribute('transform', 'translate('+(z.x-ox)+','+(z.y-oy)+') rotate('+((+z.rot||0))+' '+ox+' '+oy+')');
-      }, ()=>{ saveMap(); renderMap(); });
-    });
-    el.addEventListener('dblclick', e=>{
-      e.preventDefault(); e.stopPropagation();
-      m.zones=m.zones.filter(x=>x.id!==z.id); saveMap(); renderMap();
-    });
-    svg.appendChild(el);
-  });
-  wrapper.appendChild(svg);
-}
-
-/* ── Туман войны ── */
-function fitFog(fog, m, z){
-  const dpr=window.devicePixelRatio||1;
-  fog.style.width='100%'; fog.style.height='100%';
-  fog.width=Math.round(m.baseW*(z||1)*dpr);
-  fog.height=Math.round(m.baseH*(z||1)*dpr);
-}
-function drawFog(ctx, fog, m, z){
-  if(!ctx) return;
-  const dpr=window.devicePixelRatio||1;
-  ctx.clearRect(0,0,fog.width,fog.height);
-  if(!m.fogOn || !(m.fog||[]).length) return;
-  ctx.save();
-  ctx.scale(dpr*(z||1), dpr*(z||1));
-  ctx.lineCap='round'; ctx.lineJoin='round';
-  if(m.fogSoft) ctx.filter='blur(3px)';
-  (m.fog||[]).forEach(s=>{
-    if(!s.pts || !s.pts.length) return;
-    const reveal = s.mode==='reveal';
-    ctx.globalCompositeOperation = reveal ? 'destination-out' : 'source-over';
-    ctx.strokeStyle = reveal ? 'rgba(0,0,0,1)' : 'rgba(10,12,16,0.94)';
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.lineWidth = Math.max(1, +s.width||60);
-    ctx.beginPath();
-    if(s.type==='fill' && s.pts.length>=3){
-      s.pts.forEach((p,i)=> i? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
-      ctx.closePath();
-      ctx.fill();
-    } else if(s.pts.length===1){
-      ctx.arc(s.pts[0][0], s.pts[0][1], Math.max(3, ctx.lineWidth/2), 0, Math.PI*2);
-      ctx.fill();
-    } else {
-      s.pts.forEach((p,i)=> i? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
-      ctx.stroke();
-    }
-  });
-  ctx.restore();
-}
-function bindFog(fog, wrapper, m, z){
-  const dpr=window.devicePixelRatio||1;
-  let painting=false, cur=null;
-  const toBase = e => {
-    const r=fog.getBoundingClientRect();
-    return [ (e.clientX-r.left)/(z||1), (e.clientY-r.top)/(z||1) ];
-  };
-  fog.addEventListener('pointerdown', e=>{
-    if(mapFogMode==='off' || mapLocked) return;
-    e.preventDefault(); e.stopPropagation();
-    fog.setPointerCapture && fog.setPointerCapture(e.pointerId);
-    painting=true;
-    cur={ mode: mapFogMode==='reveal'?'reveal':'hide',
-          width: Math.round(Math.max(24, mapCellPx(m)*2.6)),
-          pts:[toBase(e)] };
-  });
-  fog.addEventListener('pointermove', e=>{
-    if(!painting||!cur) return;
-    e.preventDefault();
-    cur.pts.push(toBase(e));
-    // рисуем сразу, чтобы было видно мазок
-    const ctx=fog.getContext('2d');
-    ctx.save(); ctx.scale(dpr*(z||1), dpr*(z||1));
-    const reveal = cur.mode==='reveal';
-    ctx.globalCompositeOperation = reveal ? 'destination-out' : 'source-over';
-    ctx.strokeStyle = reveal ? 'rgba(0,0,0,1)' : 'rgba(10,12,16,0.94)';
-    ctx.lineWidth = cur.width; ctx.lineCap='round'; ctx.lineJoin='round';
-    const p0=cur.pts[cur.pts.length-2]||cur.pts[0], p1=cur.pts[cur.pts.length-1];
-    ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.stroke();
-    ctx.restore();
-  });
-  const end=()=>{
-    if(!painting) return;
-    painting=false;
-    if(cur && cur.pts.length){ m.fog.push(cur); m.fogOn=true; saveMap(); }
-    cur=null;
-    renderMap();
-  };
-  fog.addEventListener('pointerup', end);
-  fog.addEventListener('pointercancel', end);
-  fog.addEventListener('pointerleave', end);
-}
-
-/* Переключатели карты: форма клетки, привязка, размер клетки */
 function syncMapControls(){
   const m=curMap(); if(!m) return;
   const sh=document.getElementById('mapShape'); if(sh) sh.value = m.shape==='square'?'square':'hex';
@@ -723,3 +431,9 @@ function syncMapControls(){
   const ft=document.getElementById('mapFeet'); if(ft) ft.value = String(Math.round(m.feetPerCell||5));
   const zt=document.getElementById('mapZoneType'); if(zt) zt.value = mapZoneType;
 }
+
+Object.assign(window, {
+  MAP_MAX_BYTES, MAP_ALLOWED, curMap, loadMap, normProp, normMap, normMarker, normStroke, defaultScreenMap, saveMap, mapZoom, updateMapPenBtn, renderMap, zoneRadiusPx, placeZoneAt, addZoneAtCenter, openZoneDialog, bindZoneDialog, zoneShapeEl, drawZones, fitFog, drawFog, bindFog
+});
+
+export { loadMap, saveMap, renderMap };

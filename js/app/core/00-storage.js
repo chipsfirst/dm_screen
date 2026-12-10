@@ -31,3 +31,5 @@
   }
   window.ShiraStore = { text, setText:write, json, setJson, remove, has };
 })();
+
+export const ShiraStore = window.ShiraStore;

@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ═══ Контент-паки: сокровища, лут, НПС и советы ═══ */
 function initContentPacks(){
   const modal = document.getElementById('contentModal');

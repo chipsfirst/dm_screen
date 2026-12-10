@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 /* Справочник мастера: выдвижная панель, поиск и избранное. */
 (function(){
   const panel = document.getElementById('rulesPanel');

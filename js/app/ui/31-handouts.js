@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* Мастерская раздаток: письма, розыск, меню, записки и карточки предметов. */
 function initHandouts(){
   const modal = document.getElementById('handoutModal');

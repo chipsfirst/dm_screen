@@ -169,3 +169,7 @@ function closePrintModal(){
   const trackerBtn = document.getElementById('btnPrintBattle');
   if(trackerBtn) trackerBtn.addEventListener('click', openPrintBattle);
 })();
+
+Object.assign(window, {
+  openPrintSheets, buildBattleTrackerSheet, openPrintAllCards, openPrintBattle, openPrintCard
+});

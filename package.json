@@ -15,7 +15,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:domain": "node tests/unit-domain.mjs",
     "test:resilience": "node tests/e2e-resilience.mjs",
-    "test:perf": "node tests/perf-budget.mjs"
+    "test:perf": "node tests/perf-budget.mjs",
+    "test:graph": "node tests/module-graph.mjs"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
