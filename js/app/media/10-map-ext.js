@@ -1,3 +1,4 @@
+import { mapDuplicate, mapSnapPNG } from './10-map-picker.js';
 import { ShiraStore } from '../core/00-storage.js';
 /* ── меню «Добавить карту» ── */
 let mapAddMenuEl=null;
@@ -606,7 +607,7 @@ function openMapAddMenu(btn){
 })();
 
 Object.assign(window, {
-  mapPickModal, mapPickSearch, mapPickResults, renderMapPicker, openMapPicker, addMapMarker, markerLinkedBlock, focusBlockOnScreen, openMarkerNote, showMapNoteTip, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapDuplicate, mapSnapPNG, mapClearDraw, MAP_ROOM_LIB, MAP_DUNGEON_LIB, presetItems, presetBBox, presetColor, presetPreview, renderRoomLib, insertMapPreset, bindRoomLib, openMapAddMenu, renameMap
+  mapPickModal, mapPickSearch, mapPickResults, renderMapPicker, openMapPicker, addMapMarker, markerLinkedBlock, focusBlockOnScreen, openMarkerNote, showMapNoteTip, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapClearDraw, openMapAddMenu, renameMap
 });
 
 export {};

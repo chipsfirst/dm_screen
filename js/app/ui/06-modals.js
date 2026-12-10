@@ -1,5 +1,6 @@
 /* ═══ Local library search (ленивая загрузка library-data.js) ═══ */
-const DATA_VER = '1.11.4';
+const DATA_VER = '1.11.5';
+window.DATA_VER = DATA_VER;
 let wowLoadingPromise = null;
 /* Ленивая загрузка wow-data.js (400 КБ): нужна магазину, библиотеке и бестиарию */
 function ensureWow(){

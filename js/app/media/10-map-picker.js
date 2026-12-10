@@ -179,4 +179,4 @@ function mapClearDraw(){
 Object.assign(window, {
   mapPickModal, mapPickSearch, mapPickResults, renderMapPicker, openMapPicker, addMapMarker, placeMarkerAt, markerLinkedBlock, focusBlockOnScreen, openMarkerNote, showMapNoteTip, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapDuplicate, mapSnapPNG, mapClearDraw, renameMap
 });
-export {};
+export { mapDuplicate, mapSnapPNG };

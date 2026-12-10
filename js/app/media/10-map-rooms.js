@@ -141,7 +141,4 @@ function bindRoomLib(){
 }
 bindRoomLib();
 
-Object.assign(window, {
-  MAP_ROOM_LIB, MAP_DUNGEON_LIB, presetItems, presetBBox, presetColor, presetPreview, renderRoomLib, insertMapPreset, bindRoomLib
-});
 export {};
