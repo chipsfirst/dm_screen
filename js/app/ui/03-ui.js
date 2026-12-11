@@ -344,4 +344,4 @@ Object.assign(window, {
   initCanvasEvents, openCardDrawer, renderBlockOnly
 });
 
-export { initCanvasEvents };
+export { initCanvasEvents, openCardDrawer, canvasZoomFactor };

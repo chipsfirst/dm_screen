@@ -1,4 +1,9 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { openCardDrawer } from './03-ui.js';
+import { openModal, closeModal } from './06-modals.js';
+import { render } from './02-render.js';
+import { toast, save, pushUndo, findBlock } from '../core/01-state.js';
+import { addBlock } from '../data/05-rules.js';
 /* Свободный холст: режим доски, панорама и масштаб. */
 (function(){
   const canvas = document.getElementById('canvas');

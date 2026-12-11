@@ -1,3 +1,4 @@
+import { renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
@@ -132,49 +133,7 @@ function bindBattleKeyboard(){
 }
 
 /* Модификатор Телосложения участника: из карточки-источника, если она есть */
-function conModOf(p){
-  try{
-    const b = (p && p.srcId && typeof findBlock==='function') ? findBlock(p.srcId) : null;
-    if(b && Array.isArray(b.stats) && b.stats.length >= 3){
-      const v = +b.stats[2];
-      if(isFinite(v)) return Math.floor((v-10)/2);
-    }
-  }catch(e){}
-  return 0;
-}
 /* ХП на нуле → концентрация снимается без броска */
-function dropConcentrationIfDown(p){
-  if(!p || p.hp==='' || p.hp==null) return false;
-  if((+p.hp || 0) > 0) return false;
-  const arr = p.statuses || [];
-  const i = arr.indexOf('Концентрация');
-  if(i < 0) return false;
-  arr.splice(i, 1);
-  saveBattle();
-  battleLogPush(`«${p.name}»: ХП 0 — концентрация снята`);
-  return true;
-}
-function checkConcentration(p, dmg){
-  if(!p || !(p.statuses||[]).includes('Концентрация') || !(dmg>0)) return;
-  if(p.hp!=='' && (+p.hp || 0) <= 0){
-    if(dropConcentrationIfDown(p)) renderBattle();
-    return;
-  }
-  const dc = Math.max(10, Math.floor(dmg/2));
-  const mod = conModOf(p);
-  const roll = 1 + Math.floor(Math.random()*20);
-  const total = roll + mod;
-  const ok = total >= dc;
-  const modTxt = mod ? (' ' + (mod>0?'+':'') + mod) : '';
-  battleLogPush(`«${p.name}»: концентрация Сл ${dc} — бросок ${roll}${modTxt} = ${total}, ${ok?'успех':'провал'}`);
-  if(ok) toast(`Концентрация удержана: ${total} ≥ ${dc}`);
-  else toast(`Концентрация сорвана: ${total} < ${dc}`);
-  if(!ok){
-    p.statuses = (p.statuses||[]).filter(x=>x!=='Концентрация');
-    saveBattle();
-  }
-  renderBattle();
-}
 function openBattleParty(){
   const modal = document.getElementById('battlePartyModal');
   const list = document.getElementById('battlePartyList');
@@ -465,8 +424,5 @@ function bindBattle(){
   });
 }
 
-Object.assign(window, {
-  bindBattleKeyboard, checkConcentration, bindBattle
-});
 
 export { bindBattle, bindBattleKeyboard };

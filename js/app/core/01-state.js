@@ -437,4 +437,4 @@ Object.assign(window, {
   TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, findBlock, sanitizeBlocks, seed
 });
 
-export { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };
+export { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, pushUndo, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };

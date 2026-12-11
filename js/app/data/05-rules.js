@@ -226,4 +226,4 @@ Object.assign(window, {
   importFile, addBlock, MOB_PRESETS, renderMobPresets, searchEl, BOOKS_CREATURES, booksLibMerged, mergeWowSpells, mergeWowShop, mergeBooksRules
 });
 
-export {};
+export { addBlock };
