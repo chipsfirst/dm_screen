@@ -1,5 +1,8 @@
 /* Вставка блоков, лута, встреч и статблоков в сессию. */
 import { insertHtmlAtCaret } from './12-sessions-core.js';
+import { ensureTaskDeleteButtons } from './12-sessions-html.js';
+import { ensureEditorCaret } from './12-sessions-list.js';
+import { syncSessionEdit } from './12-sessions-rail.js';
 function insertSessionBlock(html){
   const ed=document.getElementById('sessionEditor'); if(!ed) return;
   ed.focus(); ensureEditorCaret(ed);
@@ -110,7 +113,4 @@ function carrySingleTask(index){
   toast('Шаг перенесён в новую сессию');
 }
 
-Object.assign(window, {
-  insertSessionBlock, insertSessionSecret, insertSessionLoot, insertSessionEncounter, insertSessionDice, sessionRollFormula, rollSessionDiceButton, sessionMobEntries, renderSessionMobList, openSessionMobPicker, insertMobStatblock, carrySingleTask
-});
-export {};
+export { insertSessionBlock, insertSessionSecret, insertSessionLoot, insertSessionEncounter, sessionRollFormula, insertSessionDice, rollSessionDiceButton, sessionMobEntries, renderSessionMobList, openSessionMobPicker, insertMobStatblock, carrySingleTask };

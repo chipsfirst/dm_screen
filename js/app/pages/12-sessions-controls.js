@@ -1,4 +1,17 @@
 import { updateSessionEmpty, saveFile } from './12-sessions-core.js';
+import { callSessionHook } from './12-sessions-hooks.js';
+import { rollSessionDiceButton, renderSessionMobList, insertMobStatblock, carrySingleTask } from './12-sessions-blocks.js';
+import { exportSessionMd, exportSessionPdf } from './12-sessions-export.js';
+import { bindSessionFind } from './12-sessions-find.js';
+import { pushSessionVersion, renderSessionHistory, openSessionHistory, restoreSessionVersion } from './12-sessions-history.js';
+import { ensureTaskDeleteButtons } from './12-sessions-html.js';
+import { renderSessionsList, selectSession, newSession } from './12-sessions-list-ui.js';
+import { toggleSessionFold, renderSessionOutline, setSessionMode, setSessionStatus, updateSessionStats, deleteSessionTask, toggleSessionStatus, duplicateSession, carryOverTasks, insertSessionTemplate } from './12-sessions-list.js';
+import { insertSessionTask, cycleSessionHeading, cycleHeadingTodo, currentHeading, caretAtTaskEdge, moveCurrentHeading } from './12-sessions-org.js';
+import { scheduleSessionRail, syncSessionEdit, renderSessionRail, railScrollTo } from './12-sessions-rail.js';
+import { scheduleSaveSessions, findSession, persistSessions } from './12-sessions-storage.js';
+import { bindSessionUX } from './12-sessions-ux.js';
+import { openSessLinks } from '../ui/17-sessions-ext.js';
 /* Привязки панели управления сессией. */
 function bindSessionControls(){
   const titleEl=document.getElementById('sessionTitle');
@@ -407,7 +420,7 @@ function bindSessionControls(){
   });
   document.getElementById('sessionEditor')?.addEventListener('scroll', hideLinkTip);
   bindSessionFind();
-  bindSessionToolbar();
+  callSessionHook('bindToolbar');
   if(typeof bindSessionUX==='function') bindSessionUX();
   bindSessionOutline();
 }
@@ -427,7 +440,4 @@ function bindSessionOutline(){
 
 /* ── помощники форматирования редактора сессий ── */
 
-Object.assign(window, {
-  bindSessionControls
-});
-export {};
+export { bindSessionControls, bindSessionOutline };

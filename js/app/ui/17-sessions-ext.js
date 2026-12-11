@@ -1,3 +1,7 @@
+import { newSession } from '../pages/12-sessions-list-ui.js';
+import { updateSessionMeta } from '../pages/12-sessions-list.js';
+import { renderSessionRail } from '../pages/12-sessions-rail.js';
+import { scheduleSaveSessions, findSession, persistSessions } from '../pages/12-sessions-storage.js';
 import { ShiraStore } from '../core/00-storage.js';
 /* ═══ Сессии: шаблоны, связи с карточками, ссылки в тексте ═══ */
 
@@ -400,3 +404,5 @@ function toggleSessPick(id){
 Object.assign(window, {
   safeSourceHtml, renderSessionLinks, openSessLinks
 });
+
+export { safeSourceHtml, renderSessionLinks, openSessLinks };

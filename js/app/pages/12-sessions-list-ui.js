@@ -1,5 +1,11 @@
 /* Отрисовка списка сессий, выбор и создание. */
 import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
+import { updateSessionMeta, sessionQuery, updateSessionStats, applySavedFolds, updateStatusBtn, updateSessionTagOptions } from './12-sessions-list.js';
+import { localIsoDate, sessionDate, sessionStatusOf, sessionStatusLabel, sessionMonthLabel, sessionPlain, sessionTaskStats, sessionTags } from './12-sessions-model.js';
+import { sessionSavedLabel, scheduleSaveSessions, findSession, ensureSessions, persistSessions } from './12-sessions-storage.js';
+import { hydrateSessionHtml, ensureTaskDeleteButtons } from './12-sessions-html.js';
+import { renderSessionRail } from './12-sessions-rail.js';
+import { callSessionHook } from './12-sessions-hooks.js';
 function renderSessionsList(){
   const box=document.getElementById('sessionsList');
   if(!box) return;
@@ -47,7 +53,7 @@ function selectSession(id){
   const s=findSession(id); if(!s) return;
   if(activeSessionId && activeSessionId!==id){
     const prev=findSession(activeSessionId);
-    if(prev){ prev.html=document.getElementById('sessionEditor')?.innerHTML.replace(/\u200b/g,'') || prev.html; pushSessionVersion(prev,'Перед переключением'); }
+    if(prev){ prev.html=document.getElementById('sessionEditor')?.innerHTML.replace(/\u200b/g,'') || prev.html; callSessionHook('pushVersion', prev, 'Перед переключением'); }
   }
   activeSessionId=id;
   const titleEl=document.getElementById('sessionTitle');
@@ -62,7 +68,7 @@ function selectSession(id){
   updateSessionMeta();
   if(typeof updateSessionEmpty==='function') updateSessionEmpty();
   if(typeof updateHistoryButtons==='function') updateHistoryButtons();
-  if(typeof renderSessionLinks==='function') renderSessionLinks();
+  if(typeof renderSessionLinks==='function') callSessionHook('renderLinks', );
   if(typeof renderSessionRail==='function') renderSessionRail();
 }
 function openSessionById(id){
@@ -87,7 +93,7 @@ function newSession(silent, opts){
   if(ed){ ed.innerHTML=s.html||''; applySavedFolds(s); ensureTaskDeleteButtons(ed); }
   const sv=document.getElementById('sessionSaved'); if(sv) sv.textContent=sessionSavedLabel(now);
   renderSessionsList();
-  if(typeof renderSessionLinks==='function') renderSessionLinks();
+  if(typeof renderSessionLinks==='function') callSessionHook('renderLinks', );
   if(typeof updateSessionEmpty==='function') updateSessionEmpty();
   updateSessionMeta();
   if(typeof renderSessionRail==='function') renderSessionRail();
@@ -98,7 +104,4 @@ function newSession(silent, opts){
   if(!silent){ scheduleSaveSessions(); }
 }
 
-Object.assign(window, {
-  renderSessionsList, selectSession, openSessionById, newSession
-});
-export {};
+export { renderSessionsList, selectSession, openSessionById, newSession };

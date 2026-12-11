@@ -1,6 +1,8 @@
 import { ShiraStore } from '../core/00-storage.js';
 import { debounce, safeParseRaw } from '../core/01-state.js';
 import { normalizeSessions, markSchemaVersion } from '../core/04-schema.js';
+import { stripSessionHtml } from './12-sessions-html.js';
+import { callSessionHook } from './12-sessions-hooks.js';
 
 /* Загрузка, сохранение и поиск сессий. */
 const STORE_SESSIONS = KEYS.sessions;
@@ -36,7 +38,7 @@ const persistSessions = debounce(()=>{
     const str=JSON.stringify(out);
     if(!ShiraStore.setText(STORE_SESSIONS, str)) console.warn('Сессии не влезли в localStorage — храним в IndexedDB');
     idbPut(SESS_IDB_KEY, str); // всегда дублируем в IndexedDB
-    if(document.getElementById('sessionsList')) renderSessionsList();
+    if(document.getElementById('sessionsList')) callSessionHook('renderList');
   }catch(e){ console.warn('Не удалось сохранить сессии:', e); }
 }, 300);
 function sessionSavedLabel(ts){
@@ -48,7 +50,7 @@ function scheduleSaveSessions(){
   const current=findSession(activeSessionId);
   if(current){
     const last=Array.isArray(current.versions) && current.versions[0];
-    if(!last || Date.now()-(last.at||0)>300000) pushSessionVersion(current,'Автосохранение');
+    if(!last || Date.now()-(last.at||0)>300000) callSessionHook('pushVersion', current, 'Автосохранение');
   }
   persistSessions();
   const el=document.getElementById('sessionSaved');
@@ -66,15 +68,12 @@ function ensureSessions(){
       const backup = sessionsFromIdb();         // localStorage пуст/не влез — пробуем IndexedDB
       if(backup){ sessions=backup; toast('Сессии восстановлены из резервной копии'); }
     }
-    bindSessionControls();
-    if(!sessions.length){ newSession(true); }
-    else { renderSessionsList(); selectSession(sessions[0].id); }
+    callSessionHook('bindControls');
+    if(!sessions.length){ callSessionHook('newSession', true); }
+    else { callSessionHook('renderList'); callSessionHook('selectSession', sessions[0].id); }
   } else {
-    renderSessionsList();
+    callSessionHook('renderList');
   }
 }
 
-Object.assign(window, {
-  loadSessions, persistSessions, sessionSavedLabel, scheduleSaveSessions, findSession, ensureSessions
-});
 export { STORE_SESSIONS, loadSessions, SESS_IDB_KEY, sessionsFromIdb, persistSessions, sessionSavedLabel, scheduleSaveSessions, findSession, ensureSessions };

@@ -1,5 +1,9 @@
 /* Org-операции сессий: шаги, заголовки, TODO и перемещение разделов. */
 import { insertHtmlAtCaret } from './12-sessions-core.js';
+import { isSessionHeading } from './12-sessions-html.js';
+import { ensureEditorCaret } from './12-sessions-list.js';
+import { scheduleSessionRail, syncSessionEdit } from './12-sessions-rail.js';
+import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
 function insertSessionTask(text){
   const ed = document.getElementById('sessionEditor'); if(!ed) return;
   ed.focus(); ensureEditorCaret(ed);
@@ -116,8 +120,5 @@ function moveCurrentHeading(dir){
   return true;
 }
 
-Object.assign(window, {
-  insertSessionTask, cycleSessionHeading, cycleHeadingTodo, currentHeading, caretAtTaskEdge, headingSectionNodes, moveCurrentHeading
-});
 
-export {};
+export { insertSessionTask, cycleSessionHeading, cycleHeadingTodo, currentHeading, caretAtTaskEdge, headingSectionNodes, moveCurrentHeading };

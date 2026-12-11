@@ -1,7 +1,29 @@
 import { mediaCache } from '../core/01-state.js';
 import { uiPrompt } from '../ui/06-modals.js';
 import { insertHtmlAtCaret, saveFile, updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
+import { renderSessionsList, selectSession, newSession, openSessionById } from './12-sessions-list-ui.js';
+import { sessionParticipants, applySessionMode, saveSessionFolds } from './12-sessions-list.js';
+import { bindSessionControls } from './12-sessions-controls.js';
+import { pushSessionVersion } from './12-sessions-history.js';
+import { renderSessionLinks } from '../ui/17-sessions-ext.js';
+import { setSessionHooks } from './12-sessions-hooks.js';
+import { loadSessions, persistSessions, ensureSessions, findSession, sessionSavedLabel } from './12-sessions-storage.js';
+import { htmlToMarkdown, safeFileName, downloadFile, openExternalLink } from './12-sessions-export.js';
+import { sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, sessionModeOf, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate } from './12-sessions-model.js';
+import { stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds } from './12-sessions-html.js';
+import { headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading } from './12-sessions-org.js';
+
 /* ════════════ Сессии (редактор в стиле Obsidian) ════════════ */
+setSessionHooks({
+  renderList: renderSessionsList,
+  selectSession,
+  newSession,
+  bindControls: bindSessionControls,
+  bindToolbar: bindSessionToolbar,
+  pushVersion: pushSessionVersion,
+  renderLinks: renderSessionLinks
+});
+
 function selRange(){
   const s=window.getSelection();
   return (s && s.rangeCount)? s.getRangeAt(0) : null;
@@ -202,7 +224,8 @@ function insertImageIntoSession(file){
 /* ════════════ Сессии: пустое состояние, slash-меню, подсказки, фокус ════════════ */
 
 Object.assign(window, {
-  bindSessionControls, bindSessionToolbar, saveFile, scheduleSessionRail, syncSessionEdit, bindSessionUX, pushSessionVersion, renderSessionHistory, openSessionHistory, renderSessionRail, railScrollTo, clearSessionFindHighlights, collectSessionFindRanges, updateSessionFindCount, paintSessionFind, updateSessionFind, scrollSessionFindCurrent, openSessionFind, closeSessionFind, replaceSessionFind, bindSessionFind, insertSessionBlock, insertSessionSecret, insertSessionLoot, insertSessionEncounter, sessionRollFormula, rollSessionDiceButton, sessionMobEntries, renderSessionMobList, openSessionMobPicker, insertMobStatblock, carrySingleTask
+  openSessionById, loadSessions, persistSessions, ensureSessions, renderSessionsList, selectSession, saveFile, findSession, pushSessionVersion,
+  htmlToMarkdown, safeFileName, downloadFile, openExternalLink, sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, sessionModeOf, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate, stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds, headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading, sessionSavedLabel, sessionParticipants, applySessionMode, saveSessionFolds
 });
 
 export {};

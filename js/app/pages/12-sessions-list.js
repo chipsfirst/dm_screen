@@ -1,5 +1,9 @@
 import { insertHtmlAtCaret } from './12-sessions-core.js';
 import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
+import { applySessionFolds, ensureTaskDeleteButtons } from './12-sessions-html.js';
+import { localIsoDate, sessionStatusOf, sessionStatusLabel, sessionModeOf, sessionTaskStats, sessionTags } from './12-sessions-model.js';
+import { syncSessionEdit, renderSessionRail } from './12-sessions-rail.js';
+import { callSessionHook } from './12-sessions-hooks.js';
 
 /* Список сессий, хранение и выбор. */
 function toggleSessionFold(h){
@@ -48,7 +52,7 @@ function renderSessionOutline(){
   if(agenda) panel.innerHTML += '<span class="menu-caption">Открытые шаги</span>'+agenda;
   panel.querySelectorAll('[data-agenda-sid]').forEach(btn=> btn.addEventListener('click', ()=>{
     const wrap=panel.closest('.menu-wrap'); if(wrap) wrap.classList.remove('open');
-    selectSession(btn.dataset.agendaSid);
+    callSessionHook('selectSession', btn.dataset.agendaSid);
   }));
 }
 function applySessionMode(){
@@ -93,7 +97,7 @@ function setSessionStatus(status){
   const next=['plan','play','done'].includes(status) ? status : 'plan';
   if(next===sessionStatusOf(s)) return;
   if(next==='done'){
-    pushSessionVersion(s,'Завершение сессии');
+    callSessionHook('pushVersion', s, 'Завершение сессии');
     s.snapshot={ html:s.html||'', title:s.title||'', at:Date.now() };
   }
   s.status=next;
@@ -101,7 +105,7 @@ function setSessionStatus(status){
   scheduleSaveSessions();
   updateStatusBtn();
   updateSessionMeta();
-  renderSessionsList();
+  callSessionHook('renderList');
 }
 function sessionQuery(){ const el=document.getElementById('sessionSearch'); return el ? String(el.value||'').trim().toLowerCase().replace(/ё/g,'е') : ''; }
 function updateSessionStats(){
@@ -180,20 +184,20 @@ function toggleSessionStatus(){
 }
 function duplicateSession(){
   const s=findSession(activeSessionId); if(!s) return;
-  newSession(true,{ title:(s.title||'Сессия')+' (копия)', html:s.html||'' });
-  renderSessionsList();
+  callSessionHook('newSession', true,{ title:(s.title||'Сессия')+' (копия)', html:s.html||'' });
+  callSessionHook('renderList');
 }
 function carryOverTasks(){
   const s=findSession(activeSessionId); if(!s) return;
-  pushSessionVersion(s,'Перед переносом шагов');
+  callSessionHook('pushVersion', s, 'Перед переносом шагов');
   const d=document.createElement('div'); d.innerHTML=s.html||'';
   const open=[...d.querySelectorAll('.org-task')].filter(t=>{
     const cb=t.querySelector('input[type=checkbox]');
     return cb && !(cb.checked || cb.hasAttribute('checked'));
   });
   if(!open.length){ toast('Нет открытых шагов'); return; }
-  newSession(true,{ title:'Следующая сессия', html:'<h1>Следующая сессия</h1>'+open.map(t=>t.outerHTML).join('') });
-  renderSessionsList();
+  callSessionHook('newSession', true,{ title:'Следующая сессия', html:'<h1>Следующая сессия</h1>'+open.map(t=>t.outerHTML).join('') });
+  callSessionHook('renderList');
   toast('Перенесено шагов: '+open.length);
 }
 function insertSessionTemplate(kind){
@@ -223,7 +227,4 @@ function updateSessionTagOptions(){
   if(tags.includes(cur)) sel.value=cur;
   else { sel.value=''; sessionTagFilterValue=''; }
 }
-Object.assign(window, {
-  toggleSessionFold, ensureEditorCaret, renderSessionOutline, setSessionMode, sessionParticipants, updateSessionMeta, setSessionStatus, sessionQuery, updateSessionStats, applySavedFolds, deleteSessionTask, updateStatusBtn, toggleSessionStatus, duplicateSession, carryOverTasks, insertSessionTemplate, updateSessionTagOptions
-});
-export {};
+export { toggleSessionFold, ensureEditorCaret, renderSessionOutline, applySessionMode, setSessionMode, sessionParticipants, updateSessionMeta, setSessionStatus, sessionQuery, updateSessionStats, saveSessionFolds, applySavedFolds, deleteSessionTask, updateStatusBtn, toggleSessionStatus, duplicateSession, carryOverTasks, insertSessionTemplate, allSessionTags, updateSessionTagOptions };

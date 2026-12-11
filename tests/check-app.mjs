@@ -218,6 +218,7 @@ for (const f of files.filter((f) => !APP_PARTS.includes(f))) {
 }
 try {
   const CONCAT_PARTS = (() => { const parts = APP_PARTS.slice(); const j = parts.indexOf('js/app/pages/12-sessions.js'); if (j >= 0) parts.splice(j, 0, 'js/app/pages/12-sessions-core.js');
+  const k = parts.indexOf('js/app/pages/12-sessions-storage.js'); if (k >= 0) parts.splice(k, 0, 'js/app/pages/12-sessions-hooks.js');
   const i = parts.indexOf('js/app/media/10-map-model.js'); parts.splice(i < 0 ? 0 : i, 0, 'js/app/media/10-map-state.js'); return parts; })();
 vm.runInContext(CONCAT_PARTS.map(readVm).join(''), ctx, { filename: 'app.js' });
 } catch (err) {

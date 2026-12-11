@@ -1,3 +1,6 @@
+import { sessionPlain, sessionVersionTime } from './12-sessions-model.js';
+import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
+import { callSessionHook } from './12-sessions-hooks.js';
 /* История версий сессии. */
 function pushSessionVersion(s, reason){
   if(!s) return;
@@ -43,12 +46,9 @@ async function restoreSessionVersion(index){
   s.html=(typeof sanitizeSessionHtml==='function') ? sanitizeSessionHtml(src.html||'') : (src.html||'');
   s.title=src.title||s.title;
   s.updated=Date.now();
-  selectSession(s.id);
+  callSessionHook('selectSession', s.id);
   scheduleSaveSessions();
   toast('Версия восстановлена');
 }
 
-Object.assign(window, {
-  pushSessionVersion, renderSessionHistory, openSessionHistory, restoreSessionVersion
-});
-export {};
+export { pushSessionVersion, renderSessionHistory, openSessionHistory, restoreSessionVersion };

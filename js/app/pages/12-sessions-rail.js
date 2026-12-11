@@ -1,5 +1,6 @@
 /* Правая панель сессии: шаги и прокрутка. */
 import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
+import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
 let sessionRailTimer=0;
 function scheduleSessionRail(){
   clearTimeout(sessionRailTimer);
@@ -61,7 +62,4 @@ function railScrollTo(selector,index){
 
 
 
-Object.assign(window, {
-  scheduleSessionRail, syncSessionEdit, renderSessionRail, railScrollTo
-});
-export {};
+export { scheduleSessionRail, syncSessionEdit, renderSessionRail, railScrollTo, sessionRailTimer };

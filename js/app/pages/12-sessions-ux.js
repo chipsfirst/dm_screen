@@ -1,5 +1,11 @@
 /* UX редактора сессии: горячие клавиши, вставка и панель. */
 import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
+import { insertSessionSecret, insertSessionLoot, insertSessionEncounter, insertSessionDice, openSessionMobPicker } from './12-sessions-blocks.js';
+import { ensureEditorCaret, deleteSessionTask, insertSessionTemplate } from './12-sessions-list.js';
+import { sessionTags } from './12-sessions-model.js';
+import { insertSessionTask } from './12-sessions-org.js';
+import { syncSessionEdit } from './12-sessions-rail.js';
+import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
 function bindSessionUX(){
   const ed=document.getElementById('sessionEditor');
   const canvas=document.querySelector('.session-canvas');
@@ -335,7 +341,4 @@ function bindSessionUX(){
 
 /* ════════════ Сессии: панель, версии и поиск по документу ════════════ */
 
-Object.assign(window, {
-  bindSessionUX
-});
-export {};
+export { bindSessionUX };

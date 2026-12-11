@@ -1,4 +1,5 @@
 /* Поиск по открытой сессии: подсветка, переходы и замена. */
+import { syncSessionEdit } from './12-sessions-rail.js';
 let sessionFindRanges=[];
 let sessionFindIndex=0;
 function clearSessionFindHighlights(){
@@ -116,8 +117,5 @@ function bindSessionFind(){
 
 /* ── блочная библиотека сессии ── */
 
-Object.assign(window, {
-  clearSessionFindHighlights, collectSessionFindRanges, updateSessionFindCount, paintSessionFind, updateSessionFind, scrollSessionFindCurrent, openSessionFind, closeSessionFind, replaceSessionFind, bindSessionFind
-});
 
-export {};
+export { clearSessionFindHighlights, collectSessionFindRanges, updateSessionFindCount, paintSessionFind, updateSessionFind, scrollSessionFindCurrent, openSessionFind, closeSessionFind, replaceSessionFind, bindSessionFind, sessionFindRanges, sessionFindIndex };

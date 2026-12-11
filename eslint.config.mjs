@@ -52,6 +52,7 @@ export default [
       'js/app/data/08-content.js',
       'js/app/data/08-content-dice.js',
       'js/app/data/08-content-shop.js',
+      'js/app/pages/12-sessions-hooks.js',
       'js/app/pages/12-sessions-core.js',
       'js/app/pages/12-sessions-find.js',
       'js/app/pages/12-sessions-history.js',
