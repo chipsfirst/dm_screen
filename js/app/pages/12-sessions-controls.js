@@ -1,3 +1,4 @@
+import { updateSessionEmpty, saveFile } from './12-sessions-core.js';
 /* Привязки панели управления сессией. */
 function bindSessionControls(){
   const titleEl=document.getElementById('sessionTitle');

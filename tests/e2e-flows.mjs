@@ -796,6 +796,43 @@ try{
     await context.close();
   }
 
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(300);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(300);
+    await page.fill('#sessionTitle', 'E2E persist');
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<p>Уникальный текст 456</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(900);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.tabbar [role="tab"]');
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(500);
+    assert((await page.locator('#sessionEditor').innerText()).includes('Уникальный текст 456'), 'текст сессии не сохранился после перезагрузки');
+    await page.evaluate(() => pushSessionVersion(findSession(activeSessionId), 'E2E снимок'));
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<p>Версия два</p>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(700);
+    await page.evaluate(() => document.getElementById('sessionHistoryBtn').click());
+    await page.waitForSelector('#sessionHistoryModal:not([hidden])');
+    assert(await page.locator('[data-version-restore]').count() >= 1, 'история версий пуста');
+    await page.locator('[data-version-restore]').first().click();
+    await page.click('#uiOk');
+    await page.waitForTimeout(600);
+    assert((await page.locator('#sessionEditor').innerText()).includes('Уникальный текст 456'), 'версия не восстановилась');
+    console.log('OK: сессии — сохранение после перезагрузки и история версий');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {

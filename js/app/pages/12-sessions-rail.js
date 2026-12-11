@@ -1,4 +1,5 @@
 /* Правая панель сессии: шаги и прокрутка. */
+import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
 let sessionRailTimer=0;
 function scheduleSessionRail(){
   clearTimeout(sessionRailTimer);

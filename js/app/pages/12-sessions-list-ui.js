@@ -1,4 +1,5 @@
 /* Отрисовка списка сессий, выбор и создание. */
+import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
 function renderSessionsList(){
   const box=document.getElementById('sessionsList');
   if(!box) return;

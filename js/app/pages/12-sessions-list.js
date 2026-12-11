@@ -1,3 +1,4 @@
+import { insertHtmlAtCaret } from './12-sessions-core.js';
 import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
 
 /* Список сессий, хранение и выбор. */

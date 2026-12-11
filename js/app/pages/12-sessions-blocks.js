@@ -1,4 +1,5 @@
 /* Вставка блоков, лута, встреч и статблоков в сессию. */
+import { insertHtmlAtCaret } from './12-sessions-core.js';
 function insertSessionBlock(html){
   const ed=document.getElementById('sessionEditor'); if(!ed) return;
   ed.focus(); ensureEditorCaret(ed);

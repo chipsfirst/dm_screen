@@ -1,4 +1,5 @@
 /* UX редактора сессии: горячие клавиши, вставка и панель. */
+import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
 function bindSessionUX(){
   const ed=document.getElementById('sessionEditor');
   const canvas=document.querySelector('.session-canvas');

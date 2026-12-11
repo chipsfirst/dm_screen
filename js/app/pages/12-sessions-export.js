@@ -1,4 +1,5 @@
 /* Экспорт сессии: Markdown, PDF и внешние ссылки. */
+import { saveFile } from './12-sessions-core.js';
 function htmlToMarkdown(html){
   const clean = (typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(html) : (html || '');
   const root=document.createElement('div'); root.innerHTML=clean;

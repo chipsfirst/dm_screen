@@ -1,4 +1,5 @@
 /* Org-операции сессий: шаги, заголовки, TODO и перемещение разделов. */
+import { insertHtmlAtCaret } from './12-sessions-core.js';
 function insertSessionTask(text){
   const ed = document.getElementById('sessionEditor'); if(!ed) return;
   ed.focus(); ensureEditorCaret(ed);

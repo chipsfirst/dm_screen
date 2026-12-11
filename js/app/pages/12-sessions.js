@@ -1,5 +1,6 @@
-import { toast, mediaCache } from '../core/01-state.js';
+import { mediaCache } from '../core/01-state.js';
 import { uiPrompt } from '../ui/06-modals.js';
+import { insertHtmlAtCaret, saveFile, updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
 /* ════════════ Сессии (редактор в стиле Obsidian) ════════════ */
 function selRange(){
   const s=window.getSelection();
@@ -145,23 +146,6 @@ function stripPastedColors(html){
   Array.prototype.forEach.call(box.querySelectorAll('[bgcolor]'), el=> el.removeAttribute('bgcolor'));
   return box.innerHTML;
 }
-function insertHtmlAtCaret(html){
-  const sel=window.getSelection && window.getSelection();
-  if(!sel || !sel.rangeCount) return false;
-  const range=sel.getRangeAt(0);
-  range.deleteContents();
-  const tmp=document.createElement('div');
-  tmp.innerHTML=html;
-  const frag=document.createDocumentFragment();
-  let last=null;
-  while(tmp.firstChild){ last=tmp.firstChild; frag.appendChild(last); }
-  if(!last) return false;
-  range.insertNode(frag);
-  const after=document.createRange();
-  after.setStartAfter(last); after.collapse(true);
-  sel.removeAllRanges(); sel.addRange(after);
-  return true;
-}
 /* В однострочных contenteditable (названия блоков, имена ресурсов) разметка не нужна */
 document.addEventListener('paste', e=>{
   const t=e.target;
@@ -214,55 +198,11 @@ function insertImageIntoSession(file){
 }
 
 /* Сохранение файла: в браузере — скачивание, в Tauri — диалог + запись на диск */
-async function saveFile(name, content, mime){
-  const blob = (content instanceof Blob)
-    ? content
-    : new Blob([content], { type: mime || 'application/octet-stream' });
-  const T = window.__TAURI__;
-  if(T && T.dialog && T.core && typeof T.core.invoke === 'function'){
-    try{
-      const path = await T.dialog.save({ defaultPath: name });
-      if(!path) return false;
-      const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));
-      await T.core.invoke('save_file', { path, contents: bytes });
-      toast('Сохранено: ' + path);
-      return true;
-    }catch(e){
-      toast('Не удалось сохранить файл: ' + (e && e.message ? e.message : e));
-      return false;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 1500);
-  return true;
-}
 
 /* ════════════ Сессии: пустое состояние, slash-меню, подсказки, фокус ════════════ */
-function updateSessionEmpty(){
-  const ed=document.getElementById('sessionEditor');
-  const empty=document.getElementById('sessionEmpty');
-  if(!ed || !empty) return;
-  const wrap=document.querySelector('.sessions-wrap');
-  const has=!!(ed.textContent.trim() || ed.querySelector('img,hr,table,h1,h2,h3,ul,ol,blockquote,pre,.org-task'));
-  const read=!!(wrap && wrap.classList.contains('read-mode'));
-  empty.hidden = has || read || !activeSessionId;
-}
-function updateHistoryButtons(){
-  const map={undo:'sessionUndoBtn', redo:'sessionRedoBtn'};
-  Object.keys(map).forEach(cmd=>{
-    const btn=document.getElementById(map[cmd]);
-    if(!btn) return;
-    let on=false;
-    try{ on=document.queryCommandEnabled(cmd); }catch(e){}
-    btn.disabled=!on;
-  });
-}
 
 Object.assign(window, {
-  bindSessionControls, bindSessionToolbar, insertHtmlAtCaret, updateSessionEmpty, updateHistoryButtons, scheduleSessionRail, syncSessionEdit, bindSessionUX, pushSessionVersion, renderSessionHistory, openSessionHistory, renderSessionRail, railScrollTo, clearSessionFindHighlights, collectSessionFindRanges, updateSessionFindCount, paintSessionFind, updateSessionFind, scrollSessionFindCurrent, openSessionFind, closeSessionFind, replaceSessionFind, bindSessionFind, insertSessionBlock, insertSessionSecret, insertSessionLoot, insertSessionEncounter, sessionRollFormula, rollSessionDiceButton, sessionMobEntries, renderSessionMobList, openSessionMobPicker, insertMobStatblock, carrySingleTask, saveFile
+  bindSessionControls, bindSessionToolbar, saveFile, scheduleSessionRail, syncSessionEdit, bindSessionUX, pushSessionVersion, renderSessionHistory, openSessionHistory, renderSessionRail, railScrollTo, clearSessionFindHighlights, collectSessionFindRanges, updateSessionFindCount, paintSessionFind, updateSessionFind, scrollSessionFindCurrent, openSessionFind, closeSessionFind, replaceSessionFind, bindSessionFind, insertSessionBlock, insertSessionSecret, insertSessionLoot, insertSessionEncounter, sessionRollFormula, rollSessionDiceButton, sessionMobEntries, renderSessionMobList, openSessionMobPicker, insertMobStatblock, carrySingleTask
 });
 
 export {};
