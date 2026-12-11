@@ -155,6 +155,13 @@ try{
     eq('pointInPoly inside', pointInPoly(5,5, square), true);
     eq('distToSegPts', distToSegPts([0,5],[0,0],[10,0]), 5);
     eq('distToSeg', distToSeg(0,5,0,0,10,0), 5);
+    const sb = parseStatblock('Гоблин\nМалый гуманоид (гоблиноид), нейтрально-злой\nКласс доспеха 15 (кожаный доспех, щит)\nХиты 7 (2к6)\nСкорость 30 фт.\nСИЛ 8 (-1) ЛОВ 14 (+2) ТЕЛ 10 (+0) ИНТ 10 (+0) МДР 8 (-1) ХАР 8 (-1)\nНавыки: Скрытность +6\nЧувства: тёмное зрение 60 фт.\nЯзыки: общий, гоблинский\nОпасность 1/4 (50 опыта)\n\nДействия\n\nУдар. Рукопашная атака оружием: +4.');
+    eq('statblock name', sb.n, 'Гоблин');
+    eq('statblock ac/hp/cr', [sb.ac, sb.hp, sb.cr], ['15','7','1/4']);
+    eq('statblock abilities', sb.ab_list.map(x=>x.v), [8,14,10,10,8,8]);
+    eq('statblock init', sb.init, '+2');
+    eq('statblock action', sb.acts.length >= 1 && /Рукопашная/.test(sb.acts[0].text), true);
+    eq('statblock english', parseStatblock('Goblin\nSmall humanoid, neutral evil\nAC 15\nHP 7\nSpeed 30 ft.\nSTR 8 (-1) DEX 14 (+2) CON 10 (+0) INT 10 (+0) WIS 8 (-1) CHA 8 (-1)\nCR 1/4').ac, '15');
     const md = htmlToMarkdown('<h2>Заголовок</h2><p>Текст <b>жирный</b></p><script>alert(1)</script>');
     eq('session markdown heading', md.includes('## Заголовок'), true);
     eq('session markdown bold', md.includes('**жирный**'), true);

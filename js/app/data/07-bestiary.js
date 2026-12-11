@@ -1,10 +1,16 @@
 import { ShiraHtml } from '../core/00-html.js';
+import { initStatImport, openStatImport, loadCustomMonsters, parseStatblock } from './09-statblock-import.js';
 document.addEventListener('error', e => {
   const img = e.target;
   if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
 }, true);
 /* ═══ Bestiary (ленивая загрузка тяжёлого bestiary-data.js) ═══ */
 let bestiaryLoadingPromise = null;
+function mergeCustomBestiary(){
+  if(!window.BESTIARY || window.BESTIARY.__customMerged) return;
+  loadCustomMonsters().forEach(m=>window.BESTIARY.push(m));
+  window.BESTIARY.__customMerged = true;
+}
 function syncHomeBestiaryCount(){
   const btn = document.querySelector('[data-pult="mob"]'); if(!btn) return;
   const n = (window.BESTIARY && window.BESTIARY.length) || 0;
@@ -249,8 +255,13 @@ function addMonsterBlock(m){
   toast('Монстр «'+m.n+'» добавлен на Ширму');
 }
 bestResultClose.addEventListener('click', ()=>{ bestState.list=true; bestState.monster=null; renderBestiary(); });
+initStatImport({ addBlock: addMonsterBlock, addToken: addMarkerFromMonster });
+document.getElementById('bestImportBtn')?.addEventListener('click', ()=>{
+  openStatImport(openModal, closeModal, document.getElementById('statImportModal'));
+});
 document.getElementById('btnBestiary').addEventListener('click', ()=>{
   ensureBestiary().then(()=>{
+    mergeCustomBestiary();
     bestAll = (window.BESTIARY || []).slice().concat(BOOKS_CREATURES);
     bestState = { list:true, monster:null };
     bestSearch.value='';
@@ -450,7 +461,7 @@ function acAttach(input, getItems, opts){
 }
 
 Object.assign(window, {
-  syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, normalizeLib, acNorm, acPropItems, acClose, acAttach
+  syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, parseStatblock, normalizeLib, acNorm, acPropItems, acClose, acAttach
 });
 
 export {};

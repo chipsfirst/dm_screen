@@ -813,6 +813,9 @@ html,body{height:100%}
   }
   .tok-hp.low{color:#e6a53c; border-color:#e6a53c}
   /* Toast-уведомления */
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .session-editor:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+
   .toast{
     position:fixed; left:50%; bottom:26px; transform:translate(-50%,12px);
     background:var(--panel2); color:var(--text); border:1px solid var(--line);

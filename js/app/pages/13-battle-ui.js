@@ -1,3 +1,4 @@
+import { addTokensFromBattle } from '../media/10-map-token.js';
 import { renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
@@ -197,6 +198,24 @@ function openBattleParty(){
   openModal(modal, document.getElementById('battleAddChar'));
 }
 
+function battleToMap(){
+  if(!battleParts.length){ toast('В бою нет участников'); return; }
+  const added = addTokensFromBattle(battleParts);
+  toast(added ? `На карту добавлено: ${added}` : 'Все участники уже на карте');
+}
+function battleToSession(){
+  const ed=document.getElementById('sessionEditor');
+  if(!ed || !activeSessionId){ toast('Сначала откройте сессию'); return; }
+  const opp=battleParts.filter(p=>p.side==='opp');
+  const chars=battleParts.filter(p=>p.side==='char');
+  const down=list=>list.filter(p=>p.hp!=='' && p.hp!=null && +p.hp<=0).length;
+  const round=(document.getElementById('battleRound')||{}).textContent||'Раунд 1';
+  const html='<h2>Итог боя</h2><p>'+escapeHtml(round)+'. Побеждено противников: '+down(opp)+' из '+opp.length+'. Персонажи без сознания: '+down(chars)+' из '+chars.length+'.</p>';
+  ed.insertAdjacentHTML('beforeend', html);
+  ed.dispatchEvent(new Event('input', { bubbles:true }));
+  toast('Итог боя добавлен в сессию');
+}
+
 function bindBattle(){
   const addOpp = document.getElementById('battleAddOpp');
   const addChar = document.getElementById('battleAddChar');
@@ -207,6 +226,8 @@ function bindBattle(){
   if(addChar) addChar.addEventListener('click', openBattleParty);
   document.getElementById('battleRollInit')?.addEventListener('click', battleRollInit);
   document.getElementById('battleSummary')?.addEventListener('click', battleSummary);
+  document.getElementById('battleToMap')?.addEventListener('click', battleToMap);
+  document.getElementById('battleToSession')?.addEventListener('click', battleToSession);
   document.getElementById('battleDamagePicked')?.addEventListener('click', battleDamagePicked);
   if(clr){
     let armed=false, timer=null;

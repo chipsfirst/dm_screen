@@ -833,6 +833,70 @@ try{
     await context.close();
   }
 
+
+  {
+    const { context, page } = await fresh();
+    await page.evaluate(() => document.getElementById('btnBestiary').click());
+    await page.waitForSelector('#bestModal:not([hidden])');
+    await page.waitForFunction(() => document.querySelectorAll('#bestResults .lib-row').length > 0, { timeout: 15000 });
+    const sample = 'Гоблин-разведчик\nМалый гуманоид (гоблиноид), нейтрально-злой\nКласс доспеха 15\nХиты 7 (2к6)\nСкорость 30 фт.\nСИЛ 8 (-1) ЛОВ 14 (+2) ТЕЛ 10 (+0) ИНТ 10 (+0) МДР 8 (-1) ХАР 8 (-1)\nНавыки: Скрытность +6\nОпасность 1/4 (50 опыта)\n\nДействия\n\nУдар. Рукопашная атака оружием: +4, 1к6+2 дробящего урона.';
+    await page.locator('#bestImportBtn').click();
+    await page.waitForSelector('#statImportModal:not([hidden])');
+    await page.fill('#statImportText', sample);
+    await page.waitForTimeout(300);
+    assert((await page.locator('#statImportPreview').innerText()).includes('Гоблин-разведчик'), 'предпросмотр не разобрал статблок');
+    await page.locator('#statImportShirma').click();
+    await page.waitForTimeout(500);
+    assert(await page.locator('#statImportModal').isHidden(), 'окно импорта не закрылось');
+    const blockOk = await page.evaluate(() => blocks.some(b => b.type === 'mob' && /Гоблин-разведчик/.test(b.title) && b.stats && b.stats[1] === 14));
+    assert(blockOk, 'блок монстра не создан или характеристики неверны');
+    await page.evaluate(() => document.getElementById('btnBestiary').click());
+    await page.waitForSelector('#bestModal:not([hidden])');
+    await page.locator('#bestImportBtn').click();
+    await page.waitForSelector('#statImportModal:not([hidden])');
+    await page.fill('#statImportText', sample);
+    await page.waitForTimeout(300);
+    await page.locator('#statImportBattle').click();
+    await page.waitForTimeout(500);
+    const markerOk = await page.evaluate(() => (maps || []).some(m => (m.markers || []).some(k => /Гоблин-разведчик/.test(k.label))));
+    assert(markerOk, 'маркер монстра не появился на карте');
+    console.log('OK: импорт статблока текстом — ширма и карта');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(400);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(400);
+    await page.locator('.tabbar [data-tab="battle"]').click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      battleParts.push(makeBattleParticipant({ name:'Тест-орк', side:'opp', hp:10, hpMax:10, ac:13, init:10 }));
+      renderBattle();
+    });
+    await page.locator('#battleToMap').click();
+    await page.waitForTimeout(400);
+    const onMap = await page.evaluate(() => (maps || []).some(m => (m.markers || []).some(k => k.label === 'Тест-орк')));
+    assert(onMap, 'участник боя не попал на карту');
+    await page.locator('#battleToSession').click();
+    await page.waitForTimeout(500);
+    const inSession = await page.evaluate(() => (document.getElementById('sessionEditor')?.innerText || '').includes('Итог боя'));
+    assert(inSession, 'итог боя не добавился в сессию');
+    await page.evaluate(() => toast('проверка'));
+    await page.waitForTimeout(100);
+    const live = await page.evaluate(() => { const t = document.querySelector('.toast'); return t ? [t.getAttribute('role'), t.getAttribute('aria-live')] : null; });
+    assert(live && live[0] === 'status' && live[1] === 'polite', 'тост не объявляется скринридеру');
+    await page.evaluate(() => document.getElementById('btnBestiary').click());
+    await page.waitForSelector('#bestModal:not([hidden])');
+    const closeLabel = await page.evaluate(() => document.querySelector('#bestModal .modal-close')?.getAttribute('aria-label'));
+    assert(closeLabel === 'Закрыть', 'у кнопки закрытия нет подписи');
+    console.log('OK: связка бой → карта → сессия и базовая доступность');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {

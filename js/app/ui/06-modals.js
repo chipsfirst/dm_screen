@@ -1,5 +1,5 @@
 /* ═══ Local library search (ленивая загрузка library-data.js) ═══ */
-const DATA_VER = '1.11.9';
+const DATA_VER = '1.11.10';
 window.DATA_VER = DATA_VER;
 let wowLoadingPromise = null;
 /* Ленивая загрузка wow-data.js (400 КБ): нужна магазину, библиотеке и бестиарию */
@@ -90,6 +90,9 @@ function initModalA11y(){
       if(label) m.setAttribute('aria-label', label);
     }
     if(!m.hasAttribute('tabindex')) m.setAttribute('tabindex','-1');
+    Array.prototype.forEach.call(m.querySelectorAll('.modal-close'), b=>{
+      if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label','Закрыть');
+    });
   });
 }
 function releaseModalTrap(){

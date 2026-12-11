@@ -355,7 +355,7 @@
           <div class="editor-title-row">
             <button id="sessionsListToggle" class="sess-list-toggle" title="Список сессий" aria-label="Показать или скрыть список сессий" aria-expanded="true">☰</button>
             <input id="sessionTitle" class="session-title-input" placeholder="Название сессии" aria-label="Название сессии">
-            <span class="hint" id="sessionSaved"></span>
+            <span class="hint" id="sessionSaved" role="status" aria-live="polite"></span>
             <span class="hint" id="sessionStats"></span>
             <button id="sessionRailBtn" type="button" title="Панель сессии" aria-label="Показать или скрыть панель сессии" aria-expanded="true">▥</button>
             <button id="sessionFormatBtn" type="button" title="Форматирование" aria-label="Форматирование" aria-expanded="false">Aa</button>
@@ -656,6 +656,8 @@
           <button id="battleNextTurn" title="Следующий ход (N)">Следующий ▸</button>
           <button id="battleRollInit" title="Бросить инициативу всем участникам">Инициатива</button>
           <button id="battleSummary" title="Итоги боя и опыт">Итог</button>
+          <button id="battleToMap" title="Поставить токены участников на текущую карту">На карту</button>
+          <button id="battleToSession" title="Добавить итог боя в открытую сессию">В сессию</button>
           <button id="battleDamagePicked" title="Нанести урон отмеченным участникам" disabled>Урон выбранным</button>
           <button id="battleClear" title="Убрать всех участников">✕ Очистить</button>
           <button id="battleStatesBtn" title="Эффекты состояний и реакции монстров"><span class="gi" data-gi="effects"></span> Состояния</button>
@@ -808,7 +810,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.9</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.10</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub ↗</a>
           </span>
@@ -969,9 +971,29 @@
     <div class="modal-search">
       <input id="bestSearch" type="search" placeholder="Поиск монстра: «дракон», «гоблин», «медведь»…">
       <button id="bestFavBtn" type="button" class="fav-filter" aria-pressed="false" title="Показать только избранное">★</button>
+      <button id="bestImportBtn" type="button" title="Вставить статблок текстом">Импорт текста</button>
       <button id="bestResultClose" title="Назад к списку" style="display:none">← Список</button>
     </div>
     <div class="modal-results" id="bestResults"></div>
+  </div>
+</div>
+
+<div class="modal" id="statImportModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>Импорт статблока текстом</strong>
+      <button class="modal-close" id="statImportClose">✕</button>
+    </div>
+    <div style="padding:12px 14px">
+      <p class="hint" style="margin:0 0 8px">Вставьте статблок с dnd.su, «Архивов Нентеира» или английского SRD: имя, тип, КД, ХП, скорость, характеристики, действия.</p>
+      <textarea id="statImportText" rows="12" placeholder="Гоблин&#10;Малый гуманоид (гоблиноид), нейтрально-злой&#10;Класс доспеха 15&#10;Хиты 7 (2к6)&#10;Скорость 30 фт.&#10;СИЛ 8 (-1) ЛОВ 14 (+2) ТЕЛ 10 (+0) ИНТ 10 (+0) МДР 8 (-1) ХАР 8 (-1)&#10;Опасность 1/4 (50 опыта)" style="width:100%;resize:vertical;font:13px/1.45 ui-monospace,Menlo,monospace"></textarea>
+      <div id="statImportPreview" class="hint" style="margin:8px 0;min-height:18px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" id="statImportCancel">Отмена</button>
+        <button type="button" id="statImportShirma" disabled>＋ На ширму</button>
+        <button type="button" id="statImportBattle" disabled>⬤ На карту боя</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1772,23 +1794,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.9"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.9"></script>
-<script src="js/data/app-data.js?v=1.11.9"></script>
-<script src="js/data/rules-data.js?v=1.11.9"></script>
-<script src="js/data/class-progress-data.js?v=1.11.9"></script>
-<script src="js/data/books-data.js?v=1.11.9"></script>
-<script src="js/data/srd-data.js?v=1.11.9"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.9"></script>
-<script src="js/data/conditions-data.js?v=1.11.9"></script>
-<script src="js/data/content-packs.js?v=1.11.9"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.9"></script>
-<script src="js/data/content-packs-more.js?v=1.11.9"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.9"></script>
-<script src="js/data/feats-data.js?v=1.11.9"></script>
-<script src="js/data/adventure-cast.js?v=1.11.9"></script>
-<script src="js/data/tiles-data.js?v=1.11.9"></script>
-<script src="js/icons.js?v=1.11.9"></script>
+<script src="js/data/shop-data.js?v=1.11.10"></script>
+<script src="js/data/shop-catalog-data.js?v=1.11.10"></script>
+<script src="js/data/app-data.js?v=1.11.10"></script>
+<script src="js/data/rules-data.js?v=1.11.10"></script>
+<script src="js/data/class-progress-data.js?v=1.11.10"></script>
+<script src="js/data/books-data.js?v=1.11.10"></script>
+<script src="js/data/srd-data.js?v=1.11.10"></script>
+<script src="js/data/srd-chars-data.js?v=1.11.10"></script>
+<script src="js/data/conditions-data.js?v=1.11.10"></script>
+<script src="js/data/content-packs.js?v=1.11.10"></script>
+<script src="js/data/content-packs-extra.js?v=1.11.10"></script>
+<script src="js/data/content-packs-more.js?v=1.11.10"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.11.10"></script>
+<script src="js/data/feats-data.js?v=1.11.10"></script>
+<script src="js/data/adventure-cast.js?v=1.11.10"></script>
+<script src="js/data/tiles-data.js?v=1.11.10"></script>
+<script src="js/icons.js?v=1.11.10"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>

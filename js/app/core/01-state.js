@@ -165,6 +165,7 @@ function uniq(){ return 'b'+Math.random().toString(36).slice(2,9); }
 function toast(msg){
   const t=document.createElement('div');
   t.className='toast'; t.textContent=msg;
+  t.setAttribute('role','status'); t.setAttribute('aria-live','polite');
   document.body.appendChild(t);
   setTimeout(()=>t.classList.add('show'), 10);
   setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 300); }, 2600);

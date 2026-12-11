@@ -118,4 +118,32 @@ function updateTokenPanel(){
 
 function percent(v,total){ return (total>0? (v/total*100) : 0).toFixed(2); }
 
-export { tokenToBlock, syncTokenToBlock, syncBlockToTokens, MAP_CONDS, MAP_COND_COLORS, MAP_COND_ICONS, curToken, updateTokenPanel, percent };
+function addTokensFromBattle(parts){
+  const m = curMap();
+  if(!m) return 0;
+  const list = Array.isArray(parts) ? parts : [];
+  let added = 0;
+  list.forEach(p=>{
+    const label = String(p && p.name || 'Участник').slice(0, 40);
+    const blockId = p && p.srcId ? String(p.srcId) : '';
+    const exists = (m.markers||[]).some(k=> (blockId && k.blockId===blockId) || (!blockId && k.label===label && (k.kind==='pc'||k.kind==='mob')));
+    if(exists) return;
+    const n = (m.markers||[]).length;
+    const pt = snapPoint(m, m.baseW/2 + ((n%5)-2)*m.cellPx*1.2, m.baseH/2 + (Math.floor(n/5)%4-1.5)*m.cellPx*1.2);
+    m.markers.push({
+      id:'k'+Math.random().toString(36).slice(2,7),
+      x:pt.x, y:pt.y, label,
+      kind: p && p.side==='char' ? 'pc' : 'mob',
+      blockId: blockId || null,
+      hp: p && p.hp !== '' ? p.hp : null,
+      hpMax: p && p.hpMax ? p.hpMax : null,
+      ac: p && p.ac !== '' ? String(p.ac) : '',
+      color: p && p.side==='char' ? '#5b8f6a' : '#c0564f'
+    });
+    added++;
+  });
+  if(added){ saveMap(); requestRender(); }
+  return added;
+}
+
+export { tokenToBlock, syncTokenToBlock, syncBlockToTokens, MAP_CONDS, MAP_COND_COLORS, MAP_COND_ICONS, curToken, updateTokenPanel, percent, addTokensFromBattle };
