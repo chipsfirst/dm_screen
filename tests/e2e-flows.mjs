@@ -940,6 +940,49 @@ try{
     await context.close();
   }
 
+
+  {
+    const { context, page } = await fresh();
+    const monster = {
+      schema:'multitool.dnd5e.monster/1.0', name:'Тест-воевода', type:'Гуманоид (человек)', cr:11,
+      ac:17, armor:'полулаты и щит завета', hp:205, hit_dice:'27d8+81', initiative_bonus:3,
+      speed:{ walk:30 }, abilities:{ str:20, dex:14, con:18, int:13, wis:15, cha:16 },
+      saving_throws:{ str:9, con:8, wis:6 }, skills:{ athletics:9, intimidation:7, perception:6 },
+      damage_resistances:['огонь'], condition_immunities:['испуг'], senses:{ passive_perception:16 },
+      languages:['общий','инфернальный'],
+      traits:[{ name:'Смертный', text:'Это гуманоид.' }],
+      actions:[{ name:'Клинок', type:'melee_weapon', to_hit:9, reach_ft:5, damage:'2d6+5', damage_type:'рубящий', text:'Цель теряет реакции.' }],
+      reactions:[{ name:'Ответ', text:'Контратака.' }],
+      legendary_actions:{ per_round:3, options:[{ name:'Приказ', text:'Демон атакует.' }] }
+    };
+    await page.evaluate(() => document.getElementById('btnImportJson').click());
+    await page.waitForSelector('#jsonModal:not([hidden])');
+    await page.fill('#jsonText', JSON.stringify(monster));
+    await page.click('#jsonDoImport');
+    await page.waitForTimeout(600);
+    const m = await page.evaluate(() => {
+      const b = blocks.find(x => x.title === 'Тест-воевода');
+      return b ? { sav:b.mdata.sav, imm:b.mdata.imm, sp:b.mdata.sp, init:b.mdata.init, tags:b.mdata.acts.map(a=>a.tag), ac:b.mdata.ac, hp:b.mdata.hp } : null;
+    });
+    assert(m, 'монстр из внешнего JSON не импортировался');
+    assert(m.sp === '30 фт' && m.init === '+3', `скорость/инициатива не разобраны: ${JSON.stringify(m)}`);
+    assert(m.sav.includes('Тел +8') && m.imm.includes('Сопротивление') && m.imm.includes('испуг'), 'спасброски/защита потерялись');
+    assert(['Черты','Действия','Реакция','Легендарные'].every(t => m.tags.includes(t)), `теги действий: ${m.tags.join(',')}`);
+    await page.waitForSelector('#jsonModal', { state:'hidden', timeout:4000 });
+    await page.evaluate(() => document.getElementById('btnImportJson').click());
+    await page.waitForSelector('#jsonModal:not([hidden])');
+    await page.fill('#jsonText', JSON.stringify({ schema:'multitool.dnd5e.encounter/1.0', name:'Тест-энкаунтер', party:{heroes:7,level:7}, doctrine:{ name:'Связь', charges:3, spends:[{name:'Добивание',cost:1,text:'+3d8'}], collapse:{effect:'метка пропадает'} }, round_plan:[{round:1,actions:'Стена'}], notes:'Проверка' }));
+    await page.click('#jsonDoImport');
+    await page.waitForTimeout(600);
+    const noteOk = await page.evaluate(() => {
+      const b = blocks.find(x => x.title === 'Тест-энкаунтер');
+      return b ? (b.type === 'note' && /Доктрина/.test(b.text) && /Раунд 1/.test(b.text)) : false;
+    });
+    assert(noteOk, 'энкаунтер не стал заметкой с доктриной');
+    console.log('OK: импорт внешнего JSON — монстр и энкаунтер');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {

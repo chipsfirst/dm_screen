@@ -57,6 +57,74 @@ document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
   function isMonster(o){ return !!(o && typeof o==='object' && (Array.isArray(o.actions)||Array.isArray(o.acts)||o.cr!=null)); }
   const dispType=(o)=> (o.type && !['monster','character','pc','mob'].includes(String(o.type).toLowerCase())) ? str(o.type,120) : '';
 
+  const RU_AB={str:'Сил',dex:'Лов',con:'Тел',int:'Инт',wis:'Муд',cha:'Хар'};
+  const RU_SKILL={acrobatics:'Акробатика',animal:'Обращение с животными',arcana:'Магия',athletics:'Атлетика',deception:'Обман',history:'История',insight:'Проницательность',intimidation:'Запугивание',investigation:'Анализ',medicine:'Медицина',nature:'Природа',perception:'Внимательность',performance:'Выступление',persuasion:'Убеждение',religion:'Религия',sleight:'Ловкость рук',stealth:'Скрытность',survival:'Выживание'};
+  const bonusStr=(n)=> { const v=Number(n); if(!Number.isFinite(v)) return ''; return (v>=0?'+':'')+v; };
+  function speedStr(sp){
+    if(sp==null) return '';
+    if(typeof sp==='string') return sp;
+    if(typeof sp!=='object') return '';
+    const parts=[];
+    const add=(v,label)=>{ if(v!=null && v!=='') parts.push(String(v)+' фт'+(label?' ('+label+')':'')); };
+    add(sp.walk,''); add(sp.fly,'полёт'); add(sp.swim,'плавание'); add(sp.climb,'лазание'); add(sp.burrow,'копание');
+    return parts.join(', ');
+  }
+  function sensesStr(v){
+    if(v==null) return '';
+    if(typeof v==='string') return v;
+    const parts=[];
+    [['darkvision','тёмное зрение'],['blindsight','слепое зрение'],['tremorsense','чувство вибрации'],['truesight','истинное зрение']].forEach(([k,label])=>{
+      if(v[k]) parts.push(label+' '+v[k]+' фт.');
+    });
+    if(v.passive_perception) parts.push('пассивная Внимательность '+v.passive_perception);
+    return parts.join(', ');
+  }
+  function langsStr(v){ return Array.isArray(v) ? v.join(', ') : (v==null?'':String(v)); }
+  function immStr(o){
+    const parts=[];
+    if(Array.isArray(o.damage_resistances) && o.damage_resistances.length) parts.push('Сопротивление: '+o.damage_resistances.join(', '));
+    if(Array.isArray(o.damage_immunities) && o.damage_immunities.length) parts.push('Иммунитет к урону: '+o.damage_immunities.join(', '));
+    if(Array.isArray(o.damage_vulnerabilities) && o.damage_vulnerabilities.length) parts.push('Уязвимость: '+o.damage_vulnerabilities.join(', '));
+    if(Array.isArray(o.condition_immunities) && o.condition_immunities.length) parts.push('Иммунитет к состояниям: '+o.condition_immunities.join(', '));
+    return parts.join('; ');
+  }
+  function savStr(o){
+    const map=o.saving_throws||o.saves;
+    if(!map || typeof map!=='object') return '';
+    return Object.keys(map).map(k=> (RU_AB[String(k).toLowerCase()]||k)+' '+bonusStr(map[k])).join(', ');
+  }
+  function skStr(o){
+    const map=o.skills;
+    if(!map || typeof map!=='object') return str(map||'',300);
+    return Object.keys(map).map(k=> (RU_SKILL[String(k).toLowerCase()]||k)+' '+bonusStr(map[k])).join(', ');
+  }
+  function actionLine(a){
+    if(!a || typeof a!=='object') return '';
+    const nm=a.name?String(a.name):'';
+    const type=String(a.type||'');
+    let mech='';
+    if(type==='melee_weapon'||type==='ranged_weapon'){
+      const reach=a.reach_ft?String(a.reach_ft)+' фт':(a.range_ft!=null?String(a.range_ft)+' фт':'');
+      mech='Атака '+(a.to_hit!=null?bonusStr(a.to_hit):'')+(reach?', '+reach:'')+(a.targets?', '+a.targets:'')+'.';
+      if(a.damage) mech+=' Попадание: '+a.damage+(a.damage_type?' '+a.damage_type:'')+'.';
+    } else if(type==='save'){
+      mech='Спасбросок '+String(a.save||'')+' СЛ '+String(a.dc||'')+(a.range_ft?', '+a.range_ft+' фт':'')+'.';
+      if(a.damage) mech+=' '+a.damage+(a.damage_type?' '+a.damage_type:'')+'.';
+    }
+    const text=String(a.text||a.desc||'');
+    return [nm?nm+'.':'',mech,text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  }
+  function monsterActs(o){
+    const acts=[];
+    const push=(tag,list)=> (Array.isArray(list)?list:[]).forEach(a=>{ const text=actionLine(a); if(text) acts.push({tag,text:str(text,2000)}); });
+    push('Черты',o.traits);
+    push('Действия',o.actions);
+    push('Реакция',o.reactions);
+    const leg=o.legendary_actions;
+    if(leg && Array.isArray(leg.options)) push('Легендарные',leg.options);
+    return acts;
+  }
+
   /* ═══ Long Story Short (hotbox.longstoryshort.app) ═══ */
   function lssUnwrap(o){
     if(!o || typeof o!=='object') return null;
@@ -156,7 +224,30 @@ document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
     return b;
   }
 
+  function buildEncounter(o){
+    const b=makeBlock('note', str(o.name||'Энкаунтер',120));
+    const lines=[];
+    if(o.party) lines.push('Партия: '+String(o.party.heroes||'?')+' героев '+String(o.party.level||'?')+' уровня.');
+    if(o.budget && (o.budget.total || o.budget.note)) lines.push('Бюджет: '+(o.budget.total||'')+(o.budget.note?' — '+o.budget.note:''));
+    if(Array.isArray(o.initiative_blocks) && o.initiative_blocks.length){
+      lines.push('', 'Порядок инициативы:');
+      o.initiative_blocks.forEach(x=> lines.push('• '+String(x.name||'')+': '+(Array.isArray(x.members)?x.members.join(', '):'')+(x.note?' — '+x.note:'')));
+    }
+    if(o.doctrine){
+      lines.push('', 'Доктрина: '+String(o.doctrine.name||'')+' ('+String(o.doctrine.charges||0)+' заряда).');
+      (Array.isArray(o.doctrine.spends)?o.doctrine.spends:[]).forEach(x=> lines.push('• '+String(x.name||'')+' ('+String(x.cost||0)+'): '+String(x.text||'')));
+      if(o.doctrine.collapse) lines.push('Коллапс: '+String(o.doctrine.collapse.effect||''));
+    }
+    if(Array.isArray(o.round_plan) && o.round_plan.length){
+      lines.push('', 'План по раундам:');
+      o.round_plan.forEach(r=> lines.push('Раунд '+String(r.round||'')+': '+String(r.actions||'')));
+    }
+    if(o.notes) lines.push('', String(o.notes));
+    b.text=str(lines.join('\n'),20000);
+    return b;
+  }
   function buildBlock(o){
+    if(o && typeof o.schema==='string' && /encounter/i.test(o.schema)) return buildEncounter(o);
     if(isLSS(o)){
       const lb=lssBlock(o);
       if(lb) return lb;
@@ -172,7 +263,7 @@ document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
       if(o.mdata && typeof o.mdata==='object'){
         const d=o.mdata;
         b.mdata={ type:str(d.type,120), cr:d.cr, ac:d.ac, hp:d.hp, sp:str(d.sp,120), init:str(d.init,20),
-          ab_list:normAbList(d), sk:str(d.sk,300), sen:str(d.sen,300), lang:str(d.lang,300),
+          ab_list:normAbList(d), sk:str(d.sk,300), sen:str(d.sen,300), lang:str(d.lang,300), sav:str(d.sav,300), imm:str(d.imm,500),
           acts:Array.isArray(d.acts)?d.acts.slice(0,60).map(a=>({tag:str(a.tag,30)||'Действия', text:str(a.text,2000)})):[] };
         b.stats=abilityStats(d);
       }
@@ -180,18 +271,19 @@ document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
     }
     if(isMonster(o)){
       const b=makeBlock('mob',str(o.name||o.n||'Монстр',100));
-      const cr=o.cr, ac=o.ac, hp=o.hp, sp=o.speed||o.sp, init=o.initiative||o.init;
-      b.props={ 'Опасн.':str(cr,20)||'—', 'КД':str(ac,20)||'—', 'ХП':str(hp,30)||'—', 'Скорость':str(sp,60)||'—', 'Иниц.':str(init,20)||'—' };
-      const raw=Array.isArray(o.actions)?o.actions:(Array.isArray(o.acts)?o.acts:[]);
-      const acts=raw.slice(0,60).map(a=>{
-        let tag=a.tag||'Действия'; let text=a.text||a.desc||'';
-        const nm=a.name?String(a.name):'';
-        if(nm && text && !String(text).startsWith(nm)) text=nm+'. '+text;
-        else if(nm && !text) text=nm;
-        return { tag:str(tag,30)||'Действия', text:str(text,2000) };
-      }).filter(a=>a.text);
+      const acRaw=o.ac!=null?o.ac:(o.ac_desc!=null?o.ac_desc:'');
+      const ac=str(acRaw,20)+(o.armor?' ('+str(o.armor,60)+')':'');
+      const hpRaw=o.hp!=null?o.hp:'';
+      const hp=str(hpRaw,20)+(o.hit_dice?' ('+str(o.hit_dice,30)+')':'');
+      const sp=speedStr(o.speed!=null?o.speed:o.sp);
+      const init=(o.initiative_bonus!=null)?bonusStr(o.initiative_bonus):(o.initiative!=null?o.initiative:o.init);
+      const cr=str(o.cr,20);
+      b.props={ 'Опасн.':cr||'—', 'КД':ac||'—', 'ХП':hp||'—', 'Скорость':sp||'—', 'Иниц.':str(init,20)||'—' };
       b.mdata={ type:dispType(o), cr, ac, hp, sp:str(sp,120), init:str(init,20),
-        ab_list:normAbList(o), sk:str(o.skills||o.sk,300), sen:str(o.senses||o.sen,300), lang:str(o.languages||o.lang,300), acts };
+        ab_list:normAbList(o), sk:skStr(o), sen:sensesStr(o.senses!=null?o.senses:o.sen),
+        lang:langsStr(o.languages!=null?o.languages:o.lang),
+        sav:savStr(o), imm:immStr(o),
+        acts:monsterActs(o) };
       b.stats=abilityStats(o);
       return b;
     }
