@@ -509,16 +509,19 @@ function actsGroupsHtml(d){
   const groups={};
   (d.acts||[]).forEach(a=>{ (groups[a.tag]=groups[a.tag]||[]).push(a.text); });
   let html='';
-  ACT_TAG_ORDER.forEach(tag=>{
-    if(groups[tag] && groups[tag].length){
-      html += `<div class="mob-section"><div class="mob-sec-title">${escapeHtml(tag)}</div>`;
-      groups[tag].forEach(txt=>{
-        const {name, body}=splitAct(txt);
-        html += `<div class="mob-act"><b>${escapeHtml(name)}</b> ${highlightAct(body)}</div>`;
-      });
-      html += `</div>`;
-    }
-  });
+  const shown=new Set();
+  const section=(tag, list)=>{
+    if(!list || !list.length) return;
+    shown.add(tag);
+    html += `<div class="mob-section"><div class="mob-sec-title">${escapeHtml(tag)}</div>`;
+    list.forEach(txt=>{
+      const {name, body}=splitAct(txt);
+      html += `<div class="mob-act"><b>${escapeHtml(name)}</b> ${highlightAct(body)}</div>`;
+    });
+    html += `</div>`;
+  };
+  ACT_TAG_ORDER.forEach(tag=> section(tag, groups[tag]));
+  Object.keys(groups).forEach(tag=>{ if(!shown.has(tag)) section(tag, groups[tag]); });
   return html;
 }
 function docIcon(name){

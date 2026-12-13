@@ -1,5 +1,6 @@
 import { ShiraHtml } from '../core/00-html.js';
 import { initStatImport, openStatImport, loadCustomMonsters, parseStatblock } from './09-statblock-import.js';
+import { battleParticipantFromMonster, saveBattle, renderBattle } from '../pages/13-battle.js';
 document.addEventListener('error', e => {
   const img = e.target;
   if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
@@ -112,7 +113,8 @@ function renderBestMonster(m){
     ${m.img?`<div class="best-img"><img src="${escapeHtml(m.img)}" alt="${escapeHtml(m.n)}" data-hide-on-error></div>`:''}
     <div style="margin:8px 0">
       <button data-best-add="${m.id}" title="Добавить монстра как блок на ширму">＋ Добавить на ширму</button>
-      <button data-best-token="${m.id}" title="Добавить токен на карту боя с инициативой и ХП">⬤ На карту боя</button>
+      <button data-best-battle="${m.id}" title="Добавить монстра участником в трекер боя">⚔ В бой</button>
+      <button data-best-token="${m.id}" title="Поставить токен с ХП и КД на карту">⬤ Токен на карту</button>
       <button data-best-map="${m.id}" title="Поставить маркер монстра на карту">${gi('map')} На карту</button>
       <span class="hint" style="margin-left:8px">Блок — на «Ширме», фильтр «Монстры»; токен — на карте боя</span>
     </div>
@@ -153,6 +155,18 @@ function renderBestMonster(m){
       const id=+btn.dataset.bestAdd;
       const mon = bestAll.find(x=>x.id===id);
       if(mon) addMonsterBlock(mon);
+    });
+  });
+  bestResults.querySelectorAll('[data-best-battle]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id=+btn.dataset.bestBattle;
+      const mon = bestAll.find(x=>x.id===id);
+      if(!mon) return;
+      const rec = battleParticipantFromMonster(mon, 1, 1);
+      battleParts.push(rec);
+      saveBattle(); renderBattle();
+      toast('«'+rec.name+'» добавлен(а) в бой');
+      showTab('battle');
     });
   });
   bestResults.querySelectorAll('[data-best-token]').forEach(btn=>{

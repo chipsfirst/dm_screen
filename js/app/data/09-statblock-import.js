@@ -83,13 +83,31 @@ function parseActs(lines){
     .filter(Boolean);
 
   const traits = sectionText(lines, /^(Особенности|Свойства|Traits)\b/i, /^(Действия|Actions|Бонусные|Реакции|Легендарные|Описание|Снаряжение|Bonus|Reactions|Legendary)\b/i);
-  splitChunks(traits).forEach(c => add(c, 'Особенность'));
+  const traitChunks = splitChunks(traits);
+  if(!traitChunks.length){
+    const stop = lines.findIndex(l => /^(Действия|Actions)\s*$/i.test(l));
+    const limit = stop < 0 ? lines.length : stop;
+    const skip = /^(Тактика|Владения|Их называют|Описание|Снаряжение|Повадки|Тень|Он может|Она может|Заклинания)\b/i;
+    let buf = [];
+    const chunks = [];
+    for(let i=0;i<limit;i++){
+      if(lines[i]) buf.push(lines[i]);
+      else if(buf.length){ chunks.push(buf.join(' ')); buf = []; }
+    }
+    if(buf.length) chunks.push(buf.join(' '));
+    chunks.forEach(c => {
+      if(skip.test(c)) return;
+      const m = c.match(/^([A-ZА-ЯЁ][^.:]{2,60})\.\s+(.{15,})$/);
+      if(m) traitChunks.push(c);
+    });
+  }
+  traitChunks.forEach(c => add(c, 'Черты'));
 
   const actions = sectionText(lines, /^(Действия|Actions)\s*$/i, /^(Бонусные действия|Реакции|Легендарные действия|Мифические действия|Описание|Снаряжение|Bonus Actions|Reactions|Legendary Actions|Mythic Actions)\b/i);
   splitChunks(actions).forEach(c => add(c, 'Действия'));
 
   const bonus = sectionText(lines, /^(Бонусные действия|Bonus Actions)\s*$/i, /^(Реакции|Легендарные|Мифические|Описание|Reactions|Legendary|Mythic)\b/i);
-  splitChunks(bonus).forEach(c => add(c, 'Бонусное действие'));
+  splitChunks(bonus).forEach(c => add(c, 'Бонус'));
 
   const reactions = sectionText(lines, /^(Реакции|Reactions)\s*$/i, /^(Легендарные|Мифические|Описание|Legendary|Mythic)\b/i);
   splitChunks(reactions).forEach(c => add(c, 'Реакция'));

@@ -161,6 +161,8 @@ try{
     eq('statblock abilities', sb.ab_list.map(x=>x.v), [8,14,10,10,8,8]);
     eq('statblock init', sb.init, '+2');
     eq('statblock action', sb.acts.length >= 1 && /Рукопашная/.test(sb.acts[0].text), true);
+    const sb2 = parseStatblock('Владыка склепа\nСредний нежить\nКласс Доспеха 17\nХиты 133 (14d8 + 70)\nСИЛ 24 (+7) ЛОВ 19 (+4) ТЕЛ 20 (+5) ИНТ 24 (+7) МДР 17 (+3) ХАР 10 (+0)\nОпасность 12\n\nМогильный холод. Бонусным действием создаёт ауру холода.\n\nСопротивление магии. Преимущество на спасброски от магии.\n\nДействия\n\nЧёрный клинок. Рукопашная атака: +11.');
+    eq('statblock loose traits', sb2.acts.filter(a=>a.tag==='Черты').length, 2);
     eq('statblock english', parseStatblock('Goblin\nSmall humanoid, neutral evil\nAC 15\nHP 7\nSpeed 30 ft.\nSTR 8 (-1) DEX 14 (+2) CON 10 (+0) INT 10 (+0) WIS 8 (-1) CHA 8 (-1)\nCR 1/4').ac, '15');
     const md = htmlToMarkdown('<h2>Заголовок</h2><p>Текст <b>жирный</b></p><script>alert(1)</script>');
     eq('session markdown heading', md.includes('## Заголовок'), true);

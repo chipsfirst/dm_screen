@@ -839,7 +839,7 @@ try{
     await page.evaluate(() => document.getElementById('btnBestiary').click());
     await page.waitForSelector('#bestModal:not([hidden])');
     await page.waitForFunction(() => document.querySelectorAll('#bestResults .lib-row').length > 0, { timeout: 15000 });
-    const sample = 'Гоблин-разведчик\nМалый гуманоид (гоблиноид), нейтрально-злой\nКласс доспеха 15\nХиты 7 (2к6)\nСкорость 30 фт.\nСИЛ 8 (-1) ЛОВ 14 (+2) ТЕЛ 10 (+0) ИНТ 10 (+0) МДР 8 (-1) ХАР 8 (-1)\nНавыки: Скрытность +6\nОпасность 1/4 (50 опыта)\n\nДействия\n\nУдар. Рукопашная атака оружием: +4, 1к6+2 дробящего урона.';
+    const sample = 'Гоблин-разведчик\nМалый гуманоид (гоблиноид), нейтрально-злой\nКласс доспеха 15\nХиты 7 (2к6)\nСкорость 30 фт.\nСИЛ 8 (-1) ЛОВ 14 (+2) ТЕЛ 10 (+0) ИНТ 10 (+0) МДР 8 (-1) ХАР 8 (-1)\nНавыки: Скрытность +6\nОпасность 1/4 (50 опыта)\n\nСопротивление магии. Преимущество на спасброски от магии.\n\nДействия\n\nУдар. Рукопашная атака оружием: +4, 1к6+2 дробящего урона.';
     await page.locator('#bestImportBtn').click();
     await page.waitForSelector('#statImportModal:not([hidden])');
     await page.fill('#statImportText', sample);
@@ -850,9 +850,30 @@ try{
     assert(await page.locator('#statImportModal').isHidden(), 'окно импорта не закрылось');
     const blockOk = await page.evaluate(() => blocks.some(b => b.type === 'mob' && /Гоблин-разведчик/.test(b.title) && b.stats && b.stats[1] === 14));
     assert(blockOk, 'блок монстра не создан или характеристики неверны');
+    await page.locator('#bestClose').click();
+    await page.waitForTimeout(300);
+    await page.locator('.block .block-head').first().click();
+    await page.waitForTimeout(400);
+    const statText = await page.locator('.card-drawer-body').innerText();
+    assert(statText.includes('Черты') && statText.includes('Сопротивление магии'), 'черты монстра не отрисовались в статблоке');
+    await page.locator('[data-action="battle"]').click();
+    await page.waitForTimeout(500);
+    const inBattle = await page.evaluate(() => battleParts.some(p => p.name === 'Гоблин-разведчик' && p.side === 'opp'));
+    assert(inBattle, 'импортированный монстр не добавился в бой');
     await page.evaluate(() => document.getElementById('btnBestiary').click());
     await page.waitForSelector('#bestModal:not([hidden])');
-    await page.locator('#bestImportBtn').click();
+    await page.fill('#bestSearch', 'Гоблин-разведчик');
+    await page.waitForTimeout(400);
+    const row = page.locator('#bestResults .lib-row[data-best]').first();
+    if(await row.count()){
+      await row.click();
+      await page.waitForTimeout(300);
+      const beforeBattle = await page.evaluate(() => battleParts.length);
+      await page.locator('[data-best-battle]').click();
+      await page.waitForTimeout(400);
+      assert(await page.evaluate(() => battleParts.length) > beforeBattle, 'кнопка «В бой» в бестиарии не добавила монстра');
+    }
+    await page.evaluate(() => document.getElementById('bestImportBtn').click());
     await page.waitForSelector('#statImportModal:not([hidden])');
     await page.fill('#statImportText', sample);
     await page.waitForTimeout(300);
@@ -894,6 +915,28 @@ try{
     const closeLabel = await page.evaluate(() => document.querySelector('#bestModal .modal-close')?.getAttribute('aria-label'));
     assert(closeLabel === 'Закрыть', 'у кнопки закрытия нет подписи');
     console.log('OK: связка бой → карта → сессия и базовая доступность');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => document.getElementById('createMobTop').click());
+    await page.waitForSelector('#mobPresetModal:not([hidden])');
+    const preset = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('#mobPresetList .preset-card')];
+      return { n: cards.length, h: cards[0] ? Math.round(cards[0].getBoundingClientRect().height) : 0, text: cards[0] ? cards[0].innerText : '' };
+    });
+    assert(preset.n >= 8, 'пресеты монстров не отрисовались');
+    assert(preset.h > 50, `карточка пресета сжата: ${preset.h}px`);
+    assert(preset.text.includes('КД') && preset.text.includes('гибнет'), 'текст пресета обрезан');
+    const before = await page.evaluate(() => blocks.length);
+    await page.locator('#mobPresetList .preset-card').first().click();
+    await page.waitForTimeout(500);
+    assert(await page.evaluate(() => blocks.length) === before + 1, 'пресет не добавился на ширму');
+    console.log('OK: пресеты монстров — вёрстка и добавление');
     await context.close();
   }
 

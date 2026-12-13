@@ -1,6 +1,23 @@
 /* ═══ Делегирование событий канваса ═══
    Один набор слушателей на #canvas вместо повторного биндинга после каждого рендера;
    карточки обновляются точечно через renderBlockOnly(). */
+function handleBlockAction(t){
+  const act = t.closest('[data-action]');
+  if(!act) return false;
+  const blockEl = act.closest('.block'); if(!blockEl) return false;
+  const id = act.dataset.id || blockEl.dataset.id;
+  if(act.dataset.action==='delete'){
+    uiConfirm('Удалить блок?').then(ok=>{ if(ok){ closeCardDrawer(); removeBlock(id); } });
+    return true;
+  }
+  if(act.dataset.action==='collapse'){ collapsed.add(id); renderBlockOnly(id); save(); return true; }
+  if(act.dataset.action==='expand'){ collapsed.delete(id); renderBlockOnly(id); save(); return true; }
+  if(act.dataset.action==='battle'){ addBlockToBattle(findBlock(act.dataset.battleId)); return true; }
+  if(act.dataset.action==='map'){ addBlockToMap(findBlock(act.dataset.mapId)); return true; }
+  if(act.dataset.action==='tpl'){ saveBlockAsTemplate(findBlock(act.dataset.tplId)); return true; }
+  if(act.dataset.action==='print'){ openPrintCard(findBlock(act.dataset.printId)); return true; }
+  return false;
+}
 let canvasEventsInited = false;
 function initCanvasEvents(){
   if(canvasEventsInited) return;
@@ -24,7 +41,10 @@ function initCanvasEvents(){
   canvas.addEventListener('click', e=>{
     const t = e.target;
     if(t.closest('[data-drawer-close]') || t.closest('.card-drawer-scrim')){ closeCardDrawer(); return; }
-    if(t.closest('.card-drawer')) return;
+    if(t.closest('.card-drawer')){
+      handleBlockAction(t);
+      return;
+    }
     if(typeof freeLayout !== 'undefined' && freeLayout && (e.shiftKey || e.metaKey || e.ctrlKey)) return;
     // на свободном холсте клик по карточке выделяет её, панель открывается двойным кликом
     const freeCard = typeof freeLayout !== 'undefined' && freeLayout && t.closest('.canvas-free-wrap') && !window.matchMedia('(pointer:coarse)').matches;
@@ -66,19 +86,7 @@ function initCanvasEvents(){
     const hpBtn = t.closest('[data-hp-op]');
     if(hpBtn){ hpApply(hpBtn.dataset.hpId, hpBtn.dataset.hpOp); return; }
     // кнопки действий блока: delete / collapse / expand
-    const act = t.closest('[data-action]');
-    if(act){
-      const blockEl=act.closest('.block'); if(!blockEl) return;
-      const id = act.dataset.id || blockEl.dataset.id;
-      if(act.dataset.action==='delete'){ uiConfirm('Удалить блок?').then(ok=>{ if(ok) removeBlock(id); }); }
-      else if(act.dataset.action==='collapse'){ collapsed.add(id); renderBlockOnly(id); save(); }
-      else if(act.dataset.action==='expand'){ collapsed.delete(id); renderBlockOnly(id); save(); }
-      else if(act.dataset.action==='battle'){ addBlockToBattle(findBlock(act.dataset.battleId)); }
-      else if(act.dataset.action==='map'){ addBlockToMap(findBlock(act.dataset.mapId)); }
-      else if(act.dataset.action==='tpl'){ saveBlockAsTemplate(findBlock(act.dataset.tplId)); }
-      else if(act.dataset.action==='print'){ openPrintCard(findBlock(act.dataset.printId)); }
-      return;
-    }
+    if(handleBlockAction(t)) return;
     const resBtn = t.closest('[data-res-op]');
     if(resBtn){
       const r=findBlockRes(resBtn.dataset.resId, +resBtn.dataset.resI); if(!r) return;
