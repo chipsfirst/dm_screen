@@ -983,6 +983,35 @@ try{
     await context.close();
   }
 
+
+  {
+    const { context, page } = await fresh();
+    await page.evaluate(() => {
+      battleParts.push(makeBattleParticipant({ name:'Худ-воин', side:'opp', hp:12, hpMax:12, ac:13, init:15 }));
+      battleParts.push(makeBattleParticipant({ name:'Худ-маг', side:'char', hp:9, hpMax:9, ac:12, init:5 }));
+      battleTurn.turnId = battleParts[0].id;
+      renderBattle();
+      document.getElementById('btnTableHud').click();
+    });
+    await page.waitForTimeout(700);
+    assert(await page.locator('#tableHud').isVisible(), 'HUD не включился');
+    assert(!(await page.locator('#hudRoster').isHidden()), 'состав боя не показался в HUD');
+    assert(await page.locator('#hudRoster .th-row').count() === 2, 'в HUD не все участники');
+    assert((await page.locator('#hudRoster .th-row.cur .th-row-name').innerText()).includes('Худ-воин'), 'текущий ход не подсвечен');
+    assert((await page.locator('#hudRoster .th-row').first().innerText()).includes('12/12'), 'ХП не показаны в HUD');
+    const firstTurn = await page.evaluate(() => battleTurn.turnId);
+    await page.locator('#hudNext').click();
+    await page.waitForTimeout(400);
+    const afterTurn = await page.evaluate(() => battleTurn.turnId);
+    assert(afterTurn !== firstTurn, 'кнопка ▸ в HUD не передала ход');
+    await page.locator('#hudRoster .th-row').last().click();
+    await page.waitForTimeout(200);
+    const sel = await page.evaluate(() => battleSelId);
+    assert(sel === afterTurn, 'клик по строке HUD не выбрал участника');
+    console.log('OK: HUD — состав боя, ХП и следующий ход');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {
