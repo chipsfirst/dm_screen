@@ -140,6 +140,14 @@ try{
     ]);
     eq('normalizeBlockList', nb.length, 1);
     eq('normalizeBlock bounds', [nb[0].stats[0], nb[0].stats[1], nb[0].links], [30,1,['x']]);
+    const kept = normalizeBlockList([
+      { id:'keep0001', uid:'u-keep-1', type:'note', title:'K' },
+      { id:'keep0001', type:'note', title:'Dup' },
+      { id:'bad id!"', type:'note', title:'Unsafe' }
+    ]);
+    eq('normalizeBlock keeps id/uid', [kept[0].id, kept[0].uid], ['keep0001','u-keep-1']);
+    eq('normalizeBlock dedups ids', kept[1].id !== kept[0].id && kept[1].id.length > 0, true);
+    eq('normalizeBlock rejects unsafe id', kept[2].id !== 'bad id!"', true);
     markSchemaVersion();
     eq('schema version', schemaVersion(), SHIRA_SCHEMA_VERSION);
 

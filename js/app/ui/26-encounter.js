@@ -68,12 +68,28 @@ import { ShiraStore } from '../core/00-storage.js';
     const skills = skillLine.split(/[,;]/).map(x => x.trim()).filter(Boolean);
     return { name: b.title || 'Без имени', level, pb, saves, skills, hasSaves: profSaves.length > 0, meta: [cls, props['Раса']].filter(Boolean).join(', ') };
   }
+  function partyFromBattle(){
+    const all = Array.isArray(blocks) ? blocks : [];
+    const parts = (typeof battleParts !== 'undefined' && Array.isArray(battleParts)) ? battleParts : [];
+    const seen = new Set();
+    const out = [];
+    parts.filter(p => p && p.side === 'char').forEach(p => {
+      const src = String(p.srcId || '');
+      const byId = src ? all.find(b => b && b.id === src) : null;
+      const name = String(p.name || '').trim();
+      const b = byId || (name ? all.find(x => x && x.type === 'pc' && String(x.title || '').trim() === name) : null);
+      if(!b || seen.has(b)) return;
+      seen.add(b);
+      out.push(Object.assign(pcInfo(b), { name: String(p.name || b.title || 'Без имени') }));
+    });
+    return out;
+  }
   function renderPartyAnalysis(){
     const el = document.getElementById('encPartyAnalysis');
     if(!el) return;
-    const pcs = (Array.isArray(blocks) ? blocks : []).filter(b => b && b.type === 'pc').map(pcInfo);
+    const pcs = partyFromBattle();
     if(!pcs.length){
-      el.innerHTML = '<div class="party-an-title">Анализ партии</div><div class="party-an-empty">В бестиарии нет персонажей — добавьте карточки героев, и здесь появятся их слабые спасброски и пробелы в навыках.</div>';
+      el.innerHTML = '<div class="party-an-title">Анализ партии</div><div class="party-an-empty">В бой не добавлены персонажи — добавьте героев в бой, и здесь появятся их слабые спасброски и пробелы в навыках.</div>';
       return;
     }
     const n = pcs.length;

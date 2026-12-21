@@ -372,11 +372,18 @@ function findBlock(id){ return blocks.find(b=>b.id===id); }
 function sanitizeBlocks(arr){
   const okTypes=['pc','rule','note','mob','img'];
   const out=[];
+  const usedIds=new Set();
+  const safeKey=v=> typeof v==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : '';
   const clampStat=v=>{ const n=Math.round(+v); return isFinite(n)?Math.max(1,Math.min(30,n)):10; };
   (Array.isArray(arr)?arr:[]).forEach(raw=>{
     if(!raw || typeof raw!=='object') return;
     if(!okTypes.includes(raw.type)) return;
     const b=makeBlock(raw.type, String(raw.title||TYPE_LABEL[raw.type]));
+    const keepId = safeKey(raw.id);
+    if(keepId && !usedIds.has(keepId)) b.id = keepId;
+    usedIds.add(b.id);
+    const keepUid = safeKey(raw.uid);
+    if(keepUid) b.uid = keepUid;
     b.collapse=!!raw.collapse;
     b.w=Math.max(200, Math.min(1600, Math.round(+raw.w)||820));
     b.x=(raw.x!=null && isFinite(+raw.x) && +raw.x>=0)? +raw.x : null;
