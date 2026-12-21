@@ -5,6 +5,7 @@
   function load(){
     if(window.openPrintKit) return Promise.resolve(window.openPrintKit);
     if(loading) return loading;
+    if(window.__SHIRMA_LAZY_LOAD && window.__SHIRMA_LAZY_LOAD('js/app/ui/34-print-kit.js')) return Promise.resolve(window.openPrintKit);
     loading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'js/app/ui/34-print-kit.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : '1.11.4');

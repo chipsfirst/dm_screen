@@ -72,8 +72,17 @@ try{
     eq('xpForCr 1/4', xpForCr('1/4 (50 ПО)'), 50);
     eq('xpForCr 10 логово', xpForCr('10 (5 900 или 7 200 ПО в логове)'), 5900);
     eq('xpForCr fallback', xpForCr('12'), 8400);
-    eq('encounterBudget', encounterBudget(5, 4, 'medium'), 2000);
-    eq('encounterBudget easy', encounterBudget(1, 1, 'easy'), 25);
+    eq('encounterBudget 2024 moderate', encounterBudget(5, 4, 'moderate'), 3000);
+    eq('encounterBudget 2024 low', encounterBudget(1, 1, 'low'), 50);
+    eq('encounterBudget 2024 high lvl 20', encounterBudget(20, 4, 'high'), 88000);
+    eq('encounterBudget 2014 medium', encounterBudget(5, 4, 'medium', '2014'), 2000);
+    eq('encounterBudget 2014 easy', encounterBudget(1, 1, 'easy', '2014'), 25);
+    eq('encounterMultiplier 1', encounterMultiplier(1), 1);
+    eq('encounterMultiplier 2', encounterMultiplier(2), 1.5);
+    eq('encounterMultiplier 6', encounterMultiplier(6), 2);
+    eq('encounterMultiplier 10', encounterMultiplier(10), 2.5);
+    eq('encounterMultiplier 14', encounterMultiplier(14), 3);
+    eq('encounterMultiplier 15', encounterMultiplier(15), 4);
     eq('parseHabitat', parseHabitat('Лес, Луга'), ['Лес', 'Луга']);
     eq('habitatMatches Любая', habitatMatches('Любая', 'Лес'), true);
     eq('habitatMatches чужая', habitatMatches('Подземье', 'Лес'), false);
@@ -87,7 +96,7 @@ try{
       { n:'A', cr:'1', hab:'Лес' },
       { n:'B', cr:'1/2', hab:'Лес' },
       { n:'C', cr:'2', hab:'Любая' }
-    ], { level:5, size:1, diff:'medium', terrain:'Лес', random:() => 0 });
+    ], { level:5, size:1, diff:'medium', edition:'2014', terrain:'Лес', random:() => 0 });
     eq('buildEncounter target', sample.target, 500);
     eq('buildEncounter count', sample.count, 3);
     eq('buildEncounter xp', sample.xp, 500);

@@ -15,6 +15,8 @@ FILES=(
   layout.css
   features.css
   manifest.json
+  player.html
+  js/player-screen.js
   assets/logo.png
   assets/home-hero.jpg
   assets/logo.svg
@@ -58,6 +60,9 @@ fi
 
 # Один и тот же ?v= у тегов и импортов, чтобы модули не дублировались.
 node packaging/stamp-modules.mjs "$OUT"
+
+# Классический бандл вместо ES-модулей: dist/index.html работает и по file://, и в Tauri.
+node packaging/bundle-app.mjs "$OUT"
 
 # bestiary-cos.js — промежуточный артефакт сборщика, приложение его не подключает
 rm -f "$OUT/js/data/bestiary-cos.js"

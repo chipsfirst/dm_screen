@@ -14,6 +14,25 @@ const DND_ENCOUNTER_XP = Object.freeze({
   17:[2000,3900,5900,8800], 18:[2100,4200,6300,9500], 19:[2400,4900,7300,10900], 20:[2800,5700,8500,12700]
 });
 const DND_DIFFICULTY = Object.freeze({ easy:0, medium:1, hard:2, deadly:3 });
+/* Редакция 2024 (SRD 5.2.1): бюджет XP на персонажа, низкая / умеренная / высокая, без множителя за число существ. */
+const DND_2024_BUDGET = Object.freeze({
+  1:[50,75,100], 2:[100,150,200], 3:[150,225,400], 4:[250,375,500],
+  5:[500,750,1100], 6:[600,1000,1400], 7:[750,1300,1700], 8:[1000,1700,2100],
+  9:[1300,2000,2600], 10:[1600,2300,3100], 11:[1900,2900,4100], 12:[2200,3700,4700],
+  13:[2600,4200,5400], 14:[2900,4900,6200], 15:[3300,5400,7800], 16:[3800,6100,9800],
+  17:[4500,7200,11700], 18:[5000,8700,14200], 19:[5500,10700,17200], 20:[6400,13200,22000]
+});
+const DND_2024_DIFFICULTY = Object.freeze({ low:0, moderate:1, high:2 });
+/** Множитель опыта за число существ по редакции 2014. @param {*} count @returns {number} */
+function encounterMultiplier(count){
+  const n = Math.max(1, Math.round(+count) || 1);
+  if(n <= 1) return 1;
+  if(n === 2) return 1.5;
+  if(n <= 6) return 2;
+  if(n <= 10) return 2.5;
+  if(n <= 14) return 3;
+  return 4;
+}
 
 /**
  * Число из поля карточки: пустое или нечисловое значение остаётся ''.
@@ -59,12 +78,20 @@ function xpForCr(raw){
   }
   return DND_CR_XP[crKey(text)] || 0;
 }
-/** @param {*} level @param {*} size @param {string} diff @returns {number} */
-function encounterBudget(level, size, diff){
+/**
+ * @param {*} level @param {*} size @param {string} diff @param {string} [edition] '2024' (по умолчанию) или '2014'
+ * @returns {number}
+ */
+function encounterBudget(level, size, diff, edition){
   const lvl = Math.max(1, Math.min(20, Math.round(+level) || 1));
   const party = Math.max(1, Math.min(8, Math.round(+size) || 1));
-  const idx = Object.prototype.hasOwnProperty.call(DND_DIFFICULTY, diff) ? DND_DIFFICULTY[diff] : 1;
-  return DND_ENCOUNTER_XP[lvl][idx] * party;
+  if(edition === '2014'){
+    const idx = Object.prototype.hasOwnProperty.call(DND_DIFFICULTY, diff) ? DND_DIFFICULTY[diff] : 1;
+    return DND_ENCOUNTER_XP[lvl][idx] * party;
+  }
+  const map = { low:0, easy:0, moderate:1, medium:1, high:2, hard:2, deadly:2 };
+  const idx = Object.prototype.hasOwnProperty.call(map, diff) ? map[diff] : 1;
+  return DND_2024_BUDGET[lvl][idx] * party;
 }
 /** @param {*} raw @returns {string[]} */
 function parseHabitat(raw){
@@ -86,14 +113,15 @@ function ruPlural(n, one, few, many){
 }
 /**
  * @param {Array<Object>} pool
- * @param {{level?:*,size?:*,diff?:string,terrain?:string,target?:number,random?:Function}} opts
+ * @param {{level?:*,size?:*,diff?:string,edition?:string,terrain?:string,target?:number,random?:Function}} opts
  * @returns {{picks:Array<{m:Object,count:number}>,target:number,xp:number,count:number,terrain:string}}
  */
 function buildEncounter(pool, opts){
   const o = opts || {};
   const random = typeof o.random === 'function' ? o.random : Math.random;
   const terrain = o.terrain || 'all';
-  const target = Math.max(1, Math.round(+o.target || encounterBudget(o.level, o.size, o.diff)));
+  const edition = o.edition === '2014' ? '2014' : '2024';
+  const target = Math.max(1, Math.round(+o.target || encounterBudget(o.level, o.size, o.diff, edition)));
   const valid = (Array.isArray(pool) ? pool : []).filter(m => m && xpForCr(m.cr) > 0);
   const result = { picks:[], target, xp:0, count:0, terrain };
   if(!valid.length) return result;
@@ -106,7 +134,7 @@ function buildEncounter(pool, opts){
   const diff = o.diff || 'medium';
   const size = Math.max(1, Math.min(8, Math.round(+o.size) || 4));
   const maxCount = Math.max(2, Math.min(12, size + 4));
-  let desired = ({ easy:2, medium:3, hard:4, deadly:5 }[diff] || 3) + (size >= 5 ? 1 : 0);
+  let desired = ({ low:2, moderate:3, high:4, easy:2, medium:3, hard:4, deadly:5 }[diff] || 3) + (size >= 5 ? 1 : 0);
   desired = Math.min(maxCount, desired);
   const selected = new Map();
   const pick = list => list[Math.floor(random() * list.length)];
@@ -169,11 +197,11 @@ function buildEncounter(pool, opts){
 
 /* Пилот ES-модуля: правила живут в области модуля, классический код получает их через window. */
 Object.assign(window, {
-  DND_CR_XP, numField, crNumber, crKey, xpForCr, encounterBudget, parseHabitat, habitatMatches, ruPlural, buildEncounter
+  DND_CR_XP, numField, crNumber, crKey, xpForCr, encounterBudget, encounterMultiplier, parseHabitat, habitatMatches, ruPlural, buildEncounter
 });
 
 export {
-  DND_CR_XP, DND_ENCOUNTER_XP, DND_DIFFICULTY,
-  numField, crNumber, crKey, xpForCr, encounterBudget,
+  DND_CR_XP, DND_ENCOUNTER_XP, DND_DIFFICULTY, DND_2024_BUDGET, DND_2024_DIFFICULTY,
+  numField, crNumber, crKey, xpForCr, encounterBudget, encounterMultiplier,
   parseHabitat, habitatMatches, ruPlural, buildEncounter
 };

@@ -1,5 +1,5 @@
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown } from './13-battle.js';
+import { battleUndo, battleUndoReset, openPlayerScreen, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
@@ -222,6 +222,7 @@ function bindBattle(){
   const nextBtn = document.getElementById('battleNextTurn');
   if(nextBtn) nextBtn.addEventListener('click', battleNextTurn);
   document.getElementById('battleUndo')?.addEventListener('click', battleUndo);
+  document.getElementById('battlePlayerScreen')?.addEventListener('click', openPlayerScreen);
   const clr = document.getElementById('battleClear');
   if(addOpp) addOpp.addEventListener('click', ()=> battleAdd('opp'));
   if(addChar) addChar.addEventListener('click', openBattleParty);

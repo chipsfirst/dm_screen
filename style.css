@@ -678,6 +678,21 @@ html,body{height:100%}
   .encounter-party select{padding:5px 6px; font-size:12px}
   .encounter-budget{margin-left:auto; color:var(--accent2); font-size:11.5px; white-space:nowrap}
   .encounter-party #encAuto{padding:5px 9px; min-height:0; font-size:11.5px}
+  .party-an{margin:0 0 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.02); font-size:11.5px; line-height:1.45}
+  .party-an-title{font-weight:700; font-size:12px; margin-bottom:4px}
+  .party-an-title span{font-weight:400; color:var(--muted); margin-left:4px}
+  .party-an-empty{color:var(--muted)}
+  .party-an-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:4px}
+  @media (max-width:720px){ .party-an-grid{grid-template-columns:1fr} }
+  .party-an-col b{display:block; margin-bottom:2px}
+  .party-an-line{margin:2px 0; color:var(--muted)}
+  .party-an-line.ok{color:var(--accent2)}
+  .party-an-tag{display:inline-block; padding:0 6px; border-radius:6px; background:rgba(255,255,255,.07); color:var(--text); font-weight:600}
+  .party-an-list{margin:4px 0 0; padding-left:16px}
+  .party-an-list li{margin:2px 0}
+  .party-an-list li span{color:var(--muted)}
+  .party-an-list li em{color:var(--muted); font-style:normal; opacity:.8}
+  .party-an-save{display:block; color:var(--muted)}
   .encounter-saved-row{align-items:center}
   .encounter-saved-row select{flex:1 1 180px; min-width:0}
   .encounter-saved-row button{padding:5px 9px; min-height:0; font-size:11.5px}
@@ -2142,3 +2157,146 @@ html[data-density="compact"] .block-foot{gap:4px}
   border-radius:9px; padding:0 6px; line-height:16px;
 }
 .canvas-section.closed{opacity:.85}
+
+/* ═══ Читаемый лист в боковой панели (персонаж и монстр) ═══ */
+.sheet{font-size:14px; line-height:1.5}
+.sheet-bar{display:flex; justify-content:flex-end; margin-bottom:6px}
+.sheet-edit-btn{min-height:0; padding:4px 10px; font-size:12.5px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); color:var(--accent); cursor:pointer}
+.sheet-edit-btn:hover{border-color:var(--accent)}
+.sheet-edit{display:none}
+.card-drawer.editing .sheet-edit{display:block}
+.card-drawer.editing .sheet-read{display:none}
+.sheet-meta{font-size:14.5px; color:var(--muted); margin-bottom:10px}
+.sheet-vitals{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+.vital{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:7px 12px; min-width:78px; display:flex; flex-direction:column; gap:1px}
+.vital .vk{font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted)}
+.vital b{font-size:19px; line-height:1.15; color:var(--text); font-variant-numeric:tabular-nums}
+.vital-hp{flex:1 1 140px; min-width:140px}
+.vbar{display:block; height:6px; margin-top:5px; border-radius:4px; background:rgba(0,0,0,.35); overflow:hidden}
+.vbar i{display:block; height:100%; background:var(--accent2); border-radius:4px}
+.sheet-stats{margin:2px 0 12px}
+.sheet-stats .stat{padding:6px 4px; flex:1 1 60px; border-radius:8px}
+.sheet-stats .stat .lbl{font-size:10.5px; text-transform:uppercase; letter-spacing:.5px}
+.sheet-stats .stat .val{font-size:21px; line-height:1.1; margin:1px 0; color:var(--text)}
+.sheet-stats .stat .mod{font-size:13px; cursor:pointer}
+.sheet-atk{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 12px; font-size:15px}
+.sa-lbl{font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-right:-4px}
+.sheet-atk .roll-chip{font-size:16px; font-weight:700}
+.sheet-res{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+.sheet-res .res-chip{padding:3px 5px; border-radius:999px; font-size:13px; gap:4px; background:var(--panel2); border:1px solid var(--line)}
+.sheet-res .res-chip.empty{opacity:.5}
+.sheet-res .res-name{max-width:none; overflow:visible; white-space:normal; text-overflow:clip; color:var(--text)}
+.sheet-res .res-name b{color:var(--accent2); font-variant-numeric:tabular-nums}
+.sheet-res .res-btn{min-height:0; padding:0 6px; border-radius:999px; font-size:13px; line-height:1.5}
+.sheet-notes{border-top:1px solid var(--line); padding-top:10px; margin-top:2px; font-size:14.5px; line-height:1.55}
+.sn-line{margin:0 0 4px}
+.sn-line b{color:var(--text); font-weight:600}
+.sn-hr{height:1px; background:var(--line); margin:8px 0}
+.sheet-extra{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.se-item{font-size:12.5px; color:var(--muted); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:2px 7px}
+.se-item i{font-style:normal; color:var(--muted); opacity:.8}
+.sheet-memo{margin-top:10px; border-top:1px solid var(--line); padding-top:8px}
+.sheet-memo summary{cursor:pointer; color:var(--muted); font-size:13px; font-weight:600}
+.sheet-memo .sheet-notes{border-top:0; padding-top:6px}
+
+.sheet-lines{margin:0 0 12px; font-size:14.5px; line-height:1.55}
+.sheet-sec{border-top:1px solid var(--line); padding-top:10px; margin-top:10px}
+.ss-title{font-size:12.5px; font-weight:700; letter-spacing:.3px; color:var(--muted); margin-bottom:4px}
+.ss-act{font-size:14.5px; line-height:1.55; margin-bottom:6px}
+.ss-act b{color:var(--text); font-weight:600}
+.ss-act .roll-chip{font-weight:700}
+.ss-save{font-size:11px; color:var(--muted)}
+
+/* ═══ Inline-правка читаемого листа ═══ */
+.sheet .sv-in{font:inherit; color:inherit; background:transparent; border:1px solid transparent; border-radius:5px; padding:1px 4px; outline:none; min-width:20px; max-width:100%; box-sizing:border-box}
+.sheet .sv-in:hover{border-color:var(--divider)}
+.sheet .sv-in:focus{border-color:var(--accent); background:var(--panel2)}
+.sheet-meta{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px}
+.sv-prop{display:inline-flex; align-items:center; gap:4px}
+.sv-lbl{font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted)}
+.sheet .sv-meta-in{width:12ch; font-weight:500}
+.sheet .sv-vital-in{width:9ch; font-weight:700}
+.sheet .sv-hp-max{width:5ch; font-weight:700; text-align:left}
+.sheet-extra .se-item{display:inline-flex; align-items:center; gap:4px}
+.sheet .sv-extra-in{width:10ch; color:var(--text)}
+.vital .vk{display:flex; gap:6px; align-items:center}
+.hv-dead{color:var(--danger); font-weight:700}
+.vital-hp.dead .vbar i{background:var(--danger)}
+.hp-num{display:flex; align-items:baseline; gap:4px; flex-wrap:wrap}
+.hp-ctl{display:flex; gap:4px; align-items:center; margin-top:4px}
+.hp-ctl button{min-height:0; padding:1px 7px; font-size:12px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); cursor:pointer}
+.hp-ctl button:hover{border-color:var(--accent)}
+.sheet-hp-dmg{width:72px; padding:2px 6px; font-size:12px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); outline:none}
+.sheet-hp-dmg:focus{border-color:var(--accent)}
+.sheet-stats .stat input.val{background:transparent; border:1px solid transparent; border-radius:6px; color:var(--text); font-size:21px; font-weight:700; line-height:1.1; padding:0 2px}
+.sheet-stats .stat input.val:hover{border-color:var(--divider)}
+.sheet-stats .stat input.val:focus{border-color:var(--accent); background:var(--panel)}
+.sheet-atk{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.sa-field{display:inline-flex; align-items:center; gap:3px}
+.sheet .sheet-atk-in{width:7ch; font-size:16px; font-weight:700; color:var(--accent2); text-align:center; border:1px solid transparent; border-radius:7px; background:var(--panel2)}
+.sheet .sheet-atk-in:hover{border-color:var(--divider)}
+.sheet .sheet-atk-in:focus{border-color:var(--accent)}
+.sheet .sheet-atk-in.dmg{width:9ch; color:var(--danger)}
+.sa-roll{min-height:0; padding:1px 6px; font-size:14px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; line-height:1.4}
+.sa-roll:hover{border-color:var(--line); color:var(--accent)}
+.sheet-res .res-name{max-width:none; white-space:normal; overflow:visible; text-overflow:clip; color:var(--text); border-radius:4px; padding:0 2px}
+.sheet-res .res-name:focus{background:var(--panel); box-shadow:0 0 0 1px var(--accent); outline:none}
+.sheet-res .res-add{min-height:0; padding:3px 9px; font-size:12.5px; border-radius:999px; border:1px dashed var(--line); background:transparent; color:var(--muted); cursor:pointer}
+.sheet-res .res-add:hover{color:var(--accent); border-color:var(--accent)}
+.sheet-res .res-x{min-height:0; padding:0 3px; font-size:11px; border:0; background:transparent; color:var(--muted); opacity:.35; cursor:pointer}
+.sheet-res .res-chip:hover .res-x{opacity:1}
+.sheet-notes-wrap{position:relative; border-top:1px solid var(--line); padding-top:10px; margin-top:6px}
+.sheet-notes-view .sheet-notes{border-top:0; padding-top:0; margin-top:0}
+.sn-empty{color:var(--muted); font-size:13px}
+.sn-editbtn{position:absolute; top:6px; right:0; min-height:0; padding:2px 7px; font-size:13px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; opacity:.55}
+.sheet-notes-wrap:hover .sn-editbtn, .sn-editbtn:focus-visible{opacity:1; border-color:var(--line); color:var(--accent)}
+.sheet-notes-wrap.editing .sheet-notes-view{display:none}
+.sheet-notes-wrap.editing .sn-editbtn{display:none}
+.sheet-notes-wrap .sn-editarea{display:none}
+.sheet-notes-wrap.editing .sn-editarea{display:block; width:100%; min-height:120px; margin-top:2px; font-size:14.5px; line-height:1.55}
+.sn-checks{display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 8px}
+.sn-checks > b{white-space:nowrap}
+.sng-wrap{display:inline-flex; flex-wrap:wrap; gap:4px}
+.sng-chip{display:inline-flex; align-items:baseline; gap:4px; padding:1px 8px; border:1px solid var(--line); border-radius:999px; background:var(--panel2); font-size:13px; line-height:1.5; color:var(--text); cursor:pointer; user-select:none}
+.sng-chip b{font-weight:500}
+.sng-chip.plain{cursor:default; color:var(--muted)}
+.sng-chip:not(.plain):hover, .sng-chip:not(.plain):focus-visible{border-color:var(--accent); color:var(--accent)}
+details.sheet-sec{display:block}
+details.sheet-sec > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:5px}
+details.sheet-sec > summary::-webkit-details-marker{display:none}
+details.sheet-sec > summary::before{content:'▸'; font-size:11px; color:var(--muted); transition:transform .12s ease}
+details.sheet-sec[open] > summary::before{transform:rotate(90deg)}
+details.sheet-sec > .ss-body{margin-top:4px}
+
+/* ═══ Быстрые действия в шапке листа ═══ */
+.sheet-actions{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:-2px 0 10px}
+.sa-btn{min-height:0; padding:4px 10px; font-size:12.5px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); cursor:pointer; display:inline-flex; align-items:center; gap:4px}
+.sa-btn:hover{border-color:var(--accent); color:var(--accent)}
+.sa-btn.primary{border-color:var(--accent); color:var(--accent)}
+.sa-more{position:relative; margin-left:auto}
+.sa-more > summary{list-style:none; cursor:pointer; width:30px; height:28px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--muted); font-size:16px; line-height:1}
+.sa-more > summary::-webkit-details-marker{display:none}
+.sa-more > summary:hover, .sa-more[open] > summary{border-color:var(--accent); color:var(--accent)}
+.sa-menu{position:absolute; right:0; top:32px; z-index:5; min-width:190px; padding:6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:0 10px 28px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:2px}
+.sa-menu button, .sa-menu .sa-width{display:flex; align-items:center; gap:6px; text-align:left; min-height:0; padding:5px 8px; border:0; border-radius:6px; background:transparent; color:var(--text); font-size:12.5px; cursor:pointer}
+.sa-menu button:hover{background:var(--panel2); color:var(--accent)}
+.sa-menu .del{color:var(--danger)}
+.sa-width{color:var(--muted); cursor:default}
+.sa-width input{width:64px; margin-left:auto; padding:2px 5px; border:1px solid var(--line); border-radius:5px; background:var(--panel2); color:var(--text); font-size:12px}
+
+/* ═══ Карточка монстра в бестиарии = читаемый лист ═══ */
+.best-card .best-bar{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px}
+.best-card .best-bar button{min-height:0; padding:4px 10px; font-size:12.5px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); cursor:pointer}
+.best-card .best-bar button:hover{border-color:var(--accent); color:var(--accent)}
+.best-card .best-sheet{border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:rgba(255,255,255,.02)}
+
+/* ═══ Список атак персонажа ═══ */
+.sheet-atk-list{display:flex; flex-direction:column; gap:6px; margin:0 0 12px}
+.sheet-atk-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 6px; border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.02)}
+.sheet-atk-row .atk-name{width:12ch; font-size:14px; font-weight:600}
+.sheet-atk-row .sa-field{gap:2px}
+.atk-add{min-height:0; padding:3px 9px; font-size:12px; border:1px dashed var(--line); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer; align-self:flex-start}
+.atk-add:hover{color:var(--accent); border-color:var(--accent)}
+.atk-del{min-height:0; padding:1px 6px; font-size:11px; border:0; border-radius:6px; background:transparent; color:var(--muted); opacity:.45; cursor:pointer; margin-left:auto}
+.sheet-atk-row:hover .atk-del{opacity:1; color:var(--danger)}
+.sheet-atk > .atk-add{margin-left:4px}

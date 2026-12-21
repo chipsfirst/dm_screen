@@ -1186,3 +1186,36 @@ body[data-tab="home"] .musicbar{display:none}
 .cover-search-placeholder{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .cover-search kbd{flex:0 0 auto; padding:2px 5px; border:1px solid var(--line); border-radius:4px; background:var(--panel); color:var(--muted); font:inherit; font-size:10.5px; line-height:1.2}
 @media (max-width:600px){.cover-search kbd{display:none}}
+
+/* ═══ Печать читаемого листа карточки ═══ */
+.print-sheet .sheet{--panel:#fff; --panel2:#f8f4ea; --line:#d7d0c3; --divider:#d7d0c3; --muted:#6b6355; --text:#1d1b18; --heading:#1d1b18; --accent:#8a5a12; --accent2:#226b3f; --danger:#a33; font-size:12px}
+.print-sheet .sheet-actions{display:none!important}
+.print-sheet .vital{background:#f8f4ea; border-color:#d7d0c3; break-inside:avoid}
+.print-sheet .vital b{color:#1d1b18}
+.print-sheet .vital .vk{color:#6b6355}
+.print-sheet .vbar{background:#e8e1d4}
+.print-sheet .vbar i{background:#226b3f}
+.print-sheet .sheet-stats .stat{background:#f8f4ea; border-color:#d7d0c3; break-inside:avoid}
+.print-sheet .sheet-stats .stat .lbl{color:#6b6355}
+.print-sheet .sheet-stats .stat .val,
+.print-sheet .ps-statval{font-size:18px; font-weight:700; color:#1d1b18; text-align:center; display:block; line-height:1.1}
+.print-sheet .sheet-stats .stat .mod{color:#3d372d}
+.print-sheet .sheet-meta{color:#1d1b18; margin-bottom:8px}
+.print-sheet .sv-lbl{color:#6b6355}
+.print-sheet .ps-val{font-weight:600; color:#1d1b18}
+.print-sheet .ps-empty{font-weight:400}
+.print-sheet .sheet-atk-in{font-weight:700; color:#8a5a12}
+.print-sheet .sheet-atk-in.dmg{color:#a33}
+.print-sheet .sheet-res .res-chip{background:#f8f4ea; border-color:#d7d0c3}
+.print-sheet .sheet-notes-wrap{border-top-color:#d7d0c3; padding-top:8px}
+.print-sheet .sheet-notes{color:#1d1b18}
+.print-sheet .sn-hr{background:#d7d0c3}
+.print-sheet .sng-chip{background:#f8f4ea; border-color:#d7d0c3; color:#1d1b18}
+.print-sheet .sng-chip.plain{color:#6b6355}
+.print-sheet .sheet-extra .se-item{background:#f8f4ea; border-color:#d7d0c3; color:#3d372d}
+.print-sheet details.sheet-sec > summary{list-style:none}
+.print-sheet details.sheet-sec > summary::-webkit-details-marker{display:none}
+.print-sheet details.sheet-sec > summary::before{display:none}
+.print-sheet .sheet-sec{border-top-color:#d7d0c3; break-inside:avoid}
+.print-sheet .ss-title{color:#6b6355}
+.print-sheet .sheet-notes-view{border-top:0}

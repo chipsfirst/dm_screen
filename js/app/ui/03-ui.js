@@ -42,8 +42,56 @@ function initCanvasEvents(){
     const t = e.target;
     if(t.closest('[data-drawer-close]') || t.closest('.card-drawer-scrim')){ closeCardDrawer(); return; }
     if(t.closest('.card-drawer')){
-      handleBlockAction(t);
-      return;
+      const notesEd = t.closest('[data-notes-edit]');
+      if(notesEd){
+        const wrap = notesEd.closest('.sheet-notes-wrap');
+        if(wrap){
+          wrap.classList.add('editing');
+          const ta = wrap.querySelector('.sn-editarea');
+          if(ta){ ta.hidden = false; try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }
+        }
+        return;
+      }
+      const sheetRoll = t.closest('[data-sheet-roll]');
+      if(sheetRoll){
+        const b = findBlock(sheetRoll.dataset.rollId);
+        if(!b) return;
+        const kind = sheetRoll.dataset.sheetRoll === 'attack' ? 'attack' : 'damage';
+        const idx = sheetRoll.dataset.atkI != null ? +sheetRoll.dataset.atkI : -1;
+        const attack = (idx >= 0 && Array.isArray(b.attacks) && b.attacks[idx]) ? b.attacks[idx] : null;
+        const val = String(attack ? (kind === 'attack' ? attack.attack : attack.damage) : (kind === 'attack' ? b.attack : b.damage) || '').trim();
+        if(!val){ if(typeof toast === 'function') toast(kind === 'attack' ? 'Укажите бонус атаки' : 'Укажите запись урона'); return; }
+        const label = (b.title || '') + (attack && attack.name ? ' — ' + attack.name : '');
+        if(typeof rollFormula === 'function') rollFormula(val, kind, label);
+        return;
+      }
+      const atkAdd = t.closest('[data-atk-add]');
+      if(atkAdd){
+        const b = findBlock(atkAdd.dataset.atkAdd);
+        if(!b) return;
+        if(!Array.isArray(b.attacks)){
+          b.attacks = [];
+          if(String(b.attack||'').trim() || String(b.damage||'').trim()){
+            b.attacks.push({ name:'', attack:String(b.attack||''), damage:String(b.damage||'') });
+          }
+        }
+        if(b.attacks.length < 12) b.attacks.push({ name:'', attack:'', damage:'' });
+        if(b.attacks[0]){ b.attack = b.attacks[0].attack || ''; b.damage = b.attacks[0].damage || ''; }
+        save(); renderBlockOnly(b.id);
+        return;
+      }
+      const atkDel = t.closest('[data-atk-del]');
+      if(atkDel){
+        const b = findBlock(atkDel.dataset.atkDel);
+        if(!b || !Array.isArray(b.attacks)) return;
+        b.attacks.splice(+atkDel.dataset.atkI, 1);
+        if(!b.attacks.length) b.attacks = [];
+        b.attack = b.attacks[0] ? (b.attacks[0].attack || '') : '';
+        b.damage = b.attacks[0] ? (b.attacks[0].damage || '') : '';
+        save(); renderBlockOnly(b.id);
+        return;
+      }
+      if(handleBlockAction(t)) return;
     }
     if(typeof freeLayout !== 'undefined' && freeLayout && (e.shiftKey || e.metaKey || e.ctrlKey)) return;
     // на свободном холсте клик по карточке выделяет её, панель открывается двойным кликом
@@ -132,6 +180,21 @@ function initCanvasEvents(){
       const b=findBlock(t.dataset.damage); if(b){ b.damage=t.value; save(); }
       return;
     }
+    if(t.matches('[data-atk-field]')){
+      const b=findBlock(t.dataset.atkId); const i=+t.dataset.atkI;
+      if(b && Array.isArray(b.attacks) && b.attacks[i]){
+        const field=t.dataset.atkField==='damage'?'damage':'attack';
+        b.attacks[i][field]=t.value;
+        if(i===0){ if(field==='attack') b.attack=t.value; else b.damage=t.value; }
+        save();
+      }
+      return;
+    }
+    if(t.matches('[data-atk-name]')){
+      const b=findBlock(t.dataset.atkName); const i=+t.dataset.atkI;
+      if(b && Array.isArray(b.attacks) && b.attacks[i]){ b.attacks[i].name=t.value; save(); }
+      return;
+    }
     if(t.matches('.stat input.val')){
       const b=findBlock(t.dataset.statsId); if(!b) return;
       const idx=+t.dataset.statIndex;
@@ -141,7 +204,7 @@ function initCanvasEvents(){
       save();
       return;
     }
-    if(t.matches('.prop input.v')){
+    if(t.matches('input.v[data-prop-key]')){
       const b=findBlock(t.dataset.propId); if(!b) return;
       b.props[t.dataset.propKey]=t.value; save();
       return;
@@ -163,6 +226,11 @@ function initCanvasEvents(){
       t.value=v; b.w=v; save();
       const el=document.querySelector('.block[data-id="'+t.dataset.width+'"]');
       if(el) el.style.width=v+'px';
+      return;
+    }
+    if(t.matches('input.v[data-prop-key]')){
+      const key=t.dataset.propKey;
+      if(key==='HP'||key==='ХП') renderBlockOnly(t.dataset.propId);
       return;
     }
     if(t.matches('.hp-dmg-in')){
@@ -188,12 +256,46 @@ function initCanvasEvents(){
       save();
       return;
     }
+    if(t.matches('.sn-editarea')){
+      const id=t.dataset.id, b=findBlock(id);
+      if(b){ b.text=t.value; save(); }
+      const wrap=t.closest('.sheet-notes-wrap');
+      if(wrap){
+        wrap.classList.remove('editing');
+        t.hidden = true;
+        const view = wrap.querySelector('.sheet-notes-view');
+        if(view && b && typeof sheetNotesViewHtml === 'function') view.innerHTML = sheetNotesViewHtml(b);
+      }
+      return;
+    }
   });
 
   canvas.addEventListener('keydown', e=>{
     const t = e.target;
     if((t.matches('.block-title') || t.matches('[data-res-name]')) && e.key==='Enter'){ e.preventDefault(); t.blur(); }
     if(t.matches('.hp-dmg-in') && e.key==='Enter'){ e.preventDefault(); t.blur(); }
+    if(t.matches('[data-attack],[data-damage]') && (e.key==='Enter' || e.key===' ')){
+      e.preventDefault();
+      const b=findBlock(t.dataset.attack||t.dataset.damage);
+      if(b){
+        const kind=t.matches('[data-attack]')?'attack':'damage';
+        const val=String(kind==='attack'?b.attack:b.damage||'').trim();
+        if(val && typeof rollFormula==='function') rollFormula(val, kind, b.title||'');
+      }
+      return;
+    }
+    if(t.matches('[data-atk-field]') && (e.key==='Enter' || e.key===' ')){
+      e.preventDefault();
+      const b=findBlock(t.dataset.atkId); const i=+t.dataset.atkI;
+      const atk=b && Array.isArray(b.attacks) ? b.attacks[i] : null;
+      if(atk){
+        const kind=t.dataset.atkField==='damage'?'damage':'attack';
+        const val=String(atk[kind]||'').trim();
+        if(val && typeof rollFormula==='function') rollFormula(val, kind, (b.title||'')+(atk.name?' — '+atk.name:''));
+      }
+      return;
+    }
+    if(t.matches('.sn-editarea') && e.key==='Escape'){ e.preventDefault(); t.blur(); }
   });
 
   canvas.addEventListener('mousedown', e=>{

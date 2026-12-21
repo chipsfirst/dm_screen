@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экран игроков — Ширма мастера</title>
+<link rel="icon" href="assets/logo.png" type="image/png">
+<style>
+  :root{ --bg:#14171a; --panel:#1c2025; --line:#2e343c; --text:#eef1f4; --muted:#98a2ae; --accent:#e0b25a; --accent2:#6fc28f; --danger:#d96363; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(circle at 20% 0%, #1d232b 0, var(--bg) 55%); color:var(--text); font:16px/1.45 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; padding:22px 26px; display:flex; flex-direction:column; gap:14px; min-height:100%}
+  header{display:flex; align-items:baseline; gap:18px; flex-wrap:wrap}
+  header h1{margin:0; font-size:30px; letter-spacing:.5px; font-weight:700}
+  .place{font-size:18px; color:var(--accent); font-weight:600}
+  .round{margin-left:auto; font-size:22px; font-weight:700; color:var(--text)}
+  .turn{font-size:18px; color:var(--muted)}
+  .turn b{color:var(--accent2)}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; flex:1; align-items:start}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr} }
+  .col{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+  .col h2{margin:0 0 10px; font-size:15px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); font-weight:700}
+  .row{padding:10px 12px; border-radius:10px; border:1px solid transparent; margin-bottom:8px; background:rgba(255,255,255,.025)}
+  .row.cur{border-color:var(--accent); background:rgba(224,178,90,.12)}
+  .row.dead{opacity:.45}
+  .row-top{display:flex; align-items:baseline; gap:10px}
+  .row-name{font-size:20px; font-weight:700; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .row-hp{font-variant-numeric:tabular-nums; color:var(--muted); font-size:15px}
+  .bar{height:9px; background:#0f1216; border-radius:6px; overflow:hidden; margin-top:7px}
+  .bar i{display:block; height:100%; background:var(--accent2); border-radius:6px; transition:width .25s ease}
+  .row.low .bar i{background:var(--accent)}
+  .row.crit .bar i{background:var(--danger)}
+  .row.opp .bar i{background:#c98d5a}
+  .row.opp.low .bar i{background:var(--accent)}
+  .row.opp.crit .bar i{background:var(--danger)}
+  .st{margin-top:6px; display:flex; gap:6px; flex-wrap:wrap}
+  .st span{font-size:12.5px; padding:1px 8px; border-radius:999px; background:rgba(255,255,255,.08); color:var(--text)}
+  .log{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 16px; max-height:190px; overflow:hidden}
+  .log h2{margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); font-weight:700}
+  .log div{padding:3px 0; color:var(--muted); font-size:15px; border-bottom:1px solid rgba(255,255,255,.04)}
+  .log div:last-child{border-bottom:0}
+  .empty{color:var(--muted); font-size:16px; padding:8px 2px}
+  .hint{color:var(--muted); font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Экран игроков</h1>
+  <span class="place" id="psPlace"></span>
+  <span class="round" id="psRound">Раунд 1</span>
+</header>
+<div class="turn" id="psTurn"></div>
+<div class="grid">
+  <section class="col">
+    <h2>Группа</h2>
+    <div id="psParty"><div class="empty">Ожидание боя…</div></div>
+  </section>
+  <section class="col">
+    <h2>Противники</h2>
+    <div id="psOpps"><div class="empty">Ожидание боя…</div></div>
+  </section>
+</div>
+<section class="log">
+  <h2>Последние события</h2>
+  <div id="psLog"></div>
+</section>
+<div class="hint">Окно обновляется автоматически из окна мастера. Закрыть можно обычной кнопкой окна.</div>
+<script src="js/player-screen.js"></script>
+</body>
+</html>

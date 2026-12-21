@@ -12,13 +12,19 @@ function printSanitizeSheet(root){
   root.querySelectorAll('.card-links').forEach(row=>{
     if(!row.querySelector('.ps-link')) row.remove();
   });
-  root.querySelectorAll('button, .resize-handle, .block-foot, .del').forEach(el=> el.remove());
+  root.querySelectorAll('.sheet-actions, .sn-editbtn, .sn-editarea, .hp-ctl, .sa-roll, .sn-empty, .res-btn, .res-x, .res-add, .resize-handle, .block-foot, .del').forEach(el=> el.remove());
+  root.querySelectorAll('details').forEach(d=>{ d.open = true; });
+  root.querySelectorAll('button').forEach(el=> el.remove());
   root.querySelectorAll('input, textarea').forEach(el=>{
     const isArea = el.tagName === 'TEXTAREA';
+    const inSheet = !!el.closest('.sheet');
     const val = (el.value !== undefined && el.value !== null) ? el.value : (el.textContent || '');
     const out = document.createElement(isArea ? 'div' : 'span');
-    out.className = 'ps-val' + (isArea ? ' ps-pre' : '');
-    out.textContent = isArea ? val : (String(val).trim() === '' ? '—' : val);
+    const empty = String(val).trim() === '';
+    if(el.matches('.val') && inSheet) out.className = 'ps-val ps-statval';
+    else out.className = 'ps-val' + (isArea ? ' ps-pre' : '');
+    out.textContent = isArea ? val : (empty ? (inSheet ? '' : '—') : val);
+    if(empty && inSheet && !isArea) out.classList.add('ps-empty');
     el.replaceWith(out);
   });
   root.querySelectorAll('[contenteditable]').forEach(el=> el.removeAttribute('contenteditable'));
@@ -41,13 +47,12 @@ function printSheetHead(title, sub){
 }
 function buildCardSheet(b){
   if(!b) return null;
-  if(collapsed.has(b.id)){ collapsed.delete(b.id); render(); }
-  const card = document.querySelector('#canvas [data-id="'+b.id+'"]');
-  if(!card) return null;
   const sub = [TYPE_LABEL[b.type] || '', blockSummary(b)].filter(Boolean).join(' · ');
   const sheet = printSheetHead(b.title || 'Карточка', sub);
-  const body = card.querySelector('.block-body');
-  if(body) sheet.appendChild(printSanitizeSheet(body.cloneNode(true)));
+  const tmp = document.createElement('div');
+  tmp.innerHTML = (typeof bodyHtml === 'function') ? bodyHtml(b) : '';
+  const body = tmp.querySelector('.block-body') || tmp;
+  if(body) sheet.appendChild(printSanitizeSheet(body));
   return sheet;
 }
 function buildBattleSheet(){

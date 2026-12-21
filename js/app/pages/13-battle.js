@@ -6,7 +6,67 @@ const STORE_BATTLE_LOG = 'shirma_battle_log_v1';
 const STORE_BATTLE_TURN = 'shirma_battle_turn_v1';
 const STORE_BATTLE_NOTE = 'shirma_battle_note_v1';
 const STORE_BATTLE_PLACE = 'shirma_battle_place_v1';
+const STORE_PLAYER_SCREEN = 'shirma_player_screen_v1';
+let playerScreenChannel = null;
+let playerPublishTimer = 0;
+function playerSnapshot(){
+  let place = '';
+  try{ place = ShiraStore.text(STORE_BATTLE_PLACE) || ''; }catch(e){}
+  const cur = battleParts.find(p => p.id === battleTurn.turnId);
+  return {
+    v: 1, t: Date.now(), place,
+    round: Math.max(1, Math.round(+battleTurn.round) || 1),
+    turnId: battleTurn.turnId || null,
+    turnName: cur ? cur.name : '',
+    parts: battleParts.map(p => ({
+      id: p.id, name: p.name || 'Без имени', side: p.side === 'opp' ? 'opp' : 'char',
+      hp: Math.round(+p.hp || 0), hpMax: Math.round(+p.hpMax || 0), tempHp: Math.round(+p.tempHp || 0),
+      dead: p.hp !== '' && p.hp != null && (+p.hp || 0) <= 0,
+      statuses: (p.statuses || []).slice(0, 5)
+    })),
+    log: (battleLog || []).slice(0, 8).map(e => String(e && e.text || '').slice(0, 200))
+  };
+}
+function publishPlayerScreen(){
+  try{
+    const snap = playerSnapshot();
+    const json = JSON.stringify(snap);
+    try{ localStorage.setItem(STORE_PLAYER_SCREEN, json); }catch(e){}
+    if(!playerScreenChannel && typeof BroadcastChannel === 'function'){
+      try{ playerScreenChannel = new BroadcastChannel('shirma-player-screen'); }catch(e){ playerScreenChannel = null; }
+    }
+    if(playerScreenChannel){ try{ playerScreenChannel.postMessage(json); }catch(e){} }
+    const T = window.__TAURI__;
+    if(T && T.event && typeof T.event.emit === 'function'){ try{ T.event.emit('player-screen-sync', json).catch(()=>{}); }catch(e){} }
+  }catch(e){}
+}
+function schedulePlayerPublish(){
+  if(playerPublishTimer) return;
+  playerPublishTimer = setTimeout(()=>{ playerPublishTimer = 0; publishPlayerScreen(); }, 40);
+}
+function openPlayerScreen(){
+  publishPlayerScreen();
+  const T = window.__TAURI__;
+  if(T && T.webviewWindow && typeof T.webviewWindow.WebviewWindow === 'function'){
+    try{
+      const all = typeof T.webviewWindow.getAllWebviewWindows === 'function' ? T.webviewWindow.getAllWebviewWindows() : [];
+      const existing = (all || []).find(w => w && w.label === 'player-screen');
+      if(existing){
+        if(typeof existing.show === 'function') existing.show().catch(()=>{});
+        if(typeof existing.setFocus === 'function') existing.setFocus().catch(()=>{});
+        return;
+      }
+      const w = new T.webviewWindow.WebviewWindow('player-screen', {
+        url: 'player.html', title: 'Экран игроков', width: 1100, height: 760, minWidth: 640, minHeight: 480, center: true
+      });
+      if(w && typeof w.once === 'function') w.once('tauri://created', ()=> publishPlayerScreen());
+      return;
+    }catch(e){}
+  }
+  try{ window.open('player.html', 'shirma-player-screen', 'width=1100,height=760'); }catch(e){}
+}
 function renderBattlePlace(){
+  schedulePlayerPublish();
   const el = document.getElementById('battlePlace');
   if(!el) return;
   let v = '';
@@ -25,7 +85,7 @@ function loadBattleTurn(){
     if(d && typeof d==='object') battleTurn = { round: Math.max(1, Math.round(+d.round)||1), turnId: d.turnId || null };
   }catch(e){}
 }
-function saveBattleTurn(){ try{ ShiraStore.setText(STORE_BATTLE_TURN, JSON.stringify(battleTurn)); }catch(e){} }
+function saveBattleTurn(){ try{ ShiraStore.setText(STORE_BATTLE_TURN, JSON.stringify(battleTurn)); }catch(e){} schedulePlayerPublish(); }
 /* battleLog живёт в 01-state-data.js. */
 function saveBattleLog(){ try{ ShiraStore.setText(STORE_BATTLE_LOG, JSON.stringify(battleLog.slice(0,200))); }catch(e){} }
 function loadBattleLog(){ try{ const d=JSON.parse(ShiraStore.text(STORE_BATTLE_LOG)||'[]'); battleLog=Array.isArray(d)?d.slice(0,200):[]; }catch(e){ battleLog=[]; } }
@@ -42,6 +102,7 @@ function loadBattleNote(){
 function saveBattleNote(v){ try{ ShiraStore.setText(STORE_BATTLE_NOTE, String(v||'')); }catch(e){} }
 function renderBattleLog(){
   const box = document.getElementById('battleLogItems');
+  schedulePlayerPublish();
   if(!box) return;
   if(!battleLog.length){ box.innerHTML = '<div class="battle-log-empty">Пока пусто. Здесь будут урон, лечение, действия и порядок ходов.</div>'; return; }
   box.innerHTML = battleLog.map(e=>{
@@ -179,6 +240,7 @@ function renderBattle(){
   battlePicked.forEach(id => { if(!battleParts.some(p => p.id === id)) battlePicked.delete(id); });
   renderBattleTurn();
   updateBattlePickBtn();
+  schedulePlayerPublish();
 }
 function updateBattlePickBtn(){
   const btn = document.getElementById('battleDamagePicked');
@@ -848,7 +910,7 @@ function checkConcentration(p, dmg){
   renderBattle();
 }
 Object.assign(window, {
-  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo
+  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, publishPlayerScreen, openPlayerScreen
 });
 
-export { battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration };
+export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration };

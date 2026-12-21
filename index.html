@@ -655,6 +655,7 @@
           <span class="bt-place" id="battlePlace" hidden></span>
           <button id="battleNextTurn" title="Следующий ход (N)">Следующий ▸</button>
           <button id="battleUndo" title="Отменить последнее действие в бою">↶ Отменить</button>
+          <button id="battlePlayerScreen" title="Открыть экран игроков вторым окном">Экран игроков</button>
           <button id="battleRollInit" title="Бросить инициативу всем участникам">Инициатива</button>
           <button id="battleSummary" title="Итоги боя и опыт">Итог</button>
           <button id="battleToMap" title="Поставить токены участников на текущую карту">На карту</button>
@@ -811,7 +812,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.14</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.15</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub ↗</a>
           </span>
@@ -1734,10 +1735,12 @@
     <div class="encounter-toolbar encounter-party">
       <label>Уровень <select id="encLevel"></select></label>
       <label>Игроков <select id="encSize"></select></label>
-      <label>Сложность <select id="encDiff"><option value="easy">Легко</option><option value="medium" selected>Средне</option><option value="hard">Сложно</option><option value="deadly">Смертельно</option></select></label>
+      <label>Редакция <select id="encEdition" title="Редакция правил расчёта сложности"><option value="2024" selected>2024</option><option value="2014">2014</option></select></label>
+      <label>Сложность <select id="encDiff"><option value="low">Низкая</option><option value="moderate" selected>Умеренная</option><option value="high">Высокая</option></select></label>
       <span id="encBudget" class="encounter-budget"></span>
       <button id="encAuto" type="button">Подобрать</button>
     </div>
+    <div id="encPartyAnalysis" class="party-an"></div>
     <div class="encounter-toolbar encounter-saved-row">
       <select id="encSaved" aria-label="Сохранённые встречи"><option value="">Сохранённые встречи…</option></select>
       <button id="encSave" type="button" title="Сохранить текущий состав">Сохранить</button>
@@ -1797,23 +1800,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.14"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.14"></script>
-<script src="js/data/app-data.js?v=1.11.14"></script>
-<script src="js/data/rules-data.js?v=1.11.14"></script>
-<script src="js/data/class-progress-data.js?v=1.11.14"></script>
-<script src="js/data/books-data.js?v=1.11.14"></script>
-<script src="js/data/srd-data.js?v=1.11.14"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.14"></script>
-<script src="js/data/conditions-data.js?v=1.11.14"></script>
-<script src="js/data/content-packs.js?v=1.11.14"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.14"></script>
-<script src="js/data/content-packs-more.js?v=1.11.14"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.14"></script>
-<script src="js/data/feats-data.js?v=1.11.14"></script>
-<script src="js/data/adventure-cast.js?v=1.11.14"></script>
-<script src="js/data/tiles-data.js?v=1.11.14"></script>
-<script src="js/icons.js?v=1.11.14"></script>
+<script src="js/data/shop-data.js?v=1.11.15"></script>
+<script src="js/data/shop-catalog-data.js?v=1.11.15"></script>
+<script src="js/data/app-data.js?v=1.11.15"></script>
+<script src="js/data/rules-data.js?v=1.11.15"></script>
+<script src="js/data/class-progress-data.js?v=1.11.15"></script>
+<script src="js/data/books-data.js?v=1.11.15"></script>
+<script src="js/data/srd-data.js?v=1.11.15"></script>
+<script src="js/data/srd-chars-data.js?v=1.11.15"></script>
+<script src="js/data/conditions-data.js?v=1.11.15"></script>
+<script src="js/data/content-packs.js?v=1.11.15"></script>
+<script src="js/data/content-packs-extra.js?v=1.11.15"></script>
+<script src="js/data/content-packs-more.js?v=1.11.15"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.11.15"></script>
+<script src="js/data/feats-data.js?v=1.11.15"></script>
+<script src="js/data/adventure-cast.js?v=1.11.15"></script>
+<script src="js/data/tiles-data.js?v=1.11.15"></script>
+<script src="js/icons.js?v=1.11.15"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>

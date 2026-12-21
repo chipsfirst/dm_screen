@@ -176,15 +176,16 @@ document.getElementById('btnReset').addEventListener('click', ()=>{
 function rollFormula(expr, kind, label){
   const raw=String(expr||'').replace(/\s+/g,'');
   const name=label?String(label)+': ':'';
-  if(kind==='attack' || /^[+-]\d+$/.test(raw)){
+  if(kind==='attack' || kind==='check' || /^[+-]\d+$/.test(raw)){
     const bonus=parseInt(raw.replace(/^\+/,''),10)||0;
     const roll=1+Math.floor(Math.random()*20);
     const total=roll+bonus;
     const detail='d20 '+roll+(bonus?(bonus>0?' + ':' − ')+Math.abs(bonus):'')+' = '+total;
     showRollPopup(total, detail);
-    rollHistory.push(name+'атака '+detail);
+    const what = kind==='check' ? 'проверка' : 'атака';
+    rollHistory.push(name+what+' '+detail);
     if(rollHistory.length>8) rollHistory.shift();
-    try{ battleLogPush(name+'бросок атаки: '+detail); }catch(e){}
+    try{ battleLogPush(name+'бросок '+(kind==='check'?'проверки':(kind==='attack'?'атаки':''))+': '+detail); }catch(e){}
     return total;
   }
   const m=raw.match(/^(\d*)d(\d+)([+-]\d+)?$/i);

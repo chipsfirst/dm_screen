@@ -1,7 +1,7 @@
 import { ShiraHtml } from '../core/00-html.js';
 import { initStatImport, openStatImport, loadCustomMonsters, parseStatblock } from './09-statblock-import.js';
 import { battleParticipantFromMonster, saveBattle, renderBattle } from '../pages/13-battle.js';
-import { highlightAct } from '../ui/02-render.js';
+import { mobPreviewSheetHtml } from '../ui/02-render.js';
 document.addEventListener('error', e => {
   const img = e.target;
   if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
@@ -103,8 +103,6 @@ function safeArr(x){ return Array.isArray(x) ? x : []; }
 function renderBestMonster(m){
   bestResultClose.style.display='inline-block';
   m = (m && typeof m === 'object') ? m : {};
-  const ab = (typeof m.ab === 'string') ? m.ab : '';
-  const acts = safeArr(m.acts);
   try {
   bestResults.innerHTML = `<div class="best-card">
     <div class="best-h">
@@ -112,39 +110,13 @@ function renderBestMonster(m){
       <span class="bh-type">${escapeHtml(m.type)}</span>
     </div>
     ${m.img?`<div class="best-img"><img src="${escapeHtml(m.img)}" alt="${escapeHtml(m.n)}" data-hide-on-error></div>`:''}
-    <div style="margin:8px 0">
-      <button data-best-add="${m.id}" title="Добавить монстра как блок на ширму">＋ Добавить на ширму</button>
+    <div class="best-bar">
+      <button data-best-add="${m.id}" title="Добавить монстра как блок на ширму">＋ На ширму</button>
       <button data-best-battle="${m.id}" title="Добавить монстра участником в трекер боя">⚔ В бой</button>
       <button data-best-token="${m.id}" title="Поставить токен с ХП и КД на карту">⬤ Токен на карту</button>
       <button data-best-map="${m.id}" title="Поставить маркер монстра на карту">${gi('map')} На карту</button>
-      <span class="hint" style="margin-left:8px">Блок — на «Ширме», фильтр «Монстры»; токен — на карте боя</span>
     </div>
-    <div class="best-meta">
-      <span class="tag"><b>Опасн.</b> ${escapeHtml(shortCr(m.cr))}</span>
-      <span class="tag"><b>КД</b> ${escapeHtml(m.ac)}</span>
-      <span class="tag"><b>ХП</b> ${escapeHtml(m.hp)}</span>
-      <span class="tag"><b>Скорость</b> ${escapeHtml(m.sp)}</span>
-      <span class="tag"><b>Иниц.</b> ${escapeHtml(m.init)}</span>
-    </div>
-    <div class="best-stats">
-      ${ab.split(', ').map(si=>{
-        const mm=si.match(/^\s*(\S+)\s+(\d+)\s+([+-]\d+)/);
-        return `<div class="best-stat"><div class="l">${escapeHtml(mm?mm[1]:si)}</div><div class="v">${mm?mm[2]:''}</div><div class="v" style="font-size:11px;color:var(--muted)">${mm?mm[3]:''}</div></div>`;
-      }).join('')}
-    </div>
-    ${m.sk?`<div class="best-meta"><span class="tag"><b>Навыки</b> ${escapeHtml(m.sk)}</span></div>`:''}
-    ${m.sen?`<div class="best-meta"><span class="tag"><b>Чувства</b> ${escapeHtml(m.sen)}</span></div>`:''}
-    ${m.lang?`<div class="best-meta"><span class="tag"><b>Языки</b> ${escapeHtml(m.lang)}</span></div>`:''}
-    ${m.sav?`<div class="best-meta"><span class="tag"><b>Спасброски</b> ${escapeHtml(m.sav)}</span></div>`:''}
-    ${m.imm?`<div class="best-meta"><span class="tag"><b>Защита</b> ${escapeHtml(m.imm)}</span></div>`:''}
-    ${(acts.length)?`<div class="best-acts">
-      ${acts.map(a=>{
-        const txt = (typeof a==='string') ? a : (a && typeof a==='object' ? (a.text||'') : '');
-        const tag = (a && typeof a==='object' && a.tag) ? a.tag : '';
-        const {name, body}=splitAct(txt);
-        return `<div class="act"><span class="an">${tag?escapeHtml(tag)+' — ':''}${escapeHtml(name)}.</span> ${highlightAct(body)}</div>`;
-      }).join('')}
-    </div>`:''}
+    ${(typeof mobPreviewSheetHtml === 'function') ? `<div class="sheet best-sheet">${mobPreviewSheetHtml(m)}</div>` : ''}
   </div>`;
   } catch(e){
     bestResults.innerHTML = `<div class="best-card"><div class="best-h"><span class="bh-name">${escapeHtml(m.n||'Монстр')}</span></div>

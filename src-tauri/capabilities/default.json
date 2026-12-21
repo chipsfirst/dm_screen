@@ -2,11 +2,13 @@
   "identifier": "default",
   "description": "Базовые разрешения приложения",
   "windows": [
-    "main"
+    "main",
+    "player-screen"
   ],
   "permissions": [
     "core:default",
     "core:webview:allow-print",
+    "core:webview:allow-create-webview-window",
     "dialog:default"
   ]
 }

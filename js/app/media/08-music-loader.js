@@ -1,10 +1,14 @@
 /* ═══ Ленивая загрузка музыки ═══ */
 (function(){
-  const SRC = 'js/app/media/09-music.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : '1.11.14');
+  const SRC = 'js/app/media/09-music.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : '1.11.15');
   let loading = null;
   function ensure(){
     if(typeof window.musicInit === 'function') return Promise.resolve();
     if(loading) return loading;
+    if(window.__SHIRMA_LAZY_LOAD && window.__SHIRMA_LAZY_LOAD('js/app/media/09-music.js')){
+      try{ if(typeof window.musicInit === 'function') window.musicInit(); }catch(e){}
+      return Promise.resolve();
+    }
     loading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.type = 'module';

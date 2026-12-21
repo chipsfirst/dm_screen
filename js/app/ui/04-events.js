@@ -7,7 +7,7 @@ import { ShiraStore } from '../core/00-storage.js';
     e.preventDefault(); e.stopPropagation();
     const scope = t.closest('.block,.best-card,.battle-card,.modal');
     const titleEl = scope && (scope.querySelector('.block-title') || scope.querySelector('.bh-name') || scope.querySelector('#battleStatTitle') || scope.querySelector('.bt-name'));
-    const label = (titleEl && titleEl.textContent || '').trim();
+    const label = (t.dataset.rollLabel || (titleEl && titleEl.textContent) || '').trim();
     if(typeof rollFormula === 'function') rollFormula(t.dataset.roll, t.dataset.kind || 'damage', label);
   }
   document.addEventListener('click', activate, true);
