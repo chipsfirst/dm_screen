@@ -1205,6 +1205,10 @@ try{
     await page.locator('#battleEncounter').click();
     await page.waitForSelector('#encounterModal:not([hidden])');
     await page.waitForTimeout(350);
+    const anCollapsed = await page.locator('#encPartyAnalysis').innerText();
+    assert(anCollapsed.includes('Анализ партии') && /Слабые спасброски/.test(anCollapsed) && /Навыки:\s*\d+ из 18/.test(anCollapsed), `нет сводки анализа партии: ${anCollapsed}`);
+    await page.locator('#encPartyAnalysis .party-an-summary').click();
+    await page.waitForTimeout(150);
     const an = await page.locator('#encPartyAnalysis').innerText();
     assert(an.includes('Анализ партии') && an.includes('Арин'), `анализ партии не видит персонажа из боя: ${an}`);
     assert(!an.includes('Тарион') && !an.includes('Весса'), `анализ партии не должен учитывать персонажей вне боя: ${an}`);

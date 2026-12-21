@@ -162,13 +162,32 @@ function prepareCanvasForAdd(){
   }
 }
 function uniq(){ return 'b'+Math.random().toString(36).slice(2,9); }
-function toast(msg){
+function toast(msg, opts){
+  const o = opts || {};
   const t=document.createElement('div');
   t.className='toast'; t.textContent=msg;
   t.setAttribute('role','status'); t.setAttribute('aria-live','polite');
+  let hideTimer = null;
+  const hide = () => {
+    clearTimeout(hideTimer);
+    t.classList.remove('show');
+    setTimeout(()=>t.remove(), 300);
+  };
+  let life = 2600;
+  if(o.action && o.action.label){
+    t.classList.add('toast-action');
+    const act = document.createElement('button');
+    act.type='button'; act.className='toast-btn'; act.textContent=o.action.label;
+    act.addEventListener('click', () => {
+      try{ if(typeof o.action.onClick === 'function') o.action.onClick(); }
+      finally{ hide(); }
+    });
+    t.appendChild(act);
+    life = 6000;
+  }
   document.body.appendChild(t);
   setTimeout(()=>t.classList.add('show'), 10);
-  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 300); }, 2600);
+  hideTimer = setTimeout(hide, life);
 }
 /* ═══ Глобальная обработка ошибок: не молчим ═══ */
 let lastErrorSig = '', errorCount = 0;
@@ -207,6 +226,7 @@ function save(){
   persistBlocksDebounced();
   scheduleDirSave();
   scheduleAutoBackup();
+  try{ if(typeof CustomEvent==='function') document.dispatchEvent(new CustomEvent('shirma:data-changed')); }catch(e){}
 }
 window.addEventListener('beforeunload', ()=>{ persistBlocks(); if(saveDirHandle) { try{ writeBackupToDir(); }catch(e){} } });
 window.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') persistBlocks(); });
@@ -629,7 +649,7 @@ window.ShiraAutoBackup = {
 };
 
 Object.assign(window, {
-  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, findBlock, sanitizeBlocks, seed
+  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, undoLast, findBlock, sanitizeBlocks, seed
 });
 
-export { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, pushUndo, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };
+export { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };

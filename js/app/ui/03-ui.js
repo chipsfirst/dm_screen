@@ -18,6 +18,67 @@ function handleBlockAction(t){
   if(act.dataset.action==='print'){ openPrintCard(findBlock(act.dataset.printId)); return true; }
   return false;
 }
+/* ═══ Контекстное меню карточки (ПКМ) ═══ */
+let ctxMenuEl = null;
+function closeBlockMenu(){
+  if(ctxMenuEl){ ctxMenuEl.remove(); ctxMenuEl = null; }
+  document.removeEventListener('mousedown', onCtxOutside, true);
+  document.removeEventListener('keydown', onCtxKey, true);
+}
+function onCtxOutside(e){ if(ctxMenuEl && !ctxMenuEl.contains(e.target)) closeBlockMenu(); }
+function onCtxKey(e){ if(e.key === 'Escape'){ e.preventDefault(); closeBlockMenu(); } }
+function duplicateBlock(id){
+  const b = findBlock(id); if(!b) return;
+  if(typeof pushUndo === 'function') pushUndo('дублирование блока «'+(b.title||'')+'»');
+  const copy = JSON.parse(JSON.stringify(b));
+  copy.id = (typeof uniq === 'function') ? uniq() : ('b' + Date.now().toString(36));
+  copy.uid = (typeof uniq === 'function') ? uniq() : String(Date.now());
+  copy.title = (b.title || 'Без названия') + ' (копия)';
+  copy.links = [];
+  if(copy.x != null && copy.y != null){ copy.x = (+copy.x || 0) + 24; copy.y = (+copy.y || 0) + 24; }
+  blocks.push(copy);
+  save(); render();
+  if(typeof toast === 'function'){
+    toast('Карточка дублирована', { action:{ label:'Отменить', onClick:()=>{ if(typeof undoLast === 'function') undoLast(); } } });
+  }
+}
+function openBlockMenu(id, x, y){
+  closeBlockMenu();
+  const b = findBlock(id); if(!b) return;
+  const menu = document.createElement('div');
+  menu.className = 'ctx-menu';
+  menu.setAttribute('role','menu');
+  const entries = [{ label:'Открыть карточку', run:()=> openCardDrawer(id), danger:false }];
+  if(b.type === 'pc' || b.type === 'mob'){
+    if(typeof addBlockToBattle === 'function') entries.push({ label:'В бой', run:()=> addBlockToBattle(b), danger:false });
+    if(typeof addBlockToMap === 'function') entries.push({ label:'На карту', run:()=> addBlockToMap(b), danger:false });
+  }
+  if(typeof openPrintCard === 'function') entries.push({ label:'Печать', run:()=> openPrintCard(b), danger:false });
+  entries.push({ label:'Дублировать', run:()=> duplicateBlock(id), danger:false });
+  entries.push({ label:'Удалить', run:()=>{
+    const ask = (typeof uiConfirm === 'function') ? uiConfirm('Удалить блок?') : Promise.resolve(true);
+    ask.then(ok=>{ if(ok){ closeCardDrawer(); removeBlock(id); } });
+  }, danger:true });
+  entries.forEach(en=>{
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.setAttribute('role','menuitem');
+    if(en.danger) btn.className = 'ctx-danger';
+    btn.textContent = en.label;
+    btn.addEventListener('click', ()=>{ closeBlockMenu(); try{ en.run(); }catch(e){} });
+    menu.appendChild(btn);
+  });
+  document.body.appendChild(menu);
+  const r = menu.getBoundingClientRect();
+  const px = Math.max(6, Math.min(x, window.innerWidth - r.width - 6));
+  const py = Math.max(6, Math.min(y, window.innerHeight - r.height - 6));
+  menu.style.left = px + 'px';
+  menu.style.top = py + 'px';
+  ctxMenuEl = menu;
+  setTimeout(()=>{
+    document.addEventListener('mousedown', onCtxOutside, true);
+    document.addEventListener('keydown', onCtxKey, true);
+  }, 0);
+}
 let canvasEventsInited = false;
 function initCanvasEvents(){
   if(canvasEventsInited) return;
@@ -37,6 +98,12 @@ function initCanvasEvents(){
     });
   }
   const canvas = document.getElementById('canvas');
+  canvas.addEventListener('contextmenu', e=>{
+    const blockEl = e.target.closest ? e.target.closest('.block[data-id]') : null;
+    if(!blockEl) return;
+    e.preventDefault();
+    openBlockMenu(blockEl.dataset.id, e.clientX, e.clientY);
+  });
 
   canvas.addEventListener('click', e=>{
     const t = e.target;
@@ -448,6 +515,9 @@ function removeBlock(id){
   }catch(e){}
   if(activeParentId===id) activeParentId=null;
   save(); render();
+  if(typeof toast === 'function'){
+    toast('Блок «'+((victim&&victim.title)||'')+'» удалён', { action:{ label:'Отменить', onClick:()=>{ if(typeof undoLast === 'function') undoLast(); } } });
+  }
 }
 
 Object.assign(window, {

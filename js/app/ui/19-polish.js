@@ -81,7 +81,8 @@ function quickStart(){
     if(key==='pc'){
       if(d.pc){ showTab('chars'); return; }
       showTab('chars');
-      addBlock('pc');
+      const pcBtn = document.getElementById('addPcTop');
+      if(pcBtn) pcBtn.click();
     } else if(key==='mob'){
       const b = document.getElementById('btnBestiary'); if(b) b.click();
     } else if(key==='session'){
@@ -103,6 +104,12 @@ function quickStart(){
     setTimeout(render, 300);
   }
 
+  if(typeof document !== 'undefined' && document.addEventListener){
+    let qsTimer = null;
+    const refreshSoon = () => { clearTimeout(qsTimer); qsTimer = setTimeout(render, 350); };
+    document.addEventListener('shirma:data-changed', refreshSoon);
+    if(typeof window !== 'undefined') window.addEventListener('storage', refreshSoon);
+  }
   list.addEventListener('click', e=>{
     const b = e.target.closest('[data-qs-act]');
     if(b) act(b.dataset.qsAct);

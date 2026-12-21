@@ -471,6 +471,29 @@ html,body{height:100%}
   button:active{filter:brightness(.96); transform:translateY(1px)}
   button:disabled{opacity:.45; cursor:default; filter:none}
 
+  /* Иерархия кнопок: primary / ghost / danger */
+  button.btn-primary, html[data-theme] button.btn-primary{
+    background:linear-gradient(180deg,var(--sel) 0%, var(--sel2) 100%);
+    color:var(--sel-text); border-color:var(--accent3); font-weight:700;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 2px 8px rgba(0,0,0,.28);
+  }
+  button.btn-primary:hover, html[data-theme] button.btn-primary:hover{
+    filter:brightness(1.05); border-color:var(--accent2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 3px 10px rgba(0,0,0,.3);
+  }
+  button.btn-ghost, html[data-theme] button.btn-ghost{
+    background:transparent; border-color:transparent; box-shadow:none; color:var(--muted);
+  }
+  button.btn-ghost:hover, html[data-theme] button.btn-ghost:hover{
+    color:var(--text); background:var(--panel2); border-color:var(--line); filter:none; box-shadow:none;
+  }
+  button.btn-danger, html[data-theme] button.btn-danger{
+    color:var(--danger); border-color:var(--danger); font-weight:600;
+  }
+  button.btn-danger:hover, html[data-theme] button.btn-danger:hover{
+    border-color:var(--danger); filter:brightness(1.04);
+  }
+
   /* акцентные кнопки (главные действия) */
   .actions button, .menu-panel .tab, #btnRoll, #btnMenu, .map-toolbar button, .editor-toolbar button,
   .sessions-list-head button, .sessions-wrap button{font-weight:600}
@@ -644,12 +667,16 @@ html,body{height:100%}
   .best-acts .act .an{color:var(--accent2); font-weight:600}
   .modal-box{
     background:var(--panel); border:1px solid var(--modal-edge); border-radius:12px;
-    width:640px; max-width:94vw; max-height:86vh; display:flex; flex-direction:column; overflow:hidden;
-    box-shadow:var(--modal-shadow);
+    width:640px; max-width:94vw; max-height:86vh; display:flex; flex-direction:column; overflow-y:auto;
+    overscroll-behavior:contain; box-shadow:var(--modal-shadow);
   }
   .modal-head{
     display:flex; align-items:center; justify-content:space-between; padding:14px 16px;
     border-bottom:1px solid var(--divider); flex:0 0 auto;
+    position:sticky; top:0; z-index:3; background:var(--panel); border-radius:12px 12px 0 0;
+  }
+  .srd-foot, .print-foot, .ui-actions, .encounter-actions, .music-pick-foot, .links-foot{
+    position:sticky; bottom:0; z-index:2; background:var(--panel);
   }
   .modal-close{background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer}
   .modal-close:hover{color:var(--accent2)}
@@ -677,10 +704,24 @@ html,body{height:100%}
   .encounter-party label{display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted)}
   .encounter-party select{padding:5px 6px; font-size:12px}
   .encounter-budget{margin-left:auto; color:var(--accent2); font-size:11.5px; white-space:nowrap}
-  .encounter-party #encAuto{padding:5px 9px; min-height:0; font-size:11.5px}
-  .party-an{margin:0 0 8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.02); font-size:11.5px; line-height:1.45; flex:0 0 auto; max-height:180px; overflow:auto}
+  .encounter-party #encAuto{padding:6px 12px; min-height:32px; font-size:13px}
+  .enc-meter{height:6px; margin:8px 14px 0; border-radius:99px; background:var(--line); overflow:hidden; flex:0 0 auto}
+  .enc-meter[hidden]{display:none}
+  .enc-meter > span{display:block; height:100%; width:0; border-radius:inherit; background:var(--ok); transition:width .25s ease, background-color .2s ease}
+  .enc-meter[data-state="warn"] > span{background:var(--accent3)}
+  .enc-meter[data-state="over"] > span{background:var(--danger)}
+  @keyframes encFlash{0%{box-shadow:0 0 0 2px var(--accent)} 100%{box-shadow:0 0 0 0 transparent}}
+  .encounter-picked.enc-flash{animation:encFlash .8s ease-out}
+  .party-an{margin:0 0 8px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.02); font-size:12px; line-height:1.45; flex:0 0 auto; max-height:180px; overflow:auto}
   .party-an-title{font-weight:700; font-size:12px; margin-bottom:4px}
   .party-an-title span{font-weight:400; color:var(--muted); margin-left:4px}
+  .party-an-details > summary{display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; min-height:28px; padding:2px 0}
+  .party-an-details > summary::-webkit-details-marker{display:none}
+  .party-an-summary .party-an-title{margin:0; flex:0 0 auto}
+  .party-an-sum{flex:1 1 auto; min-width:0; color:var(--muted); font-size:11.5px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .party-an-caret{flex:0 0 auto; color:var(--muted); font-size:11px; transition:transform .15s ease}
+  .party-an-details[open] .party-an-caret{transform:rotate(90deg)}
+  .party-an-body{padding-top:6px}
   .party-an-empty{color:var(--muted)}
   .party-an-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:4px}
   @media (max-width:720px){ .party-an-grid{grid-template-columns:1fr} }
@@ -695,7 +736,7 @@ html,body{height:100%}
   .party-an-save{display:block; color:var(--muted)}
   .encounter-saved-row{align-items:center}
   .encounter-saved-row select{flex:1 1 180px; min-width:0}
-  .encounter-saved-row button{padding:5px 9px; min-height:0; font-size:11.5px}
+  .encounter-saved-row button{padding:6px 10px; min-height:30px; font-size:12.5px}
   .encounter-saved-row .hint{margin-left:auto}
   .encounter-grid{display:grid; grid-template-columns:1.3fr .9fr; gap:10px; padding:10px 14px; min-height:220px; flex:1 1 auto; overflow:hidden}
   .encounter-list{min-height:0; overflow:auto; display:flex; flex-direction:column; gap:3px; border:1px solid var(--line); border-radius:8px; padding:5px; background:var(--panel2)}
@@ -709,10 +750,11 @@ html,body{height:100%}
   .encounter-pick{display:grid; grid-template-columns:1fr auto; gap:4px; border:1px solid var(--line); border-radius:7px; padding:5px 7px; background:var(--panel2); font-size:11.5px}
   .encounter-pick b{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .encounter-pick-ctl{display:flex; align-items:center; gap:4px}
-  .encounter-pick-ctl button{padding:1px 5px; min-height:0; font-size:11px}
+  .encounter-pick-ctl button{padding:2px 7px; min-height:24px; font-size:12px}
   .encounter-pick-ctl span{min-width:14px; text-align:center; color:var(--muted)}
   .encounter-total{flex:0 0 auto; border-top:1px solid var(--line); padding-top:6px; font-size:12px; color:var(--muted)}
   .encounter-actions{display:flex; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid var(--line); flex:0 0 auto}
+  .encounter-actions button{min-height:34px; padding:6px 14px; font-size:13px}
   @media (max-width:700px){
     .encounter-grid{grid-template-columns:1fr; overflow:auto}
     .encounter-list{max-height:40vh}
@@ -840,6 +882,14 @@ html,body{height:100%}
     z-index:300; pointer-events:none; max-width:80vw;
   }
   .toast.show{opacity:1; transform:translate(-50%,0)}
+  .toast.toast-action{display:flex; align-items:center; gap:12px; pointer-events:auto; padding-right:12px}
+  .toast-btn{background:transparent; border:1px solid var(--accent); color:var(--accent2); font-weight:700; font-size:12.5px; padding:4px 10px; min-height:30px; border-radius:7px; cursor:pointer}
+  .toast-btn:hover{filter:brightness(1.1)}
+  /* Контекстное меню карточки */
+  .ctx-menu{position:fixed; z-index:500; min-width:190px; background:var(--panel); border:1px solid var(--modal-edge); border-radius:10px; padding:5px; box-shadow:0 14px 40px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:2px}
+  .ctx-menu button, html[data-theme] .ctx-menu button{display:flex; align-items:center; width:100%; text-align:left; padding:7px 10px; font-size:13px; border:1px solid transparent; background:transparent; box-shadow:none; color:var(--text); border-radius:7px; min-height:32px}
+  .ctx-menu button:hover, html[data-theme] .ctx-menu button:hover{background:var(--panel2); border-color:var(--line); filter:none; box-shadow:none}
+  .ctx-menu button.ctx-danger{color:var(--danger)}
 
   /* ── Вкладка «Бой» ───────────────────────── */
   .battle-wrap{flex:1; display:flex; flex-direction:column; min-height:0}
@@ -879,6 +929,7 @@ html,body{height:100%}
   .bp-vitals label{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted)}
   .bp-vitals input{width:64px; padding:3px 5px; border:1px solid var(--line); border-radius:5px; background:var(--panel2); color:var(--text); font-size:12px}
   .battle-empty{color:var(--muted); text-align:center; padding:40px 16px; font-size:14px}
+  .battle-empty-actions{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px}
   .battle-card{
     display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     padding:12px 14px; margin-bottom:8px; background:var(--panel);
@@ -2330,6 +2381,8 @@ details.sheet-sec > .ss-body{margin-top:4px}
 .cmdk-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .cmdk-hint{font-size:11.5px; color:var(--muted); white-space:nowrap}
 .cmdk-empty{padding:18px 12px; text-align:center; color:var(--muted); font-size:13px}
+.cmdk-sec{padding:6px 8px 2px; font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); font-weight:700}
+.cmdk-key{font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:1px 5px; background:var(--panel2); font-family:inherit}
 .cmdk-foot{display:flex; gap:14px; flex-wrap:wrap; padding:7px 14px; border-top:1px solid var(--line); color:var(--muted); font-size:11.5px}
 
 /* ═══ Авторезервные копии ═══ */
@@ -2345,3 +2398,21 @@ details.sheet-sec > .ss-body{margin-top:4px}
 .ab-btns button:hover{border-color:var(--accent); color:var(--accent)}
 .ab-btns .ab-del{color:var(--muted); padding:4px 7px}
 .ab-btns .ab-del:hover{color:var(--danger); border-color:var(--danger)}
+
+/* ═══ Светлая тема: контрастные цвета тегов типов и справочника ═══ */
+html[data-theme="light"] .type-tag.pc, html[data-theme="light"] .lib-row .lib-kind.k-spell{color:#1e4f8a; border-color:#1e4f8a}
+html[data-theme="light"] .type-tag.rule, html[data-theme="light"] .lib-row .lib-kind.k-rule{color:#2a6a3a; border-color:#2a6a3a}
+html[data-theme="light"] .type-tag.note{color:#7a3d7e; border-color:#7a3d7e}
+html[data-theme="light"] .type-tag.img, html[data-theme="light"] .lib-row .lib-kind.k-item{color:#7a5a00; border-color:#7a5a00}
+html[data-theme="light"] .lib-row .lib-kind.k-feat{color:#5f3b8a; border-color:#5f3b8a}
+
+/* ═══ Выбор карточек для печати ширмы ═══ */
+.print-pick-box{width:560px}
+.pp-body{padding:10px 14px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:auto}
+.pp-tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.pp-tools .hint{margin-left:auto; font-size:12px}
+.pp-list{display:flex; flex-direction:column; gap:4px; max-height:50vh; overflow:auto; padding-right:2px}
+.pp-row{display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); cursor:pointer}
+.pp-row input{margin:0}
+.pp-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px}
+.pp-type{font-size:11px; color:var(--muted); flex-shrink:0}

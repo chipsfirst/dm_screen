@@ -118,6 +118,10 @@ function runGoAction(r){
   toast('Найдено на ширме: '+(b.title||'блок'));
 }
 function openGo(initial){
+  if(window.ShiraPalette && typeof window.ShiraPalette.open === 'function'){
+    window.ShiraPalette.open(typeof initial === 'string' ? initial : '');
+    return;
+  }
   if(!goModalRef) return;
   const q = typeof initial === 'string' ? initial : '';
   openModal(goModalRef, document.activeElement);
@@ -136,6 +140,7 @@ if(goInput){
   });
 }
 window.addEventListener('keydown', e=>{
+  if(window.ShiraPalette) return;
   if((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='k'){ e.preventDefault(); openGo(); }
 });
 document.getElementById('tablesRoll').addEventListener('click', ()=>{

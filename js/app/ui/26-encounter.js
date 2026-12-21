@@ -13,6 +13,8 @@ import { ShiraStore } from '../core/00-storage.js';
   const pickedEl = document.getElementById('encounterPicked');
   const totalEl = document.getElementById('encounterTotal');
   const hint = document.getElementById('encounterHint');
+  const meter = document.getElementById('encMeter');
+  const meterFill = document.getElementById('encMeterFill');
   const addBtn = document.getElementById('encounterToBattle');
   const savedSel = document.getElementById('encSaved');
   const savedHint = document.getElementById('encSavedHint');
@@ -21,6 +23,7 @@ import { ShiraStore } from '../core/00-storage.js';
   let all = [];
   let selected = new Map();
   let loaded = false;
+  let partyAnOpen = false;
   function partyLevel(){ return Math.max(1, Math.min(20, +document.getElementById('encLevel').value || 5)); }
   function partySize(){ return Math.max(1, Math.min(8, +document.getElementById('encSize').value || 4)); }
   const DIFF_OPTS = {
@@ -111,7 +114,14 @@ import { ShiraStore } from '../core/00-storage.js';
         <span class="party-an-save">слабее: ${ABIL[worst.i]} ${signed(worst.bonus)}${worst.prof ? ' (влад.)' : ''} · сильнее: ${ABIL[best.i]} ${signed(best.bonus)}</span>
         ${p.hasSaves ? '' : ' <em>спасброски не указаны — считаю только модификатор</em>'}</li>`;
     }).join('');
-    el.innerHTML = `<div class="party-an-title">Анализ партии <span>${n} ${ruPlural(n, 'герой', 'героя', 'героев')}</span></div>
+    const weakSum = weakSaves.map(w => `${w.name} ${signed(Math.round(w.avg * 10) / 10)}`).join(', ');
+    el.innerHTML = `<details class="party-an-details"${partyAnOpen ? ' open' : ''}>
+      <summary class="party-an-summary">
+        <span class="party-an-title">Анализ партии <span>${n} ${ruPlural(n, 'герой', 'героя', 'героев')}</span></span>
+        <span class="party-an-sum">Слабые спасброски: ${weakSum} · Навыки: ${covered} из ${SKILLS.length}</span>
+        <span class="party-an-caret" aria-hidden="true">▸</span>
+      </summary>
+      <div class="party-an-body">
       <div class="party-an-grid">
         <div class="party-an-col">
           <b>Уязвимые спасброски</b>
@@ -124,7 +134,9 @@ import { ShiraStore } from '../core/00-storage.js';
           ${missing.length ? `<div class="party-an-line">Ни у кого нет: ${escapeHtml(missing.join(', '))}</div>` : '<div class="party-an-line ok">Все ключевые навыки у кого-то есть.</div>'}
         </div>
       </div>
-      <ul class="party-an-list">${pcRows}</ul>`;
+      <ul class="party-an-list">${pcRows}</ul>
+      </div>
+    </details>`;
   }
   function fillParty(){
     const lvl = document.getElementById('encLevel');
@@ -163,7 +175,7 @@ import { ShiraStore } from '../core/00-storage.js';
   function renderList(){
     const rows = filtered();
     if(!rows.length){
-      listEl.innerHTML = '<div class="lib-empty">Ничего не найдено.</div>';
+      listEl.innerHTML = '<div class="lib-empty">Ничего не найдено. <button type="button" class="btn-ghost enc-reset" data-enc-reset="1">Сбросить фильтры</button></div>';
       return;
     }
     listEl.innerHTML = ShiraHtml.html`${rows.map((m, i) => ShiraHtml.html`<button type="button" class="encounter-row" data-enc-i="${i}">
@@ -173,9 +185,10 @@ import { ShiraStore } from '../core/00-storage.js';
   }
   function renderPicked(){
     if(!selected.size){
-      pickedEl.innerHTML = '<div class="lib-empty">Добавьте монстров из списка.</div>';
+      pickedEl.innerHTML = '<div class="lib-empty">Пока пусто. Нажмите «Подобрать» или кликните по монстру в списке слева.</div>';
       totalEl.textContent = 'Встреча пуста';
       addBtn.disabled = true;
+      if(meter) meter.hidden = true;
       return;
     }
     let count = 0, xp = 0;
@@ -191,9 +204,20 @@ import { ShiraStore } from '../core/00-storage.js';
         </div></div>`;
     })}`;
     const adj = edition() === '2014' ? Math.round(xp * encounterMultiplier(count)) : xp;
+    const eff = edition() === '2014' ? adj : xp;
+    const target = budget();
+    const left = target - eff;
+    const tail = left >= 0 ? `осталось ${left} XP` : `перебор ${-left} XP`;
     totalEl.textContent = edition() === '2014'
-      ? `Существ: ${count} · ${xp} XP (с поправкой ${adj} XP) · бюджет ${budget()} XP`
-      : `Существ: ${count} · ${xp} XP · бюджет ${budget()} XP`;
+      ? `Существ: ${count} · ${xp} XP (с поправкой ${adj} XP) · бюджет ${target} XP · ${tail}`
+      : `Существ: ${count} · ${xp} XP · бюджет ${target} XP · ${tail}`;
+    if(meter && meterFill){
+      const ratio = target > 0 ? eff / target : 1;
+      meter.hidden = false;
+      meterFill.style.width = Math.round(Math.min(1, ratio) * 100) + '%';
+      meter.dataset.state = ratio > 1.15 ? 'over' : (ratio > 1 ? 'warn' : 'ok');
+      meter.title = `${eff} XP из ${target} XP`;
+    }
     addBtn.disabled = false;
   }
   function terrainLabel(v){
@@ -292,6 +316,11 @@ import { ShiraStore } from '../core/00-storage.js';
     selected = new Map();
     result.picks.forEach(it => selected.set(it.m.n || 'Монстр', { m: it.m, count: it.count }));
     renderPicked();
+    if(pickedEl){
+      pickedEl.classList.remove('enc-flash');
+      void pickedEl.offsetWidth;
+      pickedEl.classList.add('enc-flash');
+    }
     if(!result.count){
       hint.textContent = 'Под эту местность и CR не подошёл ни один монстр. Выберите «Любая местность».';
       return;
@@ -327,6 +356,9 @@ import { ShiraStore } from '../core/00-storage.js';
     setTimeout(() => search.focus(), 40);
   }
 
+  document.getElementById('encPartyAnalysis')?.addEventListener('toggle', e => {
+    if(e.target && e.target.classList && e.target.classList.contains('party-an-details')) partyAnOpen = !!e.target.open;
+  }, true);
   btn.addEventListener('click', open);
   document.getElementById('encounterClose')?.addEventListener('click', () => closeModal(modal));
   modal.addEventListener('click', e => { if(e.target === modal) closeModal(modal); });
@@ -350,6 +382,13 @@ import { ShiraStore } from '../core/00-storage.js';
   document.getElementById('encDel')?.addEventListener('click', deleteEncounter);
   savedSel?.addEventListener('change', ()=> { if(savedSel.value) loadEncounter(savedSel.value); });
   listEl.addEventListener('click', e => {
+    if(e.target.closest('[data-enc-reset]')){
+      search.value = '';
+      crSel.value = 'all';
+      if(terrainSel) terrainSel.value = 'all';
+      renderList();
+      return;
+    }
     const row = e.target.closest('[data-enc-i]');
     if(!row) return;
     const m = filtered()[+row.dataset.encI];
@@ -387,6 +426,6 @@ import { ShiraStore } from '../core/00-storage.js';
     if(typeof setBattlePlace === 'function') setBattlePlace(place);
     closeModal(modal);
     if(typeof showTab === 'function') showTab('battle');
-    toast(`Встреча добавлена: ${added}`);
+    toast(`Встреча добавлена: ${added}`, { action:{ label:'Отменить', onClick:()=>{ if(typeof battleUndo === 'function') battleUndo(); } } });
   });
 })();

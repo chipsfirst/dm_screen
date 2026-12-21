@@ -138,7 +138,7 @@ function renderBestMonster(m){
       const rec = battleParticipantFromMonster(mon, 1, 1);
       battleParts.push(rec);
       saveBattle(); renderBattle();
-      toast('«'+rec.name+'» добавлен(а) в бой');
+      toast('«'+rec.name+'» добавлен(а) в бой', { action:{ label:'Отменить', onClick:()=>{ if(typeof battleUndo === 'function') battleUndo(); } } });
       showTab('battle');
     });
   });
@@ -230,6 +230,7 @@ function addMonsterBlock(m){
   };
   b.stats = (m.ab_list&&m.ab_list.length)? m.ab_list.map(x=>x.v) : [10,10,10,10,10,10];
   b.text = '';
+  if(typeof pushUndo === 'function') pushUndo('добавление монстра «'+(m.n||'')+'»');
   blocks.push(b);
   save();
   // показываем карточку на «Ширме» с фильтром монстров
@@ -239,7 +240,7 @@ function addMonsterBlock(m){
     const el=document.querySelector('#canvas [data-id="'+b.id+'"]');
     if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
   }, 30);
-  toast('Монстр «'+m.n+'» добавлен на Ширму');
+  toast('Монстр «'+m.n+'» добавлен на Ширму', { action:{ label:'Отменить', onClick:()=>{ if(typeof undoLast === 'function') undoLast(); } } });
 }
 bestResultClose.addEventListener('click', ()=>{ bestState.list=true; bestState.monster=null; renderBestiary(); });
 initStatImport({ addBlock: addMonsterBlock, addToken: addMarkerFromMonster });
@@ -447,8 +448,15 @@ function acAttach(input, getItems, opts){
   window.addEventListener('resize', ()=>{ if(acState.input === input) acClose(); });
 }
 
+function openBestiaryMonster(m){
+  if(!m || typeof m !== 'object') return;
+  bestState.list = false;
+  bestState.monster = m;
+  openModal(bestModal, document.getElementById('btnBestiary'));
+  renderBestiary();
+}
 Object.assign(window, {
-  syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, parseStatblock, normalizeLib, acNorm, acPropItems, acClose, acAttach
+  syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, openBestiaryMonster, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, parseStatblock, normalizeLib, acNorm, acPropItems, acClose, acAttach
 });
 
 export {};

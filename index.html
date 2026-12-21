@@ -137,7 +137,7 @@
                   <button id="btnAutoBackups" title="Локальные авторезервные копии с восстановлением"><span class="gi" data-gi="shield"></span> Авторезервные копии</button>
                   <button id="btnExport" title="Скачать все данные кампании одним JSON-файлом"><span class="gi" data-gi="export"></span> Экспорт всех данных</button>
                   <button id="btnImport" title="Восстановить карточки и данные кампании из JSON"><span class="gi" data-gi="import"></span> Импорт резервной копии</button>
-                  <button id="btnReset" class="menu-danger" title="Сбросить все данные к демонстрационному набору"><span class="gi" data-gi="trash"></span> Сброс к демо-данным</button>
+                  <button id="btnReset" class="menu-danger btn-danger" title="Сбросить все данные к демонстрационному набору"><span class="gi" data-gi="trash"></span> Сброс к демо-данным</button>
                 </div>
               </details>
             </div>
@@ -160,6 +160,7 @@
           <div class="cover-actions">
             <button id="coverContinue" data-pult="session" type="button" class="cover-primary">Продолжить кампанию</button>
             <button id="coverNewSession" data-pult="newsession" type="button" class="cover-link">Новая сессия</button>
+            <button id="homePrint" type="button" class="cover-link"><span class="gi" data-gi="export"></span> Печать ширмы</button>
             <button id="coverHelp" type="button" class="cover-help"><span class="gi" data-gi="book"></span> Центр помощи</button>
           </div>
           <button class="cover-search" id="coverSearch" type="button" aria-label="Поиск по библиотеке (Ctrl+K)">
@@ -293,7 +294,7 @@
       <div class="sessions-wrap">
         <aside class="sessions-list">
           <div class="sessions-list-head">
-            <button id="sessionNew" title="Новая сессия">＋ Сессия</button>
+            <button id="sessionNew" title="Новая сессия" class="btn-primary">＋ Сессия</button>
             <button id="sessionTplBtn" title="Шаблоны сессий">Шаблоны</button>
           </div>
           <input id="sessionSearch" class="sessions-search" type="search" placeholder="Поиск по сессиям…" aria-label="Поиск по сессиям" autocomplete="off">
@@ -655,7 +656,7 @@
           <span class="acts-sep"></span>
           <span class="bt-round" id="battleRound" title="Текущий раунд">Раунд 1</span>
           <span class="bt-place" id="battlePlace" hidden></span>
-          <button id="battleNextTurn" title="Следующий ход (N)">Следующий ▸</button>
+          <button id="battleNextTurn" title="Следующий ход (N)" class="btn-primary">Следующий ▸</button>
           <button id="battleUndo" title="Отменить последнее действие в бою">↶ Отменить</button>
           <button id="battlePlayerScreen" title="Открыть экран игроков вторым окном">Экран игроков</button>
           <button id="battleRollInit" title="Бросить инициативу всем участникам">Инициатива</button>
@@ -814,7 +815,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.16</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.17</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub ↗</a>
           </span>
@@ -1260,7 +1261,7 @@
     </div>
     <div class="ui-actions">
       <button id="uiCancel">Отмена</button>
-      <button id="uiOk">ОК</button>
+      <button id="uiOk" class="btn-primary">ОК</button>
     </div>
   </div>
 </div>
@@ -1740,8 +1741,9 @@
       <label>Редакция <select id="encEdition" title="Редакция правил расчёта сложности"><option value="2024" selected>2024</option><option value="2014">2014</option></select></label>
       <label>Сложность <select id="encDiff"><option value="low">Низкая</option><option value="moderate" selected>Умеренная</option><option value="high">Высокая</option></select></label>
       <span id="encBudget" class="encounter-budget"></span>
-      <button id="encAuto" type="button">Подобрать</button>
+      <button id="encAuto" type="button" class="btn-primary">Подобрать</button>
     </div>
+    <div class="enc-meter" id="encMeter" hidden><span id="encMeterFill"></span></div>
     <div id="encPartyAnalysis" class="party-an"></div>
     <div class="encounter-toolbar encounter-saved-row">
       <select id="encSaved" aria-label="Сохранённые встречи"><option value="">Сохранённые встречи…</option></select>
@@ -1757,7 +1759,7 @@
       </div>
     </div>
     <div class="encounter-actions">
-      <button id="encounterToBattle" type="button">Добавить в бой</button>
+      <button id="encounterToBattle" type="button" class="btn-primary">Добавить в бой</button>
       <span id="encounterHint" class="hint"></span>
     </div>
   </div>
@@ -1774,7 +1776,7 @@
       <span id="battlePartyCount" class="hint"></span>
     </div>
     <div id="battlePartyList" class="battle-party-list"></div>
-    <div class="encounter-actions"><button id="battlePartyAdd" type="button">Добавить в бой</button></div>
+    <div class="encounter-actions"><button id="battlePartyAdd" type="button" class="btn-primary">Добавить в бой</button></div>
   </div>
 </div>
 
@@ -1794,7 +1796,7 @@
       </div>
       <div class="char-preview" id="charPreview"></div>
       <div class="char-actions">
-        <button type="button" id="charCreate">Создать карточку</button>
+        <button type="button" id="charCreate" class="btn-primary">Создать карточку</button>
         <button type="button" id="charBlank">Пустая карточка</button>
         <span class="hint" id="charHint"></span>
       </div>
@@ -1802,23 +1804,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.16"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.16"></script>
-<script src="js/data/app-data.js?v=1.11.16"></script>
-<script src="js/data/rules-data.js?v=1.11.16"></script>
-<script src="js/data/class-progress-data.js?v=1.11.16"></script>
-<script src="js/data/books-data.js?v=1.11.16"></script>
-<script src="js/data/srd-data.js?v=1.11.16"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.16"></script>
-<script src="js/data/conditions-data.js?v=1.11.16"></script>
-<script src="js/data/content-packs.js?v=1.11.16"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.16"></script>
-<script src="js/data/content-packs-more.js?v=1.11.16"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.16"></script>
-<script src="js/data/feats-data.js?v=1.11.16"></script>
-<script src="js/data/adventure-cast.js?v=1.11.16"></script>
-<script src="js/data/tiles-data.js?v=1.11.16"></script>
-<script src="js/icons.js?v=1.11.16"></script>
+<script src="js/data/shop-data.js?v=1.11.17"></script>
+<script src="js/data/shop-catalog-data.js?v=1.11.17"></script>
+<script src="js/data/app-data.js?v=1.11.17"></script>
+<script src="js/data/rules-data.js?v=1.11.17"></script>
+<script src="js/data/class-progress-data.js?v=1.11.17"></script>
+<script src="js/data/books-data.js?v=1.11.17"></script>
+<script src="js/data/srd-data.js?v=1.11.17"></script>
+<script src="js/data/srd-chars-data.js?v=1.11.17"></script>
+<script src="js/data/conditions-data.js?v=1.11.17"></script>
+<script src="js/data/content-packs.js?v=1.11.17"></script>
+<script src="js/data/content-packs-extra.js?v=1.11.17"></script>
+<script src="js/data/content-packs-more.js?v=1.11.17"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.11.17"></script>
+<script src="js/data/feats-data.js?v=1.11.17"></script>
+<script src="js/data/adventure-cast.js?v=1.11.17"></script>
+<script src="js/data/tiles-data.js?v=1.11.17"></script>
+<script src="js/icons.js?v=1.11.17"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>

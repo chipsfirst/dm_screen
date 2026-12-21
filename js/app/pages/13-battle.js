@@ -241,7 +241,14 @@ function renderBattle(){
   const list = document.getElementById('battleList');
   if(!list) return;
   if(!battleParts.length){
-    list.innerHTML = `<div class="battle-empty">Бой пуст. Добавьте противников и персонажей — они сортируются по инициативе (по убыванию).</div>`;
+    list.innerHTML = `<div class="battle-empty">
+      <div>Бой пуст. Добавьте участников — они сортируются по инициативе (по убыванию).</div>
+      <div class="battle-empty-actions">
+        <button type="button" class="btn-primary" data-battle-empty="battleAddChar">Партия</button>
+        <button type="button" data-battle-empty="battleAddOpp">Противник</button>
+        <button type="button" data-battle-empty="battleEncounter">Конструктор боёв</button>
+      </div>
+    </div>`;
     return;
   }
   const sorted = battleSorted();

@@ -155,11 +155,18 @@ function blockSummary(b){
   const p = b.props||{};
   const pick = b.type==='mob'
     ? [['Опасн.','ОП'],['КД','КД'],['ХП','ХП']]
-    : (b.type==='pc' ? [['Класс','Класс'],['Раса','Раса'],['Броня КК','КД']] : []);
-  return pick.map(([k,lbl])=>{
+    : (b.type==='pc' ? [['Класс','Класс'],['Броня КК','КД']] : []);
+  const parts = pick.map(([k,lbl])=>{
     const v = p[k];
     return (v!=null && String(v).trim()!=='') ? lbl+': '+String(v) : '';
-  }).filter(Boolean).slice(0,3).join(' · ');
+  }).filter(Boolean);
+  if(b.type==='pc'){
+    const max = hpMaxOf(b);
+    if(max) parts.push(`ХП ${hpCurOf(b)}/${max}`);
+    const attack = String(b.text || '').split('\n').map(s => s.trim()).find(s => /^[•\-–]\s+\S/.test(s));
+    if(attack) parts.push(attack.replace(/^[•\-–]\s+/, '').slice(0, 48));
+  }
+  return parts.slice(0,4).join(' · ');
 }
 /* ═══ Связи между карточками ═══ */
 function linkTarget(v){
@@ -265,7 +272,7 @@ function blockCard(b){
         <div class="block-title-row">
           <span class="block-title" data-title="${b.id}" contenteditable="false" spellcheck="false" title="Открыть карточку">${escapeHtml(b.title||'(без названия)')}</span>
           <span class="type-tag ${b.type}">${ttype}</span>
-          ${b.type==='pc' ? blockHpBarHtml(b) : ''}
+          ${(b.type==='pc' || b.type==='mob') ? blockHpBarHtml(b) : ''}
         </div>
         ${summary ? `<div class="block-sub" title="${escapeHtml(summary)}">${escapeHtml(summary)}</div>` : ''}
       </div>

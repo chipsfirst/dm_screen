@@ -1042,6 +1042,7 @@ declare function uiDialog(...args: any[]): any;
 declare function uiPrompt(...args: any[]): any;
 
 declare function undoLast(...args: any[]): any;
+declare function battleUndo(...args: any[]): any;
 
 declare function undoStack(...args: any[]): any;
 

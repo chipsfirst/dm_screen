@@ -42,7 +42,7 @@
       { title:'Бой', hint:'вкладка', kw:'battle бой инициатива трекер', run:()=>goTab('battle') },
       { title:'Музыка', hint:'вкладка', kw:'music музыка плеер треки', run:()=>goTab('music') },
       { title:'Все инструменты', hint:'вкладка', kw:'tools ещё инструменты', run:()=>goTab('tools') },
-      { title:'Следующий ход в бою', hint:'бой', kw:'next turn следующий ход инициатива', run:()=>{ if(typeof battleNextTurn === 'function') battleNextTurn(); else { goTab('battle'); clickId('battleNextTurn'); } } },
+      { title:'Следующий ход в бою', hint:'бой', keys:'N', kw:'next turn следующий ход инициатива', run:()=>{ if(typeof battleNextTurn === 'function') battleNextTurn(); else { goTab('battle'); clickId('battleNextTurn'); } } },
       { title:'Бросить d20', hint:'кубик', kw:'roll d20 бросок кубик проверка', run:()=>{ if(typeof rollFormula === 'function') rollFormula('+0', 'check', 'Бросок d20'); } },
       { title:'Открыть бестиарий', hint:'справочник', kw:'bestiary бестиарий монстры', run:()=>run('bestiary') },
       { title:'Конструктор боёв', hint:'бой', kw:'encounter конструктор встреча сложность', run:()=>{ goTab('battle'); setTimeout(()=>clickId('battleEncounter'), 30); } },
@@ -63,11 +63,93 @@
       title:'Карточка: ' + (b.title || 'Без названия'),
       hint: (typeof TYPE_LABEL !== 'undefined' ? TYPE_LABEL[b.type] : '') || '',
       kw: String([b.title, b.type, b.text].filter(Boolean).join(' ')).slice(0, 300),
+      group:'Карточки',
       run:()=>{
         if(typeof openLinkedBlock === 'function') openLinkedBlock(b.id);
         else if(typeof openCardDrawer === 'function'){ goTab('chars'); setTimeout(()=>openCardDrawer(b.id), 40); }
       }
     }));
+  }
+  function monsterCommands(){
+    const best = window.BESTIARY;
+    if(!Array.isArray(best)) return [];
+    return best.slice(0, 800).map(m => ({
+      title:'Монстр: ' + (m.n || 'Без имени'),
+      hint:'CR ' + String(m.cr || '').split(' ')[0],
+      kw:String([m.n, m.en, m.type, m.cr, m.hab].filter(Boolean).join(' ')).slice(0, 300),
+      group:'Монстры',
+      run:()=>{
+        if(typeof window.openBestiaryMonster === 'function') window.openBestiaryMonster(m);
+        else run('bestiary');
+      }
+    }));
+  }
+  function libraryCommands(){
+    const lib = window.LIBRARY;
+    if(!lib) return [];
+    const out = [];
+    (Array.isArray(lib.spells) ? lib.spells : []).slice(0, 400).forEach(sp => out.push({
+      title:'Заклинание: ' + (sp.n || 'Без названия'),
+      hint:'ур. ' + (sp.l != null ? sp.l : ''),
+      kw:String([sp.n, sp.sc, sp.cls, sp.desc].filter(Boolean).join(' ')).slice(0, 300),
+      group:'Справочник',
+      run:()=>openLibSearch(sp.n, 'spell')
+    }));
+    (Array.isArray(lib.items) ? lib.items : []).slice(0, 400).forEach(it => out.push({
+      title:'Предмет: ' + (it.n || 'Без названия'),
+      hint: it.t || 'предмет',
+      kw:String([it.n, it.t, it.d1, it.d2].filter(Boolean).join(' ')).slice(0, 300),
+      group:'Справочник',
+      run:()=>openLibSearch(it.n, 'item')
+    }));
+    return out;
+  }
+  function sessionCommands(){
+    if(typeof sessions === 'undefined' || !Array.isArray(sessions)) return [];
+    return sessions.slice(0, 100).map(s => ({
+      title:'Сессия: ' + (s.title || 'Без названия'),
+      hint:'сессии',
+      kw:String(s.title || '').slice(0, 200),
+      group:'Сессии',
+      run:()=>{ if(typeof openSessionById === 'function') openSessionById(s.id); }
+    }));
+  }
+  function openLibSearch(q, kind){
+    const btn = document.getElementById('btnLibrary');
+    if(btn) btn.click();
+    setTimeout(() => {
+      const k = document.getElementById('libKind');
+      const s = document.getElementById('libSearch');
+      if(k && kind) k.value = kind;
+      if(s){ s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); }
+    }, 180);
+  }
+  function allCommands(){
+    return baseCommands().map(x => Object.assign({ group:'Команды' }, x))
+      .concat(cardCommands(), monsterCommands(), libraryCommands(), sessionCommands());
+  }
+  const RECENT_KEY = 'shirma_palette_recent_v1';
+  function loadRecent(){
+    try{ const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.slice(0, 5) : []; }catch(e){ return []; }
+  }
+  function rememberRecent(title){
+    try{
+      const a = loadRecent().filter(t => t !== title);
+      a.unshift(title);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 5)));
+    }catch(e){}
+  }
+  let loadingBest = false, loadingLib = false;
+  function ensureSources(q){
+    if(q.length < 2) return;
+    if(!Array.isArray(window.BESTIARY) && !loadingBest && typeof window.ensureBestiary === 'function'){
+      loadingBest = true;
+      Promise.resolve().then(() => window.ensureBestiary()).then(() => { if(pal && !pal.hidden) render(); }).catch(()=>{}).finally(() => { loadingBest = false; });
+    }
+    if(!window.LIBRARY && !loadingLib && typeof window.ensureLibrary === 'function'){
+      loadingLib = true;
+      Promise.resolve().then(() => window.ensureLibrary()).then(() => { if(pal && !pal.hidden) render(); }).catch(()=>{}).finally(() => { loadingLib = false; });
+    }
   }
 
   let pal=null, inputEl=null, listEl=null, items=[], active=0;
@@ -80,7 +162,7 @@
     el.className = 'modal cmdk';
     el.hidden = true;
     el.innerHTML = '<div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Палитра команд">' +
-      '<div class="cmdk-head"><span class="cmdk-ico" aria-hidden="true">⌘</span><input class="cmdk-input" type="search" placeholder="Команда или карточка…" aria-label="Поиск команды" autocomplete="off" spellcheck="false"><kbd class="cmdk-kbd">Esc</kbd></div>' +
+      '<div class="cmdk-head"><span class="cmdk-ico" aria-hidden="true">⌘</span><input class="cmdk-input" type="search" placeholder="Команда, карточка, монстр, заклинание, сессия…" aria-label="Поиск команды" autocomplete="off" spellcheck="false"><kbd class="cmdk-kbd">Esc</kbd></div>' +
       '<div class="cmdk-list" role="listbox"></div>' +
       '<div class="cmdk-foot"><span>↑↓ — выбор</span><span>Enter — выполнить</span><span>Ctrl+K — открыть</span></div></div>';
     document.body.appendChild(el);
@@ -99,8 +181,16 @@
   }
   function filteredItems(){
     const q = String(inputEl && inputEl.value || '').trim().toLowerCase();
-    const all = baseCommands().concat(cardCommands());
-    if(!q) return all.slice(0, 16);
+    if(!q){
+      const all = allCommands();
+      const byTitle = new Map(all.map(it => [it.title, it]));
+      const recent = loadRecent().map(t => byTitle.get(t)).filter(Boolean).map(it => Object.assign({}, it, { group:'Недавние' }));
+      const recentTitles = new Set(recent.map(r => r.title));
+      const rest = all.filter(it => !recentTitles.has(it.title)).slice(0, 14);
+      return recent.concat(rest);
+    }
+    ensureSources(q);
+    const all = allCommands();
     const words = q.split(/\s+/).filter(Boolean);
     const scored = [];
     all.forEach((it, idx) => {
@@ -114,7 +204,12 @@
       scored.push({ it, score, idx });
     });
     scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
-    return scored.slice(0, 20).map(x => x.it);
+    const ORDER = ['Команды', 'Карточки', 'Монстры', 'Справочник', 'Сессии'];
+    const out = [];
+    ORDER.forEach(g => {
+      scored.filter(x => (x.it.group || 'Команды') === g).slice(0, 8).forEach(x => out.push(x.it));
+    });
+    return out.slice(0, 40);
   }
   function render(){
     if(!pal) return;
@@ -124,22 +219,34 @@
       listEl.innerHTML = '<div class="cmdk-empty">Ничего не найдено</div>';
       return;
     }
-    listEl.innerHTML = items.map((it, i) => `<button type="button" class="cmdk-item${i === active ? ' active' : ''}" role="option" aria-selected="${i === active ? 'true' : 'false'}" data-cmdk-i="${i}">
-      <span class="cmdk-title">${esc(it.title)}</span>${it.hint ? `<span class="cmdk-hint">${esc(it.hint)}</span>` : ''}</button>`).join('');
+    let html = '';
+    let lastGroup = '';
+    items.forEach((it, i) => {
+      const g = it.group || 'Команды';
+      if(g !== lastGroup){
+        html += `<div class="cmdk-sec">${esc(g)}</div>`;
+        lastGroup = g;
+      }
+      html += `<button type="button" class="cmdk-item${i === active ? ' active' : ''}" role="option" aria-selected="${i === active ? 'true' : 'false'}" data-cmdk-i="${i}">
+        <span class="cmdk-title">${esc(it.title)}</span>${it.hint ? `<span class="cmdk-hint">${esc(it.hint)}</span>` : ''}${it.keys ? `<kbd class="cmdk-key">${esc(it.keys)}</kbd>` : ''}</button>`;
+    });
+    listEl.innerHTML = html;
   }
   function pick(i){
     const it = items[i];
     if(!it) return;
+    if(!it.group || it.group === 'Команды' || it.group === 'Недавние') rememberRecent(it.title);
     close();
     try{ it.run(); }catch(e){ if(typeof toast === 'function') toast('Не удалось выполнить команду'); }
   }
-  function open(){
+  function open(q){
     const el = ensurePalette();
     el.hidden = false;
-    inputEl.value = '';
+    inputEl.value = typeof q === 'string' ? q : '';
     active = 0;
     render();
     setTimeout(() => { try{ inputEl.focus(); }catch(e){} }, 20);
+    if(inputEl.value.trim().length >= 2) ensureSources(inputEl.value.trim().toLowerCase());
   }
   function close(){
     if(!pal) return;

@@ -121,21 +121,107 @@ function buildBattleTrackerSheet(){
   sheet.appendChild(table);
   return sheet;
 }
-function openPrintAllCards(){
-  if(typeof blocks === 'undefined' || !Array.isArray(blocks) || !blocks.length){
-    toast('На ширме пока нет карточек'); return;
-  }
+/* ═══ Выбор карточек для печати ширмы (выбор запоминается) ═══ */
+const PRINT_PICK_KEY = 'shirma_print_pick_v1';
+let printPickEl = null;
+function loadPrintPick(){
+  try{
+    const st = window.ShiraStore;
+    const raw = st ? st.text(PRINT_PICK_KEY) : localStorage.getItem(PRINT_PICK_KEY);
+    const a = raw ? JSON.parse(raw) : null;
+    return Array.isArray(a) ? a : null;
+  }catch(e){ return null; }
+}
+function savePrintPick(ids){
+  try{
+    const val = JSON.stringify(ids);
+    const st = window.ShiraStore;
+    if(st) st.setText(PRINT_PICK_KEY, val); else localStorage.setItem(PRINT_PICK_KEY, val);
+  }catch(e){}
+}
+function ensurePrintPick(){
+  if(printPickEl && document.body.contains(printPickEl)) return printPickEl;
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.hidden = true;
+  m.innerHTML = `<div class="modal-box modal-md print-pick-box">
+    <div class="modal-head"><strong>Печать ширмы</strong><button type="button" class="modal-close" data-pp-close="1" aria-label="Закрыть">✕</button></div>
+    <div class="pp-body">
+      <div class="pp-tools"><button type="button" data-pp-all="1">Все</button><button type="button" data-pp-none="1">Снять все</button><span class="hint" data-pp-count="1"></span></div>
+      <div class="pp-list" data-pp-list="1"></div>
+    </div>
+    <div class="print-foot">
+      <span class="hint">Выбор запомнится для следующей печати.</span>
+      <button type="button" class="btn-primary" data-pp-print="1">Печать выбранных</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => {
+    if(e.target === m){ closePrintPick(); return; }
+    const t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('[data-pp-close]')){ closePrintPick(); return; }
+    if(t.closest('[data-pp-all]')){ m.querySelectorAll('[data-pp-id]').forEach(b => { b.checked = true; }); updatePrintPickCount(); return; }
+    if(t.closest('[data-pp-none]')){ m.querySelectorAll('[data-pp-id]').forEach(b => { b.checked = false; }); updatePrintPickCount(); return; }
+    if(t.closest('[data-pp-print]')){ printSelectedFromPick(); return; }
+  });
+  m.addEventListener('change', e => { if(e.target && e.target.matches && e.target.matches('[data-pp-id]')) updatePrintPickCount(); });
+  printPickEl = m;
+  return m;
+}
+function updatePrintPickCount(){
+  const m = printPickEl; if(!m) return;
+  const boxes = Array.from(m.querySelectorAll('[data-pp-id]'));
+  const n = boxes.filter(b => b.checked).length;
+  const cnt = m.querySelector('[data-pp-count]');
+  if(cnt) cnt.textContent = `Выбрано: ${n} из ${boxes.length}`;
+  const btn = m.querySelector('[data-pp-print]');
+  if(btn) btn.disabled = n === 0;
+}
+function renderPrintPick(){
+  const m = ensurePrintPick();
+  const list = m.querySelector('[data-pp-list]');
+  const saved = loadPrintPick();
+  const useSaved = Array.isArray(saved);
+  const ids = new Set(useSaved ? saved : []);
+  list.innerHTML = blocks.map(b => {
+    const on = useSaved ? ids.has(b.id) : true;
+    return `<label class="pp-row"><input type="checkbox" data-pp-id="${escapeHtml(b.id)}"${on ? ' checked' : ''}><span class="pp-title">${escapeHtml(b.title || 'Без названия')}</span><span class="pp-type">${escapeHtml(TYPE_LABEL[b.type] || '')}</span></label>`;
+  }).join('');
+  updatePrintPickCount();
+}
+function closePrintPick(){
+  if(!printPickEl) return;
+  if(typeof closeModal === 'function') closeModal(printPickEl); else printPickEl.hidden = true;
+}
+function printSelectedFromPick(){
+  const m = printPickEl; if(!m) return;
+  const ids = Array.from(m.querySelectorAll('[data-pp-id]')).filter(x => x.checked).map(x => x.dataset.ppId);
+  if(!ids.length){ toast('Выберите хотя бы одну карточку'); return; }
+  savePrintPick(ids);
+  closePrintPick();
+  const set = new Set(ids);
   if(typeof collapsed !== 'undefined' && collapsed.size){
     collapsed.clear();
     if(typeof render === 'function') render();
   }
   const sheets = [];
   blocks.forEach(b=>{
-    if(!b || !b.id) return;
+    if(!b || !b.id || !set.has(b.id)) return;
     const s = buildCardSheet(b);
     if(s) sheets.push(s);
   });
+  if(!sheets.length){ toast('Нечего печатать'); return; }
   openPrintSheets(sheets, 'Печать ширмы: ' + sheets.length);
+}
+function openPrintAllCards(){
+  if(typeof blocks === 'undefined' || !Array.isArray(blocks) || !blocks.length){
+    toast('На ширме пока нет карточек'); return;
+  }
+  const m = ensurePrintPick();
+  renderPrintPick();
+  if(typeof openModal === 'function') openModal(m, document.activeElement);
+  else m.hidden = false;
 }
 function openPrintBattle(){
   const sheet = buildBattleTrackerSheet();
@@ -171,6 +257,7 @@ function closePrintModal(){
   if(battleBtn) battleBtn.addEventListener('click', openPrintBattleStat);
   const allBtn = document.getElementById('btnPrintAll');
   if(allBtn) allBtn.addEventListener('click', openPrintAllCards);
+  document.getElementById('homePrint')?.addEventListener('click', openPrintAllCards);
   const trackerBtn = document.getElementById('btnPrintBattle');
   if(trackerBtn) trackerBtn.addEventListener('click', openPrintBattle);
 })();

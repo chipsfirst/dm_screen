@@ -1,5 +1,5 @@
 /* ═══ Local library search (ленивая загрузка library-data.js) ═══ */
-const DATA_VER = '1.11.16';
+const DATA_VER = '1.11.17';
 window.DATA_VER = DATA_VER;
 let wowLoadingPromise = null;
 /* Ленивая загрузка wow-data.js (400 КБ): нужна магазину, библиотеке и бестиарию */
@@ -196,6 +196,22 @@ function closeModal(m){
   if(modalOpener && document.contains(modalOpener)){ try{ modalOpener.focus(); }catch(e){} }
   modalOpener = null;
 }
+/* Универсальное закрытие модалок: клик по фону и Esc (если обработчик не перехватил) */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if(!t || !t.classList || !t.classList.contains('modal')) return;
+  if(t.id === 'uiModal' || t.hidden) return;
+  closeModal(t);
+});
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || e.defaultPrevented) return;
+  const open = Array.from(document.querySelectorAll('.modal:not([hidden])'));
+  if(!open.length) return;
+  const top = open[open.length - 1];
+  if(top.id === 'uiModal' || top.classList.contains('cmdk')) return;
+  e.preventDefault();
+  closeModal(top);
+});
 
 /* ═══ Модалка состояний боя ═══ */
 (function(){

@@ -226,6 +226,12 @@ function bindBattle(){
   const clr = document.getElementById('battleClear');
   if(addOpp) addOpp.addEventListener('click', ()=> battleAdd('opp'));
   if(addChar) addChar.addEventListener('click', openBattleParty);
+  document.getElementById('battleList')?.addEventListener('click', e => {
+    const b = e.target.closest ? e.target.closest('[data-battle-empty]') : null;
+    if(!b) return;
+    const target = document.getElementById(b.dataset.battleEmpty);
+    if(target) target.click();
+  });
   document.getElementById('battleRollInit')?.addEventListener('click', battleRollInit);
   document.getElementById('battleSummary')?.addEventListener('click', battleSummary);
   document.getElementById('battleToMap')?.addEventListener('click', battleToMap);
