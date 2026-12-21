@@ -1380,6 +1380,43 @@ try{
     await context.close();
   }
 
+  {
+    const { context, page } = await fresh();
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('.cmdk:not([hidden])');
+    const cmdkInput = page.locator('.cmdk-input');
+    await cmdkInput.fill('карта');
+    await page.waitForTimeout(150);
+    assert(await page.locator('.cmdk-item').count() >= 1, 'палитра команд ничего не нашла');
+    await page.locator('.cmdk-item').filter({ hasText:'Карта' }).first().click();
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => currentTab) === 'map', 'команда палитры не переключила вкладку');
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('.cmdk:not([hidden])');
+    await cmdkInput.fill('автокопия сейчас');
+    await page.waitForTimeout(150);
+    await page.locator('.cmdk-item').filter({ hasText:'Сделать автокопию' }).first().click();
+    await page.waitForTimeout(300);
+    const abCount = await page.evaluate(() => window.ShiraAutoBackup.list().length);
+    assert(abCount === 1, `автокопия не создалась через палитру: ${abCount}`);
+    const prevTitle = await page.evaluate(() => { window.__abPrev = blocks[0].title; blocks[0].title = 'Испорчено'; save(); render(); return window.__abPrev; });
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('.cmdk:not([hidden])');
+    await cmdkInput.fill('авторезервные');
+    await page.waitForTimeout(150);
+    await page.locator('.cmdk-item').filter({ hasText:'Авторезервные копии' }).first().click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('.ab-row').count() === 1, 'окно автокопий не показало копию');
+    await page.locator('[data-ab-restore]').first().click();
+    await page.waitForSelector('#uiModal:not([hidden])');
+    await page.click('#uiOk');
+    await page.waitForTimeout(1400);
+    const restoredTitle = await page.evaluate(() => { const b = blocks.find(x => x.title === window.__abPrev) || blocks[0]; return blocks.some(x => x.title === b.title) ? b.title : ''; });
+    assert(restoredTitle === prevTitle, `восстановление из автокопии не вернуло данные: ${restoredTitle} !== ${prevTitle}`);
+    console.log('OK: палитра команд и авторезервные копии');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {

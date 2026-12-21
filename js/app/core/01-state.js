@@ -206,6 +206,7 @@ function save(){
   const fc=document.getElementById('footerCount'); if(fc) fc.textContent=String(blocks.length);
   persistBlocksDebounced();
   scheduleDirSave();
+  scheduleAutoBackup();
 }
 window.addEventListener('beforeunload', ()=>{ persistBlocks(); if(saveDirHandle) { try{ writeBackupToDir(); }catch(e){} } });
 window.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') persistBlocks(); });
@@ -433,6 +434,192 @@ function seed(){
   collapsed = new Set(); blocks.forEach(b=>collapsed.add(b.id));
   save(); render();
 }
+
+/* ═══ Авторезервные копии (локально, последние 5) ═══ */
+const AUTO_BACKUP_KEY = 'shirma_autobackups_v1';
+const AUTO_BACKUP_MAX = 5;
+const AUTO_BACKUP_INTERVAL = 5 * 60 * 1000;
+let autoBackupTimer = null;
+let autoBackupModalEl = null;
+function abEsc(v){
+  if(typeof escapeHtml === 'function') return escapeHtml(v);
+  return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+}
+function autoBackupData(){
+  const p = buildBackupPayload();
+  const data = Object.assign({}, p);
+  delete data.exported;
+  delete data.media;
+  return data;
+}
+function autoBackupSig(data){
+  try{
+    const s = JSON.stringify(data);
+    let h = 5381;
+    for(let i = 0; i < s.length; i += 7) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return s.length + ':' + h;
+  }catch(e){ return '0:0'; }
+}
+function loadAutoBackups(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY) || '[]');
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(x => x && typeof x === 'object' && x.id && x.data && typeof x.data === 'object').slice(0, AUTO_BACKUP_MAX);
+  }catch(e){ return []; }
+}
+function autoBackupMake(reason, force){
+  try{
+    const list = loadAutoBackups();
+    const data = autoBackupData();
+    const sig = autoBackupSig(data);
+    const now = Date.now();
+    const last = list[0];
+    if(!force){
+      if(last && last.sig === sig) return { saved:false, reason:'same' };
+      if(last && now - (last.ts || 0) < AUTO_BACKUP_INTERVAL) return { saved:false, reason:'interval' };
+    }
+    const rec = {
+      id: 'ab' + now.toString(36) + Math.random().toString(36).slice(2, 6),
+      ts: now,
+      reason: reason === 'manual' ? 'manual' : 'auto',
+      sig,
+      blocks: Array.isArray(data.blocks) ? data.blocks.length : 0,
+      sessions: Array.isArray(data.sessions) ? data.sessions.length : 0,
+      data
+    };
+    list.unshift(rec);
+    while(list.length > AUTO_BACKUP_MAX) list.pop();
+    let stored = false;
+    for(let tries = 0; tries < AUTO_BACKUP_MAX + 1; tries++){
+      try{
+        localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list));
+        stored = true;
+        break;
+      }catch(e){
+        if(list.length > 1) list.pop();
+        else { try{ localStorage.removeItem(AUTO_BACKUP_KEY); }catch(_){} break; }
+      }
+    }
+    return { saved: stored, rec: stored ? rec : null };
+  }catch(e){
+    return { saved: false, reason: 'error' };
+  }
+}
+function scheduleAutoBackup(){
+  if(typeof setTimeout !== 'function') return;
+  if(autoBackupTimer) return;
+  autoBackupTimer = setTimeout(()=>{
+    autoBackupTimer = null;
+    autoBackupMake('auto', false);
+  }, 15000);
+}
+function autoBackupRemove(id){
+  const list = loadAutoBackups().filter(x => String(x.id) !== String(id));
+  try{ localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list)); }catch(e){}
+  return list;
+}
+function applyAutoBackupData(data){
+  if(!data || typeof data !== 'object') return false;
+  const arr = sanitizeBlocks(Array.isArray(data.blocks) ? data.blocks : []);
+  if(!arr.length && !data.sessions) return false;
+  pushUndo('восстановление из автокопии');
+  blocks = arr; collapsed = new Set(); activeParentId = null; save(); render();
+  const setKey = (key, value, normalize) => {
+    try{
+      const v = normalize ? normalize(value) : value;
+      if(v !== undefined) ShiraStore.setText(key, JSON.stringify(v));
+    }catch(e){}
+  };
+  if(data.sessions !== undefined) setKey('shirma_sessions_v1', data.sessions, (typeof normalizeSessions === 'function') ? normalizeSessions : null);
+  if(data.map !== undefined) setKey('shirma_map_v1', data.map);
+  if(data.battle !== undefined) setKey('shirma_battle_v1', data.battle);
+  if(Array.isArray(data.battleLog)) setKey('shirma_battle_log_v1', data.battleLog.slice(0, 200));
+  if(data.battleTurn && typeof data.battleTurn === 'object') setKey('shirma_battle_turn_v1', data.battleTurn);
+  if(data.ambience !== undefined) setKey('shirma_ambience_v1', data.ambience);
+  if(Array.isArray(data.templates)) setKey('shirma_templates_v1', data.templates.slice(0, 60));
+  if(Array.isArray(data.sessionTemplates)) setKey('shirma_session_templates_v1', data.sessionTemplates.slice(0, 20));
+  if(Array.isArray(data.contentPacks)) setKey('shirma_content_packs_v1', data.contentPacks);
+  try{ if(data.music && typeof musicMetaRestore === 'function') musicMetaRestore(data.music); }catch(e){}
+  setTimeout(()=>location.reload(), 500);
+  return true;
+}
+function autoBackupRestore(id){
+  const list = loadAutoBackups();
+  const rec = list.find(x => String(x.id) === String(id));
+  if(!rec) return false;
+  return applyAutoBackupData(rec.data);
+}
+function autoBackupWhen(ts){
+  const d = new Date(ts || Date.now());
+  const two = n => String(n).padStart(2, '0');
+  return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+}
+function ensureAutoBackupModal(){
+  if(autoBackupModalEl) return autoBackupModalEl;
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.hidden = true;
+  m.innerHTML = '<div class="modal-box modal-md ab-box"><div class="modal-head"><strong>Авторезервные копии</strong><button type="button" class="modal-close" data-ab-close="1" aria-label="Закрыть">✕</button></div>' +
+    '<div class="ab-body"></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if(e.target === m) (typeof closeModal === 'function' ? closeModal(m) : (m.hidden = true)); });
+  m.querySelector('[data-ab-close]').addEventListener('click', () => (typeof closeModal === 'function' ? closeModal(m) : (m.hidden = true)));
+  m.addEventListener('click', e => {
+    const t = e.target;
+    if(!t || !t.closest) return;
+    const mk = t.closest('[data-ab-make]');
+    if(mk){ const r = autoBackupMake('manual', true); if(r.saved){ toast('Копия сохранена'); } else { toast('Не удалось сохранить копию — хранилище занято'); } renderAutoBackupList(); return; }
+    const del = t.closest('[data-ab-del]');
+    if(del){ autoBackupRemove(del.dataset.abDel); renderAutoBackupList(); return; }
+    const rs = t.closest('[data-ab-restore]');
+    if(rs){
+      const id = rs.dataset.abRestore;
+      const ask = () => Promise.resolve(true);
+      const p = (typeof uiConfirm === 'function')
+        ? uiConfirm('Восстановить данные из этой копии? Текущие карточки, сессии, бой и карта будут заменены.', { ok: 'Восстановить' })
+        : ask();
+      p.then(ok => { if(ok){ autoBackupRestore(id); } });
+    }
+  });
+  autoBackupModalEl = m;
+  return m;
+}
+function renderAutoBackupList(){
+  const m = ensureAutoBackupModal();
+  const body = m.querySelector('.ab-body');
+  const list = loadAutoBackups();
+  const rows = list.map(rec => `<div class="ab-row">
+      <div class="ab-main"><b>${abEsc(autoBackupWhen(rec.ts))}</b><span>${rec.reason === 'manual' ? 'вручную' : 'авто'} · блоков: ${+rec.blocks || 0} · сессий: ${+rec.sessions || 0}</span></div>
+      <div class="ab-btns"><button type="button" data-ab-restore="${abEsc(rec.id)}" title="Восстановить данные из этой копии">Восстановить</button><button type="button" class="ab-del" data-ab-del="${abEsc(rec.id)}" title="Удалить копию">✕</button></div>
+    </div>`).join('');
+  body.innerHTML = `<div class="hint">Копии хранятся только на этом устройстве, последние ${AUTO_BACKUP_MAX} шт. Изображения и аудио в них не входят. Автокопия делается не чаще раза в 5 минут при изменениях.</div>
+    <div class="ab-bar"><button type="button" data-ab-make="1">Сделать копию сейчас</button></div>
+    <div class="ab-list">${rows || '<div class="lib-empty">Копий пока нет.</div>'}</div>`;
+}
+function openAutoBackups(){
+  const m = ensureAutoBackupModal();
+  renderAutoBackupList();
+  if(typeof openModal === 'function') openModal(m, document.getElementById('btnAutoBackups'));
+  else m.hidden = false;
+}
+(function bindAutoBackupUi(){
+  const btn = document.getElementById('btnAutoBackups');
+  if(btn) btn.addEventListener('click', openAutoBackups);
+  if(typeof setTimeout === 'function'){
+    try{ setTimeout(()=>autoBackupMake('auto', false), 4000); }catch(e){}
+  }
+  if(typeof setInterval === 'function'){
+    try{ setInterval(()=>autoBackupMake('auto', false), 60000); }catch(e){}
+  }
+})();
+window.ShiraAutoBackup = {
+  key: AUTO_BACKUP_KEY,
+  list: () => loadAutoBackups().map(x => ({ id:x.id, ts:x.ts, reason:x.reason, blocks:x.blocks, sessions:x.sessions })),
+  makeNow: (reason) => { const r = autoBackupMake(reason || 'manual', true); return { saved:r.saved, id:r.rec ? r.rec.id : '' }; },
+  restore: autoBackupRestore,
+  remove: autoBackupRemove,
+  open: openAutoBackups
+};
 
 Object.assign(window, {
   TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, findBlock, sanitizeBlocks, seed

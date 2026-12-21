@@ -96,6 +96,7 @@
               <button id="addPc" title="Лист персонажа">+ Персонаж</button>
               <button id="btnBestiary" title="Бестиарий: монстры D&amp;D 5e и добавление на ширму"><span class="gi" data-gi="monsters"></span> Монстр</button>
               <button id="btnUndo" title="Отменить последнее действие (Ctrl+Z)"><span class="gi" data-gi="undo"></span> Отменить</button>
+              <button id="btnPalette" title="Палитра команд (Ctrl+K)"><span class="gi" data-gi="search"></span> Команды <kbd>Ctrl K</kbd></button>
 
               <button id="btnToolsAll" class="menu-tools-link" title="Все инструменты в одном месте"><span class="gi" data-gi="folder"></span> Все инструменты <span class="menu-tools-arrow">→</span></button>
 
@@ -133,6 +134,7 @@
                   <button id="btnDataCheck" title="Проверить связи, ссылки и сохранённые данные"><span class="gi" data-gi="shield"></span> Проверка данных</button>
                   <button id="btnImportJson" title="Импорт персонажа или монстра из JSON"><span class="gi" data-gi="import"></span> Импорт карточки</button>
                   <button id="btnSaveDir" title="Выбрать папку для автосохранения резервной копии"><span class="gi" data-gi="folder"></span> Папка сохранений…</button>
+                  <button id="btnAutoBackups" title="Локальные авторезервные копии с восстановлением"><span class="gi" data-gi="shield"></span> Авторезервные копии</button>
                   <button id="btnExport" title="Скачать все данные кампании одним JSON-файлом"><span class="gi" data-gi="export"></span> Экспорт всех данных</button>
                   <button id="btnImport" title="Восстановить карточки и данные кампании из JSON"><span class="gi" data-gi="import"></span> Импорт резервной копии</button>
                   <button id="btnReset" class="menu-danger" title="Сбросить все данные к демонстрационному набору"><span class="gi" data-gi="trash"></span> Сброс к демо-данным</button>
@@ -812,7 +814,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.15</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.16</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub ↗</a>
           </span>
@@ -1800,23 +1802,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.15"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.15"></script>
-<script src="js/data/app-data.js?v=1.11.15"></script>
-<script src="js/data/rules-data.js?v=1.11.15"></script>
-<script src="js/data/class-progress-data.js?v=1.11.15"></script>
-<script src="js/data/books-data.js?v=1.11.15"></script>
-<script src="js/data/srd-data.js?v=1.11.15"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.15"></script>
-<script src="js/data/conditions-data.js?v=1.11.15"></script>
-<script src="js/data/content-packs.js?v=1.11.15"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.15"></script>
-<script src="js/data/content-packs-more.js?v=1.11.15"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.15"></script>
-<script src="js/data/feats-data.js?v=1.11.15"></script>
-<script src="js/data/adventure-cast.js?v=1.11.15"></script>
-<script src="js/data/tiles-data.js?v=1.11.15"></script>
-<script src="js/icons.js?v=1.11.15"></script>
+<script src="js/data/shop-data.js?v=1.11.16"></script>
+<script src="js/data/shop-catalog-data.js?v=1.11.16"></script>
+<script src="js/data/app-data.js?v=1.11.16"></script>
+<script src="js/data/rules-data.js?v=1.11.16"></script>
+<script src="js/data/class-progress-data.js?v=1.11.16"></script>
+<script src="js/data/books-data.js?v=1.11.16"></script>
+<script src="js/data/srd-data.js?v=1.11.16"></script>
+<script src="js/data/srd-chars-data.js?v=1.11.16"></script>
+<script src="js/data/conditions-data.js?v=1.11.16"></script>
+<script src="js/data/content-packs.js?v=1.11.16"></script>
+<script src="js/data/content-packs-extra.js?v=1.11.16"></script>
+<script src="js/data/content-packs-more.js?v=1.11.16"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.11.16"></script>
+<script src="js/data/feats-data.js?v=1.11.16"></script>
+<script src="js/data/adventure-cast.js?v=1.11.16"></script>
+<script src="js/data/tiles-data.js?v=1.11.16"></script>
+<script src="js/icons.js?v=1.11.16"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>

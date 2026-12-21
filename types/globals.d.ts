@@ -1100,3 +1100,5 @@ declare function musicMetaSnapshot(...args: any[]): any;
 declare function rollFormula(expr: any, kind?: any, label?: any): number | null;
 
 declare function sheetNotesViewHtml(b: any): string;
+
+declare function openPlayerScreen(): any;
