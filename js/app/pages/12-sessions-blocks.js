@@ -21,7 +21,7 @@ function insertSessionBlock(html){
   syncSessionEdit();
 }
 function insertSessionSecret(){
-  insertSessionBlock('<details class="sess-secret"><summary>Секрет</summary><p>Что скрыто от игроков:</p></details>');
+  insertSessionBlock('<details class="sess-secret" data-revealed="0"><summary>Секрет</summary><label class="sess-secret-state" contenteditable="false"><input type="checkbox" class="org-secret-done" contenteditable="false"> вскрыто</label><p>Что скрыто от игроков:</p></details>');
 }
 function insertSessionLoot(){
   insertSessionBlock('<h3>Добыча</h3><ul><li>Предмет или сумма:</li><li>Кому достанется:</li></ul>');

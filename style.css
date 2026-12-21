@@ -2010,6 +2010,9 @@ html[data-density="compact"] .block-foot{gap:4px}
 @media (max-width:900px){ .sc-cols{grid-template-columns:1fr} }
 .hit-atk{color:var(--ok); font-weight:700; background:rgba(58,107,69,.14); border-radius:3px; padding:0 3px; box-decoration-break:clone; -webkit-box-decoration-break:clone}
 .hit-dmg{color:var(--danger); font-weight:700; background:rgba(157,47,34,.12); border-radius:3px; padding:0 3px; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.roll-chip{cursor:pointer; text-decoration:underline dotted transparent; text-underline-offset:2px; transition:background .12s ease, text-decoration-color .12s ease}
+.roll-chip:hover, .roll-chip:focus-visible{text-decoration-color:currentColor; filter:brightness(1.12)}
+.roll-chip:active{transform:translateY(1px)}
 .sc-top{display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start}
 .sc-badge{display:flex; flex:1 1 52px; min-width:52px; max-width:118px; flex-direction:column; align-items:center; gap:1px; padding:4px 6px 5px; border:1px solid var(--line); border-radius:8px; background:var(--panel2)}
 .sc-badge .l{font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); white-space:nowrap}

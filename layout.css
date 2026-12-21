@@ -355,6 +355,10 @@
 .sess-secret{margin:8px auto; border:1px dashed var(--card-edge); border-radius:8px; padding:7px 10px; background:var(--panel2); max-width:780px}
 .sess-secret summary{cursor:pointer; color:var(--accent2); font-weight:600; font-size:12.5px}
 .sess-secret p{margin:5px 0 2px}
+.sess-secret-state{display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); cursor:pointer; user-select:none; margin:2px 0}
+.sess-secret-state input{width:13px; height:13px; margin:0; cursor:pointer}
+.sess-secret[data-revealed="1"]{border-style:solid; opacity:.72}
+.sess-secret[data-revealed="1"] > summary{color:var(--muted); text-decoration:line-through}
 .sess-dice{display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border:1px solid var(--card-edge-hi); border-radius:999px; background:var(--panel2); color:var(--accent2); font-size:12px; cursor:pointer; user-select:none}
 .sess-dice:hover{background:var(--panel)}
 .sess-dice-result{color:var(--text); font-weight:700}

@@ -1,4 +1,23 @@
 import { ShiraStore } from '../core/00-storage.js';
+/* Клик по числам в статблоке: бросок и запись в журнал боя */
+(function(){
+  function activate(e){
+    const t = e.target && e.target.closest ? e.target.closest('[data-roll]') : null;
+    if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    const scope = t.closest('.block,.best-card,.battle-card,.modal');
+    const titleEl = scope && (scope.querySelector('.block-title') || scope.querySelector('.bh-name') || scope.querySelector('#battleStatTitle') || scope.querySelector('.bt-name'));
+    const label = (titleEl && titleEl.textContent || '').trim();
+    if(typeof rollFormula === 'function') rollFormula(t.dataset.roll, t.dataset.kind || 'damage', label);
+  }
+  document.addEventListener('click', activate, true);
+  document.addEventListener('keydown', e=>{
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target && e.target.closest ? e.target.closest('[data-roll]') : null;
+    if(!t) return;
+    activate(e);
+  }, true);
+})();
 /* ════════════ Events ════════════ */
 document.getElementById('addPc').addEventListener('click', ()=> addBlock('pc'));
 (function(){

@@ -59,7 +59,47 @@ function loadBattle(){
   }
   battleParts = []; return false;
 }
-function saveBattle(){ try{ ShiraStore.setText(STORE_BATTLE, JSON.stringify(battleParts)); }catch(e){} }
+let battleUndoStack = [];
+let battleSavedSnap = '';
+let battleUndoBusy = false;
+function battleSnapNow(){
+  try{ return JSON.stringify({ parts: battleParts, turn: battleTurn ? { round: battleTurn.round, turnId: battleTurn.turnId } : null, log: battleLog }); }catch(e){ return ''; }
+}
+function battleUndoReset(){ battleUndoStack = []; battleSavedSnap = battleSnapNow(); }
+function restoreBattleSnap(snap){
+  try{
+    const o = JSON.parse(snap);
+    if(!o || !Array.isArray(o.parts)) return false;
+    battleParts.length = 0;
+    o.parts.forEach(p=>battleParts.push(p));
+    if(o.turn && battleTurn){ battleTurn.round = o.turn.round; battleTurn.turnId = o.turn.turnId; }
+    if(Array.isArray(o.log)){ battleLog.length = 0; o.log.forEach(e=>battleLog.push(e)); }
+    return true;
+  }catch(e){ return false; }
+}
+function saveBattle(){
+  try{ ShiraStore.setText(STORE_BATTLE, JSON.stringify(battleParts)); }catch(e){}
+  if(battleUndoBusy) return;
+  const now = battleSnapNow();
+  if(!now) return;
+  if(!battleSavedSnap){ battleSavedSnap = now; return; }
+  if(now !== battleSavedSnap){
+    battleUndoStack.push(battleSavedSnap);
+    if(battleUndoStack.length > 30) battleUndoStack.shift();
+    battleSavedSnap = now;
+  }
+}
+function battleUndo(){
+  if(!battleUndoStack.length){ toast('Отменять нечего'); return false; }
+  const prev = battleUndoStack.pop();
+  if(!restoreBattleSnap(prev)) return false;
+  battleSavedSnap = prev;
+  battleUndoBusy = true;
+  try{ saveBattle(); saveBattleTurn(); saveBattleLog(); }finally{ battleUndoBusy = false; }
+  renderBattle(); renderBattleLog();
+  toast('Последнее действие отменено');
+  return true;
+}
 function battleRollInit(){
   if(!battleParts.length){ toast('В бою никого нет'); return; }
   rollBattleInitiative(battleParts).forEach(({ p, roll, mod, total }) => {
@@ -415,14 +455,44 @@ function battleDamagePicked(){
   closeStatusPalette();
   const ids = [...battlePicked];
   if(!ids.length){ toast('Отметьте участников галочками'); return; }
-  uiPrompt(`Урон по отмеченным (${ids.length}); можно 2d6+3, «+5» — лечение:`, '').then(v=>{
+  uiPrompt(`Урон по отмеченным (${ids.length}): 2d6+3, «+5» — лечение, «2d6+3 огонь | Лов 14» — спасбросок:`, '').then(v=>{
     if(v === null) return;
-    const parsed = parseBattleDamage(v);
+    const raw = String(v).trim();
+    const parts = raw.split(/[|;]/);
+    let left = parts[0].trim();
+    const saveSpec = parts[1] ? parts[1].trim() : '';
+    const healInput = /^\+/.test(left);
+    let type = '';
+    if(!healInput){
+      const tm = left.match(/^(.*?)\s+([А-Яа-яЁёA-Za-z]+)$/);
+      if(tm){ left = tm[1].trim(); type = tm[2].toLowerCase(); }
+    }
+    const parsed = parseBattleDamage(left);
     if(!parsed){ uiAlert('Не понял значение: «' + String(v) + '»'); return; }
     if(parsed.rolled) battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`);
+    let saveIdx = -1, dc = 0;
+    if(saveSpec && !parsed.heal){
+      const sm = saveSpec.match(/^([А-Яа-яЁёA-Za-z]+)\s*(?:СЛ|DC|сл|dc)?\s*(\d{1,2})$/);
+      if(sm){ const k = sm[1].toLowerCase(); if(k in SAVE_AB){ saveIdx = SAVE_AB[k]; dc = +sm[2]; } }
+    }
     ids.forEach(id => {
       const p = battleParts.find(x => x.id === id);
-      if(p) applyAmountTo(p, parsed.heal ? parsed.amount : -parsed.amount);
+      if(!p) return;
+      let amt = parsed.amount;
+      if(!parsed.heal){
+        const before = amt;
+        if(type) amt = defenseAdjust(p, amt, type);
+        if(amt !== before) battleLogPush(`«${p.name}»: ${amt === 0 ? 'иммунитет' : amt < before ? 'сопротивление' : 'уязвимость'} к типу «${type}» — урон ${before} → ${amt}`);
+        if(saveIdx >= 0){
+          const bonus = saveBonusOf(p, saveIdx);
+          const roll = 1 + Math.floor(Math.random() * 20);
+          const total = roll + bonus;
+          const ok = total >= dc;
+          battleLogPush(`«${p.name}»: спасбросок ${SAVE_LABEL[saveIdx]} d20 ${roll} ${bonus >= 0 ? '+' : ''}${bonus} = ${total} против Сл ${dc} — ${ok ? 'успех' : 'провал'}`);
+          if(ok) amt = Math.floor(amt / 2);
+        }
+      }
+      applyAmountTo(p, parsed.heal ? amt : -amt);
     });
     battlePicked.clear();
     renderBattle();
@@ -565,23 +635,55 @@ function battleParticipantFromBlock(b){
   const ac = side === 'opp' ? (md.ac !== undefined ? md.ac : '') : (pr['Броня КК'] ?? pr['КД'] ?? pr['AC'] ?? '');
   const hp = side === 'opp' ? (md.hp !== undefined ? md.hp : '') : (hpMaxOf(b) || (pr['ХП'] ?? pr['HP'] ?? ''));
   const init = side === 'opp' ? (md.init !== undefined ? md.init : '') : (pr['Инициат'] ?? pr['Иниц'] ?? '');
-  return makeBattleParticipant({
+  const rec = makeBattleParticipant({
     srcId: b.id, name: b.title || 'Участник', side,
     ac, hp, hpMax: hp, init, initMod: init,
     xp: side === 'opp' ? xpForCr(md.cr) : 0,
     cr: md.cr ? String(md.cr) : '',
     acts: side === 'opp' ? (md.acts || []) : []
   });
+  if(side === 'opp'){
+    rec.stats = Array.isArray(b.stats) ? b.stats.slice() : null;
+    rec.imm = md.imm || '';
+    rec.sav = md.sav || '';
+  }
+  return rec;
 }
 function battleParticipantFromMonster(m, index, total){
   const name = m.n || 'Монстр';
-  return makeBattleParticipant({
+  const rec = makeBattleParticipant({
     name: total > 1 ? `${name} ${index}` : name,
     side: 'opp', ac: m.ac, hp: m.hp, hpMax: m.hp,
     init: m.init, initMod: m.init,
     xp: xpForCr(m.cr), cr: m.cr,
     acts: m.acts || []
   });
+  rec.stats = Array.isArray(m.ab_list) ? m.ab_list.map(x => x && x.v) : null;
+  rec.imm = m.imm || '';
+  rec.sav = m.sav || '';
+  return rec;
+}
+const SAVE_AB = { сил:0, str:0, лов:1, dex:1, тел:2, con:2, инт:3, int:3, мдр:4, муд:4, wis:4, хар:5, cha:5 };
+const SAVE_LABEL = ['Сил','Лов','Тел','Инт','Мдр','Хар'];
+function saveBonusOf(p, idx){
+  const md = (()=>{ try{ const b = statBlockOf(p); return b && b.mdata ? b.mdata : null; }catch(e){ return null; } })();
+  const text = String(p.sav || (md && md.sav) || '');
+  const m = text.match(new RegExp('(?:' + SAVE_LABEL[idx] + '|' + SAVE_LABEL[idx].toUpperCase() + '\\w{0,2})\\s*([+\\-−]\\d+)'));
+  if(m) return parseInt(String(m[1]).replace('−','-'),10) || 0;
+  const stats = p.stats || (md && md.stats) || null;
+  const v = stats && stats[idx] != null ? +stats[idx] : 10;
+  return Math.floor((v - 10) / 2);
+}
+function defenseAdjust(p, amount, type){
+  if(!type || !amount) return amount;
+  const md = (()=>{ try{ const b = statBlockOf(p); return b && b.mdata ? b.mdata : null; }catch(e){ return null; } })();
+  const text = String(p.imm || (md && md.imm) || '').toLowerCase();
+  const t = String(type).toLowerCase();
+  const seg = (re) => { const m = text.match(re); return m ? m[1] : ''; };
+  if(seg(/иммунитет к урону:([^;.]*)/).includes(t)) return 0;
+  if(seg(/сопротивлени[ея][^:]*:([^;.]*)/).includes(t)) return Math.floor(amount / 2);
+  if(seg(/уязвимост[ьи][^:]*:([^;.]*)/).includes(t)) return amount * 2;
+  return amount;
 }
 function addBlockToBattle(b, quiet){
   if(!b) return;
@@ -746,7 +848,7 @@ function checkConcentration(p, dmg){
   renderBattle();
 }
 Object.assign(window, {
-  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage
+  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo
 });
 
-export { renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration };
+export { battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration };

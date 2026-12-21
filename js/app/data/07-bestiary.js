@@ -1,6 +1,7 @@
 import { ShiraHtml } from '../core/00-html.js';
 import { initStatImport, openStatImport, loadCustomMonsters, parseStatblock } from './09-statblock-import.js';
 import { battleParticipantFromMonster, saveBattle, renderBattle } from '../pages/13-battle.js';
+import { highlightAct } from '../ui/02-render.js';
 document.addEventListener('error', e => {
   const img = e.target;
   if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
@@ -141,7 +142,7 @@ function renderBestMonster(m){
         const txt = (typeof a==='string') ? a : (a && typeof a==='object' ? (a.text||'') : '');
         const tag = (a && typeof a==='object' && a.tag) ? a.tag : '';
         const {name, body}=splitAct(txt);
-        return `<div class="act"><span class="an">${tag?escapeHtml(tag)+' — ':''}${escapeHtml(name)}.</span> ${escapeHtml(body)}</div>`;
+        return `<div class="act"><span class="an">${tag?escapeHtml(tag)+' — ':''}${escapeHtml(name)}.</span> ${highlightAct(body)}</div>`;
       }).join('')}
     </div>`:''}
   </div>`;

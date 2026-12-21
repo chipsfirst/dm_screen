@@ -189,16 +189,46 @@ function duplicateSession(){
 }
 function carryOverTasks(){
   const s=findSession(activeSessionId); if(!s) return;
-  callSessionHook('pushVersion', s, 'Перед переносом шагов');
+  callSessionHook('pushVersion', s, 'Перед переносом в следующую сессию');
   const d=document.createElement('div'); d.innerHTML=s.html||'';
-  const open=[...d.querySelectorAll('.org-task')].filter(t=>{
-    const cb=t.querySelector('input[type=checkbox]');
+  const esc=(v)=>String(v==null?'':v).replace(/[&<>"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const allTasks=[...d.querySelectorAll('.org-task')];
+  const doneCount=allTasks.filter(t=>{
+    const cb=t.querySelector('.org-check');
+    return cb && (cb.checked || cb.hasAttribute('checked'));
+  }).length;
+  const open=allTasks.filter(t=>{
+    const cb=t.querySelector('.org-check');
     return cb && !(cb.checked || cb.hasAttribute('checked'));
   });
-  if(!open.length){ toast('Нет открытых шагов'); return; }
-  callSessionHook('newSession', true,{ title:'Следующая сессия', html:'<h1>Следующая сессия</h1>'+open.map(t=>t.outerHTML).join('') });
+  const secrets=[...d.querySelectorAll('details.sess-secret')].filter(det => det.getAttribute('data-revealed') !== '1')
+    .map(det => {
+      let html = det.outerHTML;
+      if(!/org-secret-done/.test(html)){
+        html = html.replace(/<\/summary>/i, '</summary><label class="sess-secret-state" contenteditable="false"><input type="checkbox" class="org-secret-done" contenteditable="false"> вскрыто</label>');
+      }
+      return html;
+    });
+  const parts=[
+    '<h1>Следующая сессия</h1>',
+    '<h2>Итоги прошлой сессии</h2>',
+    `<p>«${esc(s.title||'Сессия')}»: выполнено шагов — ${doneCount} из ${allTasks.length}; невскрытых секретов — ${secrets.length}.</p>`
+  ];
+  if(open.length){
+    parts.push('<h2>Открытые шаги</h2>');
+    open.forEach(t=>parts.push(t.outerHTML));
+  } else {
+    parts.push('<h2>Открытые шаги</h2><p>Незакрытых шагов не осталось.</p>');
+  }
+  if(secrets.length){
+    parts.push('<h2>Невскрытые секреты</h2>');
+    secrets.forEach(x=>parts.push(x));
+  } else {
+    parts.push('<h2>Невскрытые секреты</h2><p>Все секреты вскрыты.</p>');
+  }
+  callSessionHook('newSession', true,{ title:'Следующая сессия', html:parts.join('') });
   callSessionHook('renderList');
-  toast('Перенесено шагов: '+open.length);
+  toast(`Перенесено: шагов ${open.length}, секретов ${secrets.length}`);
 }
 function insertSessionTemplate(kind){
   const ed=document.getElementById('sessionEditor'); if(!ed) return;

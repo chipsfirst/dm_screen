@@ -1097,3 +1097,4 @@ declare function musicMetaRestore(...args: any[]): any;
 
 declare function musicRenderAll(...args: any[]): any;
 declare function musicMetaSnapshot(...args: any[]): any;
+declare function rollFormula(expr: any, kind?: any, label?: any): number | null;

@@ -209,6 +209,15 @@ function bindSessionControls(){
       }
     });
     ed.addEventListener('change', e=>{
+      const sec=e.target && e.target.closest ? e.target.closest('.org-secret-done') : null;
+      if(sec){
+        sec.toggleAttribute('checked', sec.checked);
+        const det=sec.closest('.sess-secret');
+        if(det) det.setAttribute('data-revealed', sec.checked ? '1' : '0');
+        const sess=findSession(activeSessionId);
+        if(sess){ sess.html=ed.innerHTML.replace(/\u200b/g,''); sess.updated=Date.now(); scheduleSaveSessions(); }
+        return;
+      }
       const cb=e.target && e.target.closest ? e.target.closest('.org-check') : null;
       if(!cb) return;
       cb.toggleAttribute('checked', cb.checked);

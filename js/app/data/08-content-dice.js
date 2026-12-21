@@ -173,7 +173,40 @@ document.getElementById('btnReset').addEventListener('click', ()=>{
   uiConfirm('Перезаписать все данные демо-версией?').then(ok=>{ if(ok){ pushUndo('сброс к демо-данным'); seed(); } });
 });
 
+function rollFormula(expr, kind, label){
+  const raw=String(expr||'').replace(/\s+/g,'');
+  const name=label?String(label)+': ':'';
+  if(kind==='attack' || /^[+-]\d+$/.test(raw)){
+    const bonus=parseInt(raw.replace(/^\+/,''),10)||0;
+    const roll=1+Math.floor(Math.random()*20);
+    const total=roll+bonus;
+    const detail='d20 '+roll+(bonus?(bonus>0?' + ':' − ')+Math.abs(bonus):'')+' = '+total;
+    showRollPopup(total, detail);
+    rollHistory.push(name+'атака '+detail);
+    if(rollHistory.length>8) rollHistory.shift();
+    try{ battleLogPush(name+'бросок атаки: '+detail); }catch(e){}
+    return total;
+  }
+  const m=raw.match(/^(\d*)d(\d+)([+-]\d+)?$/i);
+  if(m){
+    const cnt=Math.max(1,Math.min(50,parseInt(m[1]||'1',10)||1));
+    const sides=Math.max(2,Math.min(100,parseInt(m[2],10)||6));
+    const mod=parseInt(m[3]||'0',10)||0;
+    const rolls=[];
+    for(let i=0;i<cnt;i++) rolls.push(1+Math.floor(Math.random()*sides));
+    const total=rolls.reduce((a,b)=>a+b,0)+mod;
+    const detail=cnt+'d'+sides+' ('+rolls.join('+')+')'+(mod?(mod>0?' + ':' − ')+Math.abs(mod):'')+' = '+total;
+    showRollPopup(total, detail);
+    rollHistory.push(name+'урон '+detail);
+    if(rollHistory.length>8) rollHistory.shift();
+    try{ battleLogPush(name+'бросок урона: '+detail); }catch(e){}
+    return total;
+  }
+  const n=parseInt(raw,10);
+  return Number.isFinite(n)?n:null;
+}
+
 Object.assign(window, {
-  dieSel, dieCustom, showRollPopup, doRoll, doOneD20
+  dieSel, dieCustom, showRollPopup, doRoll, doOneD20, rollFormula
 });
 export {};

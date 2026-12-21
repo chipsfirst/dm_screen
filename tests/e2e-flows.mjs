@@ -1012,6 +1012,149 @@ try{
     await context.close();
   }
 
+
+  {
+    const { context, page } = await fresh();
+    const mon = { name:'Ролл-тест', type:'Гуманоид', cr:1, ac:12, hp:10, speed:'30 фт', initiative_bonus:2,
+      abilities:{ str:12, dex:14, con:12, int:10, wis:10, cha:10 },
+      actions:[{ name:'Удар', type:'melee_weapon', to_hit:5, reach_ft:5, damage:'1d8+2', damage_type:'рубящий', text:'Бьёт цель.' }] };
+    await page.evaluate(() => document.getElementById('btnImportJson').click());
+    await page.waitForSelector('#jsonModal:not([hidden])');
+    await page.fill('#jsonText', JSON.stringify(mon));
+    await page.click('#jsonDoImport');
+    await page.waitForTimeout(900);
+    await page.locator('.block .block-head').first().click();
+    await page.waitForTimeout(400);
+    const chips = page.locator('.card-drawer-body .roll-chip');
+    assert(await chips.count() >= 2, 'в статблоке нет кликабельных чисел');
+    await page.locator('.card-drawer-body .roll-chip.hit-dmg').first().click();
+    await page.waitForTimeout(300);
+    const logAfterDamage = await page.evaluate(() => document.getElementById('battleLogItems')?.innerText || '');
+    assert(/бросок урона: 1d8/.test(logAfterDamage), 'клик по урону не записал бросок в журнал');
+    await page.locator('.card-drawer-body .roll-chip.hit-atk').first().click();
+    await page.waitForTimeout(300);
+    const logAfterAtk = await page.evaluate(() => document.getElementById('battleLogItems')?.innerText || '');
+    assert(/бросок атаки: d20/.test(logAfterAtk), 'клик по атаке не записал бросок в журнал');
+    const conc = await page.evaluate(() => {
+      const p = makeBattleParticipant({ name:'Концентратор', side:'char', hp:30, hpMax:30, ac:12, init:10 });
+      p.statuses = ['Концентрация'];
+      battleParts.push(p);
+      checkConcentration(p, 21);
+      return document.getElementById('battleLogItems')?.innerText || '';
+    });
+    assert(conc.includes('концентрация Сл 10'), 'авто-СЛ концентрации не рассчитана');
+    console.log('OK: кликабельный статблок и авто-СЛ концентрации');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await page.evaluate(() => {
+      const mk = (name, imm, sav) => {
+        const p = makeBattleParticipant({ name, side:'opp', hp:20, hpMax:20, ac:12, init:5 });
+        p.stats = [10,10,10,10,10,10]; p.imm = imm || ''; p.sav = sav || '';
+        battleParts.push(p); return p;
+      };
+      window.__tA = mk('Огнестойкий', 'Сопротивление: огонь');
+      window.__tB = mk('Огнестойкий2', 'Иммунитет к урону: огонь');
+      window.__tC = mk('Ловкач', '', 'Лов +5');
+      Math.random = () => 0.95;
+      battlePicked.clear(); battlePicked.add(window.__tA.id); battlePicked.add(window.__tB.id);
+      battleDamagePicked();
+    });
+    await page.waitForSelector('#uiInput:not([hidden])');
+    await page.fill('#uiInput', '10 огонь');
+    await page.click('#uiOk');
+    await page.waitForTimeout(400);
+    let hp = await page.evaluate(() => [window.__tA.hp, window.__tB.hp]);
+    assert(hp[0] === 15, `сопротивление огню не сработало: ${hp[0]}`);
+    assert(hp[1] === 20, `иммунитет к яду не сработал: ${hp[1]}`);
+    await page.evaluate(() => { battlePicked.clear(); battlePicked.add(window.__tC.id); battleDamagePicked(); });
+    await page.waitForSelector('#uiInput:not([hidden])');
+    await page.fill('#uiInput', '10 | Лов 15');
+    await page.click('#uiOk');
+    await page.waitForTimeout(400);
+    hp = await page.evaluate(() => window.__tC.hp);
+    assert(hp === 15, `спасбросок с половиной урона не сработал: ${hp}`);
+    const log = await page.evaluate(() => document.getElementById('battleLogItems')?.innerText || '');
+    assert(/спасбросок Лов d20 20 \+5 = 25 против Сл 15 — успех/.test(log), 'в журнал не записан спасбросок');
+    console.log('OK: массовый урон — спасбросок, сопротивления и иммунитеты');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="battle"]').click();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      battleParts.push(makeBattleParticipant({ name:'Откат-тест', side:'opp', hp:20, hpMax:20, ac:12, init:10 }));
+      saveBattle(); renderBattle();
+    });
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => battleParts.length) === 1, 'участник не добавлен');
+    await page.locator('#battleUndo').click();
+    await page.waitForTimeout(300);
+    assert(await page.evaluate(() => battleParts.length) === 0, 'отмена не убрала добавленного участника');
+    await page.evaluate(() => {
+      battleParts.push(makeBattleParticipant({ name:'Откат-тест', side:'opp', hp:20, hpMax:20, ac:12, init:10 }));
+      saveBattle(); renderBattle();
+    });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => { battleParts[0].hp = 7; saveBattle(); renderBattle(); });
+    await page.waitForTimeout(200);
+    await page.locator('#battleUndo').click();
+    await page.waitForTimeout(300);
+    const restored = await page.evaluate(() => battleParts[0] && battleParts[0].hp);
+    assert(restored === 20, `отмена не вернула ХП: ${restored}`);
+    console.log('OK: откат последнего действия в бою');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(300);
+    await page.locator('#sessionNew').click();
+    await page.waitForTimeout(300);
+    await page.fill('#sessionTitle', 'Сессия-источник');
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML =
+        '<h1>Сессия-источник</h1>' +
+        '<div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Открытый шаг</span></div>' +
+        '<div class="org-task"><input type="checkbox" class="org-check" contenteditable="false" checked><span class="org-task-text">Закрытый шаг</span></div>' +
+        '<details class="sess-secret" data-revealed="0"><summary>Секрет</summary><label class="sess-secret-state" contenteditable="false"><input type="checkbox" class="org-secret-done" contenteditable="false"> вскрыто</label><p>Тайна-1</p></details>' +
+        '<details class="sess-secret" data-revealed="1"><summary>Секрет</summary><label class="sess-secret-state" contenteditable="false"><input type="checkbox" class="org-secret-done" contenteditable="false" checked> вскрыто</label><p>Тайна-2</p></details>';
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(400);
+    await page.locator('#sessionEditor details.sess-secret summary').first().click();
+    await page.waitForTimeout(150);
+    const secretCb = page.locator('#sessionEditor .org-secret-done').first();
+    await secretCb.click();
+    await page.waitForTimeout(250);
+    assert(await page.evaluate(() => document.querySelector('#sessionEditor details.sess-secret').getAttribute('data-revealed')) === '1', 'чекбокс секрета не отметил вскрытие');
+    await secretCb.click();
+    await page.waitForTimeout(250);
+    assert(await page.evaluate(() => document.querySelector('#sessionEditor details.sess-secret').getAttribute('data-revealed')) === '0', 'чекбокс секрета не снял отметку');
+    await page.evaluate(() => document.getElementById('sessionCarry').click());
+    await page.waitForTimeout(600);
+    const result = await page.evaluate(() => {
+      const s = sessions[0];
+      return { title: s.title, html: s.html, count: sessions.length };
+    });
+    assert(result.title === 'Следующая сессия', `не создана следующая сессия: ${result.title}`);
+    assert(result.html.includes('Итоги прошлой сессии'), 'в новой сессии нет блока итогов');
+    assert(result.html.includes('выполнено шагов — 1 из 2'), 'итоги посчитаны неверно');
+    assert(result.html.includes('Открытый шаг') && !result.html.includes('Закрытый шаг'), 'перенос шагов неверен');
+    assert(result.html.includes('Тайна-1') && !result.html.includes('Тайна-2'), 'перенос секретов неверен');
+    console.log('OK: секреты «вскрыто» и следующая сессия с итогами');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {

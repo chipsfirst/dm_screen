@@ -492,11 +492,21 @@ function mobStatBlockHtml(b){
     </div>`;
 }
 /* Общий разбор действия монстра: «Название. Текст» */
+function rollChip(text, formula, kind){
+  const f = String(formula||'').replace(/\s+/g,'').replace(/−/g,'-');
+  const cls = kind==='attack' ? 'hit-atk' : 'hit-dmg';
+  const title = kind==='attack' ? ('Бросить атаку '+f) : ('Бросить урон '+f);
+  return `<span class="roll-chip ${cls}" role="button" tabindex="0" data-roll="${escapeHtml(f)}"${kind==='attack'?' data-kind="attack"':''} title="${escapeHtml(title)}">${text}</span>`;
+}
 function highlightAct(text){
   let h = escapeHtml(String(text||''));
-  h = h.replace(/\d+\s*\(\s*\d+d\d+(?:\s*[+\-−]\s*\d+)?\s*\)|\d+d\d+(?:\s*[+\-−]\s*\d+)?/g, '<b class="hit-dmg">$&</b>');
-  h = h.replace(/((?:атака|атаки|атаке|атаку|попаданию)\s*:\s*)([+\-−]\s*\d+)/gi, '$1<b class="hit-atk">$2</b>');
-  h = h.replace(/([+\-−]\s*\d+)(\s+к\s+попаданию)/gi, '<b class="hit-atk">$1</b>$2');
+  h = h.replace(/\d+\s*\(\s*\d+d\d+(?:\s*[+\-−]\s*\d+)?\s*\)|\d+d\d+(?:\s*[+\-−]\s*\d+)?/g, (m)=>{
+    const inner = m.match(/\d+d\d+(?:\s*[+\-−]\s*\d+)?/);
+    return rollChip(m, inner ? inner[0] : m, 'damage');
+  });
+  h = h.replace(/((?:атак[а-я]*|попаданию)\s*:\s*)([+\-−]\s*\d+)/gi, (m, pre, num)=> pre + rollChip(num, num, 'attack'));
+  h = h.replace(/([+\-−]\s*\d+)(\s+к\s+попаданию)/gi, (m, num, post)=> rollChip(num, num, 'attack') + post);
+  h = h.replace(/(атак[а-я]*|бросок атаки)(\s+)([+\-−]\s*\d+)/gi, (m, pre, sp, num)=> pre + sp + rollChip(num, num, 'attack'));
   return h;
 }
 function splitAct(txt){
@@ -585,4 +595,4 @@ Object.assign(window, {
   saveCanvasView, render, blockSummary, linkTarget, linkedBlocksOf, blockCard, bodyHtml, findBlockRes, hpMaxNum, hpCurNum, woundOf, woundLabel, hpMaxOf, hpCurOf, hpApply, hpInputDamage, mobStatBlockHtml, highlightAct, splitAct, modf, signed, escapeHtml, matches
 });
 
-export { render, escapeHtml, blockSummary, blockCard, bodyHtml, hpMaxOf, hpCurOf, mobStatBlockHtml, modf, signed, matches };
+export { render, escapeHtml, blockSummary, blockCard, bodyHtml, hpMaxOf, hpCurOf, mobStatBlockHtml, highlightAct, modf, signed, matches };
