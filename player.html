@@ -14,6 +14,8 @@
   header{display:flex; align-items:baseline; gap:18px; flex-wrap:wrap}
   header h1{margin:0; font-size:30px; letter-spacing:.5px; font-weight:700}
   .place{font-size:18px; color:var(--accent); font-weight:600}
+  .session{font-size:16px; color:var(--muted); font-weight:600}
+  .ps-opt{margin-left:10px; cursor:pointer; user-select:none}
   .round{margin-left:auto; font-size:22px; font-weight:700; color:var(--text)}
   .turn{font-size:18px; color:var(--muted)}
   .turn b{color:var(--accent2)}
@@ -47,6 +49,7 @@
 <body>
 <header>
   <h1>Экран игроков</h1>
+  <span class="session" id="psSession"></span>
   <span class="place" id="psPlace"></span>
   <span class="round" id="psRound">Раунд 1</span>
 </header>
@@ -65,7 +68,7 @@
   <h2>Последние события</h2>
   <div id="psLog"></div>
 </section>
-<div class="hint">Окно обновляется автоматически из окна мастера. Закрыть можно обычной кнопкой окна.</div>
+<div class="hint">Окно обновляется автоматически из окна мастера. <label class="ps-opt"><input type="checkbox" id="psShowEnemyHp"> показывать ХП противников</label></div>
 <script src="js/player-screen.js"></script>
 </body>
 </html>

@@ -2300,3 +2300,16 @@ details.sheet-sec > .ss-body{margin-top:4px}
 .atk-del{min-height:0; padding:1px 6px; font-size:11px; border:0; border-radius:6px; background:transparent; color:var(--muted); opacity:.45; cursor:pointer; margin-left:auto}
 .sheet-atk-row:hover .atk-del{opacity:1; color:var(--danger)}
 .sheet-atk > .atk-add{margin-left:4px}
+
+/* ═══ Боевой статблок в стиле читаемого листа ═══ */
+.battle-stat .stat-card{max-width:640px; gap:10px; font-size:14.5px}
+.battle-stat .sc-top{gap:8px}
+.battle-stat .sc-badge{flex:0 1 auto; min-width:82px; max-width:none; align-items:flex-start; border-radius:9px; padding:7px 11px}
+.battle-stat .sc-badge .l{font-size:10.5px; letter-spacing:.6px}
+.battle-stat .sc-badge .v{font-family:inherit; font-size:19px; justify-content:flex-start}
+.battle-stat .sc-badge.wide{flex:0 1 auto; min-width:120px; max-width:none}
+.battle-stat .sc-badge .v.small{text-align:left}
+.battle-stat .sc-sec{font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:.3px; color:var(--muted); margin-top:6px; padding-top:10px}
+.battle-stat .sc-line{font-size:14.5px; line-height:1.55}
+.battle-stat .sc-line b{font-size:10.5px; letter-spacing:.5px}
+.battle-stat .sc-acts .act{font-size:14.5px; line-height:1.55}

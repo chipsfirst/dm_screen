@@ -2,12 +2,18 @@
 (function(){
   const KEY = 'shirma_player_screen_v1';
   const placeEl = document.getElementById('psPlace');
+  const sessionEl = document.getElementById('psSession');
+  const showEnemyCb = document.getElementById('psShowEnemyHp');
   const roundEl = document.getElementById('psRound');
   const turnEl = document.getElementById('psTurn');
   const partyEl = document.getElementById('psParty');
   const oppsEl = document.getElementById('psOpps');
   const logEl = document.getElementById('psLog');
   let last = '';
+  let lastSnap = null;
+  let showEnemyHp = false;
+  try{ showEnemyHp = localStorage.getItem('shirma_player_enemy_hp') === '1'; }catch(e){}
+  if(showEnemyCb) showEnemyCb.checked = showEnemyHp;
 
   function rowHtml(p, curId){
     const max = Math.max(0, +p.hpMax || 0);
@@ -19,7 +25,8 @@
     if(!p.dead && pct > 0 && pct <= 25) cls.push('crit');
     else if(!p.dead && pct <= 50) cls.push('low');
     if(p.side === 'opp') cls.push('opp');
-    const hpText = max > 0 ? (p.dead ? 'пал' : `${hp} / ${max}${p.tempHp ? ` (+${p.tempHp})` : ''}`) : (p.dead ? 'пал' : '');
+    const hideHp = p.side === 'opp' && !showEnemyHp;
+    const hpText = hideHp ? (p.dead ? 'пал' : '') : (max > 0 ? (p.dead ? 'пал' : `${hp} / ${max}${p.tempHp ? ` (+${p.tempHp})` : ''}`) : (p.dead ? 'пал' : ''));
     const st = Array.isArray(p.statuses) && p.statuses.length ? `<div class="st">${p.statuses.map(s => `<span>${esc(s)}</span>`).join('')}</div>` : '';
     return `<div class="${cls.join(' ')}">
       <div class="row-top"><span class="row-name">${esc(p.name)}</span><span class="row-hp">${esc(hpText)}</span></div>
@@ -31,10 +38,12 @@
   }
   function render(snap){
     if(!snap || typeof snap !== 'object') return;
-    const json = JSON.stringify(snap);
-    if(json === last) return;
-    last = json;
+    const cacheKey = JSON.stringify(Object.assign({}, snap, { _hide: showEnemyHp }));
+    if(cacheKey === last) return;
+    last = cacheKey;
     const parts = Array.isArray(snap.parts) ? snap.parts : [];
+    lastSnap = snap;
+    if(sessionEl) sessionEl.textContent = snap.session ? String(snap.session) : '';
     placeEl.textContent = snap.place ? String(snap.place) : '';
     roundEl.textContent = 'Раунд ' + (Math.round(+snap.round) || 1);
     turnEl.innerHTML = snap.turnName ? `Сейчас ходит: <b>${esc(snap.turnName)}</b>` : '';
@@ -68,6 +77,14 @@
         try{ render(typeof e.payload === 'string' ? JSON.parse(e.payload) : e.payload); }catch(err){}
       }).catch(()=>{});
     }catch(e){}
+  }
+  if(showEnemyCb){
+    showEnemyCb.addEventListener('change', () => {
+      showEnemyHp = !!showEnemyCb.checked;
+      try{ localStorage.setItem('shirma_player_enemy_hp', showEnemyHp ? '1' : '0'); }catch(e){}
+      last = '';
+      if(lastSnap) render(lastSnap); else load();
+    });
   }
   load();
   setInterval(load, 1000);

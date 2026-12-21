@@ -1259,6 +1259,11 @@ try{
     assert(psText.includes('Ария') && psText.includes('Гоблин-разведчик'), `на экране игроков нет участников: ${psText}`);
     assert(/Раунд 2/.test(psText) && psText.includes('Сейчас ходит') && psText.includes('Ария'), 'экран игроков не показал раунд и текущий ход');
     assert(psText.includes('Лес') && psText.includes('5 урона'), 'экран игроков не показал местность или журнал');
+    assert(!/7 \/ 7/.test(psText), 'экран игроков по умолчанию показывает точные ХП противников');
+    await ps.locator('#psShowEnemyHp').check();
+    await ps.waitForTimeout(250);
+    assert(/7 \/ 7/.test(await ps.locator('body').innerText()), 'переключатель «показывать ХП противников» не работает');
+    await ps.locator('#psShowEnemyHp').uncheck();
     await page.evaluate(() => {
       const a = battleParts.find(p => p.name === 'Ария');
       a.hp = 12;

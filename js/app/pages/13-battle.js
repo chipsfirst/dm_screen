@@ -13,8 +13,15 @@ function playerSnapshot(){
   let place = '';
   try{ place = ShiraStore.text(STORE_BATTLE_PLACE) || ''; }catch(e){}
   const cur = battleParts.find(p => p.id === battleTurn.turnId);
+  let session = '';
+  try{
+    if(typeof sessions !== 'undefined' && Array.isArray(sessions)){
+      const ss = sessions.find(s => s.id === activeSessionId);
+      if(ss) session = ss.title || '';
+    }
+  }catch(e){}
   return {
-    v: 1, t: Date.now(), place,
+    v: 1, t: Date.now(), place, session,
     round: Math.max(1, Math.round(+battleTurn.round) || 1),
     turnId: battleTurn.turnId || null,
     turnName: cur ? cur.name : '',
@@ -44,6 +51,26 @@ function schedulePlayerPublish(){
   if(playerPublishTimer) return;
   playerPublishTimer = setTimeout(()=>{ playerPublishTimer = 0; publishPlayerScreen(); }, 40);
 }
+const PLAYER_WIN_KEY = 'shirma_player_window_v1';
+function playerWindowBounds(){
+  try{
+    const v = JSON.parse(localStorage.getItem(PLAYER_WIN_KEY) || 'null');
+    if(v && typeof v === 'object'){
+      const out = {};
+      ['width','height','x','y'].forEach(k => { const n = Math.round(+v[k]); if(isFinite(n) && n > 0) out[k] = n; });
+      if(out.width) out.width = Math.min(3840, Math.max(640, out.width));
+      if(out.height) out.height = Math.min(2160, Math.max(480, out.height));
+      return out;
+    }
+  }catch(e){}
+  return null;
+}
+function savePlayerWindowBounds(patch){
+  try{
+    const cur = Object.assign({}, JSON.parse(localStorage.getItem(PLAYER_WIN_KEY) || '{}') || {}, patch || {});
+    localStorage.setItem(PLAYER_WIN_KEY, JSON.stringify(cur));
+  }catch(e){}
+}
 function openPlayerScreen(){
   publishPlayerScreen();
   const T = window.__TAURI__;
@@ -56,14 +83,24 @@ function openPlayerScreen(){
         if(typeof existing.setFocus === 'function') existing.setFocus().catch(()=>{});
         return;
       }
-      const w = new T.webviewWindow.WebviewWindow('player-screen', {
-        url: 'player.html', title: 'Экран игроков', width: 1100, height: 760, minWidth: 640, minHeight: 480, center: true
-      });
-      if(w && typeof w.once === 'function') w.once('tauri://created', ()=> publishPlayerScreen());
+      const saved = playerWindowBounds();
+      const sizes = Object.assign({ width: 1100, height: 760, minWidth: 640, minHeight: 480 }, saved || {});
+      const opts = Object.assign({ url: 'player.html', title: 'Экран игроков' }, sizes, { center: !(saved && saved.x != null && saved.y != null) });
+      const w = new T.webviewWindow.WebviewWindow('player-screen', opts);
+      if(w){
+        if(typeof w.once === 'function') w.once('tauri://created', ()=> publishPlayerScreen());
+        try{ w.onMoved(e => { const p = (e && e.payload) || {}; savePlayerWindowBounds({ x: Math.round(+p.x || 0), y: Math.round(+p.y || 0) }); }); }catch(e){}
+        try{ w.onResized(e => { const p = (e && e.payload) || {}; savePlayerWindowBounds({ width: Math.round(+p.width || 0), height: Math.round(+p.height || 0) }); }); }catch(e){}
+      }
       return;
     }catch(e){}
   }
-  try{ window.open('player.html', 'shirma-player-screen', 'width=1100,height=760'); }catch(e){}
+  try{
+    const saved = playerWindowBounds();
+    const feats = ['width=' + (saved && saved.width ? saved.width : 1100), 'height=' + (saved && saved.height ? saved.height : 760)];
+    if(saved && saved.x != null && saved.y != null){ feats.push('left=' + saved.x, 'top=' + saved.y); }
+    window.open('player.html', 'shirma-player-screen', feats.join(','));
+  }catch(e){}
 }
 function renderBattlePlace(){
   schedulePlayerPublish();
@@ -319,11 +356,19 @@ function pcStatBlockHtml(p, b){
   const abilityCells = stats.length ? stats.slice(0,6).map((v,i)=>`<div class="sc-badge ab" data-ab-roll="${names[i]||''}" data-ab-mod="${modOf(v)}" title="Проверка ${names[i]||''}"><span class="l">${names[i]||''}</span><span class="v">${escapeHtml(String(v))}<span class="m">${modOf(v)}</span></span></div>`).join('') : '';
   const topRow = `<div class="sc-top">${badges}${abilityCells}</div>`;
   const initLine = (val('Инициатива')||val('Иниц')||p.init!=='') ? `<div class="sc-line"><b>Инициатива</b> ${escapeHtml(val('Инициатива')||val('Иниц')||String(p.init))}</div>` : '';
+  const hasMulti = Array.isArray(b.attacks) && b.attacks.length > 0;
   const atk = (b.attack!=null && b.attack!=='') ? String(b.attack) : (p.atk!=='' && p.atk!=null ? String(p.atk) : '');
   const dmg = (b.damage!=null) ? String(b.damage) : '';
   const atkNum = parseInt(String(atk).replace('+','').replace('−','-'),10);
   const atkBtn = isFinite(atkNum) ? ` <button type="button" class="sc-atk" data-atk-bonus="${atkNum}" data-act-name="Атака" title="Бросок атаки">d20</button>` : '';
-  const attackLine = (atk || dmg) ? `<div class="sc-line"><b>Атака</b> ${atk?`<b class="hit-atk">${escapeHtml(atk)}</b>`:'—'}${atkBtn}${dmg?` <span class="sc-dot">·</span> <b>Урон</b> ${highlightAct(dmg)}`:''}</div>` : '';
+  const multiHtml = hasMulti ? b.attacks.map((a,i)=>{
+    const aAtk = String(a.attack||'');
+    const aNum = parseInt(aAtk.replace('+','').replace('−','-'),10);
+    const aBtn = isFinite(aNum) ? ` <button type="button" class="sc-atk" data-atk-bonus="${aNum}" data-act-name="${escapeHtml(a.name||'Атака')}" title="Бросок атаки">d20</button>` : '';
+    const aDmg = String(a.damage||'');
+    return `<div class="sc-line"><b>${escapeHtml(a.name||'Атака')}</b> ${aAtk?`<b class="hit-atk">${escapeHtml(aAtk)}</b>`:'—'}${aBtn}${aDmg?` <span class="sc-dot">·</span> ${highlightAct(aDmg)}`:''}</div>`;
+  }).join('') : '';
+  const attackLine = multiHtml || ((atk || dmg) ? `<div class="sc-line"><b>Атака</b> ${atk?`<b class="hit-atk">${escapeHtml(atk)}</b>`:'—'}${atkBtn}${dmg?` <span class="sc-dot">·</span> <b>Урон</b> ${highlightAct(dmg)}`:''}</div>` : '');
   const skip = new Set(['КД','AC','Броня КК','Скорость','Speed','Уровень','Ур.','ХП','HP','Инициатива','Иниц']);
   const propLines = Object.entries(pr).filter(([k,v])=>!skip.has(k) && String(v||'').trim()).map(([k,v])=>`<div class="sc-line"><b>${escapeHtml(k)}</b> ${escapeHtml(String(v))}</div>`).join('');
   const res = Array.isArray(b.res) && b.res.length ? `<div class="sc-sec">Ресурсы</div><div class="sc-res">${b.res.map(r=>`<span class="sc-res-chip">${escapeHtml(r.name||'Ресурс')} <b>${r.cur}/${r.max}</b></span>`).join('')}</div>` : '';
