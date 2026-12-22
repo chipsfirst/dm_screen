@@ -9,6 +9,28 @@ const STORE_BATTLE_PLACE = 'shirma_battle_place_v1';
 const STORE_PLAYER_SCREEN = 'shirma_player_screen_v1';
 let playerScreenChannel = null;
 let playerPublishTimer = 0;
+function sanitizePlayerLogText(text, opponents){
+  let t = String(text || '');
+  if(!t) return '';
+  const names = (opponents || []).map(p => String(p && p.name || '').trim()).filter(Boolean);
+  const mentionsOpp = names.some(n => t.includes(n));
+  if(!mentionsOpp) return t.slice(0, 200);
+  if(/морал/i.test(t)) return '';
+  t = t.replace(/\s*→\s*ХП\s*\d+/gi, '');
+  t = t.replace(/\(\s*ХП\s*[^)]*\)/gi, '');
+  t = t.replace(/ХП\s*\d+\s*\/\s*\d+/gi, '');
+  t = t.replace(/ХП\s*\d+/gi, '');
+  t = t.replace(/временные ХП поглотили\s*\d+(?:,\s*осталось\s*\d+)?/gi, 'временные ХП поглотили урон');
+  t = t.replace(/осталось\s+\d+\s*\/\s*\d+/gi, 'осталось скрыто');
+  t = t.replace(/осталось\s+\d+/gi, 'осталось скрыто');
+  t = t.replace(/\s+—\s+—\s+/g, ' — ');
+  t = t.replace(/:\s*,\s*/g, ': ');
+  t = t.replace(/,\s*,/g, ',');
+  t = t.replace(/\(\s*\)/g, '');
+  t = t.replace(/\s{2,}/g, ' ').replace(/\s+([.,;:])/g, '$1').replace(/:\s*—\s*/g, ': ');
+  t = t.replace(/:\s*$/, '').trim();
+  return t.slice(0, 200);
+}
 function playerSnapshot(){
   let place = '';
   try{ place = ShiraStore.text(STORE_BATTLE_PLACE) || ''; }catch(e){}
@@ -33,7 +55,7 @@ function playerSnapshot(){
       dead: p.hp !== '' && p.hp != null && (+p.hp || 0) <= 0,
       statuses: (p.statuses || []).slice(0, 5)
     })),
-    log: (battleLog || []).slice(0, 8).map(e => String(e && e.text || '').slice(0, 200))
+    log: (battleLog || []).slice(0, 8).map(e => sanitizePlayerLogText(e && e.text, battleParts.filter(p => p.side === 'opp'))).filter(Boolean)
   }, extra);
 }
 function publishPlayerScreen(){
@@ -108,7 +130,7 @@ async function openPlayerScreen(){
     else if(typeof toast === 'function') toast('Разрешите всплывающие окна, чтобы открыть экран игроков');
   }catch(e){}
 }
-try{ window.openPlayerScreen = openPlayerScreen; }catch(e){}
+try{ window.openPlayerScreen = openPlayerScreen; window.publishPlayerScreen = publishPlayerScreen; window.schedulePlayerPublish = schedulePlayerPublish; }catch(e){}
 function renderBattlePlace(){
   schedulePlayerPublish();
   const el = document.getElementById('battlePlace');
@@ -251,6 +273,37 @@ function battleSorted(){
     return b.init - a.init;
   });
 }
+const STATUS_TONES = {
+  'Сбит с ног':'prone', 'Отравлен':'poison', 'Испуган':'fear', 'Оглушён':'stun',
+  'Ослеплён':'blind', 'Схвачен':'grab', 'Недееспособен':'incap', 'Замедлен':'slow',
+  'Концентрация':'focus', 'Горение':'fire', 'Горит':'fire', 'Очарован':'charm',
+  'Парализован':'incap', 'Ошеломлён':'stun', 'Окаменел':'incap', 'Утомлён':'slow'
+};
+const DEFAULT_BATTLE_STATUSES = [
+  'Сбит с ног','Отравлен','Испуган','Оглушён','Ослеплён','Схвачен',
+  'Недееспособен','Замедлен','Концентрация','Горит','Очарован','Парализован'
+];
+if(!Array.isArray(BATTLE_STATUSES) || !BATTLE_STATUSES.length){
+  BATTLE_STATUSES = DEFAULT_BATTLE_STATUSES.slice();
+}
+function statusTone(name){
+  if(STATUS_TONES[name]) return STATUS_TONES[name];
+  const key = String(name || '').toLowerCase();
+  if(/огн|гор|жар|плам/.test(key)) return 'fire';
+  if(/яд|отрав|болезн/.test(key)) return 'poison';
+  if(/страх|испуг|очаров/.test(key)) return 'fear';
+  if(/сбит|леж|ничком/.test(key)) return 'prone';
+  if(/оглуш|ошелом|парализ|окамен|недеесп/.test(key)) return 'stun';
+  if(/ослеп|тьм/.test(key)) return 'blind';
+  if(/схвач|захвач|удерж/.test(key)) return 'grab';
+  if(/замед|утом|ист/.test(key)) return 'slow';
+  if(/концентр/.test(key)) return 'focus';
+  return 'default';
+}
+function statusToneClass(name){
+  const tone = statusTone(name);
+  return tone === 'default' ? '' : ' tone-' + tone;
+}
 function renderBattle(){
   const list = document.getElementById('battleList');
   if(!list) return;
@@ -271,9 +324,9 @@ function renderBattle(){
     const turns = p.statusTurns || {};
     const stLabel = x => { const n = Math.max(0, +turns[x] || 0); return n ? (x + ' · ' + n + ' р.') : x; };
     const stTitle = escapeHtml(st.map(stLabel).join(', '));
-    const stShown = st.slice(0,2).map(x=>`<span class="bt-chip-mini" title="${stTitle}">${escapeHtml(x)}${(+turns[x]||0) > 0 ? `<b class="bt-turns-n">${+turns[x]}</b>` : ''}</span>`).join('');
+    const stShown = st.slice(0,2).map(x=>`<span class="bt-chip-mini${statusToneClass(x)}" title="${stTitle}">${escapeHtml(x)}${(+turns[x]||0) > 0 ? `<b class="bt-turns-n">${+turns[x]}</b>` : ''}</span>`).join('');
     const stMore = st.length>2 ? `<span class="bt-chip-mini" title="${stTitle}">+${st.length-2}</span>` : '';
-    const moraleChip = p.morale === 'broken' ? `<span class="bt-chip-mini bt-morale" title="Провалил проверку морали — хочет бежать">бежит</span>` : '';
+    const moraleChip = p.morale === 'broken' ? `<span class="bt-chip-mini bt-morale tone-fear" title="Провалил проверку морали — хочет бежать">бежит</span>` : '';
     const cntHtml = [
       (p.legendaryMax > 0) ? `<button type="button" class="bt-cnt ld${(p.legendaryCur||0)<=0?' spent':''}" data-counter="legendary" data-bid="${p.id}" title="Легендарные действия: ${p.legendaryCur||0}/${p.legendaryMax}. Клик — потратить; когда закончились — сброс на новый раунд.">Л ${p.legendaryCur||0}/${p.legendaryMax}</button>` : '',
       (p.reactionsMax > 0 && p.side === 'opp') ? `<button type="button" class="bt-cnt rx${(p.reactionsCur||0)<=0?' spent':''}" data-counter="reactions" data-bid="${p.id}" title="Реакции: ${p.reactionsCur||0}/${p.reactionsMax}. Клик — потратить; когда закончились — сброс.">Р ${p.reactionsCur||0}/${p.reactionsMax}</button>` : ''
@@ -1070,7 +1123,7 @@ function renderStatusPalette(bid, anchor){
   box.innerHTML = `
     <div class="bp-head"><span>${escapeHtml(p.name)}</span>${p.srcId && statBlockOf(p) ? `<button type="button" class="bp-stat" data-bp-stat="${p.id}" title="Открыть статблок">статблок</button>` : ''}<button type="button" class="bp-x" data-bp-close title="Закрыть" aria-label="Закрыть">✕</button></div>
     <div class="bp-grid">
-      ${BATTLE_STATUSES.map((st,i)=>`<button type="button" class="${on.includes(st)?'on':''}" data-pst="${escapeHtml(st)}"><span class="num">${i+1}</span>${escapeHtml(st)}</button>`).join('')}
+      ${BATTLE_STATUSES.map((st,i)=>`<button type="button" class="${on.includes(st)?'on':''}${statusToneClass(st)}" data-pst="${escapeHtml(st)}"><span class="num">${i+1}</span>${escapeHtml(st)}</button>`).join('')}
     </div>
     <div class="bp-vitals"><label>Временные ХП <input type="number" min="0" value="${Math.max(0, Math.round(+p.tempHp || 0))}" data-temp-bid="${p.id}" aria-label="Временные ХП"></label></div>
     ${(p.legendaryMax > 0 || p.reactionsMax > 0) ? `<div class="bp-counters">
@@ -1095,7 +1148,7 @@ function renderStatusPalette(bid, anchor){
       const t = Math.max(0, +turns[st] || 0);
       const base = [0,1,2,3,4,5,10];
       const opts = base.includes(t) ? base : base.concat([t]).sort((a,b)=>a-b);
-      return `<span class="bt-status">${escapeHtml(st)}
+      return `<span class="bt-status${statusToneClass(st)}">${escapeHtml(st)}
         <select class="bt-turns" data-turns-bid="${p.id}" data-turns-status="${escapeHtml(st)}" title="Осталось раундов; ∞ — до снятия">
           ${opts.map(n=>`<option value="${n}"${n===t?' selected':''}>${n===0?'∞':n+' р.'}</option>`).join('')}
         </select>

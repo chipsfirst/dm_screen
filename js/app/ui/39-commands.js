@@ -45,7 +45,7 @@
       { title:'Следующий ход в бою', hint:'бой', keys:'N', kw:'next turn следующий ход инициатива', run:()=>{ if(typeof battleNextTurn === 'function') battleNextTurn(); else { goTab('battle'); clickId('battleNextTurn'); } } },
       { title:'Бросить d20', hint:'кубик', kw:'roll d20 бросок кубик проверка', run:()=>{ if(typeof rollFormula === 'function') rollFormula('+0', 'check', 'Бросок d20'); } },
       { title:'Опыт партии', hint:'бой', kw:'xp опыт партия уровень награда прогресс', run:()=>{ if(typeof window.openPartyXp === 'function') window.openPartyXp(); } },
-      { title:'Слайды экрана игроков', hint:'второе окно', kw:'player slides экран игроков слайды карта хендаут таймер', run:()=>{ if(window.ShiraDm) window.ShiraDm.openSlidePanel(); } },
+      { title:'Экран игроков: что показать', hint:'окно и слайды', kw:'player slides экран игроков слайды карта хендаут таймер', run:()=>{ if(window.ShiraDm) window.ShiraDm.openSlidePanel(); } },
       { title:'Показать игрокам: бой', hint:'экран игроков', kw:'player battle экран игроков бой', run:()=>{ if(window.ShiraDm) window.ShiraDm.setSlide('battle'); if(typeof window.openPlayerScreen === 'function') window.openPlayerScreen(); } },
       { title:'Показать игрокам: карта', hint:'экран игроков', kw:'player map экран игроков карта сцена', run:()=>{ if(window.ShiraDm) window.ShiraDm.setSlide('map'); if(typeof window.openPlayerScreen === 'function') window.openPlayerScreen(); } },
       { title:'Показать игрокам: хендаут', hint:'экран игроков', kw:'player handout экран игроков хендаут записка письмо', run:()=>{ if(window.ShiraDm) window.ShiraDm.openSlidePanel(); } },
@@ -136,7 +136,8 @@
   }
   function generatorCommands(){
     return [
-      { title:'НПС на ходу', hint:'генератор', kw:'npc нпс случайный персонаж имя цель привычка секрет', group:'Генераторы', run:()=>{ if(typeof window.openQuickNpc === 'function') window.openQuickNpc(); } }
+      { title:'НПС на ходу', hint:'генератор', kw:'npc нпс случайный персонаж имя цель привычка секрет', group:'Генераторы', run:()=>{ if(typeof window.openQuickNpc === 'function') window.openQuickNpc(); } },
+      { title:'Импровизация', hint:'генератор', kw:'improv импровизация нпс имя зацепка лут слух', group:'Генераторы', run:()=>{ if(typeof window.openImprov === 'function') window.openImprov(); } }
     ];
   }
   function parseQuickRoll(q){

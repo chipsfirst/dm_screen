@@ -1,5 +1,5 @@
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoReset, openPlayerScreen, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
+import { battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
@@ -272,7 +272,28 @@ function bindBattle(){
   const nextBtn = document.getElementById('battleNextTurn');
   if(nextBtn) nextBtn.addEventListener('click', battleNextTurn);
   document.getElementById('battleUndo')?.addEventListener('click', battleUndo);
-  document.getElementById('battlePlayerScreen')?.addEventListener('click', openPlayerScreen);
+  document.getElementById('battleImprovBtn')?.addEventListener('click', ()=>{ if(typeof window.openImprov === 'function') window.openImprov(); });
+  const moreBtn = document.getElementById('battleMoreBtn');
+  const morePanel = document.getElementById('battleMorePanel');
+  if(moreBtn && morePanel){
+    const setMore = open => {
+      morePanel.classList.toggle('open', open);
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    moreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      setMore(!morePanel.classList.contains('open'));
+    });
+    morePanel.addEventListener('click', e => {
+      if(e.target.closest('button')) setMore(false);
+    });
+    document.addEventListener('click', e => {
+      if(!morePanel.classList.contains('open')) return;
+      if(morePanel.contains(/** @type {Node} */ (e.target)) || moreBtn.contains(/** @type {Node} */ (e.target))) return;
+      setMore(false);
+    });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') setMore(false); });
+  }
   const clr = document.getElementById('battleClear');
   if(addOpp) addOpp.addEventListener('click', ()=> battleAdd('opp'));
   if(addChar) addChar.addEventListener('click', openBattleParty);

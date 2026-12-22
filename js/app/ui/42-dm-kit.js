@@ -278,6 +278,165 @@ import { ShiraStore } from '../core/00-storage.js';
     openModal(m, document.activeElement);
   }
 
+  /* ── 2b. Быстрая импровизация: НПС, имя, зацепка, лут, слух ── */
+  const IMPROV = {
+    hooks: [
+      'Хозяин таверны просит найти дочь, которая ушла к старой мельнице и не вернулась.',
+      'На городской стене появилась надпись на неизвестном языке — к утру её уже переписывают.',
+      'Купцу нужны провожатые: его повозка с «обычным товаром» слишком часто ломается.',
+      'Сторож колодца уверяет, что из глубины кто-то называет имена жителей.',
+      'В гильдии недосчитываются одного архива, а виноват во всём назначен новый ученик.',
+      'На кладбище по ночам горит один и тот же фонарь, хотя туда никто не ходит.',
+      'Из порта ушло судно без команды, но с полным трюмом пассажиров.',
+      'Сын мельника нашёл в реке кольцо с гербом барона, которого считают пропавшим.',
+      'Дети видели в лесу рыцаря без головы, который просит передать письмо.',
+      'В городе открылась лавка, где покупают воспоминания — и платят слишком щедро.',
+      'Священник просит охранять ночную службу: на прошлой неделе свечи погасли сами.',
+      'Картограф предлагает купить карту подземелья, которое ещё никому не удалось найти.'
+    ],
+    loot: [
+      'Потемневший ключ с гравировкой «не открывай третью дверь».',
+      'Серебряная монета, на которой с каждой стороны выбит орёл.',
+      'Флакон чернил: любое написанное им слово нельзя стереть водой.',
+      'Обрывок карты с одной отмеченной точкой и подписью «здесь».',
+      'Платок с вышитым девизом исчезнувшего дома.',
+      'Кожаный браслет с тремя пустыми гнёздами для камней.',
+      'Дневник на незнакомом языке; последняя страница вырвана.',
+      'Медальон с портретом человека, которого никто из партии не узнаёт.',
+      'Странная свеча: горит синим и не уменьшается.',
+      'Деревянная фигурка ворона с маленьким тайником в основании.',
+      'Приглашение на закрытый бал без указанного дома.',
+      'Осколок зеркала: в нём отражается не всё, что есть в комнате.'
+    ],
+    rumors: [
+      'Говорят, старый трактирщик знает, кто на самом деле платит за ночные патрули.',
+      'Крестьяне шепчутся, что в новый месяц на дороге снова появится серый всадник.',
+      'В гильдии считают, что пропавшие корабли не тонут, а уходят в другое море.',
+      'Говорят, в подвале ратуши есть дверь, которую замуровали после большого пожара.',
+      'Служанка в замке рассказывает, что по ночам в часовне кто-то переставляет стулья.',
+      'Старый охотник уверяет, что волки в этом году боятся заходить в восточный лес.',
+      'В порту судачат, что капитан с чёрными парусами платит золотом, а не серебром.',
+      'Говорят, лекарь продаёт одно и то же снадобье и бедным, и знатным — и всем помогает.',
+      'В таверне спорят, чей герб был на щите, найденном у разбитого моста.',
+      'Говорят, колокол на старой башне звонит сам в ту ночь, когда кто-то нарушает клятву.',
+      'В лавке травника уверяют, что цветок с северного болота исполняет одно желание — но не говорит какое.',
+      'Дети поют песенку о короле, который спит под холмом и ждёт, когда его разбудят.'
+    ]
+  };
+  const IMPROV_TABS = { npc:'НПС', name:'Имя', hook:'Зацепка', loot:'Лут', rumor:'Слух' };
+  let improvModal = null;
+  let improvTab = 'npc';
+  let improvCurrent = null;
+
+  function improvEntry(tab){
+    if(tab === 'npc'){
+      const n = genNpc();
+      return {
+        title: n.name, subtitle: n.role,
+        lines: [
+          ['Внешность', n.look], ['Голос', n.voice], ['Цель', n.goal],
+          ['Привычка', n.quirk], ['Секрет мастера', n.secret]
+        ],
+        text: 'НПС: ' + n.name + ' (' + n.role + ')\n' + npcText(n),
+        blockTitle: 'НПС: ' + n.name
+      };
+    }
+    if(tab === 'name'){
+      const name = rnd(NPC.m) + ' ' + rnd(NPC.last);
+      return {
+        title: name, subtitle: 'Имя для НПС',
+        lines: [], text: 'Имя: ' + name, blockTitle: 'Имя: ' + name
+      };
+    }
+    if(tab === 'hook'){
+      const v = rnd(IMPROV.hooks);
+      return { title: v, subtitle: 'Зацепка для сцены', lines: [], text: 'Зацепка: ' + v, blockTitle: 'Зацепка: ' + v.slice(0, 44) };
+    }
+    if(tab === 'loot'){
+      const v = rnd(IMPROV.loot);
+      return { title: v, subtitle: 'Необычная добыча', lines: [], text: 'Добыча: ' + v, blockTitle: 'Добыча: ' + v.slice(0, 44) };
+    }
+    const v = rnd(IMPROV.rumors);
+    return { title: v, subtitle: 'Слух для таверны', lines: [], text: 'Слух: ' + v, blockTitle: 'Слух: ' + v.slice(0, 44) };
+  }
+
+  function ensureImprovModal(){
+    if(improvModal && document.body.contains(improvModal)) return improvModal;
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.hidden = true;
+    m.innerHTML = `<div class="modal-box improv-box" role="dialog" aria-modal="true" aria-label="Импровизация">
+      <div class="modal-head"><strong>Импровизация</strong><button type="button" class="modal-close" data-improv-close="1" aria-label="Закрыть">✕</button></div>
+      <div class="improv-tabs" role="tablist" aria-label="Что придумать">
+        ${Object.keys(IMPROV_TABS).map(k => `<button type="button" role="tab" data-improv-tab="${k}">${IMPROV_TABS[k]}</button>`).join('')}
+      </div>
+      <div class="improv-result" data-improv-result="1" aria-live="polite"></div>
+      <div class="improv-foot">
+        <button type="button" data-improv-copy="1" title="Скопировать текст в буфер обмена">Скопировать</button>
+        <button type="button" data-improv-reroll="1">↻ Ещё вариант</button>
+        <button type="button" data-improv-add="1" class="btn-primary">На ширму</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', e => {
+      if(e.target === m){ closeModal(m); return; }
+      const t = e.target;
+      if(!t || !t.closest) return;
+      if(t.closest('[data-improv-close]')){ closeModal(m); return; }
+      const tabBtn = t.closest('[data-improv-tab]');
+      if(tabBtn){ improvTab = tabBtn.dataset.improvTab; improvCurrent = improvEntry(improvTab); renderImprov(); return; }
+      if(t.closest('[data-improv-reroll]')){ improvCurrent = improvEntry(improvTab); renderImprov(); return; }
+      if(t.closest('[data-improv-copy]')){
+        const text = (improvCurrent && improvCurrent.text) || '';
+        if(!text) return;
+        const done = () => toast('Скопировано в буфер');
+        try{
+          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(()=>{ toast('Не удалось скопировать'); });
+          else { toast('Буфер обмена недоступен'); }
+        }catch(err){ toast('Не удалось скопировать'); }
+        return;
+      }
+      if(t.closest('[data-improv-add]')){
+        const cur = improvCurrent;
+        if(!cur) return;
+        if(typeof makeBlock === 'function' && Array.isArray(blocks)){
+          const b = makeBlock('note', cur.blockTitle || 'Импровизация');
+          b.text = cur.text || '';
+          blocks.push(b);
+          save(); render();
+          toast('Добавлено на ширму');
+        }
+      }
+    });
+    improvModal = m;
+    return m;
+  }
+
+  function renderImprov(){
+    const m = improvModal;
+    if(!m || !improvCurrent) return;
+    m.querySelectorAll('[data-improv-tab]').forEach(b => {
+      const on = b.dataset.improvTab === improvTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const box = m.querySelector('[data-improv-result]');
+    if(!box) return;
+    const c = improvCurrent;
+    const lines = (c.lines || []).map(([k, v]) => `<div class="improv-line"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    box.innerHTML = `<div class="improv-kicker">${esc(c.subtitle || '')}</div>
+      <div class="improv-title">${esc(c.title || '')}</div>
+      ${lines ? `<div class="improv-lines">${lines}</div>` : ''}`;
+  }
+
+  function openImprov(tab){
+    const m = ensureImprovModal();
+    if(tab && IMPROV_TABS[tab]) improvTab = tab;
+    improvCurrent = improvEntry(improvTab);
+    renderImprov();
+    openModal(m, document.activeElement);
+  }
+
   /* ── 3. Слайды экрана игроков ── */
   const SLIDE_KEY = 'shirma_player_slide_v1';
   const SLIDE_LABEL = { battle:'Бой', map:'Карта', handout:'Хендаут', timer:'Таймер' };
@@ -292,16 +451,57 @@ import { ShiraStore } from '../core/00-storage.js';
     try{ if(window.ShiraTimer && typeof window.ShiraTimer.get === 'function') return window.ShiraTimer.get(); }catch(e){}
     return { text:'--:--', label:'Таймер', running:false, mode:'down' };
   }
+  let playerMapBgSrc = '', playerMapBgOut = '';
+  function compressPlayerMapBg(src){
+    try{
+      const MAX_BYTES = 1200000;
+      const done = (out) => {
+        playerMapBgSrc = src;
+        playerMapBgOut = out || '';
+        try{ if(typeof window.publishPlayerScreen === 'function') window.publishPlayerScreen(); }catch(e){}
+      };
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const MAX = 1600;
+          let w = img.naturalWidth || 800, h = img.naturalHeight || 600;
+          const scale = Math.min(1, MAX / Math.max(w, h, 1));
+          w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = '';
+          try{ out = cv.toDataURL('image/jpeg', 0.78); }catch(e){ out = ''; }
+          if(!out || out.length > MAX_BYTES){
+            try{ const w2 = cv.toDataURL('image/webp', 0.72); if(w2 && w2.length < (out ? out.length : Infinity)) out = w2; }catch(e){}
+          }
+          done(out);
+        }catch(e){ done(''); }
+      };
+      img.onerror = () => done('');
+      img.src = src;
+    }catch(e){ playerMapBgSrc = src; playerMapBgOut = ''; }
+  }
   function mapSnapshotForPlayers(){
     let m = null;
     try{ m = (typeof curMap === 'function') ? curMap() : null; }catch(e){}
     if(!m) return null;
-    let bg = (m.bgKey && window.mediaCache && window.mediaCache[m.bgKey]) || m.bg || '';
-    if(typeof bg !== 'string' || bg.length > 1500000) bg = '';
+    const rawBg = (m.bgKey && window.mediaCache && window.mediaCache[m.bgKey]) || m.bg || '';
+    let bg = typeof rawBg === 'string' ? rawBg : '';
+    if(bg.length > 1200000 && /^data:image\//i.test(bg)){
+      if(playerMapBgSrc === bg){
+        if(playerMapBgOut) bg = playerMapBgOut;
+      } else {
+        compressPlayerMapBg(bg);
+      }
+    }
     return {
       name: String(m.name || 'Карта').slice(0, 60),
       bg, w: Math.max(100, +m.baseW || 800), h: Math.max(100, +m.baseH || 600),
       shape: m.shape === 'square' ? 'square' : 'hex',
+      cellOffX: +m.cellOffX || 0, cellOffY: +m.cellOffY || 0,
+      gridOn: !!window.mapGridOn,
       feet: Math.max(1, +m.feetPerCell || 5),
       cell: Math.max(8, +((typeof window.mapCellPx === 'function' ? window.mapCellPx(m) : m.cellPx) || 36)),
       markers: (m.markers || []).filter(k => k && !k.hidden).map(k => ({
@@ -314,7 +514,17 @@ import { ShiraStore } from '../core/00-storage.js';
       zones: (m.zones || []).map(z => ({ type:z.type, x:+z.x || 0, y:+z.y || 0, r:+z.r || 60, rot:+z.rot || 0, color:z.color || '#c0564f', feet:+z.feet || 0 })),
       fogOn: !!m.fogOn,
       fogSoft: !!m.fogSoft,
-      fog: (m.fog || []).map(s => ({ mode:s.mode === 'reveal' ? 'reveal' : 'hide', type:s.type === 'fill' ? 'fill' : 'stroke', width:+s.width || 60, pts:(s.pts || []).map(p => [+p[0], +p[1]]) }))
+      fog: (m.fog || []).map(s => ({ mode:s.mode === 'reveal' ? 'reveal' : 'hide', type:s.type === 'fill' ? 'fill' : 'stroke', width:+s.width || 60, pts:(s.pts || []).map(p => [+p[0], +p[1]]) })),
+      draw: (m.draw || []).map(s => {
+        const base = { color:s.color || '#c9a227', width:+s.width || 2, wall:!!s.wall, rot:+s.rot || 0 };
+        if(s.type === 'rect' || s.type === 'ellipse' || s.type === 'corridor'){
+          return Object.assign(base, { type:s.type, x:+s.x || 0, y:+s.y || 0, w:Math.max(1, +s.w || 1), h:Math.max(1, +s.h || 1), fill:s.fill || '' });
+        }
+        if(s.type === 'cpath') return Object.assign(base, { type:'cpath', w:Math.max(2, +s.w || 20), pts:(s.pts || []).map(p => [+p[0], +p[1]]) });
+        if(s.type === 'poly') return Object.assign(base, { type:'poly', pts:(s.pts || []).map(p => [+p[0], +p[1]]) });
+        return Object.assign(base, { type:'path', pts:(s.pts || []).map(p => [+p[0], +p[1]]) });
+      }),
+      props: (m.props || []).map(pr => ({ id:String(pr.id || ''), file:String(pr.file || ''), x:+pr.x || 0, y:+pr.y || 0, w:+pr.w || 1, rot:+pr.rot || 0, flip:!!pr.flip }))
     };
   }
   function playerExtra(){
@@ -340,19 +550,23 @@ import { ShiraStore } from '../core/00-storage.js';
     return st;
   }
   let slideModal = null;
+  const SLIDE_DESC = {
+    battle: 'Раунд, хиты, статусы и события',
+    map: 'Карта с токенами, зонами и туманом',
+    handout: 'Записка или письмо крупным шрифтом',
+    timer: 'Обратный отсчёт или секундомер'
+  };
   function ensureSlideModal(){
     if(slideModal && document.body.contains(slideModal)) return slideModal;
     const m = document.createElement('div');
     m.className = 'modal';
     m.hidden = true;
-    m.innerHTML = `<div class="modal-box modal-md pss-box" role="dialog" aria-modal="true" aria-label="Экран игроков: что показать">
-      <div class="modal-head"><strong>Экран игроков: что показать</strong><button type="button" class="modal-close" data-pss-close="1" aria-label="Закрыть">✕</button></div>
+    m.innerHTML = `<div class="modal-box modal-md pss-box" role="dialog" aria-modal="true" aria-label="Экран игроков">
+      <div class="modal-head"><strong>Экран игроков</strong><button type="button" class="modal-close" data-pss-close="1" aria-label="Закрыть">✕</button></div>
       <div class="pss-body">
+        <div class="pss-lead">Что показывать игрокам</div>
         <div class="pss-slides" role="group" aria-label="Слайд">
-          <button type="button" data-pss-slide="battle">Бой</button>
-          <button type="button" data-pss-slide="map">Карта</button>
-          <button type="button" data-pss-slide="handout">Хендаут</button>
-          <button type="button" data-pss-slide="timer">Таймер</button>
+          ${Object.keys(SLIDE_LABEL).map(k => `<button type="button" data-pss-slide="${k}"><b>${SLIDE_LABEL[k]}</b><small>${SLIDE_DESC[k]}</small></button>`).join('')}
         </div>
         <div class="pss-handout" id="pssHandoutBox">
           <label>Заголовок <input type="text" id="pssHandoutTitle" maxlength="80" placeholder="Письмо, записка, надпись…"></label>
@@ -362,8 +576,8 @@ import { ShiraStore } from '../core/00-storage.js';
         <div class="pss-hint hint" id="pssHint"></div>
       </div>
       <div class="pss-foot">
-        <button type="button" data-pss-open="1">Открыть окно игроков</button>
-        <button type="button" class="btn-primary" data-pss-apply="1">Показать игрокам</button>
+        <button type="button" data-pss-open="1" title="Открыть или показать окно игроков, не закрывая выбор слайда">Открыть окно игроков</button>
+        <button type="button" class="btn-primary" data-pss-apply="1" title="Открыть окно игроков и отправить выбранный слайд">Показать игрокам</button>
       </div>
     </div>`;
     document.body.appendChild(m);
@@ -389,6 +603,13 @@ import { ShiraStore } from '../core/00-storage.js';
       const text = document.getElementById('pssHandoutText');
       return { title:(title && title.value.trim()) || 'Записка', text:(text && text.value) || '' };
     };
+    function saveHandoutFieldsForOpen(){
+      const st = getSlideState();
+      if(st.slide === 'handout'){
+        const h = saveHandoutFields();
+        if(h.text.trim()) setSlide('handout', h);
+      }
+    }
     m.addEventListener('click', e => {
       if(e.target === m){ closeModal(m); return; }
       const t = e.target;
@@ -411,13 +632,17 @@ import { ShiraStore } from '../core/00-storage.js';
           if(!h.text.trim()){ toast('Введите текст хендаута'); return; }
           setSlide('handout', h);
         } else publishSlides();
+        if(typeof window.openPlayerScreen === 'function') window.openPlayerScreen();
         closeModal(m);
-        toast('Слайд «' + SLIDE_LABEL[getSlideState().slide] + '» отправлен на экран игроков');
+        toast('Слайд «' + SLIDE_LABEL[getSlideState().slide] + '» показан игрокам');
         return;
       }
       if(t.closest('[data-pss-open]')){
         saveHandoutFieldsForOpen();
+        publishSlides();
         if(typeof window.openPlayerScreen === 'function') window.openPlayerScreen();
+        closeModal(m);
+        toast('Экран игроков открыт');
       }
     });
     m.addEventListener('change', e => {
@@ -430,13 +655,6 @@ import { ShiraStore } from '../core/00-storage.js';
       if(title) title.value = b.title || 'Записка';
       if(text) text.value = String(b.text || '').replace(/<[^>]+>/g, '').slice(0, 4000);
     });
-    function saveHandoutFieldsForOpen(){
-      const st = getSlideState();
-      if(st.slide === 'handout'){
-        const h = saveHandoutFields();
-        if(h.text.trim()) setSlide('handout', h);
-      }
-    }
     slideModal = m;
     slideModal.__sync = sync;
     return m;
@@ -600,15 +818,16 @@ import { ShiraStore } from '../core/00-storage.js';
 
   /* ── Привязки кнопок ── */
   document.getElementById('battleXpBtn')?.addEventListener('click', () => openPartyXp());
-  document.getElementById('battleSlidesBtn')?.addEventListener('click', () => openSlidePanel());
+  document.getElementById('battlePlayerScreen')?.addEventListener('click', () => openSlidePanel());
   document.getElementById('sessionRecapBtn')?.addEventListener('click', () => insertPlayerRecap());
 
   window.ShiraDm = {
     getPartyXp, addPartyXp, openPartyXp, awardBattleXp, partySize, levelForXp, xpProgress,
     genNpc, openQuickNpc, npcText,
+    openImprov,
     playerExtra, setSlide, getSlideState, openSlidePanel, mapSnapshotForPlayers,
     insertPlayerRecap, sessionRecapHtml, showRuleTip, renderRollHistory
   };
-  Object.assign(window, { openPartyXp, openQuickNpc, showRuleTip, renderRollHistory });
+  Object.assign(window, { openPartyXp, openQuickNpc, openImprov, showRuleTip, renderRollHistory });
 })();
 export {};

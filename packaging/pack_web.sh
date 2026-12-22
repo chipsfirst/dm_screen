@@ -61,6 +61,15 @@ fi
 # Один и тот же ?v= у тегов и импортов, чтобы модули не дублировались.
 node packaging/stamp-modules.mjs "$OUT"
 
+# version for player-screen.js to bust cache after updates
+if [ -f "$OUT/player.html" ]; then
+  APP_VER=$(grep -o '<span id="appVersion">[^<]*' "$OUT/index.html" | sed 's/.*>//')
+  if [ -n "$APP_VER" ]; then
+    sed -i '' -E 's|js/player-screen\.js(\?v=[^"]*)?|js/player-screen.js?v='"$APP_VER"'|g' "$OUT/player.html" 2>/dev/null || \
+    sed -i -E 's|js/player-screen\.js(\?v=[^"]*)?|js/player-screen.js?v='"$APP_VER"'|g' "$OUT/player.html"
+  fi
+fi
+
 # Классический бандл вместо ES-модулей: dist/index.html работает и по file://, и в Tauri.
 node packaging/bundle-app.mjs "$OUT"
 

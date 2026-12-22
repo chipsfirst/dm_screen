@@ -403,6 +403,7 @@ function renderMap(){
     mc.scrollLeft=m.scrollX||0; mc.scrollTop=m.scrollY||0;
     clampMapScroll(mc); m.scrollX=mc.scrollLeft; m.scrollY=mc.scrollTop;
   });
+  try{ if(typeof window.schedulePlayerPublish === 'function') window.schedulePlayerPublish(); }catch(e){}
 }
 /* ── Шаблоны зон (AoE) ── */
 /* zoneFeet живёт в 01-state-data.js. */

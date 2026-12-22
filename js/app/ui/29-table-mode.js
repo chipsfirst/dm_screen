@@ -49,6 +49,10 @@ function initTableMode(){
     if(e.target.closest('[data-tm-action="rules"]')){
       if(typeof openRulesPanel === 'function') openRulesPanel();
       else document.getElementById('btnRules')?.click();
+      return;
+    }
+    if(e.target.closest('[data-tm-action="improv"]')){
+      if(typeof window.openImprov === 'function') window.openImprov();
     }
   });
   document.addEventListener('keydown', e=>{

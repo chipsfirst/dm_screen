@@ -204,12 +204,15 @@ function mapModes(){
   bar.addEventListener('click', e=>{
     const b = e.target.closest('[data-play-act]');
     if(!b) return;
+    const act = b.dataset.playAct;
+    if(act === 'improv'){ if(typeof window.openImprov === 'function') window.openImprov(); return; }
+    if(act === 'player'){ if(window.ShiraDm && typeof window.ShiraDm.openSlidePanel === 'function') window.ShiraDm.openSlidePanel(); return; }
     const map = {
       token:'mapAddToken', marker:'mapAddMarker', ruler:'mapRuler',
       'fog-hide':'mapFogHideAll', 'fog-show':'mapFogShowAll', 'fog-room':'mapFogRoom',
       present:'mapPresent'
     };
-    const el = document.getElementById(map[b.dataset.playAct]);
+    const el = document.getElementById(map[act]);
     if(el) el.click();
   });
   let saved = 'prep';
