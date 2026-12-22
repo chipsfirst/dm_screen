@@ -236,7 +236,8 @@ function insertSessionTemplate(kind){
     scene:'<h2>Сцена</h2><p>Где и когда:</p><p>Кто участвует:</p><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Отыграть сцену</span></div>',
     npc:'<h2>НПС</h2><p>Имя и роль:</p><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Чего хочет</span></div><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Чего боится</span></div><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Секрет</span></div>',
     treasure:'<h2>Сокровище</h2><p>Что нашли и сколько:</p><p>Кому достанется:</p>',
-    summary:'<h2>Итоги</h2><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Что изменилось в мире</span></div><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Что перенести на следующий раз</span></div>'
+    summary:'<h2>Итоги</h2><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Что изменилось в мире</span></div><div class="org-task"><input type="checkbox" class="org-check" contenteditable="false"><span class="org-task-text">Что перенести на следующий раз</span></div>',
+    split:'<div class="sess-split"><div class="sess-col sess-players"><h3>Знают игроки</h3><p>Напишите, что известно группе.</p></div><div class="sess-col sess-gm"><h3>Знает только мастер</h3><p>Тайны, которые ещё не раскрыты.</p></div></div>'
   };
   const html=T[kind]; if(!html) return;
   ed.focus(); ensureEditorCaret(ed); if(!insertHtmlAtCaret(html)) return;

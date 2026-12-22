@@ -92,6 +92,7 @@ export default [
       'js/app/ui/39-commands.js',
       'js/app/ui/40-lazy-print.js',
       'js/app/ui/41-home-quote.js',
+      'js/app/ui/42-dm-kit.js',
       'js/app/ui/15-cards.js',
       'js/app/ui/33-canvas.js',
       'js/app/ui/16-print.js',

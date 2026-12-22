@@ -81,6 +81,10 @@
               <button type="button" role="menuitem" data-theme-pick="onedark"><span class="theme-sw" style="background:linear-gradient(135deg,#61afef 50%,#282c34 50%)"></span>One Dark</button>
             </div>
           </span>
+          <span class="menu-wrap rollhist-wrap">
+            <button id="rollHistBtn" type="button" title="История последних бросков" aria-label="История бросков" aria-haspopup="true" aria-expanded="false"><span class="gi" data-gi="dice"></span><span id="rollHistCount" class="rh-count" hidden></span></button>
+            <div class="menu-panel rollhist-panel" id="rollHistPanel" role="log" aria-label="Последние броски"></div>
+          </span>
           <button id="btnGameTimer" type="button" title="Таймер" aria-label="Таймер" aria-expanded="false" aria-controls="gameTimerPanel">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg>
             <span id="gameTimerBadge" hidden></span>
@@ -342,6 +346,7 @@
                 <span class="menu-caption">Блоки</span>
                 <button data-block="blockquote" title="Цитата">Цитата</button>
                 <button data-block="pre" title="Блок кода">Код</button>
+                <button type="button" data-session-tpl="split" title="Две колонки: что знают игроки и что знает только мастер">Игроки / Мастер</button>
                 <span class="menu-caption">Вставить</span>
                 <button type="button" data-session-tpl="scene">Сцена</button>
                 <button type="button" data-session-tpl="npc">НПС</button>
@@ -377,6 +382,7 @@
                 <button id="sessionRestore" hidden title="Вернуть содержимое на момент завершения сессии">↺ Вернуть снимок</button>
                 <button id="sessionDup" title="Создать копию сессии">Дублировать</button>
                 <button id="sessionCarry" title="Начать следующую сессию: итоги, незакрытые шаги и невскрытые секреты">Следующая сессия</button>
+                <button id="sessionRecapBtn" type="button" title="Собрать короткий пересказ прошлой сессии для игроков и вставить в текущую">Рекап для игроков</button>
                 <button id="sessionDelete" class="menu-danger" title="Удалить сессию">Удалить сессию</button>
               </div>
             </span>
@@ -532,6 +538,8 @@
             <option value="cone">Зоны: конус</option>
             <option value="line">Зоны: линия</option>
             <option value="cube">Зоны: куб</option>
+            <option value="difficult">Зоны: трудная местность</option>
+            <option value="cover">Зоны: укрытие</option>
           </select>
           <button id="mapZoneAdd" title="Добавить зону в центр видимой карты"><span class="gi" data-gi="effects"></span> Добавить зону</button>
           <button id="mapZoneClear" title="Убрать все зоны с карты"><span class="gi" data-gi="effects"></span> Убрать зоны</button>
@@ -612,6 +620,8 @@
             <button type="button" data-ztype="cone"><span class="gi" data-gi="cone"></span> Конус</button>
             <button type="button" data-ztype="line"><span class="gi" data-gi="line"></span> Линия</button>
             <button type="button" data-ztype="cube"><span class="gi" data-gi="cube"></span> Куб</button>
+            <button type="button" data-ztype="difficult"><span class="gi" data-gi="effects"></span> Трудная местность</button>
+            <button type="button" data-ztype="cover"><span class="gi" data-gi="shield"></span> Укрытие</button>
           </div>
           <label>Размер: <input type="number" id="zoneFeetModal" min="5" max="240" step="5" value="20"> фт</label>
         </div>
@@ -655,18 +665,21 @@
           <button id="battleEncounter" title="Конструктор боев: подобрать сражение из бестиария"><span class="gi" data-gi="dice"></span> Конструктор боев</button>
           <span class="acts-sep"></span>
           <span class="bt-round" id="battleRound" title="Текущий раунд">Раунд 1</span>
+          <button id="battleLair" type="button" class="bt-lair" hidden title="Действия логова (инициатива 20)">Логово 0/3</button>
           <span class="bt-place" id="battlePlace" hidden></span>
           <button id="battleNextTurn" title="Следующий ход (N)" class="btn-primary">Следующий ▸</button>
           <button id="battleUndo" title="Отменить последнее действие в бою">↶ Отменить</button>
           <button id="battlePlayerScreen" title="Открыть экран игроков вторым окном">Экран игроков</button>
+          <button id="battleSlidesBtn" title="Что показать на экране игроков: бой, карта, хендаут или таймер">Слайды ▾</button>
           <button id="battleRollInit" title="Бросить инициативу всем участникам">Инициатива</button>
           <button id="battleSummary" title="Итоги боя и опыт">Итог</button>
+          <button id="battleXpBtn" title="Опыт партии: начислить XP и отслеживать прогресс до уровня">Опыт партии</button>
           <button id="battleToMap" title="Поставить токены участников на текущую карту">На карту</button>
           <button id="battleToSession" title="Добавить итог боя в открытую сессию">В сессию</button>
           <button id="battleDamagePicked" title="Нанести урон отмеченным участникам" disabled>Урон выбранным</button>
           <button id="battleClear" title="Убрать всех участников">✕ Очистить</button>
           <button id="battleStatesBtn" title="Эффекты состояний и реакции монстров"><span class="gi" data-gi="effects"></span> Состояния</button>
-          <span class="bt-hint" tabindex="0" data-tip="↑↓ — выбор карточки, Enter или S — статусы и действия, D — урон, Shift+Del — убрать">↑↓ · Enter · S · D</span>
+          <span class="bt-hint" tabindex="0" data-tip="↑↓ — выбор карточки, Enter или S — статусы и действия, D — урон, + и − — ХП ±1, X — урон отмеченным, U — отмена, N — следующий ход, Shift+Del — убрать">↑↓ · Enter · S · D · +/− · X · U</span>
           <div id="battleStatusPalette" class="bt-palette" hidden aria-label="Быстрые статусы"></div>
         </div>
         <div class="battle-body">
@@ -815,7 +828,7 @@
             <span class="af-hint">Автор: Ролёвки от Вовки</span>
             <span class="af-hint" title="Иконки: Lorc, Delapouite — game-icons.net, CC BY 3.0">Иконки: game-icons.net</span>
             <span class="af-hint" title="Магические предметы SRD 5.2.1 — Wizards of the Coast, CC-BY-4.0">SRD 5.2.1 · CC-BY-4.0</span>
-            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.17</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver">Ширма мастера <span id="appVersion">1.11.18</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub ↗</a>
           </span>
@@ -1804,23 +1817,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.17"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.17"></script>
-<script src="js/data/app-data.js?v=1.11.17"></script>
-<script src="js/data/rules-data.js?v=1.11.17"></script>
-<script src="js/data/class-progress-data.js?v=1.11.17"></script>
-<script src="js/data/books-data.js?v=1.11.17"></script>
-<script src="js/data/srd-data.js?v=1.11.17"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.17"></script>
-<script src="js/data/conditions-data.js?v=1.11.17"></script>
-<script src="js/data/content-packs.js?v=1.11.17"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.17"></script>
-<script src="js/data/content-packs-more.js?v=1.11.17"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.17"></script>
-<script src="js/data/feats-data.js?v=1.11.17"></script>
-<script src="js/data/adventure-cast.js?v=1.11.17"></script>
-<script src="js/data/tiles-data.js?v=1.11.17"></script>
-<script src="js/icons.js?v=1.11.17"></script>
+<script src="js/data/shop-data.js?v=1.11.18"></script>
+<script src="js/data/shop-catalog-data.js?v=1.11.18"></script>
+<script src="js/data/app-data.js?v=1.11.18"></script>
+<script src="js/data/rules-data.js?v=1.11.18"></script>
+<script src="js/data/class-progress-data.js?v=1.11.18"></script>
+<script src="js/data/books-data.js?v=1.11.18"></script>
+<script src="js/data/srd-data.js?v=1.11.18"></script>
+<script src="js/data/srd-chars-data.js?v=1.11.18"></script>
+<script src="js/data/conditions-data.js?v=1.11.18"></script>
+<script src="js/data/content-packs.js?v=1.11.18"></script>
+<script src="js/data/content-packs-extra.js?v=1.11.18"></script>
+<script src="js/data/content-packs-more.js?v=1.11.18"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.11.18"></script>
+<script src="js/data/feats-data.js?v=1.11.18"></script>
+<script src="js/data/adventure-cast.js?v=1.11.18"></script>
+<script src="js/data/tiles-data.js?v=1.11.18"></script>
+<script src="js/icons.js?v=1.11.18"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>
@@ -1896,6 +1909,7 @@
 <script type="module" src="js/app/ui/39-commands.js"></script>
 <script type="module" src="js/app/ui/40-lazy-print.js"></script>
 <script type="module" src="js/app/ui/41-home-quote.js"></script>
+<script type="module" src="js/app/ui/42-dm-kit.js"></script>
 <script type="module" src="js/app/99-boot.js"></script>
 </body>
 </html>

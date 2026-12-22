@@ -19,7 +19,7 @@ function bindMapControls(){
     if(mapZoneType!=='none'){
       const sel=document.getElementById('mapDrawTool');
       if(sel && sel.value!=='none'){ sel.value='none'; sel.dispatchEvent(new Event('change',{bubbles:true})); }
-      toast('Кликните по карте, чтобы поставить зону');
+      toast('Кликните по карте, чтобы поставить зону, или протяните — размер по расстоянию');
     }
   });
   const za=document.getElementById('mapZoneAdd');

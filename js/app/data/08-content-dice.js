@@ -66,7 +66,8 @@ function doRoll(die,count,modLabel){
   showRollPopup(sum, detail);
 
   rollHistory.push(`${die}${cnt>1?`×${cnt}`:''} = ${sum}${label}`);
-  if(rollHistory.length>8) rollHistory.shift();
+  if(rollHistory.length>12) rollHistory.shift();
+  if(typeof window.renderRollHistory === 'function') window.renderRollHistory();
   try{
     battleLogPush(`Бросок: ${die}${cnt>1?`×${cnt}`:''} = ${sum}${label}`);
   }catch(e){}
@@ -184,7 +185,8 @@ function rollFormula(expr, kind, label){
     showRollPopup(total, detail);
     const what = kind==='check' ? 'проверка' : 'атака';
     rollHistory.push(name+what+' '+detail);
-    if(rollHistory.length>8) rollHistory.shift();
+    if(rollHistory.length>12) rollHistory.shift();
+    if(typeof window.renderRollHistory === 'function') window.renderRollHistory();
     try{ battleLogPush(name+'бросок '+(kind==='check'?'проверки':(kind==='attack'?'атаки':''))+': '+detail); }catch(e){}
     return total;
   }
@@ -199,7 +201,8 @@ function rollFormula(expr, kind, label){
     const detail=cnt+'d'+sides+' ('+rolls.join('+')+')'+(mod?(mod>0?' + ':' − ')+Math.abs(mod):'')+' = '+total;
     showRollPopup(total, detail);
     rollHistory.push(name+'урон '+detail);
-    if(rollHistory.length>8) rollHistory.shift();
+    if(rollHistory.length>12) rollHistory.shift();
+    if(typeof window.renderRollHistory === 'function') window.renderRollHistory();
     try{ battleLogPush(name+'бросок урона: '+detail); }catch(e){}
     return total;
   }

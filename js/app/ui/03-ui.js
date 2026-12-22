@@ -196,6 +196,8 @@ function initCanvasEvents(){
       b.stats.forEach((s,i)=>{ out+=`${ITEMS_FOR_9[i]}: ${doOneD20()+modf(s)}  `; });
       document.getElementById('rollResult').textContent = 'Бросок всех: '+out;
       rollHistory.push('Бросок всех ПК: '+out);
+      if(rollHistory.length>12) rollHistory.shift();
+      if(typeof window.renderRollHistory === 'function') window.renderRollHistory();
       return;
     }
     const hpBtn = t.closest('[data-hp-op]');

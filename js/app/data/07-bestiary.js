@@ -116,6 +116,12 @@ function renderBestMonster(m){
       <button data-best-token="${m.id}" title="Поставить токен с ХП и КД на карту">⬤ Токен на карту</button>
       <button data-best-map="${m.id}" title="Поставить маркер монстра на карту">${gi('map')} На карту</button>
     </div>
+    <div class="best-mods" role="group" aria-label="Модификаторы монстра на лету">
+      <span class="best-mods-cap">В бой как:</span>
+      <button type="button" data-best-mod="elite" data-best-mod-id="${m.id}" title="Элитный: ХП ×1.5, КД +1, опыт ×2">Элитный</button>
+      <button type="button" data-best-mod="chief" data-best-mod-id="${m.id}" title="Вождь: ХП ×1.25, атака +2, бонус «Командный клич»">Вождь</button>
+      <button type="button" data-best-mod="wounded" data-best-mod-id="${m.id}" title="Уже ранен: начинает бой с половиной ХП">Раненый</button>
+    </div>
     ${(typeof mobPreviewSheetHtml === 'function') ? `<div class="sheet best-sheet">${mobPreviewSheetHtml(m)}</div>` : ''}
   </div>`;
   } catch(e){
@@ -154,6 +160,18 @@ function renderBestMonster(m){
       const id=+btn.dataset.bestMap;
       const mon = bestAll.find(x=>x.id===id);
       if(mon) addMarkerFromMonster(mon);
+    });
+  });
+  bestResults.querySelectorAll('[data-best-mod]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const mon = bestAll.find(x=>x.id==btn.dataset.bestModId);
+      if(!mon) return;
+      const rec = battleParticipantFromMonster(mon, 1, 1);
+      if(typeof window.battleMonsterModifier === 'function') window.battleMonsterModifier(rec, btn.dataset.bestMod);
+      battleParts.push(rec);
+      saveBattle(); renderBattle();
+      toast('«'+rec.name+'» добавлен(а) в бой как ' + btn.textContent.trim().toLowerCase(), { action:{ label:'Отменить', onClick:()=>{ if(typeof battleUndo === 'function') battleUndo(); } } });
+      showTab('battle');
     });
   });
 }

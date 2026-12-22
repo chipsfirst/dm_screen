@@ -44,6 +44,16 @@
       { title:'Все инструменты', hint:'вкладка', kw:'tools ещё инструменты', run:()=>goTab('tools') },
       { title:'Следующий ход в бою', hint:'бой', keys:'N', kw:'next turn следующий ход инициатива', run:()=>{ if(typeof battleNextTurn === 'function') battleNextTurn(); else { goTab('battle'); clickId('battleNextTurn'); } } },
       { title:'Бросить d20', hint:'кубик', kw:'roll d20 бросок кубик проверка', run:()=>{ if(typeof rollFormula === 'function') rollFormula('+0', 'check', 'Бросок d20'); } },
+      { title:'Опыт партии', hint:'бой', kw:'xp опыт партия уровень награда прогресс', run:()=>{ if(typeof window.openPartyXp === 'function') window.openPartyXp(); } },
+      { title:'Слайды экрана игроков', hint:'второе окно', kw:'player slides экран игроков слайды карта хендаут таймер', run:()=>{ if(window.ShiraDm) window.ShiraDm.openSlidePanel(); } },
+      { title:'Показать игрокам: бой', hint:'экран игроков', kw:'player battle экран игроков бой', run:()=>{ if(window.ShiraDm) window.ShiraDm.setSlide('battle'); if(typeof openPlayerScreen === 'function') openPlayerScreen(); } },
+      { title:'Показать игрокам: карта', hint:'экран игроков', kw:'player map экран игроков карта сцена', run:()=>{ if(window.ShiraDm) window.ShiraDm.setSlide('map'); if(typeof openPlayerScreen === 'function') openPlayerScreen(); } },
+      { title:'Показать игрокам: хендаут', hint:'экран игроков', kw:'player handout экран игроков хендаут записка письмо', run:()=>{ if(window.ShiraDm) window.ShiraDm.openSlidePanel(); } },
+      { title:'Показать игрокам: таймер', hint:'экран игроков', kw:'player timer экран игроков таймер', run:()=>{ if(window.ShiraDm) window.ShiraDm.setSlide('timer'); if(typeof openPlayerScreen === 'function') openPlayerScreen(); } },
+      { title:'Рекап для игроков', hint:'сессии', kw:'recap рекап прошлая сессия пересказ что было в прошлый раз', run:()=>{ if(window.ShiraDm){ goTab('sessions'); setTimeout(()=> window.ShiraDm.insertPlayerRecap(), 40); } } },
+      { title:'Печать: конспект сессии', hint:'печать', kw:'print pdf печать конспект сессия', run:()=>{ if(typeof window.openPrintSession === 'function') window.openPrintSession(false); } },
+      { title:'Печать: конспект для игроков', hint:'печать', kw:'print pdf печать конспект игроки без пометок мастера', run:()=>{ if(typeof window.openPrintSession === 'function') window.openPrintSession(true); } },
+      { title:'Печать: карточки для игроков', hint:'печать', kw:'print pdf печать карточки игроки без пометок мастера', run:()=>{ if(typeof window.openPrintPlayerCards === 'function') window.openPrintPlayerCards(); } },
       { title:'Открыть бестиарий', hint:'справочник', kw:'bestiary бестиарий монстры', run:()=>run('bestiary') },
       { title:'Конструктор боёв', hint:'бой', kw:'encounter конструктор встреча сложность', run:()=>{ goTab('battle'); setTimeout(()=>clickId('battleEncounter'), 30); } },
       { title:'Экран игроков', hint:'второе окно', kw:'player screen экран игроков игроки', run:()=>{ if(typeof openPlayerScreen === 'function') openPlayerScreen(); } },
@@ -124,9 +134,29 @@
       if(s){ s.value = q; s.dispatchEvent(new Event('input', { bubbles: true })); }
     }, 180);
   }
+  function generatorCommands(){
+    return [
+      { title:'НПС на ходу', hint:'генератор', kw:'npc нпс случайный персонаж имя цель привычка секрет', group:'Генераторы', run:()=>{ if(typeof window.openQuickNpc === 'function') window.openQuickNpc(); } }
+    ];
+  }
+  function parseQuickRoll(q){
+    const raw = String(q || '').trim().toLowerCase().replace(/\s+/g, '');
+    if(!raw) return null;
+    if(/^[+-]\d{1,2}$/.test(raw)) return { arg: raw, kind: 'check', label: 'd20 ' + raw };
+    const d20 = raw.match(/^d20([+-]\d{1,2})?$/);
+    if(d20) return { arg: d20[1] || '+0', kind: 'check', label: 'd20' + (d20[1] || '') };
+    const norm = raw.replace(/в/g, 'd');
+    const m = norm.match(/^(\d{0,2})d(\d{1,4})([+-]\d{1,3})?$/);
+    if(!m) return null;
+    const count = m[1] ? +m[1] : 1;
+    if(count < 1 || count > 50) return null;
+    const sides = +m[2];
+    if(sides < 2 || sides > 1000) return null;
+    return { arg: norm, kind: 'damage', label: norm };
+  }
   function allCommands(){
     return baseCommands().map(x => Object.assign({ group:'Команды' }, x))
-      .concat(cardCommands(), monsterCommands(), libraryCommands(), sessionCommands());
+      .concat(cardCommands(), monsterCommands(), libraryCommands(), sessionCommands(), generatorCommands());
   }
   const RECENT_KEY = 'shirma_palette_recent_v1';
   function loadRecent(){
@@ -189,7 +219,7 @@
       const rest = all.filter(it => !recentTitles.has(it.title)).slice(0, 14);
       return recent.concat(rest);
     }
-    ensureSources(q);
+    if(!parseQuickRoll(q)) ensureSources(q);
     const all = allCommands();
     const words = q.split(/\s+/).filter(Boolean);
     const scored = [];
@@ -204,12 +234,19 @@
       scored.push({ it, score, idx });
     });
     scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
-    const ORDER = ['Команды', 'Карточки', 'Монстры', 'Справочник', 'Сессии'];
+    const ORDER = ['Команды', 'Генераторы', 'Карточки', 'Монстры', 'Справочник', 'Сессии'];
     const out = [];
     ORDER.forEach(g => {
       scored.filter(x => (x.it.group || 'Команды') === g).slice(0, 8).forEach(x => out.push(x.it));
     });
-    return out.slice(0, 40);
+    const quick = parseQuickRoll(q);
+    const head = quick ? [{
+      title: 'Бросить ' + quick.label,
+      hint: 'Enter',
+      group: 'Быстрый бросок',
+      run: ()=>{ if(typeof rollFormula === 'function') rollFormula(quick.arg, quick.kind, 'Быстрый бросок'); }
+    }] : [];
+    return head.concat(out).slice(0, 40);
   }
   function render(){
     if(!pal) return;
@@ -235,7 +272,7 @@
   function pick(i){
     const it = items[i];
     if(!it) return;
-    if(!it.group || it.group === 'Команды' || it.group === 'Недавние') rememberRecent(it.title);
+    if(!it.group || it.group === 'Команды' || it.group === 'Недавние' || it.group === 'Генераторы') rememberRecent(it.title);
     close();
     try{ it.run(); }catch(e){ if(typeof toast === 'function') toast('Не удалось выполнить команду'); }
   }

@@ -75,11 +75,21 @@ function renderMapTabs(){
   box.innerHTML = maps.map(m=>`<span class="map-tab ${m.id===activeMapId?'active':''}" data-mid="${m.id}" title="${escapeHtml(m.name)}">
     ${thumb(m)}
     <span class="mt-row"><span class="mt-name">${escapeHtml(m.name)}</span>
+      <button class="mt-show" data-mshow="${m.id}" title="Показать эту сцену на экране игроков" aria-label="Показать игрокам">▶</button>
       <button class="mt-del" data-md="${m.id}" title="Удалить карту" aria-label="Удалить карту">✕</button></span>
   </span>`).join('') + `<button class="map-tab add" id="mapAddTab" title="Добавить карту">＋</button>`;
   box.querySelectorAll('[data-mid]').forEach(el=> el.addEventListener('click', e=>{
-    if(e.target.closest('.mt-del')) return;
+    if(e.target.closest('.mt-del') || e.target.closest('.mt-show')) return;
     activeMapId=el.dataset.mid; saveMap(); requestRender();
+  }));
+  box.querySelectorAll('[data-mshow]').forEach(btn=> btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    const id=btn.dataset.mshow;
+    activeMapId=id; saveMap(); requestRender();
+    if(window.ShiraDm && typeof window.ShiraDm.setSlide === 'function') window.ShiraDm.setSlide('map');
+    if(typeof window.openPlayerScreen === 'function') window.openPlayerScreen();
+    const m = maps.find(x=>x.id===id);
+    toast('Сцена «' + ((m && m.name) || 'Карта') + '» показана игрокам');
   }));
   box.querySelectorAll('[data-md]').forEach(btn=> btn.addEventListener('click', async e=>{
     e.stopPropagation();

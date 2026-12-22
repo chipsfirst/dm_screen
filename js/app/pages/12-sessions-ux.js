@@ -102,6 +102,8 @@ function bindSessionUX(){
     { h:'НПС', d:'Имя, желание, страх и секрет', run:()=> insertSessionTemplate('npc') },
     { h:'Сокровище', d:'Добыча и кому достанется', run:()=> insertSessionTemplate('treasure') },
     { h:'Итоги', d:'Что изменилось и что дальше', run:()=> insertSessionTemplate('summary') },
+    { h:'Игроки / Мастер', d:'Две колонки: что знают игроки и что только мастер', run:()=> insertSessionTemplate('split') },
+    { h:'Рекап для игроков', d:'Пересказ прошлой сессии в текущую', run:()=>{ if(window.ShiraDm && typeof window.ShiraDm.insertPlayerRecap === 'function') window.ShiraDm.insertPlayerRecap(); } },
     { h:'Статблок', d:'Вставить монстра из бестиария', run:()=> openSessionMobPicker() },
     { h:'Секрет', d:'Свёрнутая заметка для мастера', run:()=> insertSessionSecret() },
     { h:'Добыча', d:'Предметы, сумма и кому достанется', run:()=> insertSessionLoot() },

@@ -20,8 +20,10 @@ function playerSnapshot(){
       if(ss) session = ss.title || '';
     }
   }catch(e){}
-  return {
-    v: 1, t: Date.now(), place, session,
+  let extra = {};
+  try{ if(window.ShiraDm && typeof window.ShiraDm.playerExtra === 'function') extra = window.ShiraDm.playerExtra() || {}; }catch(e){}
+  return Object.assign({
+    v: 2, t: Date.now(), place, session,
     round: Math.max(1, Math.round(+battleTurn.round) || 1),
     turnId: battleTurn.turnId || null,
     turnName: cur ? cur.name : '',
@@ -32,7 +34,7 @@ function playerSnapshot(){
       statuses: (p.statuses || []).slice(0, 5)
     })),
     log: (battleLog || []).slice(0, 8).map(e => String(e && e.text || '').slice(0, 200))
-  };
+  }, extra);
 }
 function publishPlayerScreen(){
   try{
@@ -204,6 +206,8 @@ function battleRollInit(){
     battleLogPush(`«${p.name}» — инициатива: d20 ${roll} ${mod>=0?'+':''}${mod} = ${total}`);
   });
   battleTurn = { round:1, turnId:null };
+  battleParts.forEach(resetTurnCounters);
+  if(battleLair.max > 0){ battleLair.cur = battleLair.max; saveBattleLair(); }
   saveBattle(); saveBattleTurn(); renderBattle();
   const first = battleSorted()[0];
   toast(first ? `Первый ход: ${first.name} (${first.init})` : 'Инициатива брошена');
@@ -226,7 +230,12 @@ function battleSummary(){
   const got = sum(defeated), total = sum(opp);
   const text = `Побеждено ${defeated.length} из ${opp.length}. Опыт за побеждённых: ${got} XP` + (total ? ` · всего в бою: ${total} XP` : '');
   battleLogPush('Итог боя: ' + text);
-  if(typeof uiAlert === 'function') uiAlert(text, 'Итог боя'); else toast(text);
+  const after = ()=>{
+    if(typeof window.openPartyXp === 'function'){
+      toast('Итог боя записан в журнал', { action:{ label:'Начислить опыт', onClick:()=> window.openPartyXp({ fromBattle:true }) } });
+    }
+  };
+  if(typeof uiAlert === 'function') uiAlert(text, 'Итог боя').then(after); else { toast(text); after(); }
 }
 function battleSorted(){
   return battleParts.slice().sort((a,b)=>{
@@ -254,9 +263,16 @@ function renderBattle(){
   const sorted = battleSorted();
   const rows = sorted.map(p=>{
     const st = p.statuses || [];
-    const stTitle = escapeHtml(st.join(', '));
-    const stShown = st.slice(0,1).map(x=>`<span class="bt-chip-mini" title="${stTitle}">${escapeHtml(x)}</span>`).join('');
-    const stMore = st.length>1 ? `<span class="bt-chip-mini" title="${stTitle}">+${st.length-1}</span>` : '';
+    const turns = p.statusTurns || {};
+    const stLabel = x => { const n = Math.max(0, +turns[x] || 0); return n ? (x + ' · ' + n + ' р.') : x; };
+    const stTitle = escapeHtml(st.map(stLabel).join(', '));
+    const stShown = st.slice(0,2).map(x=>`<span class="bt-chip-mini" title="${stTitle}">${escapeHtml(x)}${(+turns[x]||0) > 0 ? `<b class="bt-turns-n">${+turns[x]}</b>` : ''}</span>`).join('');
+    const stMore = st.length>2 ? `<span class="bt-chip-mini" title="${stTitle}">+${st.length-2}</span>` : '';
+    const moraleChip = p.morale === 'broken' ? `<span class="bt-chip-mini bt-morale" title="Провалил проверку морали — хочет бежать">бежит</span>` : '';
+    const cntHtml = [
+      (p.legendaryMax > 0) ? `<button type="button" class="bt-cnt ld${(p.legendaryCur||0)<=0?' spent':''}" data-counter="legendary" data-bid="${p.id}" title="Легендарные действия: ${p.legendaryCur||0}/${p.legendaryMax}. Клик — потратить; когда закончились — сброс на новый раунд.">Л ${p.legendaryCur||0}/${p.legendaryMax}</button>` : '',
+      (p.reactionsMax > 0 && p.side === 'opp') ? `<button type="button" class="bt-cnt rx${(p.reactionsCur||0)<=0?' spent':''}" data-counter="reactions" data-bid="${p.id}" title="Реакции: ${p.reactionsCur||0}/${p.reactionsMax}. Клик — потратить; когда закончились — сброс.">Р ${p.reactionsCur||0}/${p.reactionsMax}</button>` : ''
+    ].join('');
     return `
     <tbody class="battle-card ${p.side==='opp'?'opp':''}${p.id===battleSelId?' sel':''}${p.id===battleTurn.turnId?' turn':''}" data-bid="${p.id}">
       <tr class="battle-row-main" tabindex="0">
@@ -272,7 +288,7 @@ function renderBattle(){
           <button class="bt-stepbtn" data-dmg-op="inc" data-bid="${p.id}" title="Нанести 1 урон" aria-label="Нанести 1 урон">+</button>
           <button class="bt-stepbtn" data-dmg-op="dec" data-bid="${p.id}" title="Вылечить 1" aria-label="Вылечить 1">−</button>
         </span></td>
-        <td class="bt-cell-status">${stShown}${stMore}<button class="bt-mini" data-details="${p.id}" title="Статусы и действия" aria-label="Статусы и действия">+</button></td>
+        <td class="bt-cell-status">${stShown}${stMore}${moraleChip}${cntHtml}<button class="bt-mini" data-details="${p.id}" title="Статусы и действия" aria-label="Статусы и действия">+</button></td>
         <td class="bt-cell-del"><button class="bt-del" data-del="${p.id}" title="Убрать из боя" aria-label="Убрать">${gi('trash')}</button></td>
       </tr>
     </tbody>`;}).join('');
@@ -299,6 +315,7 @@ function renderBattleTurn(){
   const cur = battleParts.find(p=>p.id===battleTurn.turnId);
   label.textContent = 'Раунд ' + battleTurn.round + (cur ? ' · ' + cur.name : '');
   label.title = cur ? ('Сейчас ходит: ' + cur.name) : 'Текущий раунд';
+  renderBattleLair();
 }
 function parseSaves(str){
   const out = [];
@@ -482,13 +499,163 @@ function battleTickStatuses(p){
   });
   return changed;
 }
+/* ── Легендарные действия, реакции и логово ── */
+const STORE_BATTLE_LAIR = 'shirma_battle_lair_v1';
+let battleLair = { max: 0, cur: 0 };
+function loadBattleLair(){
+  try{
+    const d = JSON.parse(ShiraStore.text(STORE_BATTLE_LAIR) || 'null');
+    if(d && typeof d === 'object'){
+      const max = Math.max(0, Math.min(9, Math.round(+d.max || 0)));
+      battleLair = { max, cur: Math.max(0, Math.min(max, Math.round(+d.cur || 0))) };
+    }
+  }catch(e){ battleLair = { max: 0, cur: 0 }; }
+}
+function saveBattleLair(){ try{ ShiraStore.setText(STORE_BATTLE_LAIR, JSON.stringify(battleLair)); }catch(e){} }
+function renderBattleLair(){
+  const btn = document.getElementById('battleLair');
+  if(!btn) return;
+  if(battleLair.max <= 0){ btn.hidden = true; return; }
+  btn.hidden = false;
+  btn.textContent = 'Логово ' + battleLair.cur + '/' + battleLair.max;
+  btn.classList.toggle('spent', battleLair.cur <= 0);
+  btn.title = `Действия логова (инициатива 20): осталось ${battleLair.cur} из ${battleLair.max}. Клик — потратить, Shift+клик — настроить. Восстанавливаются в новом раунде.`;
+}
+function battleLairUse(){
+  if(battleLair.max <= 0){ battleLairSet(); return; }
+  if(battleLair.cur <= 0){ toast('Действия логова на этот раунд закончились — восстановятся в новом раунде'); return; }
+  battleLair.cur--;
+  saveBattleLair(); renderBattleLair();
+  battleLogPush(`Действие логова (инициатива 20) — осталось ${battleLair.cur}/${battleLair.max}`);
+}
+function clearBattleLair(){
+  battleLair = { max:0, cur:0 };
+  saveBattleLair(); renderBattleLair();
+}
+function battleLairSet(){
+  uiPrompt('Действия логова за раунд (0 — выключить):', String(battleLair.max || 3), { title:'Действия логова' }).then(v=>{
+    if(v === null) return;
+    const n = Math.max(0, Math.min(9, Math.round(+String(v).replace(',', '.')) || 0));
+    battleLair = { max:n, cur:n };
+    saveBattleLair(); renderBattleLair();
+    if(n) battleLogPush(`Логово: ${n} действий в раунд (инициатива 20)`);
+  });
+}
+function resetTurnCounters(p){
+  if(!p) return;
+  if(p.legendaryMax > 0) p.legendaryCur = p.legendaryMax;
+  if(p.reactionsMax > 0) p.reactionsCur = p.reactionsMax;
+}
+function useBattleCounter(bid, kind){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p) return;
+  const maxKey = kind === 'legendary' ? 'legendaryMax' : 'reactionsMax';
+  const curKey = kind === 'legendary' ? 'legendaryCur' : 'reactionsCur';
+  const label = kind === 'legendary' ? 'легендарное действие' : 'реакция';
+  if(!(p[maxKey] > 0)){ toast(kind === 'legendary' ? 'У этого участника нет легендарных действий' : 'Реакций нет'); return; }
+  if((p[curKey] || 0) > 0){
+    p[curKey]--;
+    battleLogPush(`«${p.name}»: ${label} — осталось ${p[curKey]}/${p[maxKey]}`);
+    toast(`«${p.name}»: ${label}, осталось ${p[curKey]}/${p[maxKey]}`);
+  } else {
+    p[curKey] = p[maxKey];
+    toast(`Сброс счётчика: ${label} ${p[curKey]}/${p[maxKey]}`);
+  }
+  saveBattle(); renderBattle();
+}
+/* ── Мораль: противник на половине ХП проверяет, не дрогнул ли ── */
+function battleMoraleCheck(p, opts){
+  if(!p) return null;
+  const o = opts || {};
+  const rnd = typeof o.random === 'function' ? o.random : Math.random;
+  const dc = Math.max(5, Math.min(30, Math.round(+o.dc || 10)));
+  const md = (()=>{ try{ const b = statBlockOf(p); return b && b.mdata ? b.mdata : null; }catch(e){ return null; } })();
+  let mod;
+  const savText = String(p.sav || (md && md.sav) || '');
+  const m = savText.match(/Мдр\s*([+\-−]\d+)/i);
+  if(m) mod = parseInt(String(m[1]).replace('−', '-'), 10) || 0;
+  else {
+    const stats = p.stats || (md && md.stats) || null;
+    const wis = stats && stats[4] != null ? +stats[4] : 10;
+    mod = Math.floor((wis - 10) / 2);
+  }
+  const roll = 1 + Math.floor(rnd() * 20);
+  const total = roll + mod;
+  const ok = total >= dc;
+  p.moraleChecked = true;
+  p.morale = ok ? '' : 'broken';
+  const modTxt = (mod >= 0 ? '+' : '') + mod;
+  battleLogPush(`«${p.name}»: проверка морали (ХП ≤ половины) — Мдр d20 ${roll} ${modTxt} = ${total} против Сл ${dc} — ${ok ? 'держится' : 'дрогнул, хочет бежать'}`);
+  saveBattle();
+  try{ renderBattle(); }catch(e){}
+  if(!o.silent){
+    if(ok) toast(`«${p.name}» держится (${total} ≥ ${dc})`);
+    else toast(`«${p.name}» дрогнул — хочет бежать`, { action:{ label:'Снять', onClick:()=>{ p.morale = ''; p.moraleChecked = true; saveBattle(); renderBattle(); } } });
+  }
+  return { roll, mod, total, dc, ok };
+}
+function battleMoraleAuto(p){
+  if(!p || p.side !== 'opp' || p.moraleChecked) return null;
+  if(p.hp === '' || p.hp == null || +p.hp <= 0) return null;
+  return battleMoraleCheck(p, { silent:false });
+}
+/* ── Модификаторы монстров на лету ── */
+const MONSTER_MOD_LABEL = { elite:'Элитный', chief:'Вождь', wounded:'Раненый' };
+function battleMonsterModifier(p, kind){
+  if(!p || !MONSTER_MOD_LABEL[kind]) return false;
+  p.mods = Array.isArray(p.mods) ? p.mods : [];
+  if(p.mods.includes(kind)){ toast('Модификатор «' + MONSTER_MOD_LABEL[kind] + '» уже применён'); return false; }
+  ensureHpMax(p);
+  const max = hpMaxNum(p.hpMax) || Math.max(0, Math.round(+p.hp || 0));
+  const cur = hpCurNum(p.hp);
+  if(kind === 'elite'){
+    const nmax = Math.max(1, Math.round(max * 1.5));
+    p.hpMax = nmax;
+    if(cur !== null) p.hp = Math.min(nmax, Math.round(cur * 1.5));
+    const ac = +p.ac;
+    if(p.ac !== '' && p.ac != null && isFinite(ac)) p.ac = ac + 1;
+    p.xp = Math.max(0, Math.round((+p.xp || 0) * 2));
+    if(!Array.isArray(p.applied)) p.applied = [];
+    p.applied.push('Элитный: ХП ×1.5, КД +1, опыт ×2');
+    battleLogPush(`«${p.name}» — элитный вариант: ХП ${p.hp}/${p.hpMax}, КД +1, опыт ×2`);
+  } else if(kind === 'chief'){
+    const nmax = Math.max(1, Math.round(max * 1.25));
+    p.hpMax = nmax;
+    if(cur !== null) p.hp = Math.min(nmax, Math.round(cur * 1.25));
+    if(p.atk !== '' && p.atk != null && isFinite(+p.atk)) p.atk = +p.atk + 2;
+    if(!Array.isArray(p.acts)) p.acts = [];
+    p.acts.push({ tag:'Бонус', text:'Командный клич (бонусное действие): союзники в 30 фт получают преимущество на броски атаки до начала вашего следующего хода.' });
+    if(!Array.isArray(p.applied)) p.applied = [];
+    p.applied.push('Вождь: ХП ×1.25, атака +2, командный клич');
+    battleLogPush(`«${p.name}» — вождь: ХП ${p.hp}/${p.hpMax}, атака +2, бонус «Командный клич»`);
+  } else {
+    const nmax = Math.max(1, max);
+    p.hpMax = nmax;
+    p.hp = Math.max(1, Math.floor(nmax / 2));
+    if(!Array.isArray(p.applied)) p.applied = [];
+    p.applied.push('Раненый: ХП на половине');
+    battleLogPush(`«${p.name}» — ранее раненый: ХП ${p.hp}/${p.hpMax}`);
+  }
+  p.mods.push(kind);
+  saveBattle(); renderBattle();
+  toast('Монстр изменён: ' + MONSTER_MOD_LABEL[kind]);
+  return true;
+}
 function battleNextTurn(){
   if(!battleParts.length){ toast('В бою никого нет'); return; }
   const sorted = battleSorted();
   let i = sorted.findIndex(p=>p.id===battleTurn.turnId);
   i = i < 0 ? 0 : i + 1;
-  if(i >= sorted.length){ i = 0; battleTurn.round += 1; }
+  if(i >= sorted.length){
+    i = 0; battleTurn.round += 1;
+    if(battleLair.max > 0){
+      battleLair.cur = battleLair.max;
+      saveBattleLair(); renderBattleLair();
+      battleLogPush(`Новый раунд ${battleTurn.round}: действия логова восстановлены (${battleLair.max})`);
+    }
+  }
   battleTurn.turnId = sorted[i].id;
+  resetTurnCounters(sorted[i]);
   battleTickStatuses(sorted[i]);
   saveBattle(); saveBattleTurn(); renderBattle();
   battleLogPush('Раунд ' + battleTurn.round + ' · ход: ' + sorted[i].name);
@@ -563,6 +730,13 @@ function applyAmountTo(p, delta){
     toast(`«${p.name}»: +${delta} → ХП ${p.hp}`);
   }
   if(!hasHp) toast('Подсказка: укажите ХП в карточке, чтобы видеть полоску здоровья');
+}
+
+function battleStepSelected(delta){
+  const p = battleParts.find(x => x.id === battleSelId);
+  if(!p){ toast('Сначала выберите карточку (↑↓)'); return false; }
+  applyAmountTo(p, delta);
+  return true;
 }
 
 function battleDamagePicked(){
@@ -652,6 +826,9 @@ function logWoundChange(p, before){
   if(after===before) return;
   if(after) battleLogPush(`«${p.name}» — ${woundLabel(after)} (ХП ${p.hp}/${p.hpMax})`);
   else if(before) battleLogPush(`«${p.name}» — состояние в норме (ХП ${p.hp}/${p.hpMax})`);
+  if(p.side === 'opp' && before === '' && (after === 'wounded' || after === 'critical') && !p.moraleChecked && p.hp !== '' && p.hp != null && +p.hp > 0){
+    battleMoraleAuto(p);
+  }
 }
 function hpPct(p){
   const max = hpMaxNum(p.hpMax);
@@ -713,6 +890,17 @@ function refreshBattleState(p){
   if(hpInput.value !== String(p.hp)) hpInput.value = p.hp;
 }
 
+function detectLegendaryMax(acts){
+  const text = (Array.isArray(acts) ? acts : []).map(a => String(typeof a === 'string' ? a : ((a && a.text) || ''))).join('\n');
+  if(!/легендарн/i.test(text)) return 0;
+  const m = text.match(/легендарн[^\n]{0,60}?(\d)\s*(?:за\s+раунд|в\s+раунд|\/\s*раунд)/i)
+    || text.match(/легендарн[а-яё]*\s+действи[а-яё]*[^0-9]{0,12}(\d)/i);
+  return m ? Math.max(1, Math.min(9, +m[1] || 3)) : 3;
+}
+function detectReactionsMax(acts){
+  const text = (Array.isArray(acts) ? acts : []).map(a => String(typeof a === 'string' ? a : ((a && a.text) || ''))).join('\n');
+  return /реакци/i.test(text) ? 1 : 0;
+}
 /**
  * Единая точка создания участника боя.
  * @param {Object} input
@@ -722,6 +910,8 @@ function makeBattleParticipant(input){
   const o = input || {};
   const side = o.side === 'char' ? 'char' : 'opp';
   const hp = o.hp;
+  const legendaryMax = Math.max(0, Math.min(9, Math.round(+o.legendaryMax || 0)));
+  const reactionsMax = Math.max(0, Math.min(3, o.reactionsMax == null || o.reactionsMax === '' ? 1 : Math.round(+o.reactionsMax || 0)));
   return {
     id: o.id || uniq(),
     srcId: o.srcId ? String(o.srcId) : '',
@@ -739,7 +929,10 @@ function makeBattleParticipant(input){
     cr: o.cr ? String(o.cr) : '',
     atk: o.atk === undefined ? '' : numField(o.atk),
     acts: Array.isArray(o.acts) ? o.acts.map(a => ({ tag:String((a && a.tag) || ''), text:String((a && a.text) || '') })) : [],
-    applied: [], statuses: [], statusTurns: {}
+    applied: [], statuses: [], statusTurns: {},
+    legendaryMax, legendaryCur: legendaryMax,
+    reactionsMax, reactionsCur: reactionsMax,
+    morale: '', moraleChecked: false, mods: [], xpCounted: false
   };
 }
 function battleParticipantFromBlock(b){
@@ -749,12 +942,15 @@ function battleParticipantFromBlock(b){
   const ac = side === 'opp' ? (md.ac !== undefined ? md.ac : '') : (pr['Броня КК'] ?? pr['КД'] ?? pr['AC'] ?? '');
   const hp = side === 'opp' ? (md.hp !== undefined ? md.hp : '') : (hpMaxOf(b) || (pr['ХП'] ?? pr['HP'] ?? ''));
   const init = side === 'opp' ? (md.init !== undefined ? md.init : '') : (pr['Инициат'] ?? pr['Иниц'] ?? '');
+  const acts = side === 'opp' ? (md.acts || []) : [];
   const rec = makeBattleParticipant({
     srcId: b.id, name: b.title || 'Участник', side,
     ac, hp, hpMax: hp, init, initMod: init,
     xp: side === 'opp' ? xpForCr(md.cr) : 0,
     cr: md.cr ? String(md.cr) : '',
-    acts: side === 'opp' ? (md.acts || []) : []
+    acts,
+    legendaryMax: side === 'opp' ? detectLegendaryMax(acts) : 0,
+    reactionsMax: side === 'opp' ? detectReactionsMax(acts) : 1
   });
   if(side === 'opp'){
     rec.stats = Array.isArray(b.stats) ? b.stats.slice() : null;
@@ -770,7 +966,9 @@ function battleParticipantFromMonster(m, index, total){
     side: 'opp', ac: m.ac, hp: m.hp, hpMax: m.hp,
     init: m.init, initMod: m.init,
     xp: xpForCr(m.cr), cr: m.cr,
-    acts: m.acts || []
+    acts: m.acts || [],
+    legendaryMax: detectLegendaryMax(m.acts || []),
+    reactionsMax: detectReactionsMax(m.acts || [])
   });
   rec.stats = Array.isArray(m.ab_list) ? m.ab_list.map(x => x && x.v) : null;
   rec.imm = m.imm || '';
@@ -870,6 +1068,14 @@ function renderStatusPalette(bid, anchor){
       ${BATTLE_STATUSES.map((st,i)=>`<button type="button" class="${on.includes(st)?'on':''}" data-pst="${escapeHtml(st)}"><span class="num">${i+1}</span>${escapeHtml(st)}</button>`).join('')}
     </div>
     <div class="bp-vitals"><label>Временные ХП <input type="number" min="0" value="${Math.max(0, Math.round(+p.tempHp || 0))}" data-temp-bid="${p.id}" aria-label="Временные ХП"></label></div>
+    ${(p.legendaryMax > 0 || p.reactionsMax > 0) ? `<div class="bp-counters">
+      ${p.legendaryMax > 0 ? `<span class="bp-cnt">Легендарные <b>${p.legendaryCur || 0}/${p.legendaryMax}</b><button type="button" data-pal-cnt="legendary" data-bid="${p.id}" title="Потратить легендарное действие">−1</button><button type="button" data-pal-cnt-reset="legendary" data-bid="${p.id}" title="Сбросить счётчик">↺</button></span>` : ''}
+      ${p.reactionsMax > 0 ? `<span class="bp-cnt">Реакции <b>${p.reactionsCur || 0}/${p.reactionsMax}</b><button type="button" data-pal-cnt="reactions" data-bid="${p.id}" title="Потратить реакцию">−1</button><button type="button" data-pal-cnt-reset="reactions" data-bid="${p.id}" title="Сбросить счётчик">↺</button></span>` : ''}
+    </div>` : ''}
+    ${p.side === 'opp' ? `<div class="bp-sub">Монстр на лету</div><div class="bp-mods">
+      ${['elite','chief','wounded'].map(k => `<button type="button" data-mod-mon="${k}" data-bid="${p.id}" ${(p.mods || []).includes(k) ? 'disabled' : ''}>${(p.mods || []).includes(k) ? '✓ ' : ''}${MONSTER_MOD_LABEL[k]}</button>`).join('')}
+      <button type="button" data-morale-bid="${p.id}" title="Проверка Мудрости Сл 10: при провале враг хочет бежать">Мораль: ${p.morale === 'broken' ? 'бежит' : (p.moraleChecked ? 'держится' : 'проверить')}</button>
+    </div>` : ''}
     ${p.side === 'char' && p.hp !== '' && p.hp != null && +p.hp <= 0 ? `<div class="bp-sub">Спасброски от смерти</div>
       <div class="bp-death">
         <span>Провалы: <b>${Math.min(3, Math.max(0, +p.deathFail || 0))}</b>/3 · Успехи: <b>${Math.min(3, Math.max(0, +p.deathOk || 0))}</b>/3</span>
@@ -877,6 +1083,7 @@ function renderStatusPalette(bid, anchor){
         <button type="button" data-death="ok" data-death-bid="${p.id}">Успех</button>
         <button type="button" data-death="roll" data-death-bid="${p.id}">d20</button>
         <button type="button" data-death="reset" data-death-bid="${p.id}">Сброс</button>
+        <button type="button" data-rule-tip="death" title="Правила спасбросков от смерти">Правила</button>
       </div>` : ''}
     ${on.length ? `<div class="bp-sub">Активные</div><div class="bp-active">${on.map(st=>{
       const turns = p.statusTurns || {};
@@ -892,6 +1099,13 @@ function renderStatusPalette(bid, anchor){
     }).join('')}</div>` : ''}
     ${acts.length ? `<div class="bp-sub">Действия</div><div class="bp-acts">${acts.map((a,i)=>`<button type="button" class="bp-act-row" data-bp-act="${i}" title="${escapeHtml(a.text)}">${a.tag?`<span class="bp-tag">${escapeHtml(a.tag)}</span>`:''}<span class="bp-act-txt">${highlightAct(a.text)}</span><span class="bp-act-go" aria-hidden="true">📝</span></button>`).join('')}</div>` : ''}
     ${applied.length ? `<div class="bp-sub">Эффекты</div><div class="bp-chips">${applied.map((t,i)=>`<span class="bt-chip">${escapeHtml(t)}<button type="button" class="bt-chip-del" data-achip="${p.id}" data-ai="${i}" title="Убрать">✕</button></span>`).join('')}</div>` : ''}
+    <div class="bp-sub">Правила за столом</div>
+    <div class="bp-rules">
+      <button type="button" data-rule-tip="grapple">Захват</button>
+      <button type="button" data-rule-tip="cover">Укрытие</button>
+      <button type="button" data-rule-tip="death">Спасбросок от смерти</button>
+      <button type="button" data-rule-tip="concentration">Концентрация</button>
+    </div>
   `;
   box.hidden = false;
   box.style.position = 'fixed';
@@ -962,7 +1176,8 @@ function checkConcentration(p, dmg){
   renderBattle();
 }
 Object.assign(window, {
-  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, publishPlayerScreen, openPlayerScreen
+  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, publishPlayerScreen, openPlayerScreen,
+  battleLairUse, battleLairSet, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters, renderBattleLair, loadBattleLair
 });
 
-export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration };
+export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };

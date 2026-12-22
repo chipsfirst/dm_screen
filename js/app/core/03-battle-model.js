@@ -29,6 +29,14 @@ function normalizeBattleParticipant(raw){
     statusTurns: (p.statusTurns && typeof p.statusTurns === 'object')
       ? Object.fromEntries(Object.entries(p.statusTurns).filter(([, v]) => typeof v === 'number' && v > 0).slice(0, 20))
       : {},
+    legendaryMax: Math.max(0, Math.min(9, Math.round(+p.legendaryMax || 0))),
+    legendaryCur: Math.max(0, Math.min(9, Math.round(+p.legendaryCur || 0))),
+    reactionsMax: Math.max(0, Math.min(3, p.reactionsMax == null || p.reactionsMax === '' ? 1 : Math.round(+p.reactionsMax || 0))),
+    reactionsCur: Math.max(0, Math.min(3, p.reactionsCur == null || p.reactionsCur === '' ? 1 : Math.round(+p.reactionsCur || 0))),
+    morale: p.morale === 'broken' ? 'broken' : '',
+    moraleChecked: !!p.moraleChecked,
+    mods: Array.isArray(p.mods) ? p.mods.slice(0, 6).map(x => String(x)) : [],
+    xpCounted: !!p.xpCounted,
     acts: Array.isArray(p.acts) ? p.acts.slice(0, 40).map(a => ({ tag: String((a && a.tag) || ''), text: String((a && a.text) || '') })) : [],
     applied: Array.isArray(p.applied) ? p.applied.slice(0, 40).map(x => String(x)) : [],
     srcId: p.srcId ? String(p.srcId) : '',

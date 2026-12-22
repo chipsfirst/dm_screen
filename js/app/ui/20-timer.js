@@ -41,9 +41,16 @@ import { ShiraStore } from '../core/00-storage.js';
       ShiraStore.setText(KEY, JSON.stringify({ v:1, mode, total, remain, elapsed, running, endAt, startAt }));
     }catch(e){}
   }
+  function publishTimer(){
+    try{
+      const st = window.ShiraDm && window.ShiraDm.getSlideState ? window.ShiraDm.getSlideState() : null;
+      if(st && st.slide === 'timer' && typeof window.publishPlayerScreen === 'function') window.publishPlayerScreen();
+    }catch(e){}
+  }
   function render(){
     const cur = current();
     display.textContent = fmt(cur);
+    publishTimer();
     startBtn.textContent = running ? 'Пауза' : ((mode==='down' ? remain < total : elapsed > 0) ? 'Продолжить' : 'Старт');
     if(badge){
       const show = running || (mode==='down' ? (remain < total && remain > 0) : elapsed > 0);
@@ -97,12 +104,14 @@ import { ShiraStore } from '../core/00-storage.js';
     running = true; done = false;
     audioReady();
     startTick(); save(); render();
+    if(typeof battleLogPush === 'function') battleLogPush('Таймер: старт ' + fmt(current()));
   }
   function pause(){
     if(!running) return;
     if(mode === 'down') remain = Math.max(0, endAt - Date.now());
     else elapsed += Date.now() - startAt;
     running = false; stopTick(); save(); render();
+    if(typeof battleLogPush === 'function') battleLogPush('Таймер: пауза на ' + fmt(current()));
   }
   function reset(){
     running = false; done = false; stopTick();
@@ -213,6 +222,20 @@ import { ShiraStore } from '../core/00-storage.js';
   if(secInp) secInp.value = String(Math.round((total%60000)/1000));
   render();
   if(running) startTick();
+  window.ShiraTimer = {
+    get(){
+      const cur = current();
+      return {
+        text: fmt(cur),
+        label: mode === 'down' ? 'Обратный отсчёт' : 'Секундомер',
+        running, mode, done,
+        remain: Math.max(0, Math.round(cur)),
+        total: Math.round(total),
+        endAt: (mode === 'down' && running) ? endAt : 0,
+        elapsed: Math.round(elapsed)
+      };
+    }
+  };
 })();
 
 /* ════════════ Несколько дополнительных таймеров ════════════ */

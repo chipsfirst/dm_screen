@@ -1,7 +1,7 @@
 import { curMap, saveMap, requestRender } from './10-map-state.js';
 import { mapCellPx, snapPoint, mapFitScale, clampMapScroll } from './10-map-draw.js';
 import { mapAddFromFile, openMapAddMenu } from './10-map-files.js';
-import { placeZoneAt } from './10-map-fog.js';
+import { placeZoneAt, zonePointAt } from './10-map-fog.js';
 import { normProp, normMap } from './10-map-model.js';
 import { addMapMarker, markerLinkedBlock, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapClearDraw } from './10-map-picker.js';
 import {  } from './10-map-ui.js';
@@ -175,8 +175,8 @@ import { ShiraStore } from '../core/00-storage.js';
     // зум колесом отключён — колесо прокручивает карту
     // панорама: тащим пустое место карты мышью
     mc.addEventListener('mousedown', e=>{
-      if(mapLocked||mapPenOn) return;
-      if(e.target.closest('.map-marker')||e.target.closest('.map-token')||e.target.closest('.map-draw')||e.target.closest('.map-prop')) return;
+      if(mapLocked||mapPenOn||mapZoneType!=='none') return;
+      if(e.target.closest('.map-marker')||e.target.closest('.map-token')||e.target.closest('.map-draw')||e.target.closest('.map-prop')||e.target.closest('.zone')) return;
       e.preventDefault();
       const sx=e.clientX, sy=e.clientY, sl=mc.scrollLeft, st=mc.scrollTop;
       let moved=false;
@@ -195,7 +195,7 @@ import { ShiraStore } from '../core/00-storage.js';
     if(MC){
       MC.addEventListener('click', e=>{
         if(e.target.closest('.map-marker')||e.target.closest('.map-prop')||e.target.closest('.map-draw')) return;
-        if(e.target.closest('.zone')) return;        // зону тащим, новую не ставим
+        if(e.target.closest('.zone') && !mapRulerOn) return;        // зону тащим, новую не ставим
         const m=curMap(); if(!m) return;
         const w=MC.querySelector('.map-zoom'); if(!w) return;
         const r=w.getBoundingClientRect();
@@ -208,17 +208,29 @@ import { ShiraStore } from '../core/00-storage.js';
           const n=rulerPts.length;
           const cell=Math.max(1,mapCellPx(m)), fpc=Math.max(1,m.feetPerCell||5);
           const segPx = n>1 ? Math.hypot(x-rulerPts[n-2].x, y-rulerPts[n-2].y) : 0;
-          let totalPx=0;
-          for(let i=1;i<rulerPts.length;i++) totalPx += Math.hypot(rulerPts[i].x-rulerPts[i-1].x, rulerPts[i].y-rulerPts[i-1].y);
-          const segFt=Math.round(segPx/cell*fpc), totalFt=Math.round(totalPx/cell*fpc);
+          let totalFt=0, hardCount=0;
+          for(let i=1;i<rulerPts.length;i++){
+            const a=rulerPts[i-1], b=rulerPts[i];
+            const len=Math.hypot(b.x-a.x, b.y-a.y);
+            const hard=!!zonePointAt(m, (a.x+b.x)/2, (a.y+b.y)/2);
+            if(hard) hardCount++;
+            totalFt += len/cell*fpc*(hard?2:1);
+          }
+          const lastHard = n>1 ? !!zonePointAt(m, (rulerPts[n-2].x+x)/2, (rulerPts[n-2].y+y)/2) : false;
+          const segFt=Math.round(segPx/cell*fpc*(lastHard?2:1)), totalFtR=Math.round(totalFt);
           const l=document.getElementById('mapRulerLabel');
-          if(l){ l.hidden=false; l.textContent = n===1 ? 'Точка 1 — кликните следующую' : ('Точек: '+n+' · отрезок '+segFt+' фт · всего '+totalFt+' фт'); }
-          toast(n===1 ? 'Линейка: точка 1' : 'Всего: '+totalFt+' фт');
+          const hardNote = hardCount ? ' · сложная местность ×2' : '';
+          if(l){ l.hidden=false; l.textContent = n===1 ? 'Точка 1 — кликните следующую' : ('Точек: '+n+' · отрезок '+segFt+' фт · всего '+totalFtR+' фт'+hardNote+(lastHard?' (этот отрезок ×2)':'')); }
+          toast(n===1 ? 'Линейка: точка 1' : 'Всего: '+totalFtR+' фт'+hardNote);
           requestRender();
           return;
         }
         if(mapPlaceOn){ const sp=snapPoint(m,x,y); placeMarkerAt(sp.x,sp.y); return; }
-        if(mapZoneType!=='none'){ placeZoneAt(m, x, y); return; }
+        if(mapZoneType!=='none'){
+          if(Date.now() - (window.__zoneDragEnd || 0) < 400) return;
+          placeZoneAt(m, x, y);
+          return;
+        }
         if(selectedMarkerId){ selectedMarkerId=null; requestRender(); if(window.updateMapMarkerCtl) window.updateMapMarkerCtl(); }
       });
     }

@@ -2416,3 +2416,117 @@ html[data-theme="light"] .lib-row .lib-kind.k-feat{color:#5f3b8a; border-color:#
 .pp-row input{margin:0}
 .pp-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px}
 .pp-type{font-size:11px; color:var(--muted); flex-shrink:0}
+
+/* ═══ Инструменты мастера: счётчики боя, мораль, модификаторы ═══ */
+.bt-lair{min-height:0; padding:3px 9px; font-size:12px; border:1px solid var(--accent); border-radius:999px; background:transparent; color:var(--accent); cursor:pointer; white-space:nowrap}
+.bt-lair.spent{opacity:.55; border-style:dashed}
+.bt-cnt{min-height:0; padding:0 5px; font-size:10.5px; line-height:16px; border:1px solid var(--line); border-radius:999px; background:var(--panel2); color:var(--text); cursor:pointer; white-space:nowrap}
+.bt-cnt.ld{border-color:var(--accent); color:var(--accent)}
+.bt-cnt.rx{border-color:var(--accent2); color:var(--accent2)}
+.bt-cnt.spent{opacity:.45; text-decoration:line-through}
+.bt-turns-n{margin-left:3px; font-size:9.5px; opacity:.85}
+.bt-morale{border-color:var(--danger); color:var(--danger)}
+.bt-cell-status{display:flex; flex-wrap:wrap; gap:3px; align-items:center}
+.bp-counters{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px}
+.bp-cnt{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:2px 5px 2px 7px; background:var(--panel2)}
+.bp-cnt b{color:var(--text)}
+.bp-cnt button{min-height:0; padding:1px 6px; font-size:11px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); cursor:pointer}
+.bp-cnt button:hover{border-color:var(--accent); color:var(--accent)}
+.bp-mods, .bp-rules{display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 4px}
+.bp-mods button, .bp-rules button{min-height:0; padding:3px 8px; font-size:11.5px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); cursor:pointer}
+.bp-mods button:hover:not(:disabled), .bp-rules button:hover{border-color:var(--accent); color:var(--accent)}
+.bp-mods button:disabled{opacity:.5; cursor:default}
+
+/* ═══ Опыт партии ═══ */
+.xp-box{width:520px}
+.xp-body{padding:2px 2px 4px; display:flex; flex-direction:column; gap:8px}
+.xp-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.xp-stat{border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:var(--panel2); display:flex; flex-direction:column; gap:2px}
+.xp-stat span{font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted)}
+.xp-stat b{font-size:17px; color:var(--text)}
+.xp-bar{height:9px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); overflow:hidden}
+.xp-bar i{display:block; height:100%; background:linear-gradient(90deg, var(--accent), var(--accent2))}
+.xp-sub{font-size:12px; color:var(--muted)}
+.xp-awards{display:flex; flex-direction:column; gap:4px; max-height:170px; overflow:auto}
+.xp-award{display:flex; align-items:baseline; gap:8px; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); font-size:12.5px}
+.xp-award b{color:var(--accent); white-space:nowrap}
+.xp-award span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.xp-award small{color:var(--muted); font-size:11px; white-space:nowrap}
+.xp-foot{display:flex; gap:6px; flex-wrap:wrap; padding:8px 0 4px; border-top:1px solid var(--line)}
+.xp-foot input[type="number"]{width:100px}
+.xp-foot input[type="text"]{flex:1; min-width:120px}
+.xp-foot2{display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap}
+
+/* ═══ NPC на ходу ═══ */
+.qn-box{width:520px}
+.qn-body{display:flex; flex-direction:column; gap:6px}
+.qn-row{display:grid; grid-template-columns:110px 1fr; gap:8px; align-items:center; font-size:12.5px; color:var(--muted)}
+.qn-row input{width:100%}
+.qn-secret input{color:var(--danger); border-color:var(--danger)}
+.qn-foot{display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px}
+
+/* ═══ Слайды экрана игроков ═══ */
+.pss-box{width:540px}
+.pss-body{display:flex; flex-direction:column; gap:10px}
+.pss-slides{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+.pss-slides button{min-height:0; padding:9px 6px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--text); font-size:13px; cursor:pointer}
+.pss-slides button:hover{border-color:var(--accent)}
+.pss-slides button.active{border-color:var(--accent); background:rgba(224,178,90,.14); color:var(--accent); font-weight:700}
+.pss-handout{display:flex; flex-direction:column; gap:6px}
+.pss-handout[hidden]{display:none}
+.pss-handout label{display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted)}
+.pss-handout input, .pss-handout textarea, .pss-handout select{width:100%}
+.pss-hint{min-height:18px}
+.pss-foot{display:flex; gap:8px; justify-content:space-between; margin-top:8px; flex-wrap:wrap}
+
+/* ═══ Подсказка правил ═══ */
+.rule-tip-box{width:560px}
+.rt-short{font-size:14px; color:var(--accent); font-weight:600; margin-bottom:6px}
+.rt-full{font-size:13px; white-space:pre-wrap; line-height:1.55; max-height:45vh; overflow:auto}
+.rt-foot{display:flex; gap:8px; justify-content:flex-end; margin-top:8px}
+
+/* ═══ История бросков в шапке ═══ */
+.rollhist-wrap{position:relative}
+.rh-count{position:absolute; top:-4px; right:-4px; min-width:15px; height:15px; border-radius:999px; background:var(--accent); color:#1b1508; font-size:9.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0 3px}
+.rollhist-panel{width:280px; max-height:50vh; overflow:auto; padding:6px}
+.rh-item{font-size:12px; padding:4px 6px; border-bottom:1px solid var(--line); color:var(--text); word-break:break-word}
+.rh-item:last-child{border-bottom:0}
+.rh-empty{font-size:12px; color:var(--muted); padding:6px}
+
+/* ═══ Модификаторы в бестиарии ═══ */
+.best-mods{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 10px}
+.best-mods-cap{font-size:11.5px; color:var(--muted)}
+.best-mods button{min-height:0; padding:3px 9px; font-size:12px; border:1px dashed var(--line); border-radius:999px; background:transparent; color:var(--text); cursor:pointer}
+.best-mods button:hover{border-color:var(--accent); color:var(--accent)}
+
+/* ═══ Сессии: колонки «игроки / мастер» ═══ */
+.sess-split{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0}
+@media (max-width:760px){ .sess-split{grid-template-columns:1fr} }
+.sess-col{border:1px solid var(--line); border-radius:9px; padding:8px 12px; background:rgba(255,255,255,.02)}
+.sess-col h3{margin:0 0 4px; font-size:13px}
+.sess-players{border-left:3px solid var(--accent2)}
+.sess-gm{border-left:3px solid var(--danger); background:rgba(217,99,99,.06)}
+.sess-gm h3{color:var(--danger)}
+
+/* ═══ Печать: конспект сессии и карточки для игроков ═══ */
+.pp-safe{display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--text); cursor:pointer}
+.pp-session-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 8px; border:1px dashed var(--line); border-radius:7px}
+.pp-session-cap{font-size:12px; color:var(--muted)}
+.pp-session-row button{min-height:0; padding:3px 9px; font-size:12px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); color:var(--text); cursor:pointer}
+.pp-session-row button:hover{border-color:var(--accent); color:var(--accent)}
+.print-session-body{font-size:13px; line-height:1.5}
+.print-session-body h1{font-size:19px; margin:14px 0 6px}
+.print-session-body h2{font-size:16px; margin:12px 0 5px}
+.print-session-body h3{font-size:14px; margin:10px 0 4px}
+.print-session-body p{margin:5px 0}
+.print-session-body .org-task{display:flex; gap:6px; margin:3px 0}
+.print-session-body .org-task-grip, .print-session-body .org-task-del, .print-session-body .sess-secret-state{display:none}
+.print-session-body .sess-split{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.print-session-body .sess-col{padding:8px 10px; border:1px solid #b9b2a0; border-radius:6px; background:#faf7ef}
+
+/* ═══ Карта: зоны и сцены ═══ */
+.zone-lbl{font-size:13px; font-weight:700; fill:#fff; stroke:rgba(0,0,0,.75); stroke-width:3px; paint-order:stroke; letter-spacing:.2px}
+.zone-preview{opacity:.85; stroke-dasharray:8 5}
+.map-zones-preview{pointer-events:none}
+.map-tab .mt-show{min-height:0; padding:0 4px; border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:11px; line-height:1}
+.map-tab .mt-show:hover{color:var(--accent)}

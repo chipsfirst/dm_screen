@@ -45,15 +45,50 @@ function printSheetHead(title, sub){
   }
   return sheet;
 }
-function buildCardSheet(b){
+function stripGmOnly(root){
+  if(!root) return root;
+  root.querySelectorAll('.sess-gm, .gm-col, .gm-only, [data-gm-only], details.sess-secret, .sess-secret').forEach(el => el.remove());
+  return root;
+}
+function isGmOnlyBlock(b){
+  return !!(b && (b.gmOnly === true || /^секрет/i.test(String(b.title || '').trim())));
+}
+function buildCardSheet(b, opts){
   if(!b) return null;
   const sub = [TYPE_LABEL[b.type] || '', blockSummary(b)].filter(Boolean).join(' · ');
   const sheet = printSheetHead(b.title || 'Карточка', sub);
   const tmp = document.createElement('div');
   tmp.innerHTML = (typeof bodyHtml === 'function') ? bodyHtml(b) : '';
   const body = tmp.querySelector('.block-body') || tmp;
-  if(body) sheet.appendChild(printSanitizeSheet(body));
+  if(body){
+    if(opts && opts.playerSafe) stripGmOnly(body);
+    sheet.appendChild(printSanitizeSheet(body));
+  }
   return sheet;
+}
+function buildSessionSheet(playerSafe){
+  if(typeof activeSessionId === 'undefined' || !activeSessionId) return null;
+  const s = (typeof findSession === 'function') ? findSession(activeSessionId) : null;
+  if(!s) return null;
+  const raw = (typeof hydrateSessionHtml === 'function') ? hydrateSessionHtml(s.html || '') : (s.html || '');
+  const safe = (typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(raw) : raw;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = safe;
+  tmp.querySelectorAll('.org-task-grip, .org-task-del, .sess-secret-state, script').forEach(el => el.remove());
+  if(playerSafe) stripGmOnly(tmp);
+  else tmp.querySelectorAll('details.sess-secret').forEach(d => { d.open = true; });
+  const dateTxt = s.date ? new Date(s.date + 'T00:00:00').toLocaleDateString('ru-RU', { day:'2-digit', month:'long', year:'numeric' }) : '';
+  const sheet = printSheetHead((s.title || 'Сессия') + (playerSafe ? ' — для игроков' : ''), ['Конспект сессии', dateTxt].filter(Boolean).join(' · '));
+  const body = document.createElement('div');
+  body.className = 'print-session-body';
+  body.innerHTML = tmp.innerHTML;
+  sheet.appendChild(body);
+  return sheet;
+}
+function openPrintSession(playerSafe){
+  const sheet = buildSessionSheet(!!playerSafe);
+  if(!sheet){ toast('Нет активной сессии'); return; }
+  openPrintSheets([sheet], playerSafe ? 'Печать: конспект для игроков' : 'Печать: конспект сессии');
 }
 function buildBattleSheet(){
   if(!battleStatBid) return null;
@@ -147,7 +182,12 @@ function ensurePrintPick(){
   m.innerHTML = `<div class="modal-box modal-md print-pick-box">
     <div class="modal-head"><strong>Печать ширмы</strong><button type="button" class="modal-close" data-pp-close="1" aria-label="Закрыть">✕</button></div>
     <div class="pp-body">
-      <div class="pp-tools"><button type="button" data-pp-all="1">Все</button><button type="button" data-pp-none="1">Снять все</button><span class="hint" data-pp-count="1"></span></div>
+      <div class="pp-tools"><button type="button" data-pp-all="1">Все</button><button type="button" data-pp-none="1">Снять все</button><label class="pp-safe"><input type="checkbox" data-pp-safe="1"> без пометок мастера</label><span class="hint" data-pp-count="1"></span></div>
+      <div class="pp-session-row">
+        <span class="pp-session-cap">Конспект сессии:</span>
+        <button type="button" data-pp-session="0">Для мастера</button>
+        <button type="button" data-pp-session="1">Для игроков</button>
+      </div>
       <div class="pp-list" data-pp-list="1"></div>
     </div>
     <div class="print-foot">
@@ -164,8 +204,14 @@ function ensurePrintPick(){
     if(t.closest('[data-pp-all]')){ m.querySelectorAll('[data-pp-id]').forEach(b => { b.checked = true; }); updatePrintPickCount(); return; }
     if(t.closest('[data-pp-none]')){ m.querySelectorAll('[data-pp-id]').forEach(b => { b.checked = false; }); updatePrintPickCount(); return; }
     if(t.closest('[data-pp-print]')){ printSelectedFromPick(); return; }
+    const sessBtn = t.closest('[data-pp-session]');
+    if(sessBtn){ const playerSafe = sessBtn.dataset.ppSession === '1'; closePrintPick(); openPrintSession(playerSafe); return; }
   });
-  m.addEventListener('change', e => { if(e.target && e.target.matches && e.target.matches('[data-pp-id]')) updatePrintPickCount(); });
+  m.addEventListener('change', e => {
+    if(!e.target || !e.target.matches) return;
+    if(e.target.matches('[data-pp-id]')) updatePrintPickCount();
+    if(e.target.matches('[data-pp-safe]')){ try{ localStorage.setItem('shirma_print_player_safe_v1', e.target.checked ? '1' : '0'); }catch(err){} }
+  });
   printPickEl = m;
   return m;
 }
@@ -184,6 +230,8 @@ function renderPrintPick(){
   const saved = loadPrintPick();
   const useSaved = Array.isArray(saved);
   const ids = new Set(useSaved ? saved : []);
+  const safeCb = m.querySelector('[data-pp-safe]');
+  if(safeCb){ try{ safeCb.checked = localStorage.getItem('shirma_print_player_safe_v1') === '1'; }catch(e){} }
   list.innerHTML = blocks.map(b => {
     const on = useSaved ? ids.has(b.id) : true;
     return `<label class="pp-row"><input type="checkbox" data-pp-id="${escapeHtml(b.id)}"${on ? ' checked' : ''}><span class="pp-title">${escapeHtml(b.title || 'Без названия')}</span><span class="pp-type">${escapeHtml(TYPE_LABEL[b.type] || '')}</span></label>`;
@@ -198,6 +246,8 @@ function printSelectedFromPick(){
   const m = printPickEl; if(!m) return;
   const ids = Array.from(m.querySelectorAll('[data-pp-id]')).filter(x => x.checked).map(x => x.dataset.ppId);
   if(!ids.length){ toast('Выберите хотя бы одну карточку'); return; }
+  const safeCb = m.querySelector('[data-pp-safe]');
+  const playerSafe = !!(safeCb && safeCb.checked);
   savePrintPick(ids);
   closePrintPick();
   const set = new Set(ids);
@@ -208,11 +258,12 @@ function printSelectedFromPick(){
   const sheets = [];
   blocks.forEach(b=>{
     if(!b || !b.id || !set.has(b.id)) return;
-    const s = buildCardSheet(b);
+    if(playerSafe && isGmOnlyBlock(b)) return;
+    const s = buildCardSheet(b, { playerSafe });
     if(s) sheets.push(s);
   });
   if(!sheets.length){ toast('Нечего печатать'); return; }
-  openPrintSheets(sheets, 'Печать ширмы: ' + sheets.length);
+  openPrintSheets(sheets, (playerSafe ? 'Для игроков: ' : 'Печать ширмы: ') + sheets.length);
 }
 function openPrintAllCards(){
   if(typeof blocks === 'undefined' || !Array.isArray(blocks) || !blocks.length){
@@ -222,6 +273,15 @@ function openPrintAllCards(){
   renderPrintPick();
   if(typeof openModal === 'function') openModal(m, document.activeElement);
   else m.hidden = false;
+}
+function openPrintPlayerCards(){
+  openPrintAllCards();
+  const m = printPickEl;
+  if(!m) return;
+  const cb = m.querySelector('[data-pp-safe]');
+  if(cb){ cb.checked = true; try{ localStorage.setItem('shirma_print_player_safe_v1', '1'); }catch(e){} }
+  const title = m.querySelector('.modal-head strong');
+  if(title) title.textContent = 'Печать для игроков';
 }
 function openPrintBattle(){
   const sheet = buildBattleTrackerSheet();
@@ -263,5 +323,6 @@ function closePrintModal(){
 })();
 
 Object.assign(window, {
-  openPrintSheets, buildBattleTrackerSheet, openPrintAllCards, openPrintBattle, openPrintCard
+  openPrintSheets, buildBattleTrackerSheet, openPrintAllCards, openPrintBattle, openPrintCard,
+  openPrintSession, openPrintPlayerCards, buildSessionSheet
 });

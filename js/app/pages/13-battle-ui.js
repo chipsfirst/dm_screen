@@ -1,5 +1,5 @@
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoReset, openPlayerScreen, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown } from './13-battle.js';
+import { battleUndo, battleUndoReset, openPlayerScreen, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
@@ -48,6 +48,39 @@ function bindBattleKeyboard(){
         const p = battleParts.find(x=>x.id===stBtn.dataset.bpStat);
         closeStatusPalette();
         if(p) openStatBlock(p);
+        return;
+      }
+      const tipBtn = e.target.closest('[data-rule-tip]');
+      if(tipBtn){
+        if(typeof window.showRuleTip === 'function') window.showRuleTip(tipBtn.dataset.ruleTip);
+        return;
+      }
+      const cntBtn = e.target.closest('[data-pal-cnt]');
+      if(cntBtn){
+        useBattleCounter(cntBtn.dataset.bid, cntBtn.dataset.palCnt);
+        renderStatusPalette(cntBtn.dataset.bid, paletteAnchor);
+        return;
+      }
+      const cntReset = e.target.closest('[data-pal-cnt-reset]');
+      if(cntReset){
+        const p = battleParts.find(x=>x.id===cntReset.dataset.bid);
+        if(p){
+          if(cntReset.dataset.palCntReset === 'legendary') p.legendaryCur = p.legendaryMax;
+          else p.reactionsCur = p.reactionsMax;
+          saveBattle(); renderBattle(); renderStatusPalette(p.id, paletteAnchor);
+        }
+        return;
+      }
+      const modBtn = e.target.closest('[data-mod-mon]');
+      if(modBtn){
+        const p = battleParts.find(x=>x.id===modBtn.dataset.bid);
+        if(p){ battleMonsterModifier(p, modBtn.dataset.modMon); renderStatusPalette(p.id, paletteAnchor); }
+        return;
+      }
+      const moraleBtn = e.target.closest('[data-morale-bid]');
+      if(moraleBtn){
+        const p = battleParts.find(x=>x.id===moraleBtn.dataset.moraleBid);
+        if(p){ p.moraleChecked = false; battleMoraleCheck(p); renderStatusPalette(p.id, paletteAnchor); }
         return;
       }
       if(!bid) return;
@@ -105,6 +138,13 @@ function bindBattleKeyboard(){
       return;
     }
 
+    if(e.key === 'u' || e.key === 'U' || e.key === 'г' || e.key === 'Г'){
+      e.preventDefault(); battleUndo(); return;
+    }
+    if(e.key === 'x' || e.key === 'X' || e.key === 'ч' || e.key === 'Ч'){
+      e.preventDefault(); battleDamagePicked(); return;
+    }
+
     const sel = battleSelId ? battleParts.find(p=>p.id===battleSelId) : null;
     if(!sel) return;
 
@@ -121,6 +161,16 @@ function bindBattleKeyboard(){
     if(e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В'){
       e.preventDefault();
       battleDamageDialog();
+      return;
+    }
+    if(e.key === '+' || e.key === '='){
+      e.preventDefault();
+      battleStepSelected(1);
+      return;
+    }
+    if(e.key === '-' || e.key === '_'){
+      e.preventDefault();
+      battleStepSelected(-1);
       return;
     }
     if(e.key === 'Delete' && e.shiftKey){
@@ -249,7 +299,13 @@ function bindBattle(){
       }
       clearTimeout(timer); disarm();
       battleParts=[]; battleTurn={round:1, turnId:null}; battlePicked.clear(); closeStatBlock(); saveBattle(); saveBattleTurn(); renderBattle(); setBattlePlace(''); battleLogPush('Бой очищен');
+      clearBattleLair();
     });
+  }
+  const lairBtn = document.getElementById('battleLair');
+  if(lairBtn){
+    lairBtn.addEventListener('click', e => { if(e.shiftKey){ battleLairSet(); return; } battleLairUse(); });
+    lairBtn.addEventListener('contextmenu', e => { e.preventDefault(); battleLairSet(); });
   }
   const list = document.getElementById('battleList');
   if(list){
@@ -287,6 +343,8 @@ function bindBattle(){
     list.addEventListener('click', e=>{
       const card = e.target.closest('.battle-card');
       if(card){ battleSelId = card.dataset.bid; }
+      const counterBtn = e.target.closest('[data-counter]');
+      if(counterBtn){ e.stopPropagation(); useBattleCounter(counterBtn.dataset.bid, counterBtn.dataset.counter); return; }
       const statBtn = e.target.closest('[data-stat]');
       if(statBtn){
         const p = battleParts.find(x=>x.id===statBtn.dataset.stat);
@@ -407,6 +465,7 @@ function bindBattle(){
   loadBattle();
   renderBattlePlace();
   loadBattleTurn();
+  loadBattleLair();
   loadBattleLog();
   battleUndoReset();
   renderBattleLog();
