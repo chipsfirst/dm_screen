@@ -73,16 +73,18 @@ function savePlayerWindowBounds(patch){
     localStorage.setItem(PLAYER_WIN_KEY, JSON.stringify(cur));
   }catch(e){}
 }
-function openPlayerScreen(){
+async function openPlayerScreen(){
   publishPlayerScreen();
   const T = window.__TAURI__;
   if(T && T.webviewWindow && typeof T.webviewWindow.WebviewWindow === 'function'){
     try{
-      const all = typeof T.webviewWindow.getAllWebviewWindows === 'function' ? T.webviewWindow.getAllWebviewWindows() : [];
-      const existing = (all || []).find(w => w && w.label === 'player-screen');
+      const listed = typeof T.webviewWindow.getAllWebviewWindows === 'function' ? await T.webviewWindow.getAllWebviewWindows() : [];
+      const all = Array.isArray(listed) ? listed : [];
+      const existing = all.find(w => w && w.label === 'player-screen');
       if(existing){
-        if(typeof existing.show === 'function') existing.show().catch(()=>{});
-        if(typeof existing.setFocus === 'function') existing.setFocus().catch(()=>{});
+        if(typeof existing.show === 'function') Promise.resolve(existing.show()).catch(()=>{});
+        if(typeof existing.setFocus === 'function') Promise.resolve(existing.setFocus()).catch(()=>{});
+        publishPlayerScreen();
         return;
       }
       const saved = playerWindowBounds();
@@ -101,9 +103,12 @@ function openPlayerScreen(){
     const saved = playerWindowBounds();
     const feats = ['width=' + (saved && saved.width ? saved.width : 1100), 'height=' + (saved && saved.height ? saved.height : 760)];
     if(saved && saved.x != null && saved.y != null){ feats.push('left=' + saved.x, 'top=' + saved.y); }
-    window.open('player.html', 'shirma-player-screen', feats.join(','));
+    const win = window.open('player.html', 'shirma-player-screen', feats.join(','));
+    if(win && typeof win.focus === 'function') win.focus();
+    else if(typeof toast === 'function') toast('Разрешите всплывающие окна, чтобы открыть экран игроков');
   }catch(e){}
 }
+try{ window.openPlayerScreen = openPlayerScreen; }catch(e){}
 function renderBattlePlace(){
   schedulePlayerPublish();
   const el = document.getElementById('battlePlace');

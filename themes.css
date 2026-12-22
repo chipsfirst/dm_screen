@@ -55,6 +55,7 @@
     --text:#c8ffd4; --muted:#5f9d70; --accent:#39ff14; --accent2:#6bff6b;
     --accent3:#14d13a; --danger:#ff5252; --ok:#39ff14;
     --sel:#1f4d2b; --sel2:#123320; --sel-text:#b6ffc2;
+    --on-accent:#03140a;
     --heading:#6bff6b;
     --btn-bg:linear-gradient(180deg,#0d2316 0%,#081810 55%,#06120b 100%);
     --btn-text:#8bffa8; --btn-border:#1f7a3d;

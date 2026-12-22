@@ -559,21 +559,21 @@ import { ShiraHtml } from '../core/00-html.js';
         '<select data-st="band">'+['0-4','5-10','11-16','17+'].map(b=>'<option value="'+b+'"'+(b===st.band?' selected':'')+'>'+b+'</option>').join('')+'</select>'+
         '<label>Что</label><select data-st="mode">'+
         [['hoard','Клад'],['individual','Индивидуальная добыча'],['trinket','Безделушка']].map(([v,t])=>'<option value="'+v+'"'+(v===st.mode?' selected':'')+'>'+t+'</option>').join('')+
-        '</select><button class="btn" data-roll="treasure">Сгенерировать</button></div><div id="genOut" class="gen-out">Нажмите «Сгенерировать».</div>';
+        '</select><button class="btn" data-gen-roll="treasure">Сгенерировать</button></div><div id="genOut" class="gen-out">Нажмите «Сгенерировать».</div>';
     } else if(tab === 'injury'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="injury">Бросить d20</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="injury">Бросить d20</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'crit'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="crit">Критическое попадание</button>'+
-        '<button class="btn" data-roll="fumble">Критический промах</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="crit">Критическое попадание</button>'+
+        '<button class="btn" data-gen-roll="fumble">Критический промах</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'quest'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="quest">Сгенерировать квест</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="quest">Сгенерировать квест</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'npc'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="npc">Сгенерировать НПС</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="npc">Сгенерировать НПС</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'names'){
       const tables = window.NAME_TABLES || {};
       body.innerHTML = '<div class="gen-row"><label>Культура</label><select data-st="nameCulture">'+
         Object.keys(tables).map(k=>'<option value="'+k+'"'+(k===st.nameCulture?' selected':'')+'>'+esc(tables[k].label)+'</option>').join('')+
-        '</select><button class="btn" data-roll="names">10 имён</button></div>'+
+        '</select><button class="btn" data-gen-roll="names">10 имён</button></div>'+
         '<div id="genOut" class="gen-out">Выберите культуру и нажмите «10 имён».</div>';
     } else if(tab === 'adv'){
       body.innerHTML = '<div class="gen-row"><input id="advSearch" type="search" placeholder="Поиск: имя, роль, приключение" style="flex:1;min-width:180px">'+
@@ -581,11 +581,11 @@ import { ShiraHtml } from '../core/00-html.js';
         '<div class="gen-out" id="genOut"><div id="advList"></div></div>';
       renderAdvList();
     } else if(tab === 'dungeon'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="dungeon">Сгенерировать подземелье</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="dungeon">Сгенерировать подземелье</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'trap'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="trap">Сгенерировать ловушку</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="trap">Сгенерировать ловушку</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'ach'){
-      body.innerHTML = '<div class="gen-row"><button class="btn" data-roll="ach">Сгенерировать достижение</button></div><div id="genOut" class="gen-out"></div>';
+      body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="ach">Сгенерировать достижение</button></div><div id="genOut" class="gen-out"></div>';
     } else {
       const habs = habitats();
       body.innerHTML = '<div class="gen-row"><label>Уровень</label><input type="number" min="1" max="20" value="'+st.level+'" data-st="level">'+
@@ -595,7 +595,7 @@ import { ShiraHtml } from '../core/00-html.js';
         habs.map(h=>'<option value="'+esc(h)+'"'+(h===st.habitat?' selected':'')+'>'+esc(h)+'</option>').join('')+'</select>'+
         '<label>Тип встречи</label><select data-st="kind">'+
         [['mixed','Смешанная'],['boss','Один босс'],['boss_minions','Босс и миньоны'],['horde','Орда'],['pair','Пара/тройка']].map(([v,t])=>'<option value="'+v+'"'+(v===st.kind?' selected':'')+'>'+t+'</option>').join('')+'</select>'+
-        '<button class="btn" data-roll="battle">Подобрать бой</button></div><div id="genOut" class="gen-out"></div>';
+        '<button class="btn" data-gen-roll="battle">Подобрать бой</button></div><div id="genOut" class="gen-out"></div>';
     }
   }
   function out(html, withAdd){
@@ -623,9 +623,9 @@ import { ShiraHtml } from '../core/00-html.js';
       }
       return;
     }
-    const r = e.target.closest('[data-roll]');
+    const r = e.target.closest('[data-gen-roll]');
     if(r){
-      const kind = r.dataset.roll;
+      const kind = r.dataset.genRoll;
       if(kind === 'treasure'){ const o = treasure(); lastText = o.text; out(o.html, true); }
       else if(kind === 'injury'){ const o = injury(); lastText = o.text; out(o.html, true); }
       else if(kind === 'battle'){ const o = battle(); lastText = o.text; out(o.html, false); }

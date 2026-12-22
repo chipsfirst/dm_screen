@@ -78,7 +78,7 @@
 .packs-toolbar button{padding:7px 11px; font-size:12px; border-radius:7px}
 .primary-action{
   background:linear-gradient(180deg,var(--accent2),var(--accent3))!important;
-  color:var(--sel-text);
+  color:var(--on-accent, var(--sel-text));
   border-color:var(--card-edge-hi);
   font-weight:700;
 }
@@ -165,7 +165,7 @@
 .pack-draft-empty{padding:12px; border:1px dashed var(--line); border-radius:8px; color:var(--muted); font-size:12px; text-align:center}
 .pack-editor-foot{display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding:10px 14px; border-top:1px solid var(--line); background:var(--panel2); position:sticky; bottom:0}
 .pack-editor-foot button{padding:7px 12px; font-size:12px; border-radius:7px}
-#packSaveDraft{background:linear-gradient(180deg,var(--accent2),var(--accent3))!important; color:var(--sel-text)!important; border-color:var(--card-edge-hi)!important; font-weight:700}
+#packSaveDraft{background:linear-gradient(180deg,var(--accent2),var(--accent3))!important; color:var(--on-accent, var(--sel-text))!important; border-color:var(--card-edge-hi)!important; font-weight:700}
 @media (max-width:700px){
   .pack-meta-grid,.pack-item-grid,.pack-extra-grid{grid-template-columns:1fr}
   .pack-meta-wide,.pack-item-wide{grid-column:auto}
@@ -216,8 +216,8 @@
 .tool-card em{font-style:normal; color:var(--muted); font-size:16px; transition:transform .15s ease,color .15s ease}
 .tool-card:hover em{color:var(--accent2); transform:translateX(2px)}
 .tools-empty{max-width:1060px; margin:28px auto; padding:20px; border:1px dashed var(--line); border-radius:10px; text-align:center; color:var(--muted); font-size:13px}
-.cover-help{display:inline-flex; align-items:center; gap:6px; padding:7px 10px!important; min-height:0!important; border:1px solid var(--line)!important; border-radius:8px!important; background:transparent!important; color:var(--muted)!important; font-size:12px!important; cursor:pointer}
-.cover-help:hover{border-color:var(--accent2)!important; color:var(--text)!important}
+.cover-help{display:inline-flex; align-items:center; gap:6px; padding:7px 11px!important; min-height:0!important; border:1px solid color-mix(in srgb, var(--accent2) 45%, var(--line))!important; border-radius:8px!important; background:color-mix(in srgb, var(--panel2) 86%, transparent)!important; color:var(--text)!important; font-size:12.5px!important; font-weight:600!important; cursor:pointer}
+.cover-help:hover{border-color:var(--accent2)!important; color:var(--heading)!important}
 .cover-help .gi{width:14px; height:14px}
 @media (max-width:760px){
   .tools-page{padding:20px 14px 48px}
@@ -334,7 +334,8 @@
 .home-cover .cover-hero{
   position:relative; display:flex; align-items:center; gap:22px;
   min-height:330px; padding:28px 30px; overflow:hidden;
-  border:1px solid var(--line); border-radius:16px; background:var(--panel);
+  border:1px solid var(--card-edge); border-radius:16px; background:var(--panel);
+  box-shadow:var(--card-shadow);
 }
 .cover-art{
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 56%;
@@ -350,9 +351,9 @@
     transparent 100%);
 }
 .home-cover .home-logo{
-  position:relative; z-index:2; width:64px; height:64px; flex:0 0 auto; margin:0;
+  position:relative; z-index:2; width:68px; height:68px; flex:0 0 auto; margin:0; align-self:center;
 }
-.home-cover .cover-copy{position:relative; z-index:2; max-width:500px; min-width:0}
+.home-cover .cover-copy{position:relative; z-index:2; flex:1 1 520px; max-width:600px; min-width:0}
 html[data-theme="light"] .cover-hero::before{
   background:linear-gradient(90deg,
     color-mix(in srgb, var(--panel) 99%, transparent) 0%,
@@ -363,7 +364,7 @@ html[data-theme="light"] .cover-hero::before{
 }
 @media (max-width:760px){
   .home-cover .cover-hero{align-items:flex-start; gap:12px; min-height:0; padding:22px 18px}
-  .home-cover .home-logo{width:46px; height:46px}
+  .home-cover .home-logo{width:46px; height:46px; align-self:flex-start; margin-top:4px}
   .home-cover .cover-copy{max-width:none}
   .cover-art{object-position:72% center}
   .cover-hero::before{
@@ -392,7 +393,7 @@ html[data-theme="light"] .cover-hero::before{
 .home-cover .qs-step .qs-body b{font-size:12.5px}
 .home-cover .qs-step .qs-body small{font-size:10.5px; white-space:normal; line-height:1.3; display:block; max-height:2.7em; overflow:hidden}
 .home-cover .qs-step .qs-act{width:100%; margin-top:auto; padding:4px 6px; font-size:11px; justify-content:center; background:transparent; border-color:var(--line); color:var(--muted); box-shadow:none}
-.home-cover .qs-step.current .qs-act{background:linear-gradient(180deg,var(--accent2),var(--accent3)); border-color:var(--card-edge-hi); color:var(--sel-text); box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.home-cover .qs-step.current .qs-act{background:linear-gradient(180deg,var(--accent2),var(--accent3)); border-color:var(--card-edge-hi); color:var(--on-accent, var(--sel-text)); box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .qs-ring{
   --p:0; position:relative; width:46px; height:46px; border-radius:50%; flex:0 0 auto;
   display:grid; place-items:center; margin-left:auto;
@@ -415,12 +416,10 @@ html[data-theme="light"] .cover-hero::before{
 }
 
 /* Читаемость текста на обложке */
-.home-cover .home-logo{align-self:flex-start; margin-top:6px}
 .home-cover .cover-actions{
-  display:inline-flex; width:fit-content; padding:5px 7px; gap:10px;
-  border:1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius:10px;
-  background:color-mix(in srgb, var(--panel) 82%, transparent);
-  backdrop-filter:blur(3px);
+  display:flex; align-items:center; flex-wrap:wrap; width:auto; max-width:100%;
+  padding:0; gap:10px 14px; margin-top:16px;
+  border:0; border-radius:0; background:none; backdrop-filter:none;
 }
 .home-cover .cover-badges span{
   background:color-mix(in srgb, var(--panel) 86%, transparent);
@@ -432,7 +431,7 @@ html[data-theme="light"] .cover-hero::before{
 }
 @media (max-width:760px){
   .home-cover{padding-bottom:82px}
-  .home-cover .cover-actions{width:100%; flex-wrap:wrap}
+  .home-cover .cover-actions{width:100%; flex-wrap:wrap; gap:10px 12px}
   .cover-hero::before{
     background:linear-gradient(180deg,
       color-mix(in srgb, var(--panel) 76%, transparent) 0%,
@@ -559,3 +558,54 @@ html[data-theme="light"] .cover-hero::before{
 .session-editor .org-task.dragging{opacity:.45}
 .session-editor .org-task.drag-over-top{box-shadow:0 -2px 0 var(--accent2)}
 .session-editor .org-task.drag-over-bottom{box-shadow:0 2px 0 var(--accent2)}
+
+
+/* ═══ Выразительнее типографика и цветовые акценты ═══ */
+h1,h2,h3,h4{font-weight:800; letter-spacing:.012em}
+.home-cover .cover-hero h1{font-weight:800; letter-spacing:-.012em; text-shadow:0 1px 0 color-mix(in srgb, var(--panel) 70%, transparent)}
+.cover-kicker{
+  display:inline-flex; align-items:center; max-width:100%;
+  padding:3px 9px; border-radius:999px; border:1px solid color-mix(in srgb, var(--accent2) 45%, var(--line));
+  background:color-mix(in srgb, var(--accent2) 12%, var(--panel));
+  color:var(--heading); font-weight:800; letter-spacing:.085em;
+}
+.cover-lead{color:var(--text); font-weight:500}
+.cover-badges span{color:var(--text); font-weight:600; border-color:color-mix(in srgb, var(--accent2) 38%, var(--line))}
+.cover-link{color:var(--text)!important; font-size:13px!important; font-weight:700; text-decoration-color:color-mix(in srgb, var(--accent2) 65%, transparent)}
+.cover-link:hover{color:var(--heading)!important}
+.cover-search{color:var(--muted)}
+.cover-search:hover{color:var(--text)}
+.home-card h2{position:relative; padding-left:12px}
+.home-card h2::before{content:''; position:absolute; left:0; top:.16em; bottom:.16em; width:4px; border-radius:2px; background:linear-gradient(180deg,var(--accent),var(--accent2))}
+.dash-kicker,.hq-kicker{color:var(--accent2); font-weight:800}
+.home-quote p{font-size:16px; font-weight:600; color:var(--text)}
+.home-cover .qs-step .qs-body b{font-weight:700; color:var(--text)}
+.home-cover .qs-step.current .qs-body b{color:var(--heading)}
+.home-cover .qs-step .qs-body small{color:var(--muted)}
+.home-cover .qs-ring b{font-weight:800}
+.topbar .tabbar .tab{font-weight:600}
+.topbar .tabbar .tab.active{font-weight:800}
+.topbar button,.view-toolbar button,.battle-toolbar button,.map-toolbar button,.modal button{font-weight:600}
+button.btn-primary{letter-spacing:.01em}
+
+
+/* ═══ Генераторы: читаемые вкладки и кнопки в любой теме ═══ */
+.gen-tab:hover, .gen-tab:focus-visible{
+  background:var(--panel); color:var(--text); border-color:var(--accent2); filter:none;
+}
+html[data-theme="light"] .gen-tab:hover{
+  background:var(--panel); color:var(--text); border-color:var(--accent2); filter:none;
+}
+.gen-tab.on:hover, .gen-tab.on:focus-visible,
+html[data-theme="light"] .gen-tab.on:hover{
+  background:linear-gradient(180deg,var(--accent2),var(--accent3));
+  color:var(--on-accent, var(--sel-text)); border-color:var(--card-edge-hi);
+  filter:brightness(1.07);
+}
+#genModal .gen-row .btn{
+  background:var(--btn-bg); color:var(--btn-text); border-color:var(--btn-border); font-weight:700;
+}
+#genModal .gen-row .btn:hover,
+html[data-theme="light"] #genModal .gen-row .btn:hover{
+  color:var(--btn-text); filter:brightness(1.06);
+}

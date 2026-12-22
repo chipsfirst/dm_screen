@@ -4,6 +4,7 @@ import { ShiraStore } from '../core/00-storage.js';
   function activate(e){
     const t = e.target && e.target.closest ? e.target.closest('[data-roll]') : null;
     if(!t) return;
+    if(t.closest('button,a,input,select,textarea')) return;
     e.preventDefault(); e.stopPropagation();
     const scope = t.closest('.block,.best-card,.battle-card,.modal');
     const titleEl = scope && (scope.querySelector('.block-title') || scope.querySelector('.bh-name') || scope.querySelector('#battleStatTitle') || scope.querySelector('.bt-name'));
@@ -15,6 +16,7 @@ import { ShiraStore } from '../core/00-storage.js';
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const t = e.target && e.target.closest ? e.target.closest('[data-roll]') : null;
     if(!t) return;
+    if(t.closest('button,a,input,select,textarea')) return;
     activate(e);
   }, true);
 })();

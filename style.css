@@ -792,8 +792,8 @@ html,body{height:100%}
   .lib-row .lib-add{flex-shrink:0; font-size:18px; line-height:1; align-self:center; color:var(--accent2); opacity:0}
   .lib-row:hover .lib-add{opacity:1}
   .gen-tabs{display:flex; gap:8px; flex-wrap:wrap}
-  .gen-tab{font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--text); cursor:pointer}
-  .gen-tab.on{background:var(--accent2); color:#141414; border-color:var(--accent2)}
+  .gen-tab{font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-weight:600; cursor:pointer}
+  .gen-tab.on{background:linear-gradient(180deg,var(--accent2),var(--accent3)); color:var(--on-accent, var(--sel-text)); border-color:var(--card-edge-hi); font-weight:800}
   .gen-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 12px}
   .gen-row label{font-size:12px; color:var(--muted)}
   .gen-row select,.gen-row input[type=number]{padding:5px 8px; border-radius:6px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:13px}
@@ -2172,7 +2172,7 @@ html[data-density="compact"] .block-foot{gap:4px}
 }
 .canvas-cols button:last-child{border-right:none}
 .canvas-cols button:hover{color:var(--text); background:var(--panel)}
-.canvas-cols button.on{background:var(--accent2); color:var(--sel-text)}
+.canvas-cols button.on{background:var(--accent2); color:var(--on-accent, var(--sel-text))}
 #canvasCollapseAll{padding:4px 10px; font-size:12.5px}
 @media (max-width:1100px){ .canvas-filter{width:150px} }
 @media (max-width:820px){ .canvas-tools{margin-left:0} .canvas-filter{width:100%} }
@@ -2188,7 +2188,7 @@ html[data-density="compact"] .block-foot{gap:4px}
 }
 .canvas-view button:last-child{border-right:none}
 .canvas-view button:hover{color:var(--text); background:var(--panel)}
-.canvas-view button.on{background:var(--accent2); color:var(--sel-text)}
+.canvas-view button.on{background:var(--accent2); color:var(--on-accent, var(--sel-text))}
 .canvas-flow.view-list{grid-template-columns:minmax(0,760px); justify-content:center}
 .canvas-tools.mode-list .canvas-cols{opacity:.45; pointer-events:none}
 .canvas-section{
