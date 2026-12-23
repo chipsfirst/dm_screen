@@ -484,9 +484,10 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.locator('.tabbar [data-tab="tools"]').click();
+    await page.evaluate(() => window.openTools());
+    await page.waitForSelector('#toolsModal:not([hidden])');
     const downloadPromise = page.waitForEvent('download');
-    await page.locator('[data-tool="backup"]').click();
+    await page.locator('[data-tool-id="btnExport"]').click();
     const download = await downloadPromise;
     assert(/shirma-backup/.test(download.suggestedFilename()), `экспорт не начался: ${download.suggestedFilename()}`);
     console.log('OK: экспорт всех данных доступен из «Все инструменты»');
@@ -592,6 +593,7 @@ try{
     const { context, page } = await fresh();
     await page.locator('.tabbar [data-tab="battle"]').click();
     await page.waitForTimeout(200);
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleEncounter').click();
     await page.waitForSelector('#encounterModal:not([hidden])');
     await page.waitForTimeout(300);
@@ -634,6 +636,7 @@ try{
     await page.waitForTimeout(300);
     assert(await page.locator('.battle-card').count() === 2, 'партия не добавилась в бой');
     const initsBefore = await page.locator('.bt-init').evaluateAll(els => els.map(e => e.value));
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleRollInit').click();
     await page.waitForTimeout(250);
     const initsAfter = await page.locator('.bt-init').evaluateAll(els => els.map(e => e.value));
@@ -642,6 +645,7 @@ try{
     const picks = page.locator('.bt-pick');
     await picks.nth(0).check();
     await picks.nth(1).check();
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleDamagePicked').click();
     await page.waitForSelector('#uiInput:not([hidden])');
     await page.fill('#uiInput', '3');
@@ -899,10 +903,12 @@ try{
       battleParts.push(makeBattleParticipant({ name:'Тест-орк', side:'opp', hp:10, hpMax:10, ac:13, init:10 }));
       renderBattle();
     });
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleToMap').click();
     await page.waitForTimeout(400);
     const onMap = await page.evaluate(() => (maps || []).some(m => (m.markers || []).some(k => k.label === 'Тест-орк')));
     assert(onMap, 'участник боя не попал на карту');
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleToSession').click();
     await page.waitForTimeout(500);
     const inSession = await page.evaluate(() => (document.getElementById('sessionEditor')?.innerText || '').includes('Итог боя'));
@@ -1202,6 +1208,7 @@ try{
     await page.locator(`#battlePartyList [data-party-id="${arinId}"]`).check();
     await page.locator('#battlePartyAdd').click();
     await page.waitForTimeout(300);
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleEncounter').click();
     await page.waitForSelector('#encounterModal:not([hidden])');
     await page.waitForTimeout(350);
@@ -1260,8 +1267,10 @@ try{
       setBattlePlace('Лес');
     });
     await page.waitForTimeout(250);
-    const pagePromise = context.waitForEvent('page');
     await page.locator('#battlePlayerScreen').click();
+    await page.waitForSelector('.pss-box');
+    const pagePromise = context.waitForEvent('page');
+    await page.locator('[data-pss-open]').click();
     const ps = await pagePromise;
     await ps.waitForLoadState('domcontentloaded');
     await ps.waitForTimeout(900);
@@ -1295,10 +1304,11 @@ try{
     page.on('pageerror', e => fileErrs.push(e.message));
     await page.goto('file://' + path.resolve(ROOT, 'index.html'), { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1200);
-    assert(await page.locator('.tabbar [role="tab"]').count() === 7, 'по file:// не отрисовались вкладки');
+    assert(await page.locator('.tabbar [role="tab"]').count() === 6, 'по file:// не отрисовались вкладки');
     assert(await page.evaluate(() => Array.isArray(blocks) && blocks.length > 0), 'по file:// приложение не загрузило данные');
     await page.locator('.tabbar [data-tab="battle"]').click();
     await page.waitForTimeout(200);
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battleEncounter').click();
     await page.waitForTimeout(600);
     assert(await page.locator('#encounterModal').isVisible(), 'по file:// не открылся конструктор боёв');

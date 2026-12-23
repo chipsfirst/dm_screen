@@ -135,8 +135,13 @@ const tabs = {};
 document.querySelectorAll('.tabview[id^="view-"]').forEach(view => {
   tabs[view.id.replace(/^view-/, '')] = view;
 });
+/* «Все инструменты» — теперь модалка, а не вкладка; старое значение вкладки переносим на главную */
+const LEGACY_TABS = { tools: 'home' };
 function showTab(name){
+  if(LEGACY_TABS[name]) name = LEGACY_TABS[name];
   if(name==='monsters'){ name='chars'; if(typeof canvasTypeFilter!=='undefined') canvasTypeFilter='mob'; }
+  const known = Object.prototype.hasOwnProperty.call(tabs, name);
+  if(!known) name = 'home';
   currentTab = name;
   document.body.dataset.tab = name;
   window.ShiraStore.setText(KEYS.tab, name);
@@ -144,6 +149,7 @@ function showTab(name){
     const on = t.dataset.tab===name;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
+    if(on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     t.tabIndex = on ? 0 : -1;
   });
   const viewName = name;

@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve('dist');
 const PORT = 8766;
-const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music', 'tools'];
+const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music'];
 const WIDTHS = [390, 768, 1440];
 
 const MIME = {
@@ -98,11 +98,11 @@ try {
   }
 
   const persisted = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await persisted.addInitScript(() => localStorage.setItem('shirma_tab_last_v1', 'tools'));
+  await persisted.addInitScript(() => localStorage.setItem('shirma_tab_last_v1', 'map'));
   await persisted.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await persisted.waitForSelector('.tabbar [role="tab"]');
   await persisted.waitForTimeout(120);
-  assert(await persisted.locator('#view-tools').isVisible(), 'вкладка tools не восстановилась после перезапуска');
+  assert(await persisted.locator('#view-map').isVisible(), 'вкладка map не восстановилась после перезапуска');
   assert(await persisted.evaluate(() => typeof window.musicInit) === 'undefined', 'музыка загрузилась сразу, а не лениво');
   await persisted.locator('.tabbar [data-tab="music"]').click();
   for(let i=0;i<50;i++){

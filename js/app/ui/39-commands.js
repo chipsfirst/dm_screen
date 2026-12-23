@@ -37,11 +37,11 @@
     return [
       { title:'Главная', hint:'вкладка', kw:'home главная старт', run:()=>goTab('home') },
       { title:'Сессии', hint:'вкладка', kw:'sessions сессии заметки кампания', run:()=>goTab('sessions') },
-      { title:'Ширма', hint:'вкладка', kw:'chars ширма карточки персонажи монстры', run:()=>goTab('chars') },
+      { title:'Карточки', hint:'вкладка', kw:'chars ширма карточки персонажи монстры', run:()=>goTab('chars') },
       { title:'Карта', hint:'вкладка', kw:'map карта бой токены', run:()=>goTab('map') },
       { title:'Бой', hint:'вкладка', kw:'battle бой инициатива трекер', run:()=>goTab('battle') },
       { title:'Музыка', hint:'вкладка', kw:'music музыка плеер треки', run:()=>goTab('music') },
-      { title:'Все инструменты', hint:'вкладка', kw:'tools ещё инструменты', run:()=>goTab('tools') },
+      { title:'Библиотека и инструменты', hint:'окно', kw:'tools инструменты библиотека книги генераторы печать данные', run:()=>{ if(typeof window.openTools === 'function') window.openTools(); } },
       { title:'Следующий ход в бою', hint:'бой', keys:'N', kw:'next turn следующий ход инициатива', run:()=>{ if(typeof battleNextTurn === 'function') battleNextTurn(); else { goTab('battle'); clickId('battleNextTurn'); } } },
       { title:'Бросить d20', hint:'кубик', kw:'roll d20 бросок кубик проверка', run:()=>{ if(typeof rollFormula === 'function') rollFormula('+0', 'check', 'Бросок d20'); } },
       { title:'Опыт партии', hint:'бой', kw:'xp опыт партия уровень награда прогресс', run:()=>{ if(typeof window.openPartyXp === 'function') window.openPartyXp(); } },
@@ -137,7 +137,10 @@
   function generatorCommands(){
     return [
       { title:'НПС на ходу', hint:'генератор', kw:'npc нпс случайный персонаж имя цель привычка секрет', group:'Генераторы', run:()=>{ if(typeof window.openQuickNpc === 'function') window.openQuickNpc(); } },
-      { title:'Импровизация', hint:'генератор', kw:'improv импровизация нпс имя зацепка лут слух', group:'Генераторы', run:()=>{ if(typeof window.openImprov === 'function') window.openImprov(); } }
+      { title:'Импровизация', hint:'генератор', kw:'improv импровизация нпс имя зацепка лут слух дорога погода', group:'Генераторы', run:()=>{ if(typeof window.openImprov === 'function') window.openImprov(); } },
+      { title:'Событие в дороге', hint:'генератор', kw:'travel дорога путешествие погода событие', group:'Генераторы', run:()=>{ if(typeof window.openImprov === 'function') window.openImprov('travel'); } },
+      { title:'Календарь кампании', hint:'мастерская', kw:'calendar календарь дата событие кампания хроника', group:'Мастерская', run:()=>{ if(typeof window.openCalendar === 'function') window.openCalendar(); } },
+      { title:'Хроника кампании', hint:'мастерская', kw:'chronicle хроника таймлайн события сессии', group:'Мастерская', run:()=>{ clickId('btnChronicle'); } }
     ];
   }
   function parseQuickRoll(q){

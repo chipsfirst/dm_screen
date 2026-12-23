@@ -51,6 +51,7 @@ function playerSnapshot(){
     turnName: cur ? cur.name : '',
     parts: battleParts.map(p => ({
       id: p.id, name: p.name || 'Без имени', side: p.side === 'opp' ? 'opp' : 'char',
+      init: (p.init === '' || p.init == null) ? null : (Math.round(+p.init) || 0),
       hp: Math.round(+p.hp || 0), hpMax: Math.round(+p.hpMax || 0), tempHp: Math.round(+p.tempHp || 0),
       dead: p.hp !== '' && p.hp != null && (+p.hp || 0) <= 0,
       statuses: (p.statuses || []).slice(0, 5)
@@ -304,12 +305,239 @@ function statusToneClass(name){
   const tone = statusTone(name);
   return tone === 'default' ? '' : ' tone-' + tone;
 }
+function battleInitModLabel(p){
+  const v = p && p.initMod;
+  if(v === '' || v == null || !isFinite(+v)) return '—';
+  const n = Math.round(+v);
+  return (n >= 0 ? '+' : '−') + Math.abs(n);
+}
+function battleSpeedLabel(p){
+  const b = statBlockOf(p);
+  if(p.side === 'char'){
+    const pr = (b && b.props) || {};
+    return String(pr['Скорость'] || pr['Speed'] || '—');
+  }
+  const md = (b && b.mdata) || {};
+  return md.sp ? String(md.sp) : '—';
+}
+function battleHeroSubtitle(p){
+  const b = statBlockOf(p);
+  if(p.side === 'char'){
+    const pr = (b && b.props) || {};
+    const parts = [];
+    const cls = pr['Класс'] || pr['Раса'] || '';
+    if(cls) parts.push(String(cls));
+    const lvl = pr['Уровень'] || pr['Ур.'];
+    if(lvl) parts.push(/^\d+$/.test(String(lvl).trim()) ? (String(lvl).trim() + ' уровень') : String(lvl));
+    parts.push('ПК');
+    return parts.join(' · ');
+  }
+  const md = (b && b.mdata) || {};
+  const parts = [];
+  if(md.type) parts.push(String(md.type));
+  const cr = md.cr || p.cr;
+  if(cr) parts.push('ОП ' + String(cr).split(/\s+/)[0]);
+  if(!parts.length) parts.push('Противник');
+  return parts.join(' · ');
+}
+function battleHpShort(p){
+  const cur = (p.hp === '' || p.hp == null) ? '—' : String(p.hp);
+  const max = (p.hpMax !== '' && p.hpMax != null && +p.hpMax > 0) ? String(p.hpMax) : '';
+  return max ? cur + '/' + max : cur;
+}
+function battleRailTagsHtml(p){
+  const morale = p.morale === 'broken' ? '<span class="ri-tag bt-morale tone-fear" title="Провалил проверку морали — хочет бежать">бежит</span>' : '';
+  return `${woundTag(p)}${morale}${deathTag(p)}`;
+}
+function battleStatusChipsHtml(p){
+  const st = p.statuses || [];
+  const turns = p.statusTurns || {};
+  const title = escapeHtml(st.map(x => { const n = Math.max(0, +turns[x] || 0); return n ? (x + ' · ' + n + ' р.') : x; }).join(', '));
+  return st.map(x => {
+    const n = Math.max(0, +turns[x] || 0);
+    return `<span class="bt-chip-mini${statusToneClass(x)}" title="${title}">${escapeHtml(x)}${n ? ` · ${n} р.` : ''}</span>`;
+  }).join('');
+}
+function battleMoraleChipHtml(p){
+  return p.morale === 'broken' ? '<span class="bt-chip-mini bt-morale tone-fear" title="Провалил проверку морали — хочет бежать">бежит</span>' : '';
+}
+function battleCountersHtml(p){
+  const st = p.statuses || [];
+  const hasConc = st.some(x => /концентр/i.test(String(x)));
+  return [
+    `<button type="button" class="bt-cnt cx${hasConc?' on':''}" data-quick="concentration" data-bid="${p.id}" title="${hasConc ? 'Концентрация активна — клик снимает статус' : 'Быстро включить статус «Концентрация»'}">К концентрация</button>`,
+    (p.legendaryMax > 0) ? `<button type="button" class="bt-cnt ld${(p.legendaryCur||0)<=0?' spent':''}" data-counter="legendary" data-bid="${p.id}" title="Легендарные действия: ${p.legendaryCur||0}/${p.legendaryMax}. Клик — потратить; когда закончились — сброс на новый раунд.">Л ${p.legendaryCur||0}/${p.legendaryMax}</button>` : '',
+    (p.reactionsMax > 0) ? `<button type="button" class="bt-cnt rx${(p.reactionsCur||0)<=0?' spent':''}" data-counter="reactions" data-bid="${p.id}" title="Реакции: ${p.reactionsCur||0}/${p.reactionsMax}. Клик — потратить; когда закончились — сброс на новый раунд.">Р ${p.reactionsCur||0}/${p.reactionsMax}</button>` : ''
+  ].join('');
+}
+function battleRailItemHtml(p, curId){
+  const isCur = p.id === curId;
+  const isSel = p.id === battleSelId;
+  const cls = `battle-card rail-item${p.side==='opp'?' opp':''}${isCur?' cur':''}${isSel?' sel':''}`;
+  const im = Number(p.initMod) || 0;
+  const initMod = (im >= 0 ? '+' : '−') + Math.abs(im);
+  return `<div class="${cls}" data-bid="${p.id}" tabindex="0" role="button" aria-label="${escapeHtml(p.name)}">
+    <span class="ri-init-wrap" title="Инициатива; модификатор ${initMod}">
+      <input class="bt-in bt-init ri-init" data-field="init" data-bid="${p.id}" type="number" value="${p.init}" aria-label="Инициатива">
+    </span>
+    <span class="ri-main">
+      <span class="ri-name"><span class="ri-name-text">${escapeHtml(p.name)}</span>${p.side === 'char' ? '<em class="ri-role">ПК</em>' : ''}<span class="ri-tags">${battleRailTagsHtml(p)}</span></span>
+      <span class="ri-hpbar">${hpBarTag(p)}</span>
+    </span>
+    <span class="ri-side">
+      <span class="ri-hp">${battleHpShort(p)}</span>
+      <span class="ri-acts">
+        <label class="ri-pick" title="Отметить для общего урона"><input type="checkbox" class="bt-pick" data-pick-bid="${p.id}"${battlePicked.has(p.id)?' checked':''} aria-label="Отметить для общего урона"></label>
+        <button type="button" class="bt-mini ri-details" data-details="${p.id}" title="Статусы и действия" aria-label="Статусы и действия">+</button>
+      </span>
+    </span>
+  </div>`;
+}
+function battleUpnextHtml(sorted, curId){
+  if(sorted.length < 2) return '';
+  const idx = sorted.findIndex(p => p.id === curId);
+  let next = null, wrap = false;
+  if(idx < 0){
+    next = sorted[0];
+  } else {
+    const ni = (idx + 1) % sorted.length;
+    next = sorted[ni];
+    wrap = ni <= idx;
+  }
+  if(!next) return '';
+  const init = next.init === '' || next.init == null ? '—' : String(next.init);
+  const meta = wrap ? (init + ' · раунд ' + (battleTurn.round + 1)) : init;
+  return `<div class="arena-upnext" aria-label="Следующий ход"><span class="lbl">Далее</span><button type="button" class="upchip${next.side==='opp'?' opp':''}${wrap?' cur':''}" data-arena-pick="${next.id}" title="Показать в карточке: ${escapeHtml(next.name)}"><span class="upchip-name">${escapeHtml(next.name)}</span> <small>${escapeHtml(meta)}</small></button></div>`;
+}
+function battleCombatHtml(p){
+  const b = statBlockOf(p);
+  const rows = [];
+  if(b && b.type === 'pc'){
+    const list = Array.isArray(b.attacks) ? b.attacks : [];
+    list.forEach(a => {
+      if(!a) return;
+      const name = String(a.name || 'Атака').trim();
+      const atk = a.attack != null ? String(a.attack) : '';
+      const dmg = a.damage != null ? String(a.damage) : '';
+      const num = parseInt(atk.replace('+', '').replace('−', '-'), 10);
+      if(name || atk || dmg) rows.push({ name: name || 'Атака', atk, dmg, body: '', bonus: isFinite(num) ? num : null });
+    });
+    if(!rows.length){
+      const atk = (b.attack != null && b.attack !== '') ? String(b.attack) : (p.atk !== '' && p.atk != null ? String(p.atk) : '');
+      const dmg = b.damage != null ? String(b.damage) : '';
+      if(atk || dmg){
+        const num = parseInt(atk.replace('+', '').replace('−', '-'), 10);
+        rows.push({ name:'Атака', atk, dmg, body:'', bonus: isFinite(num) ? num : null });
+      }
+    }
+  } else {
+    const md = (b && b.mdata) || {};
+    const acts = Array.isArray(md.acts) && md.acts.length ? md.acts : (Array.isArray(p.acts) ? p.acts : []);
+    acts.slice(0, 8).forEach(a => {
+      const txt = (typeof a === 'string') ? a : ((a && a.text) || '');
+      if(!String(txt || '').trim()) return;
+      const rawTag = (a && typeof a === 'object' && a.tag) ? String(a.tag) : '';
+      let sp = null;
+      if(typeof splitAct === 'function'){ try{ sp = splitAct(txt); }catch(e){} }
+      if(!sp) sp = { name: String(txt).slice(0, 60), body: '' };
+      const name = String(sp.name || txt).replace(/[.\s]+$/, '').slice(0, 48) || 'Действие';
+      let ab = null;
+      if(typeof attackBonusOf === 'function'){ try{ ab = attackBonusOf(txt); }catch(e){} }
+      rows.push({ name, atk:'', dmg:'', body:String(sp.body || ''), tag: /^действ/i.test(rawTag) ? '' : rawTag, bonus: (ab !== null && ab !== undefined && isFinite(ab)) ? ab : null });
+    });
+    if(!rows.length && p.atk !== '' && p.atk != null){
+      const atk = String(p.atk);
+      const num = parseInt(atk.replace('+', '').replace('−', '-'), 10);
+      rows.push({ name:'Атака', atk, dmg:'', body:'', bonus: isFinite(num) ? num : null });
+    }
+  }
+  if(!rows.length) return '';
+  const rowHtml = r => {
+    const meta = [];
+    if(r.tag) meta.push(`<span class="arena-atk-tag">${escapeHtml(r.tag)}</span>`);
+    if(r.atk) meta.push(`<span class="hit-atk">${escapeHtml(r.atk)}</span>`);
+    if(r.dmg) meta.push(escapeHtml(r.dmg));
+    const btn = (r.bonus !== null && r.bonus !== undefined)
+      ? ` <button type="button" class="sc-atk arena-atk-d20" data-atk-bonus="${r.bonus}" data-atk-bid="${p.id}" data-act-name="${escapeHtml(r.name)}" title="Бросок атаки">d20</button>` : '';
+    const body = r.body ? ` <span class="arena-atk-body">${escapeHtml(String(r.body))}</span>` : '';
+    return `<div class="arena-atk-row"><b>${escapeHtml(r.name)}</b>${meta.length ? ' ' + meta.join(' · ') : ''}${btn}${body}</div>`;
+  };
+  return `<div class="arena-combat" aria-label="Атаки и действия"><div class="arena-combat-head">Атаки и действия</div><div class="arena-combat-list">${rows.map(rowHtml).join('')}</div></div>`;
+}
+function battleHeroHtml(p, curId){
+  const isCur = p.id === curId;
+  const hasStat = !!(p.srcId && statBlockOf(p));
+  const initial = (Array.from(String(p.name || '?').trim())[0] || '?').toUpperCase();
+  const flag = isCur
+    ? ('Сейчас ходит · Раунд ' + battleTurn.round)
+    : (curId ? ('Выбран · Раунд ' + battleTurn.round) : ('Раунд ' + battleTurn.round));
+  const chips = battleStatusChipsHtml(p);
+  const morale = battleMoraleChipHtml(p);
+  const statusContent = (chips || morale) ? (chips + morale) : '<span class="arena-none">нет</span>';
+  return `<section class="arena-hero${p.side==='opp'?' opp':''}${isCur?' current':''}" data-bid="${p.id}" aria-label="Активный участник">
+    <span class="arena-hero-flag">${escapeHtml(flag)}</span>
+    <div class="arena-hero-top">
+      <span class="arena-ava${p.side==='opp'?' opp':''}" aria-hidden="true">${escapeHtml(initial)}</span>
+      <div class="arena-hero-name">
+        <div class="arena-name-wrap">
+          <input class="bt-name" data-field="name" data-bid="${p.id}" value="${escapeHtml(p.name)}" spellcheck="false" aria-label="Имя">
+          <span class="arena-wound">${woundTag(p)}</span>
+        </div>
+        <p>${escapeHtml(battleHeroSubtitle(p))}</p>
+      </div>
+      <div class="arena-stats">
+        <label class="arena-stat" title="Класс доспеха"><input class="bt-in bt-ac" data-field="ac" data-bid="${p.id}" type="number" value="${p.ac}" aria-label="КД"><span>КД</span></label>
+        <div class="arena-stat" title="Модификатор инициативы"><b>${escapeHtml(battleInitModLabel(p))}</b><span>Иниц.</span></div>
+        <div class="arena-stat" title="Скорость"><b>${escapeHtml(battleSpeedLabel(p))}</b><span>Скорость</span></div>
+      </div>
+    </div>
+    <div class="arena-hpbox">
+      <div class="arena-hp-line">
+        <span class="lbl">Хиты</span>
+        <span class="val"><input class="bt-in bt-hp" data-field="hp" data-bid="${p.id}" type="number" value="${p.hp}" aria-label="ХП"><span class="arena-hpmax">${hpMaxTag(p)}</span></span>
+        <span class="arena-hp-tags">${tempHpTag(p)}${deathTag(p)}</span>
+      </div>
+      <div class="arena-hp-bar">${hpBarTag(p)}</div>
+      <div class="arena-hp-ctl">
+        <button type="button" class="btn sm" data-hp-op="dec" data-hp-amount="5" data-bid="${p.id}" title="Нанести 5 урона">−5</button>
+        <button type="button" class="btn sm" data-hp-op="dec" data-bid="${p.id}" title="−1 ХП">−1</button>
+        <input class="bt-in bt-dmg" data-dmg data-bid="${p.id}" type="number" placeholder="Урон ⏎" title="Введите урон и нажмите Enter" aria-label="Урон">
+        <button type="button" class="btn sm" data-hp-op="inc" data-bid="${p.id}" title="+1 ХП">+1</button>
+        <button type="button" class="btn sm" data-hp-op="inc" data-hp-amount="5" data-bid="${p.id}" title="Вылечить 5">+5</button>
+        <span class="arena-spacer"></span>
+        <button type="button" class="btn sm ghost" data-details="${p.id}" title="Временные ХП и статусы">Временные ХП</button>
+      </div>
+    </div>
+    <div class="arena-row arena-statuses">
+      <span class="lbl">Статусы</span>
+      <span class="arena-chips">${statusContent}</span>
+      <button type="button" class="btn sm ghost arena-add-status" data-details="${p.id}" title="Статусы и действия">＋ Статус</button>
+    </div>
+    <div class="arena-row arena-counters-row">
+      <span class="lbl">Счётчики</span>
+      <span class="arena-counters">${battleCountersHtml(p)}</span>
+    </div>
+    ${battleCombatHtml(p)}
+    <div class="arena-actions">
+      <button type="button" class="btn primary arena-next" data-arena-next title="Следующий ход (N)">Следующий ход ▸ <kbd>N</kbd></button>
+      ${hasStat ? `<button type="button" class="btn" data-stat="${p.id}" title="Открыть статблок">Статблок</button>` : ''}
+      <button type="button" class="btn" data-arena-summary title="Итоги боя и опыт">Итог боя</button>
+      <button type="button" class="btn" data-arena-states title="Эффекты состояний и реакции">Состояния</button>
+      <button type="button" class="bt-del arena-del" data-del="${p.id}" title="Убрать из боя" aria-label="Убрать из боя">${gi('trash')}</button>
+    </div>
+  </section>`;
+}
 function renderBattle(){
   const list = document.getElementById('battleList');
+  const rail = document.getElementById('battleRail');
+  const body = document.getElementById('battleBody');
   if(!list) return;
   if(!battleParts.length){
+    if(rail){ rail.hidden = true; rail.innerHTML = ''; }
+    if(body) body.classList.add('no-rail');
     list.innerHTML = `<div class="battle-empty">
-      <div>Бой пуст. Добавьте участников — они сортируются по инициативе (по убыванию).</div>
+      <div class="battle-empty-ico" aria-hidden="true">${gi('battle')}</div>
+      <div class="battle-empty-text">Бой пуст. Добавьте участников — они сортируются по инициативе (по убыванию).</div>
       <div class="battle-empty-actions">
         <button type="button" class="btn-primary" data-battle-empty="battleAddChar">Партия</button>
         <button type="button" data-battle-empty="battleAddOpp">Противник</button>
@@ -318,43 +546,24 @@ function renderBattle(){
     </div>`;
     return;
   }
+  if(body) body.classList.remove('no-rail');
   const sorted = battleSorted();
-  const rows = sorted.map(p=>{
-    const st = p.statuses || [];
-    const turns = p.statusTurns || {};
-    const stLabel = x => { const n = Math.max(0, +turns[x] || 0); return n ? (x + ' · ' + n + ' р.') : x; };
-    const stTitle = escapeHtml(st.map(stLabel).join(', '));
-    const stShown = st.slice(0,2).map(x=>`<span class="bt-chip-mini${statusToneClass(x)}" title="${stTitle}">${escapeHtml(x)}${(+turns[x]||0) > 0 ? `<b class="bt-turns-n">${+turns[x]}</b>` : ''}</span>`).join('');
-    const stMore = st.length>2 ? `<span class="bt-chip-mini" title="${stTitle}">+${st.length-2}</span>` : '';
-    const moraleChip = p.morale === 'broken' ? `<span class="bt-chip-mini bt-morale tone-fear" title="Провалил проверку морали — хочет бежать">бежит</span>` : '';
-    const cntHtml = [
-      (p.legendaryMax > 0) ? `<button type="button" class="bt-cnt ld${(p.legendaryCur||0)<=0?' spent':''}" data-counter="legendary" data-bid="${p.id}" title="Легендарные действия: ${p.legendaryCur||0}/${p.legendaryMax}. Клик — потратить; когда закончились — сброс на новый раунд.">Л ${p.legendaryCur||0}/${p.legendaryMax}</button>` : '',
-      (p.reactionsMax > 0 && p.side === 'opp') ? `<button type="button" class="bt-cnt rx${(p.reactionsCur||0)<=0?' spent':''}" data-counter="reactions" data-bid="${p.id}" title="Реакции: ${p.reactionsCur||0}/${p.reactionsMax}. Клик — потратить; когда закончились — сброс.">Р ${p.reactionsCur||0}/${p.reactionsMax}</button>` : ''
-    ].join('');
-    return `
-    <tbody class="battle-card ${p.side==='opp'?'opp':''}${p.id===battleSelId?' sel':''}${p.id===battleTurn.turnId?' turn':''}" data-bid="${p.id}">
-      <tr class="battle-row-main" tabindex="0">
-        <td class="bt-cell-chev"><input type="checkbox" class="bt-pick" data-pick-bid="${p.id}"${battlePicked.has(p.id)?' checked':''} aria-label="Отметить для общего урона">${(p.srcId && statBlockOf(p)) ? `<button type="button" class="bt-side bt-side-btn" data-stat="${p.id}" title="Открыть статблок" aria-label="Открыть статблок">${gi(p.side==='opp'?'monsters':'character')}</button>` : `<span class="bt-side">${gi(p.side==='opp'?'monsters':'character')}</span>`}</td>
-        <td class="bt-cell-name"><div class="bt-name-wrap"><input class="bt-name" data-field="name" data-bid="${p.id}" value="${escapeHtml(p.name)}" spellcheck="false" aria-label="Имя">${woundTag(p)}</div></td>
-        <td class="bt-cell-init"><input class="bt-in bt-init" data-field="init" data-bid="${p.id}" type="number" value="${p.init}" aria-label="Инициатива" title="Инициатива; модификатор ${(Number(p.initMod)||0)>=0?'+':''}${Number(p.initMod)||0}"></td>
-        <td class="bt-cell-ac"><input class="bt-in bt-ac" data-field="ac" data-bid="${p.id}" type="number" value="${p.ac}" aria-label="КД"></td>
-        <td class="bt-cell-hp">${hpBarTag(p)}<input class="bt-in bt-hp" data-field="hp" data-bid="${p.id}" type="number" value="${p.hp}" aria-label="ХП">${hpMaxTag(p)}${tempHpTag(p)}${deathTag(p)}<span class="bt-step">
-          <button class="bt-stepbtn" data-hp-op="inc" data-bid="${p.id}" title="+1 ХП" aria-label="+1 ХП">+</button>
-          <button class="bt-stepbtn" data-hp-op="dec" data-bid="${p.id}" title="−1 ХП" aria-label="−1 ХП">−</button>
-        </span></td>
-        <td class="bt-cell-dmg"><input class="bt-in bt-dmg" data-dmg data-bid="${p.id}" type="number" placeholder="⏎" title="Введите урон и нажмите Enter" aria-label="Урон"><span class="bt-step">
-          <button class="bt-stepbtn" data-dmg-op="inc" data-bid="${p.id}" title="Нанести 1 урон" aria-label="Нанести 1 урон">+</button>
-          <button class="bt-stepbtn" data-dmg-op="dec" data-bid="${p.id}" title="Вылечить 1" aria-label="Вылечить 1">−</button>
-        </span></td>
-        <td class="bt-cell-status">${stShown}${stMore}${moraleChip}${cntHtml}<button class="bt-mini" data-details="${p.id}" title="Статусы и действия" aria-label="Статусы и действия">+</button></td>
-        <td class="bt-cell-del"><button class="bt-del" data-del="${p.id}" title="Убрать из боя" aria-label="Убрать">${gi('trash')}</button></td>
-      </tr>
-    </tbody>`;}).join('');
-  list.innerHTML = `<table class="battle-table">
-    <colgroup><col style="width:46px"><col><col style="width:58px"><col style="width:54px"><col style="width:180px"><col style="width:92px"><col style="width:150px"><col style="width:30px"></colgroup>
-    <thead><tr><th></th><th>Имя</th><th>Иниц</th><th>КД</th><th>ХП</th><th>Урон</th><th>Статусы</th><th></th></tr></thead>
-    ${rows}
-  </table>`;
+  const curId = (battleTurn.turnId && battleParts.some(p => p.id === battleTurn.turnId)) ? battleTurn.turnId : null;
+  const hero = battleParts.find(p => p.id === battleSelId) || battleParts.find(p => p.id === curId) || sorted[0];
+  if(rail){
+    const n = sorted.length;
+    const plural = (n % 10 === 1 && n % 100 !== 11) ? 'участник' : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'участника' : 'участников');
+    const chars = battleParts.filter(p => p.side !== 'opp').length;
+    const opps = battleParts.filter(p => p.side === 'opp').length;
+    rail.hidden = false;
+    rail.innerHTML = `<div class="arena-rail-title"><span>Инициатива</span><span>${n} ${plural}</span></div>
+      <div class="arena-rail-list">${sorted.map(p => battleRailItemHtml(p, curId)).join('')}</div>
+      <div class="arena-rail-foot">
+        <button type="button" class="rail-add" data-rail-add title="Добавить участника из партии">＋ Участник</button>
+        <div class="rail-meta"><span>Партия ${chars}</span><span>Противники ${opps}</span></div>
+      </div>`;
+  }
+  list.innerHTML = battleHeroHtml(hero, curId) + battleUpnextHtml(sorted, curId);
   battlePicked.forEach(id => { if(!battleParts.some(p => p.id === id)) battlePicked.delete(id); });
   renderBattleTurn();
   updateBattlePickBtn();
@@ -713,6 +922,7 @@ function battleNextTurn(){
     }
   }
   battleTurn.turnId = sorted[i].id;
+  battleSelId = sorted[i].id;
   resetTurnCounters(sorted[i]);
   battleTickStatuses(sorted[i]);
   saveBattle(); saveBattleTurn(); renderBattle();
@@ -925,27 +1135,33 @@ function hpMaxTag(p){
 function refreshBattleState(p){
   if(!p) return;
   const card = document.querySelector(`.battle-card[data-bid="${p.id}"]`);
-  if(!card) return;
-  const nameInput = card.querySelector('.bt-name');
-  const hpInput = card.querySelector('.bt-hp');
-  if(!nameInput || !hpInput) return;
-  const nameLine = card.querySelector('.bt-name-wrap') || nameInput;
-  const wHtml = woundTag(p);
-  const wOld = card.querySelector('.bt-wound');
-  if(!wHtml){ if(wOld) wOld.remove(); }
-  else if(wOld){ wOld.outerHTML = wHtml; }
-  else { nameLine.insertAdjacentHTML('beforeend', wHtml); }
-  const bHtml = hpBarTag(p);
-  const bOld = card.querySelector('.bt-hpbar');
-  if(!bHtml){ if(bOld) bOld.remove(); }
-  else if(bOld){ bOld.outerHTML = bHtml; }
-  else { hpInput.insertAdjacentHTML('beforebegin', bHtml); }
-  const mHtml = hpMaxTag(p);
-  const mOld = card.querySelector('.bt-hpmax');
-  if(!mHtml){ if(mOld) mOld.remove(); }
-  else if(mOld){ mOld.outerHTML = mHtml; }
-  else { hpInput.insertAdjacentHTML('afterend', mHtml); }
-  if(hpInput.value !== String(p.hp)) hpInput.value = p.hp;
+  if(card){
+    const hpEl = card.querySelector('.ri-hp');
+    if(hpEl) hpEl.textContent = battleHpShort(p);
+    const barEl = card.querySelector('.ri-hpbar');
+    if(barEl) barEl.innerHTML = hpBarTag(p);
+    const tagsEl = card.querySelector('.ri-tags');
+    if(tagsEl) tagsEl.innerHTML = battleRailTagsHtml(p);
+    const nameEl = card.querySelector('.ri-name-text');
+    if(nameEl && nameEl.textContent !== String(p.name || '')) nameEl.textContent = p.name || '';
+  }
+  const hero = document.querySelector(`.arena-hero[data-bid="${p.id}"]`);
+  if(hero){
+    const hpInput = hero.querySelector('.bt-hp');
+    if(hpInput && hpInput.value !== String(p.hp)) hpInput.value = p.hp;
+    const nameInput = hero.querySelector('.bt-name');
+    if(nameInput && nameInput.value !== String(p.name || '')) nameInput.value = p.name || '';
+    const acInput = hero.querySelector('.bt-ac');
+    if(acInput && acInput.value !== String(p.ac)) acInput.value = p.ac;
+    const barEl = hero.querySelector('.arena-hp-bar');
+    if(barEl) barEl.innerHTML = hpBarTag(p);
+    const maxEl = hero.querySelector('.arena-hpmax');
+    if(maxEl) maxEl.innerHTML = hpMaxTag(p);
+    const tagsEl = hero.querySelector('.arena-hp-tags');
+    if(tagsEl) tagsEl.innerHTML = tempHpTag(p) + deathTag(p);
+    const woundEl = hero.querySelector('.arena-wound');
+    if(woundEl) woundEl.innerHTML = woundTag(p);
+  }
 }
 
 function detectLegendaryMax(acts){
@@ -1076,12 +1292,9 @@ function battleAdd(side, preset){
   battleSelId = rec.id;
   saveBattle(); renderBattle();
   battleLogPush(`«${name}» добавлен в бой`);
-  const card = document.querySelector(`.battle-card[data-bid="${rec.id}"]`);
-  if(card){
-    card.focus();
-    const nm = card.querySelector('.bt-name');
-    if(nm){ nm.focus(); nm.select(); }
-  }
+  const nm = document.querySelector('.arena-hero .bt-name');
+  if(nm){ nm.focus(); if(nm.select) nm.select(); }
+  else { const card = document.querySelector(`.battle-card[data-bid="${rec.id}"]`); if(card) card.focus(); }
 }
 /* ── Быстрые статусы и клавиатура в бою ── */
 /* Состояние живёт в 01-state-data.js. */

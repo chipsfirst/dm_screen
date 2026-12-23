@@ -24,12 +24,30 @@ if(dieSel){
 if(dieCustom){
   dieCustom.addEventListener('input', ()=>{ currentDie=resolveDie()||currentDie; });
 }
+const dtSecretEl = document.getElementById('dtSecret');
+const dtSecretWrap = document.getElementById('dtSecretWrap');
+const DIE_SECRET_KEY = 'shirma_die_secret_v1';
+try{
+  const savedSecret = localStorage.getItem(DIE_SECRET_KEY) === '1';
+  if(dtSecretEl) dtSecretEl.checked = savedSecret;
+}catch(e){}
+function isSecretRoll(){ return !!(dtSecretEl && dtSecretEl.checked); }
+function syncSecretUI(){
+  if(dtSecretWrap) dtSecretWrap.classList.toggle('on', isSecretRoll());
+}
+if(dtSecretEl){
+  syncSecretUI();
+  dtSecretEl.addEventListener('change', ()=>{
+    syncSecretUI();
+    try{ localStorage.setItem(DIE_SECRET_KEY, dtSecretEl.checked ? '1' : '0'); }catch(e){}
+  });
+}
 document.getElementById('btnRoll').addEventListener('click', ()=>{
-   doRoll(currentDie, parseInt(document.getElementById('dieCount').value)||1, null);
+   doRoll(currentDie, parseInt(document.getElementById('dieCount').value)||1, null, { secret: isSecretRoll() });
  });
  const btnRollShort=document.getElementById('btnRollShort');
  if(btnRollShort) btnRollShort.addEventListener('click', ()=>{
-   doRoll(currentDie, parseInt(document.getElementById('dieCount').value)||1, null);
+   doRoll(currentDie, parseInt(document.getElementById('dieCount').value)||1, null, { secret: isSecretRoll() });
  });
 /* Всплывающее значение броска */
 let rollPopupTimer = null;
@@ -50,27 +68,31 @@ function showRollPopup(total, detail){
     setTimeout(()=>{ pop.hidden = true; }, 220);
   }, 1400);
 }
-function doRoll(die,count,modLabel){
+function doRoll(die,count,modLabel,opts){
+  const secret = !!(opts && opts.secret);
   const n=parseInt(die.slice(1)); const cnt=count||1;
   const rolls=Array.from({length:cnt},()=>1+Math.floor(Math.random()*n));
   const sum=rolls.reduce((a,b)=>a+b,0);
   const label= ` (${rolls.join('+')})` + (modLabel?` ${modLabel}`:'');
-  document.getElementById('rollResult').textContent = `${die}${cnt>1?`×${cnt}`:''} ➜ ${sum}`;
-  document.getElementById('rollLog').textContent = label;
+  document.getElementById('rollResult').textContent = `${secret?'Тайно: ':''}${die}${cnt>1?`×${cnt}`:''} ➜ ${sum}`;
+  document.getElementById('rollLog').textContent = secret ? label + ' · только мастер' : label;
 
   const detail = [
+    secret ? 'Тайный бросок' : '',
     `${die}${cnt>1?`×${cnt}`:''}`,
     cnt>1 ? `(${rolls.join(' + ')})` : '',
     modLabel ? String(modLabel) : ''
   ].filter(Boolean).join(' ');
   showRollPopup(sum, detail);
 
-  rollHistory.push(`${die}${cnt>1?`×${cnt}`:''} = ${sum}${label}`);
+  rollHistory.push(`${secret?'[тайно] ':''}${die}${cnt>1?`×${cnt}`:''} = ${sum}${label}`);
   if(rollHistory.length>12) rollHistory.shift();
   if(typeof window.renderRollHistory === 'function') window.renderRollHistory();
-  try{
-    battleLogPush(`Бросок: ${die}${cnt>1?`×${cnt}`:''} = ${sum}${label}`);
-  }catch(e){}
+  if(!secret){
+    try{
+      battleLogPush(`Бросок: ${die}${cnt>1?`×${cnt}`:''} = ${sum}${label}`);
+    }catch(e){}
+  }
 }
 function doOneD20(){ return 1+Math.floor(Math.random()*20); }
 document.getElementById('btnExport').addEventListener('click', ()=>{

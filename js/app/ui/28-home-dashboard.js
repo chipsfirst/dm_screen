@@ -3,7 +3,6 @@ import { ShiraStore } from '../core/00-storage.js';
 (function(){
   const dash = document.getElementById('homeDashboard');
   const about = document.getElementById('homeAbout');
-  const qs = document.getElementById('homeQuickStart');
   const root = document.querySelector('.home-cover, .home-pult');
   if(!dash || !root) return;
 
@@ -129,9 +128,6 @@ import { ShiraStore } from '../core/00-storage.js';
   function show(on){
     dash.hidden = !on;
     if(about) about.hidden = on;
-    if(qs) qs.hidden = on;
-    const restore = document.getElementById('qsShow');
-    if(restore) restore.hidden = true;
     if(on) render();
   }
   root.addEventListener('click', e => {
@@ -157,51 +153,16 @@ import { ShiraStore } from '../core/00-storage.js';
   window.homeDashboardSet = show;
   window.renderHomeDashboard = render;
   setTimeout(() => { if(typeof window.renderQuickStart === 'function') window.renderQuickStart(); else render(); }, 0);
-  setTimeout(() => { if(dash.hidden && (!qs || qs.hidden)) show(true); }, 30);
+  setTimeout(() => { show(true); }, 30);
 })();
 
 
-/* ═══ Библиотека: книги и инструменты ═══ */
+/* ═══ Поиск: с главной и из шапки ═══ */
 (function(){
-  const modal = document.getElementById('libraryHubModal');
-  const btn = document.getElementById('btnLibraryTop');
-  if(!modal || !btn) return;
-  const close = () => { if(typeof closeModal === 'function') closeModal(modal); };
-  const hubSearch = document.getElementById('libraryHubSearch');
-  const hubSearchBtn = document.getElementById('libraryHubSearchBtn');
-  const runHubSearch = () => {
-    const q = (hubSearch && hubSearch.value || '').trim();
-    if(!q) return;
-    close();
-    if(hubSearch) hubSearch.value = '';
-    if(typeof openGo === 'function') openGo(q);
-  };
-  btn.addEventListener('click', e => {
-    e.preventDefault();
-    if(typeof openModal === 'function') openModal(modal, btn);
-    else modal.hidden = false;
-    if(hubSearch) hubSearch.focus();
-  });
-  document.getElementById('libraryHubClose')?.addEventListener('click', close);
-  hubSearchBtn?.addEventListener('click', runHubSearch);
-  hubSearch?.addEventListener('keydown', e => {
-    if(e.key === 'Enter'){ e.preventDefault(); runHubSearch(); }
-  });
-  modal.addEventListener('click', e => {
-    if(e.target === modal){ close(); return; }
-    const card = e.target.closest('[data-hub]');
-    if(!card) return;
-    const command = card.dataset.hub;
-    close();
-    if(window.ShiraCommands) window.ShiraCommands.run(command);
-  });
-})();
-
-/* ═══ Поиск с главной ═══ */
-(function(){
-  const btn=document.getElementById('coverSearch');
-  if(!btn) return;
-  btn.addEventListener('click', ()=>{
-    if(typeof openGo==='function') openGo();
+  [document.getElementById('topSearchTrigger')].forEach(btn=>{
+    if(!btn) return;
+    btn.addEventListener('click', ()=>{
+      if(typeof openGo==='function') openGo();
+    });
   });
 })();

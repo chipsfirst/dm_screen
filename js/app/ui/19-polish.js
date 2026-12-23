@@ -4,13 +4,8 @@ function quickStart(){
   const card = document.getElementById('homeQuickStart');
   const list = document.getElementById('qsList');
   if(!card || !list) return;
-  const bar = document.getElementById('qsBar');
   const lead = document.getElementById('qsLead');
   const doneMsg = document.getElementById('qsDone');
-  const hideBtn = document.getElementById('qsHide');
-  const showBtn = document.getElementById('qsShow');
-  const HIDE_KEY = 'shirma_quickstart_hidden_v1';
-  let forceTraining = false;
 
   function readSessions(){
     if(typeof sessions !== 'undefined' && sessionsInited) return sessions.length;
@@ -44,15 +39,11 @@ function quickStart(){
   ];
 
   function render(){
-    const hidden = (()=>{ try{ return ShiraStore.text(HIDE_KEY)==='1'; }catch(e){ return false; } })();
     const d = data();
     const n = STEPS.filter(s=> d[s.key]).length;
-    const showDash = (hidden || n === STEPS.length) && !forceTraining;
-
-    if(typeof window.homeDashboardSet === 'function') window.homeDashboardSet(showDash);
-    card.hidden = showDash;
-    if(showBtn) showBtn.hidden = true;
-    if(showDash) return;
+    const done = n === STEPS.length;
+    if(typeof window.homeDashboardSet === 'function') window.homeDashboardSet(true);
+    card.hidden = false;
 
     const firstOpen = STEPS.findIndex(s => !d[s.key]);
     list.innerHTML = STEPS.map((s,i)=>{
@@ -63,17 +54,14 @@ function quickStart(){
         <button type="button" class="qs-act" data-qs-act="${s.key}">${on ? 'Открыть' : s.act}</button>
       </li>`;
     }).join('');
-    if(bar) bar.style.width = (n/STEPS.length*100) + '%';
     const ring = document.getElementById('qsRing');
     if(ring) ring.style.setProperty('--p', String(n/STEPS.length));
     const rv = document.getElementById('qsRingVal');
     if(rv) rv.textContent = n + '/' + STEPS.length;
-    const track = card.querySelector('.qs-progress');
-    if(track) track.setAttribute('aria-valuenow', String(n));
-    if(lead) lead.textContent = n===STEPS.length
+    if(lead) lead.textContent = done
       ? 'Всё готово: можно вести игру.'
       : `Осталось шагов: ${STEPS.length-n} из ${STEPS.length}.`;
-    if(doneMsg) doneMsg.hidden = n!==STEPS.length;
+    if(doneMsg) doneMsg.hidden = !done;
   }
 
   function act(key){
@@ -114,22 +102,11 @@ function quickStart(){
     const b = e.target.closest('[data-qs-act]');
     if(b) act(b.dataset.qsAct);
   });
-  if(hideBtn) hideBtn.addEventListener('click', ()=>{
-    forceTraining = false;
-    try{ ShiraStore.setText(HIDE_KEY,'1'); }catch(e){}
-    render();
-  });
-  if(showBtn) showBtn.addEventListener('click', ()=>{
-    forceTraining = true;
-    try{ ShiraStore.remove(HIDE_KEY); }catch(e){}
-    render();
-  });
   document.querySelectorAll('.tab').forEach(t=>{
     if(t.dataset.tab==='home') t.addEventListener('click', ()=> setTimeout(render, 40));
   });
   window.startQuickStart = ()=>{
-    forceTraining = true;
-    try{ ShiraStore.remove(HIDE_KEY); }catch(e){}
+    card.open = true;
     render();
   };
   render();

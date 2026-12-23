@@ -84,6 +84,7 @@ function tableHud(){
   }
   function apply(){
     bar.hidden = !enabled;
+    document.body.classList.toggle('has-table-hud', enabled);
     btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     tick();
   }

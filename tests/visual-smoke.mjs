@@ -29,7 +29,7 @@ function inside(rect, width, height){
 
 async function headerBoxes(page){
   return page.evaluate(() => {
-    const ids = ['.topbar .tabbar','.musicbar','.view-controls','.theme-picker','#btnGameTimer','#btnMenu'];
+    const ids = ['.topbar-left','.topbar-search','.musicbar','#btnGameTimer','#btnMenu'];
     return ids.map(sel => {
       const el = document.querySelector(sel);
       if(!el || el.offsetParent === null) return null;
@@ -82,7 +82,7 @@ try{
       // обложка — фон под текстом, пересечение ожидаемо; важны загрузка и видимость
     }
 
-    for(const tab of ['home','chars','map','battle','tools']){
+    for(const tab of ['home','chars','map','battle']){
       await page.locator(`.tabbar [data-tab="${tab}"]`).click();
       await page.waitForTimeout(80);
       const h = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -106,11 +106,11 @@ try{
     assert(inside(editorRect,width,900), `[${width}] редактор пака выходит за экран`);
     await page.locator('#packEditorClose').click();
 
-    await page.locator('#btnTheme').click();
+    await page.locator('#btnMenu').click();
     await page.waitForTimeout(80);
-    const themeRect = await page.locator('#themeMenu').boundingBox();
-    assert(inside(themeRect,width,900), `[${width}] меню тем выходит за экран`);
-    await page.locator('#btnTheme').click();
+    const menuRect = await page.locator('#menuPanel').boundingBox();
+    assert(inside(menuRect,width,900), `[${width}] меню выходит за экран`);
+    await page.keyboard.press('Escape');
 
     console.log(`OK: ${width}px — без переполнений и пересечений, модалки в экране`);
     await page.close();

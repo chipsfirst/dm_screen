@@ -33,7 +33,7 @@ const BUDGET = { dcl: 2000, load: 3000, tab: 400, lazy: 1500, heap: 260 * 1024 *
 const server = await serve();
 const browser = await chromium.launch({ headless:true });
 try{
-  const loads = [], tabs = { home:[], chars:[], map:[], battle:[], tools:[] }, lazy = { music:[], print:[] }, heaps = [];
+  const loads = [], tabs = { home:[], chars:[], map:[], battle:[] }, lazy = { music:[], print:[] }, heaps = [];
   for(let run=0; run<RUNS; run++){
     const context = await browser.newContext({ viewport:{ width:WIDTH, height:HEIGHT } });
     const page = await context.newPage();
@@ -52,7 +52,7 @@ try{
     });
     loads[loads.length-1] = Math.round(nav.load || loads[loads.length-1]);
 
-    for(const tab of ['home','chars','map','battle','tools']){
+    for(const tab of ['home','chars','map','battle']){
       const start = Date.now();
       await page.evaluate((t) => window.showTab(t), tab);
       const panelId = await page.locator(`.tabbar [data-tab="${tab}"]`).getAttribute('aria-controls');

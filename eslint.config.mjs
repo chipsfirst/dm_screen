@@ -114,6 +114,7 @@ export default [
       'js/app/ui/29-table-mode.js',
       'js/app/ui/31-handouts.js',
       'js/app/ui/32-chronicle.js',
+      'js/app/ui/43-calendar.js',
       'js/app/ui/35-content.js',
       'js/app/ui/36-help.js',
       'js/app/ui/37-packs.js',

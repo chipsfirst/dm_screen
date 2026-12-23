@@ -2423,6 +2423,8 @@ html[data-theme="light"] .lib-row .lib-kind.k-feat{color:#5f3b8a; border-color:#
 .bt-cnt{min-height:0; padding:0 5px; font-size:10.5px; line-height:16px; border:1px solid var(--line); border-radius:999px; background:var(--panel2); color:var(--text); cursor:pointer; white-space:nowrap}
 .bt-cnt.ld{border-color:var(--accent); color:var(--accent)}
 .bt-cnt.rx{border-color:var(--accent2); color:var(--accent2)}
+.bt-cnt.cx{border-color:var(--line); color:var(--muted)}
+.bt-cnt.cx.on{border-color:#8c6df0; color:var(--text); background:rgba(140,109,240,.22)}
 .bt-cnt.spent{opacity:.45; text-decoration:line-through}
 .bt-turns-n{margin-left:3px; font-size:9.5px; opacity:.85}
 .bt-morale{border-color:var(--danger); color:var(--danger)}

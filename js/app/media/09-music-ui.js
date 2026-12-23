@@ -92,10 +92,15 @@ function musicRenderTracks(){
       return;
     }
     el.innerHTML = '<div class="music-empty">'
+      + '<b class="me-title">' + (all ? 'Музыка пока не добавлена' : 'В этом плейлисте пусто') + '</b>'
+      + '<p>' + (all
+        ? 'Добавьте аудиофайлы — они хранятся локально и никуда не отправляются. До '+Math.round(MUSIC_MAX_BYTES/1024/1024)+' МБ на файл.'
+        : 'Выберите готовые треки из библиотеки или перетащите файлы в список.') + '</p>'
+      + '<div class="music-empty-actions">'
       + (all
-        ? 'Пока нет треков. Нажмите <b>«Добавить треки»</b> или перетащите аудиофайлы сюда.<br>Аудио до '+Math.round(MUSIC_MAX_BYTES/1024/1024)+' МБ на файл, хранится локально и никуда не отправляется.'
-        : 'В этом плейлисте пусто. <b>«＋ Из библиотеки»</b> — добавить готовые треки, или перетащите файлы сюда.')
-      + '</div>';
+        ? '<button type="button" class="btn-primary" data-music-empty="import">Добавить треки</button>'
+        : '<button type="button" class="btn-primary" data-music-empty="lib">＋ Из библиотеки</button><button type="button" data-music-empty="import">Загрузить файлы</button>')
+      + '</div></div>';
     return;
   }
   el.innerHTML = list.map((tr, i)=>{

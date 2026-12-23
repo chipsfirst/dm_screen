@@ -99,6 +99,24 @@
   .log h2{margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:1.8px; color:var(--muted); font-weight:800}
   .log div{padding:5px 0; color:var(--muted); font-size:16px; border-bottom:1px solid rgba(255,255,255,.05); line-height:1.4}
   .log div:last-child{border-bottom:0}
+  /* Нижняя полоса порядка инициативы */
+  .ps-hud{
+    position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; align-items:center; gap:8px;
+    padding:10px 22px; overflow-x:auto; scrollbar-width:none;
+    background:rgba(10,13,16,.94); border-top:1px solid rgba(255,255,255,.1);
+    box-shadow:0 -10px 30px rgba(0,0,0,.35); backdrop-filter:blur(8px);
+  }
+  .ps-hud[hidden]{display:none}
+  .ps-hud::-webkit-scrollbar{display:none}
+  .ps-hud-title{font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:var(--muted); font-weight:800; white-space:nowrap; margin-right:4px}
+  .ps-hud-chip{display:flex; align-items:baseline; gap:7px; padding:7px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.045); white-space:nowrap; transition:border-color .2s ease, background .2s ease}
+  .ps-hud-chip .n{font-size:14px; font-weight:800}
+  .ps-hud-chip .i{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .ps-hud-chip.opp{border-color:rgba(214,141,92,.4)}
+  .ps-hud-chip.cur{border-color:var(--accent); background:rgba(232,184,92,.16); box-shadow:0 0 0 1px rgba(232,184,92,.3)}
+  .ps-hud-chip.cur .n{color:var(--accent)}
+  .ps-hud-chip.dead{opacity:.38; text-decoration:line-through}
+  body.battle-slide{padding-bottom:72px}
   .empty{color:var(--muted); font-size:18px; padding:10px 2px}
   .hint{color:var(--muted); font-size:12.5px; padding-top:2px}
   .hint .ps-opt{margin-left:12px; cursor:pointer; user-select:none; color:var(--text)}
@@ -221,7 +239,8 @@
   </div>
 </section>
 
+<div class="ps-hud" id="psHud" hidden aria-label="Порядок инициативы"></div>
 <div class="hint">Окно обновляется автоматически из окна мастера. <label class="ps-opt"><input type="checkbox" id="psShowEnemyHp"> показывать ХП противников</label></div>
-<script src="js/player-screen.js?v=1.11.21"></script>
+<script src="js/player-screen.js?v=1.11.23"></script>
 </body>
 </html>

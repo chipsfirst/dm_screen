@@ -82,6 +82,7 @@ const APP_PARTS = [
   'js/app/ui/40-lazy-print.js',
   'js/app/ui/41-home-quote.js',
   'js/app/ui/42-dm-kit.js',
+  'js/app/ui/43-calendar.js',
   'js/app/99-boot.js',
 ];
 const files = [
@@ -178,6 +179,7 @@ const CORE_MODULES = [
   'js/app/ui/29-table-mode.js',
   'js/app/ui/31-handouts.js',
   'js/app/ui/32-chronicle.js',
+  'js/app/ui/43-calendar.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',
   'js/app/ui/37-packs.js',
@@ -280,7 +282,7 @@ for (const m of html.matchAll(structuralTags)) {
   divStack.push({ classes, id });
 }
 if (divStack.length) fail(`в index.html не закрыто div/main: ${divStack.length}`);
-const viewBlocks = [...html.matchAll(/<div class="tabview" id="view-([a-z]+)"[^>]*>/g)];
+const viewBlocks = [...html.matchAll(/<div class="tabview(?:\s+[^"]*)?" id="view-([a-z]+)"[^>]*>/g)];
 for (let i = 0; i < viewBlocks.length; i++) {
   const start = viewBlocks[i].index;
   const end = i + 1 < viewBlocks.length ? viewBlocks[i + 1].index : html.length;

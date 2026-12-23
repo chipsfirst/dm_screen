@@ -475,6 +475,9 @@ html[data-theme="light"] .dice-tray-toggle:hover{
 .dt-die.active{background:linear-gradient(180deg,var(--sel),var(--sel2)); color:var(--sel-text); border-color:var(--card-edge-hi)}
 .dt-controls{display:flex; align-items:center; gap:8px; padding:8px 12px 4px}
 .dt-count{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); white-space:nowrap}
+.dt-secret{display:flex; align-items:center; gap:6px; padding:2px 12px 6px; font-size:11px; color:var(--muted); cursor:pointer; user-select:none}
+.dt-secret input{margin:0; accent-color:var(--accent); cursor:pointer}
+.dt-secret.on{color:var(--accent); font-weight:700}
 .dt-count input{width:54px; height:32px; padding:3px 6px; font-size:12px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:var(--text)}
 .dt-roll{flex:1; height:36px; padding:0 10px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
   font-family:var(--font-head); font-size:14px; font-weight:700; border-radius:8px;
@@ -1108,18 +1111,6 @@ body[data-tab="home"] .musicbar{display:none}
 
 .topbar > #btnLibraryTop{flex:0 0 auto; margin-left:2px}
 
-/* Библиотека-хаб */
-.library-hub-box{width:min(920px,94vw); max-width:94vw}
-.library-hub-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:14px}
-.library-hub-card{display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px; align-items:center; text-align:left; padding:12px!important; min-height:68px!important; border:1px solid var(--line); border-radius:10px; background:var(--panel2); color:var(--text); cursor:pointer}
-.library-hub-card:hover{border-color:var(--card-edge-hi); background:var(--panel)}
-.library-hub-card .gi{width:24px; height:24px; color:var(--accent2)}
-.library-hub-card > span:last-child{display:flex; flex-direction:column; justify-content:center; min-width:0}
-.library-hub-card b{display:block; font-size:13.5px; line-height:1.25}
-.library-hub-card small{display:block; margin-top:3px; font-size:11.5px; line-height:1.35; color:var(--muted); white-space:normal}
-@media (max-width:760px){.library-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:420px){.library-hub-grid{grid-template-columns:1fr}}
-
 /* Настройки вида в меню */
 .menu-settings{display:flex; flex-direction:column; gap:6px; padding:2px 0 6px}
 .menu-check,.menu-range{display:flex; align-items:center; gap:8px; padding:5px 8px; font-size:12.5px; color:var(--text); cursor:pointer}
@@ -1149,8 +1140,6 @@ body[data-tab="home"] .musicbar{display:none}
 .menu-panel > button .gi, .menu-sub button .gi{flex:0 0 auto}
 
 /* Группы библиотеки */
-.library-hub-caption{grid-column:1/-1; padding:4px 2px 0; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
-.library-hub-caption:first-child{padding-top:0}
 
 /* Поиск по командам в меню */
 .menu-search{position:sticky; top:-6px; z-index:4; padding:0 0 6px; background:var(--panel2)}
@@ -1168,12 +1157,6 @@ body[data-tab="home"] .musicbar{display:none}
 .menu-search input:focus-visible{outline:2px solid var(--accent2); outline-offset:1px}
 .menu-panel .menu-danger{margin-top:6px; border-top:1px solid var(--line); border-radius:0 0 6px 6px}
 
-/* Поиск в библиотеке */
-.library-hub-search{display:flex; align-items:center; gap:8px; margin:10px 12px 2px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel2)}
-.library-hub-search .gi{width:16px; height:16px; color:var(--muted); flex:0 0 auto}
-.library-hub-search input{flex:1; min-width:0; border:0; background:transparent; color:var(--text); padding:9px 0; font:inherit; font-size:13px; outline:none}
-.library-hub-search button{flex:0 0 auto; padding:5px 10px; min-height:0; font-size:12px; border-radius:6px!important}
-.library-hub-search:focus-within{border-color:var(--accent2); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent2) 20%, transparent)}
 
 .menu-panel.searching button[data-menu-group]::after{content:attr(data-menu-group); margin-left:auto; padding-left:6px; font-size:9px; font-weight:400; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); white-space:nowrap}
 .menu-panel.searching button[data-menu-group]{gap:7px}

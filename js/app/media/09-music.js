@@ -71,6 +71,12 @@ function musicInit(){
   });
   const tracksEl = document.getElementById('musicTracks');
   if(tracksEl) tracksEl.addEventListener('click', e=>{
+    const emptyBtn = e.target && e.target.closest ? e.target.closest('[data-music-empty]') : null;
+    if(emptyBtn){
+      if(emptyBtn.dataset.musicEmpty === 'import') document.getElementById('musicImport')?.click();
+      else if(emptyBtn.dataset.musicEmpty === 'lib') document.getElementById('musicAddFromLib')?.click();
+      return;
+    }
     const act = e.target && e.target.closest ? e.target.closest('[data-mact]') : null;
     const row = e.target && e.target.closest ? e.target.closest('[data-mid]') : null;
     if(!row) return;

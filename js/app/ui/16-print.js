@@ -317,7 +317,6 @@ function closePrintModal(){
   if(battleBtn) battleBtn.addEventListener('click', openPrintBattleStat);
   const allBtn = document.getElementById('btnPrintAll');
   if(allBtn) allBtn.addEventListener('click', openPrintAllCards);
-  document.getElementById('homePrint')?.addEventListener('click', openPrintAllCards);
   const trackerBtn = document.getElementById('btnPrintBattle');
   if(trackerBtn) trackerBtn.addEventListener('click', openPrintBattle);
 })();

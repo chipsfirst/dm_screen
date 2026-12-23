@@ -21,6 +21,7 @@
   const timerLabel = document.getElementById('psTimerLabel');
   const timerText = document.getElementById('psTimerText');
   const showEnemyCb = document.getElementById('psShowEnemyHp');
+  const hudEl = document.getElementById('psHud');
   const SLIDE_LABEL = { battle:'Бой', map:'Карта', handout:'Хендаут', timer:'Таймер' };
   let last = '';
   let lastSnap = null;
@@ -522,6 +523,32 @@
   }
   let lastSlide = '';
   let lastMapKey = '';
+  function initiativeOrder(parts){
+    return parts.slice().sort((a, b) => {
+      const ae = a.init == null || a.init === '' || !isFinite(+a.init);
+      const be = b.init == null || b.init === '' || !isFinite(+b.init);
+      if(ae && be) return 0;
+      if(ae) return 1;
+      if(be) return -1;
+      return (+b.init) - (+a.init);
+    });
+  }
+  function renderHud(parts, snap){
+    if(!hudEl) return;
+    if(!Array.isArray(parts) || !parts.length){ hudEl.hidden = true; hudEl.innerHTML = ''; return; }
+    const ordered = initiativeOrder(parts);
+    const chips = ordered.map(p => {
+      const cls = ['ps-hud-chip'];
+      if(p.side === 'opp') cls.push('opp');
+      if(p.dead) cls.push('dead');
+      if(p.id === snap.turnId) cls.push('cur');
+      const hasInit = !(p.init == null || p.init === '' || !isFinite(+p.init));
+      const initTxt = hasInit ? `<span class="i">${esc(p.init)}</span>` : '';
+      return `<div class="${cls.join(' ')}"><span class="n">${esc(p.name)}</span>${initTxt}</div>`;
+    }).join('');
+    hudEl.innerHTML = `<span class="ps-hud-title">Инициатива</span>${chips}`;
+    hudEl.hidden = false;
+  }
   function render(snap){
     if(!snap || typeof snap !== 'object') return;
     const slide = SLIDE_LABEL[snap.slide] ? snap.slide : 'battle';
@@ -555,6 +582,8 @@
     }
     if(slideTag) slideTag.textContent = SLIDE_LABEL[slide];
     const isBattle = slide === 'battle';
+    document.body.classList.toggle('battle-slide', isBattle);
+    renderHud(isBattle ? parts : null, snap);
     if(roundEl) roundEl.hidden = !isBattle;
     if(turnEl) turnEl.hidden = !isBattle;
     if(sessionEl) sessionEl.textContent = snap.session ? String(snap.session) : '';
