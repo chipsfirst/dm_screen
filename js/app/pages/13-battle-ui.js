@@ -433,38 +433,6 @@ function bindBattle(){
         }
         return;
       }
-      const acBtn = e.target.closest('[data-ac-op]');
-      if(acBtn){
-        const p = battleParts.find(x=>x.id===acBtn.dataset.bid);
-        if(!p) return;
-        const cur = p.ac==='' ? 0 : (+p.ac||0);
-        const nv = Math.max(0, acBtn.dataset.acOp==='dec' ? cur-1 : cur+1);
-        p.ac = nv; saveBattle();
-        const inp = list.querySelector(`[data-bid="${p.id}"][data-field="ac"]`);
-        if(inp) inp.value = nv;
-        return;
-      }
-      const dmgBtn = e.target.closest('[data-dmg-op]');
-      if(dmgBtn){
-        const p = battleParts.find(x=>x.id===dmgBtn.dataset.bid);
-        if(!p) return;
-        ensureHpMax(p);
-        const woundBefore = woundState(p);
-        const cur = p.hp==='' ? 0 : (+p.hp||0);
-        p.hp = dmgBtn.dataset.dmgOp==='inc' ? Math.max(0, cur-1) : cur+1;
-        saveBattle();
-        const hpInp = list.querySelector(`[data-bid="${p.id}"][data-field="hp"]`);
-        if(hpInp) hpInp.value = p.hp;
-        refreshBattleState(p);
-        logWoundChange(p, woundBefore);
-        const dmgInp = list.querySelector(`[data-bid="${p.id}"][data-dmg]`);
-        if(dmgInp) dmgInp.value = '';
-        battleLogPush(dmgBtn.dataset.dmgOp==='inc'
-          ? `«${p.name}» получил 1 урон → ХП ${p.hp}`
-          : `«${p.name}» вылечен на 1 → ХП ${p.hp}`);
-        if(dmgBtn.dataset.dmgOp==='inc' && p.hp===0 && dropConcentrationIfDown(p)) renderBattle();
-        return;
-      }
       const hpBtn = e.target.closest('[data-hp-op]');
       if(hpBtn){
         const p = battleParts.find(x=>x.id===hpBtn.dataset.bid);
@@ -481,20 +449,6 @@ function bindBattle(){
         logWoundChange(p, woundBefore);
         battleLogPush(`«${p.name}»: ХП ${nv}`);
         if(dropConcentrationIfDown(p)) renderBattle();
-        return;
-      }
-      const atkBtn = e.target.closest('[data-attack]');
-      if(atkBtn){
-        const p = battleParts.find(x=>x.id===atkBtn.dataset.bid);
-        if(!p) return;
-        const bonus = p.atk==='' ? 0 : (p.atk||0);
-        const roll = 1+Math.floor(Math.random()*20);
-        const total = roll+bonus;
-        let note='';
-        if(roll===20) note=' — КРИТ!';
-        else if(roll===1) note=' — промах';
-        else if(p.ac!=='' && p.ac!=null) note = total >= p.ac ? ' — попадание' : ' — промах';
-        toast(`Атака «${p.name}»: d20 ${roll} + ${bonus} = ${total}${note}`);
         return;
       }
     });
