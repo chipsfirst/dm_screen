@@ -1,5 +1,5 @@
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
+import { battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, openStatBlock, closeStatBlock, battleNextTurn, battleSetTurn, partInitials, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
@@ -10,6 +10,14 @@ function bindBattleKeyboard(){
         if(!p) return;
         p.tempHp = Math.max(0, Math.round(+tmp.value || 0));
         saveBattle(); renderBattle(); renderStatusPalette(p.id, null);
+        return;
+      }
+      const acInp = e.target.closest('[data-ac-bid]');
+      if(acInp){
+        const p = battleParts.find(x=>x.id===acInp.dataset.acBid);
+        if(!p) return;
+        p.ac = numField(acInp.value);
+        saveBattle();
         return;
       }
       const sel = e.target.closest('[data-turns-status]');
@@ -27,6 +35,18 @@ function bindBattleKeyboard(){
       e.stopPropagation();
       const bid = paletteBid;
       if(e.target.closest('[data-bp-close]')){ closeStatusPalette(); return; }
+      const rmBtn = e.target.closest('[data-bp-remove]');
+      if(rmBtn){
+        const gone = battleParts.find(x=>x.id===rmBtn.dataset.bpRemove);
+        closeStatusPalette();
+        if(!gone) return;
+        battleParts = battleParts.filter(x=>x.id!==gone.id);
+        if(battleStatBid === gone.id) closeStatBlock();
+        if(battleSelId === gone.id) battleSelId = null;
+        saveBattle(); renderBattle();
+        battleLogPush(`«${gone.name}» убран из боя`);
+        return;
+      }
       const death = e.target.closest('[data-death]');
       if(death){
         battleDeathSave(death.dataset.deathBid, death.dataset.death);
@@ -329,7 +349,7 @@ function bindBattle(){
     lairBtn.addEventListener('click', e => { if(e.shiftKey){ battleLairSet(); return; } battleLairUse(); });
     lairBtn.addEventListener('contextmenu', e => { e.preventDefault(); battleLairSet(); });
   }
-  const list = document.getElementById('battleBody') || document.getElementById('battleList');
+  const list = document.getElementById('battleList');
   if(list){
     list.addEventListener('input', e=>{
       const inp = e.target.closest('[data-field]');
@@ -337,7 +357,14 @@ function bindBattle(){
       const p = battleParts.find(x=>x.id===inp.dataset.bid);
       if(!p) return;
       const f = inp.dataset.field;
-      if(f==='name'){ p.name = inp.value.slice(0,60); const rn = document.querySelector(`.battle-card[data-bid="${p.id}"] .ri-name-text`); if(rn) rn.textContent = p.name; }
+      if(f==='name'){
+        p.name = inp.value.slice(0,60);
+        const chip = list.querySelector(`.bt-q-chip[data-q-bid="${p.id}"]`);
+        if(chip){
+          const nm = chip.querySelector('.bt-q-name'); if(nm) nm.textContent = p.name || 'Без имени';
+          const av = chip.querySelector('.bt-q-av'); if(av) av.textContent = partInitials(p.name);
+        }
+      }
       else { p[f] = numField(inp.value); }
       if(f==='hp'){ ensureHpMax(p); if(dropConcentrationIfDown(p)) renderBattle(); refreshBattleState(p); }
       saveBattle();
@@ -356,7 +383,8 @@ function bindBattle(){
       const p = battleParts.find(x=>x.id===inp.dataset.bid);
       if(!p) return;
       const v = numField(inp.value);
-      if(p.init !== v){ p.init = v; saveBattle(); renderBattle(); }
+      if(p.init !== v){ p.init = v; saveBattle(); }
+      renderBattle();
     });
     list.addEventListener('click', e=>{
       const atkRoll = e.target.closest('[data-atk-bonus][data-atk-bid]');
@@ -366,16 +394,8 @@ function bindBattle(){
         if(p) battleRoll(p, 'атака' + (atkRoll.dataset.actName ? ' «' + atkRoll.dataset.actName + '»' : ''), +atkRoll.dataset.atkBonus);
         return;
       }
-      const arenaNext = e.target.closest('[data-arena-next]');
-      if(arenaNext){ e.preventDefault(); battleNextTurn(); return; }
-      const arenaSummary = e.target.closest('[data-arena-summary]');
-      if(arenaSummary){ e.preventDefault(); battleSummary(); return; }
-      const arenaStates = e.target.closest('[data-arena-states]');
-      if(arenaStates){ e.preventDefault(); const sb = document.getElementById('battleStatesBtn'); if(sb) sb.click(); return; }
-      const arenaPick = e.target.closest('[data-arena-pick]');
-      if(arenaPick){ e.preventDefault(); battleSelId = arenaPick.dataset.arenaPick; renderBattle(); return; }
-      const railAdd = e.target.closest('[data-rail-add]');
-      if(railAdd){ e.preventDefault(); openBattleParty(); return; }
+      const qChip = e.target.closest('[data-q-bid]');
+      if(qChip){ battleSetTurn(qChip.dataset.qBid); return; }
       const card = e.target.closest('.battle-card');
       if(card){ battleSelId = card.dataset.bid; }
       const quickBtn = e.target.closest('[data-quick]');
@@ -396,14 +416,17 @@ function bindBattle(){
       const detBtn = e.target.closest('[data-details]');
       if(detBtn){
         const p = battleParts.find(x=>x.id===detBtn.dataset.details);
-        if(p) renderStatusPalette(p.id, detBtn);
+        if(!p) return;
+        if(paletteIsOpen() && paletteBid === p.id){ closeStatusPalette(); return; }
+        renderStatusPalette(p.id, detBtn);
         return;
       }
       if(card && !e.target.closest('input,button,select,textarea,label,[contenteditable]')){
-        if(card.classList.contains('rail-item')){ renderBattle(); return; }
-        const p = battleParts.find(x=>x.id===card.dataset.bid);
-        if(p && statBlockOf(p)) openStatBlock(p);
-        else if(battleStatBid) closeStatBlock();
+        battleSelId = card.dataset.bid;
+        renderBattle();
+        const fresh = list.querySelector(`.battle-card[data-bid="${battleSelId}"]`);
+        if(fresh) fresh.scrollIntoView({ block:'nearest' });
+        return;
       }
       const del = e.target.closest('[data-del]');
       if(del){
@@ -475,12 +498,10 @@ function bindBattle(){
         const step = Math.max(1, Math.round(+hpBtn.dataset.hpAmount || 1));
         const nv = hpBtn.dataset.hpOp==='dec' ? Math.max(0, cur-step) : cur+step;
         p.hp = nv; saveBattle();
-        const hpInput = list.querySelector(`[data-bid="${p.id}"][data-field="hp"]`);
-        if(hpInput) hpInput.value = nv;
-        refreshBattleState(p);
         logWoundChange(p, woundBefore);
         battleLogPush(`«${p.name}»: ХП ${nv}`);
-        if(dropConcentrationIfDown(p)) renderBattle();
+        dropConcentrationIfDown(p);
+        renderBattle();
         return;
       }
       const atkBtn = e.target.closest('[data-attack]');

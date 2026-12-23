@@ -2964,7 +2964,7 @@ dependencies = [
 
 [[package]]
 name = "shirma-master"
-version = "1.11.24"
+version = "1.11.25"
 dependencies = [
  "serde",
  "serde_json",

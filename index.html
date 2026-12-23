@@ -644,7 +644,7 @@
         <div class="room-lib-foot hint">Тайлы DCSS и Kenney (CC0). Клик — поставить в центр карты; дальше двигайте мышью.</div>
       </div>
     </div>
-    <div class="tabview battle-arena" id="view-battle" role="tabpanel" aria-labelledby="tab-battle" hidden>
+    <div class="tabview" id="view-battle" role="tabpanel" aria-labelledby="tab-battle" hidden>
       <div class="battle-wrap">
         <header class="screen-head">
           <span class="screen-head-ico" aria-hidden="true"><span class="gi" data-gi="battle"></span></span>
@@ -654,7 +654,6 @@
           <span class="bt-round" id="battleRound" title="Текущий раунд">Раунд 1</span>
           <button id="battleLair" type="button" class="bt-lair" hidden title="Действия логова (инициатива 20)">Логово 0/3</button>
           <span class="bt-place" id="battlePlace" hidden></span>
-          <span class="arena-tb-spacer" aria-hidden="true"></span>
           <button id="battleAddOpp" title="Добавить противника"><span class="gi" data-gi="monsters"></span> Противник</button>
           <button id="battleAddChar" title="Добавить персонажей из партии"><span class="gi" data-gi="character"></span> Партия</button>
           <button id="battleUndo" title="Отменить последнее действие в бою">↶</button>
@@ -677,15 +676,14 @@
               <span class="menu-caption">Выбранные</span>
               <button id="battleDamagePicked" type="button" title="Нанести урон отмеченным участникам" disabled>Урон выбранным</button>
               <button id="battleClear" type="button" class="menu-danger" title="Убрать всех участников">✕ Очистить бой</button>
-              <div class="battle-more-hint">↑↓ — выбор · Enter/S — статусы · D — урон · +/− — ХП ±1 · X — урон выбранным · U — отмена · N — следующий ход</div>
-              <div class="battle-more-hint">Кнопка «↶ Ход» отменяет все изменения текущего хода.</div>
+              <div class="battle-more-hint">↑↓ — выбор · Enter/S — статусы и действия · D — урон · +/− — ХП ±1 · X — урон выбранным · U — отмена · N — следующий ход</div>
+              <div class="battle-more-hint">Кнопка «↶ Ход» отменяет все изменения текущего хода. Клик по чипу очереди переводит ход.</div>
             </div>
           </span>
           <button id="battleNextTurn" title="Следующий ход (N)" class="btn-primary">Следующий ▸</button>
           <div id="battleStatusPalette" class="bt-palette" hidden aria-label="Быстрые статусы"></div>
         </div>
-        <div class="battle-body" id="battleBody">
-          <aside class="arena-rail" id="battleRail" aria-label="Инициатива" hidden></aside>
+        <div class="battle-body">
           <div class="battle-main">
             <div id="battleList" class="battle-list"></div>
             <section class="battle-stat" id="battleStat" hidden aria-label="Статблок монстра">
@@ -796,7 +794,7 @@
           <span class="af-title">Ширма мастера</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
           <span class="af-right">
-            <span class="af-hint af-ver"><span id="appVersion">1.11.24</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver"><span id="appVersion">1.11.25</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </span>
@@ -1858,23 +1856,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.24"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.24"></script>
-<script src="js/data/app-data.js?v=1.11.24"></script>
-<script src="js/data/rules-data.js?v=1.11.24"></script>
-<script src="js/data/class-progress-data.js?v=1.11.24"></script>
-<script src="js/data/books-data.js?v=1.11.24"></script>
-<script src="js/data/srd-data.js?v=1.11.24"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.24"></script>
-<script src="js/data/conditions-data.js?v=1.11.24"></script>
-<script src="js/data/content-packs.js?v=1.11.24"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.24"></script>
-<script src="js/data/content-packs-more.js?v=1.11.24"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.24"></script>
-<script src="js/data/feats-data.js?v=1.11.24"></script>
-<script src="js/data/adventure-cast.js?v=1.11.24"></script>
-<script src="js/data/tiles-data.js?v=1.11.24"></script>
-<script src="js/icons.js?v=1.11.24"></script>
+<script src="js/data/shop-data.js?v=1.11.25"></script>
+<script src="js/data/shop-catalog-data.js?v=1.11.25"></script>
+<script src="js/data/app-data.js?v=1.11.25"></script>
+<script src="js/data/rules-data.js?v=1.11.25"></script>
+<script src="js/data/class-progress-data.js?v=1.11.25"></script>
+<script src="js/data/books-data.js?v=1.11.25"></script>
+<script src="js/data/srd-data.js?v=1.11.25"></script>
+<script src="js/data/srd-chars-data.js?v=1.11.25"></script>
+<script src="js/data/conditions-data.js?v=1.11.25"></script>
+<script src="js/data/content-packs.js?v=1.11.25"></script>
+<script src="js/data/content-packs-extra.js?v=1.11.25"></script>
+<script src="js/data/content-packs-more.js?v=1.11.25"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.11.25"></script>
+<script src="js/data/feats-data.js?v=1.11.25"></script>
+<script src="js/data/adventure-cast.js?v=1.11.25"></script>
+<script src="js/data/tiles-data.js?v=1.11.25"></script>
+<script src="js/icons.js?v=1.11.25"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>
