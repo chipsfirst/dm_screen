@@ -189,11 +189,12 @@ function loadBattle(){
 }
 let battleUndoStack = [];
 let battleSavedSnap = '';
+let battleTurnSnap = '';
 let battleUndoBusy = false;
 function battleSnapNow(){
   try{ return JSON.stringify({ parts: battleParts, turn: battleTurn ? { round: battleTurn.round, turnId: battleTurn.turnId } : null, log: battleLog }); }catch(e){ return ''; }
 }
-function battleUndoReset(){ battleUndoStack = []; battleSavedSnap = battleSnapNow(); }
+function battleUndoReset(){ battleUndoStack = []; battleSavedSnap = battleSnapNow(); battleTurnSnap = battleSavedSnap; }
 function restoreBattleSnap(snap){
   try{
     const o = JSON.parse(snap);
@@ -228,6 +229,16 @@ function battleUndo(){
   toast('Последнее действие отменено');
   return true;
 }
+function battleUndoTurn(){
+  if(!battleTurnSnap){ toast('Отменять ход нечего'); return false; }
+  if(!restoreBattleSnap(battleTurnSnap)) return false;
+  battleSavedSnap = battleTurnSnap;
+  battleUndoBusy = true;
+  try{ saveBattle(); saveBattleTurn(); saveBattleLog(); }finally{ battleUndoBusy = false; }
+  renderBattle(); renderBattleLog();
+  toast('Изменения текущего хода отменены');
+  return true;
+}
 function battleRollInit(){
   if(!battleParts.length){ toast('В бою никого нет'); return; }
   rollBattleInitiative(battleParts).forEach(({ p, roll, mod, total }) => {
@@ -237,6 +248,7 @@ function battleRollInit(){
   battleParts.forEach(resetTurnCounters);
   if(battleLair.max > 0){ battleLair.cur = battleLair.max; saveBattleLair(); }
   saveBattle(); saveBattleTurn(); renderBattle();
+  battleTurnSnap = battleSnapNow();
   const first = battleSorted()[0];
   toast(first ? `Первый ход: ${first.name} (${first.init})` : 'Инициатива брошена');
 }
@@ -927,6 +939,7 @@ function battleNextTurn(){
   battleTickStatuses(sorted[i]);
   saveBattle(); saveBattleTurn(); renderBattle();
   battleLogPush('Раунд ' + battleTurn.round + ' · ход: ' + sorted[i].name);
+  battleTurnSnap = battleSnapNow();
 }
 function applyBattleDamage(inp){
   const p = battleParts.find(x=>x.id===inp.dataset.bid);
@@ -1447,8 +1460,8 @@ function checkConcentration(p, dmg){
   renderBattle();
 }
 Object.assign(window, {
-  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, publishPlayerScreen, openPlayerScreen,
+  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOf, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, battleUndoTurn, publishPlayerScreen, openPlayerScreen,
   battleLairUse, battleLairSet, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters, renderBattleLair, loadBattleLair
 });
 
-export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };
+export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };

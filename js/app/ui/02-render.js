@@ -422,14 +422,31 @@ function sheetNotesHtml(b, viewHtml){
 }
 function sheetResHtml(b){
   const list=b.res||[];
-  if(!list.length) return '';
-  return `<div class="sheet-res">${list.map((r,i)=>`<span class="res-chip${r.cur<=0?' empty':''}" data-res-chip="${b.id}" data-res-i="${i}">
+  const resHtml = list.length ? list.map((r,i)=>{
+    const rec = (r.rec === 'short' || r.rec === 'long') ? r.rec : (typeof defaultResRest === 'function' ? defaultResRest(r.name) : 'long');
+    return `<span class="res-chip${r.cur<=0?' empty':''}" data-res-chip="${b.id}" data-res-i="${i}">
     <button class="res-btn" data-res-op="dec" data-res-id="${b.id}" data-res-i="${i}" aria-label="Минус один" title="Минус один">−</button>
     <span class="res-name" contenteditable="true" spellcheck="false" data-res-name="${b.id}" data-res-i="${i}" title="Переименовать">${escapeHtml(r.name||'Ресурс')}</span>
     <span class="res-val" data-res-val="${b.id}" data-res-i="${i}">${r.cur}/${r.max}</span>
     <button class="res-btn" data-res-op="inc" data-res-id="${b.id}" data-res-i="${i}" aria-label="Плюс один" title="Плюс один">+</button>
+    <button type="button" class="res-rec${rec==='short'?' short':''}" data-res-rec="${b.id}" data-res-i="${i}" title="${rec==='short'?'Восстанавливается после короткого отдыха':'Восстанавливается после длинного отдыха'}">${rec==='short'?'К':'Д'}</button>
     <button class="res-x" data-res-del="${b.id}" data-res-i="${i}" title="Удалить ресурс" aria-label="Удалить ресурс">✕</button>
-  </span>`).join('')}<button type="button" class="res-add" data-res-add="${b.id}" title="Добавить ресурс">＋ Ресурс</button></div>`;
+  </span>`;
+  }).join('') : '';
+  const invHtml = (() => {
+    try{
+      const inv = JSON.parse(ShiraStore.text('shirma_party_inventory_v1') || '{}');
+      const items = (Array.isArray(inv.items) ? inv.items : []).filter(it => it && it.owner === b.id);
+      if(!items.length) return '';
+      return `<div class="sheet-inv"><span class="si-lbl">Инвентарь</span>${items.map(it => `<span class="si-item">${escapeHtml(it.name || 'Предмет')}${+it.qty > 1 ? ' ×' + it.qty : ''}${it.attuned ? ' · настройка' : ''}</span>`).join('')}<button type="button" class="si-open" data-inv-open="1">Открыть инвентарь</button></div>`;
+    }catch(e){ return ''; }
+  })();
+  return `<div class="sheet-res">${resHtml}<button type="button" class="res-add" data-res-add="${b.id}" title="Добавить ресурс">＋ Ресурс</button></div>
+  ${invHtml}
+  <div class="sheet-rest" data-rest-bar="${b.id}">
+    <button type="button" data-rest="short" data-rest-id="${b.id}" title="Восстановить ресурсы короткого отдыха и потратить одну кость хитов на лечение">Короткий отдых</button>
+    <button type="button" data-rest="long" data-rest-id="${b.id}" title="Полностью восстановить хиты, все ресурсы и снизить истощение на 1">Длинный отдых</button>
+  </div>`;
 }
 function sheetStatsHtml(b, readonly){
   if(!Array.isArray(b.stats) || b.stats.length < 6) return '';
@@ -679,6 +696,61 @@ function blockHpBarHtml(b){
   return `<span class="bt-hpbar${cls}" title="ХП ${info.cur}/${info.max}"><i style="width:${pct}%"></i></span>` +
          (label ? `<span class="bt-wound${crit?' crit':''}">${label}</span>` : '');
 }
+function blockHitDie(b){
+  const cls = String((b.props && (b.props['Класс'] || b.props['Class'])) || '').toLowerCase();
+  if(/варвар|barbarian/.test(cls)) return 12;
+  if(/воин|паладин|следопыт|fighter|paladin|ranger/.test(cls)) return 10;
+  if(/волшебник|чародей|wizard|sorcerer/.test(cls)) return 6;
+  if(/бард|жрец|друид|монах|плут|колдун|bard|cleric|druid|monk|rogue|warlock/.test(cls)) return 8;
+  return 8;
+}
+function blockRest(id, kind){
+  const b=findBlock(id); if(!b || b.type!=='pc') return false;
+  const list=Array.isArray(b.res)?b.res:[];
+  if(kind==='long'){
+    list.forEach(r=>{
+      if(!r) return;
+      if(/истощ/i.test(String(r.name||''))){
+        r.cur = Math.max(0, (Math.round(+r.cur)||0) - 1);
+      } else {
+        r.cur = Math.max(0, Math.round(+r.max)||0);
+      }
+    });
+    b.dmg = 0;
+    if(typeof syncBlockToTokens==='function') syncBlockToTokens(b);
+    save(); renderBlockOnly(b.id);
+    if(typeof currentTab!=='undefined' && currentTab==='map' && typeof renderMap==='function') renderMap();
+    toast('Длинный отдых: хиты и ресурсы восстановлены');
+    return true;
+  }
+  if(kind==='short'){
+    let restored=0;
+    list.forEach(r=>{
+      if(!r) return;
+      const rec=(r.rec==='short'||r.rec==='long') ? r.rec : (typeof defaultResRest==='function' ? defaultResRest(r.name) : 'long');
+      if(rec==='short' && r.cur < r.max){ r.cur = r.max; restored++; }
+    });
+    const max=hpMaxOf(b), cur=hpCurOf(b), missing=Math.max(0, max-cur);
+    const hd=list.find(r=>/кост[иь].*хит|hit dice/i.test(String(r.name||'')));
+    let healed=0;
+    if(missing>0 && hd && hd.cur>0){
+      hd.cur = Math.max(0, hd.cur - 1);
+      const con = Math.floor((((b.stats && b.stats[2]) || 10) - 10) / 2);
+      const roll = 1 + Math.floor(Math.random() * blockHitDie(b));
+      healed = Math.max(1, Math.min(missing, roll + con));
+      b.dmg = Math.max(0, Math.round(+b.dmg || 0) - healed);
+    }
+    if(typeof syncBlockToTokens==='function') syncBlockToTokens(b);
+    save(); renderBlockOnly(b.id);
+    if(typeof currentTab!=='undefined' && currentTab==='map' && typeof renderMap==='function') renderMap();
+    const parts=[];
+    if(restored) parts.push('восстановлено ресурсов: '+restored);
+    if(healed) parts.push('потрачена 1 кость хитов, +'+healed+' ХП');
+    toast('Короткий отдых' + (parts.length ? ': ' + parts.join(', ') : ''));
+    return true;
+  }
+  return false;
+}
 function hpApply(bid, op){
   const b=findBlock(bid); if(!b) return;
   const hpMax=hpMaxOf(b);
@@ -851,7 +923,7 @@ function matches(b){
 })();
 
 Object.assign(window, {
-  saveCanvasView, render, blockSummary, linkTarget, linkedBlocksOf, blockCard, bodyHtml, sheetNotesViewHtml, mobPreviewSheetHtml, findBlockRes, hpMaxNum, hpCurNum, woundOf, woundLabel, hpMaxOf, hpCurOf, hpApply, hpInputDamage, mobStatBlockHtml, highlightAct, splitAct, modf, signed, escapeHtml, matches
+  saveCanvasView, render, blockSummary, linkTarget, linkedBlocksOf, blockCard, bodyHtml, sheetNotesViewHtml, mobPreviewSheetHtml, findBlockRes, hpMaxNum, hpCurNum, woundOf, woundLabel, hpMaxOf, hpCurOf, hpApply, hpInputDamage, blockRest, blockHitDie, mobStatBlockHtml, highlightAct, splitAct, modf, signed, escapeHtml, matches
 });
 
 export { render, escapeHtml, blockSummary, blockCard, bodyHtml, sheetNotesViewHtml, mobPreviewSheetHtml, hpMaxOf, hpCurOf, mobStatBlockHtml, highlightAct, modf, signed, matches };

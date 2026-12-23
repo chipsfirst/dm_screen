@@ -9,10 +9,23 @@ function stripSessionHtml(html){
   });
   return d.innerHTML;
 }
+function wrapLooseSessionText(root){
+  if(!root) return false;
+  let changed = false;
+  [...root.childNodes].forEach(node => {
+    if(node.nodeType === 3 && node.nodeValue && node.nodeValue.trim() !== ''){
+      const p = document.createElement('p');
+      root.insertBefore(p, node);
+      p.appendChild(node);
+      changed = true;
+    }
+  });
+  return changed;
+}
 function hydrateSessionHtml(html){
   if(!html) return html || '';
   const d = document.createElement('div'); d.innerHTML = html;
-  let changed = false;
+  let changed = wrapLooseSessionText(d);
   d.querySelectorAll('.sess-collapse').forEach(w => {
     const head = w.querySelector('.sess-collapse-head');
     const body = w.querySelector('.sess-collapse-body');
@@ -70,4 +83,4 @@ function ensureTaskDeleteButtons(ed){
 }
 
 
-export { stripSessionHtml, hydrateSessionHtml, isSessionHeading, applySessionFolds, ensureTaskDeleteButtons };
+export { stripSessionHtml, hydrateSessionHtml, wrapLooseSessionText, isSessionHeading, applySessionFolds, ensureTaskDeleteButtons };

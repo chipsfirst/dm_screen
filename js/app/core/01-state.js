@@ -136,13 +136,20 @@ function load(){
 function makeBlock(type,title,extra){
   return Object.assign({ id:uniq(), type, title, collapse:false, links:[], stats:[10,10,10,10,10,10], props:{}, res:[], dmg:0, text:'', x:null, y:null, w:360, uid:Date.now().toString(36)+Math.random().toString(36).slice(2,7) }, extra||{});
 }
+function defaultResRest(name){
+  const n = String(name || '').toLowerCase().replace(/ё/g, 'е');
+  if(/(?:^|[^а-яa-z])(ци|ки|ki)(?:$|[^а-яa-z])|превосходств|superiority|второе дыхание|second wind|всплеск действий|action surge|божественн|channel divinity|договор|warlock/.test(n)) return 'short';
+  return 'long';
+}
 function sanitizeRes(list){
   const out=[];
   (Array.isArray(list)?list:[]).slice(0,20).forEach(r=>{
     if(!r || typeof r!=='object') return;
     const max = Math.max(0, Math.min(9999, Math.round(+r.max)||0));
     const cur = Math.max(0, Math.min(max||9999, Math.round(+r.cur)||0));
-    out.push({ name:String(r.name||'').slice(0,40), cur, max });
+    const name = String(r.name||'').slice(0,40);
+    const rec = (r.rec === 'short' || r.rec === 'long') ? r.rec : defaultResRest(name);
+    out.push({ name, cur, max, rec });
   });
   return out;
 }
@@ -249,7 +256,8 @@ function buildBackupPayload(){
   try{ battleLogData = JSON.parse(ShiraStore.text('shirma_battle_log_v1')||'null'); }catch(e){}
   let turn = null;
   try{ turn = JSON.parse(ShiraStore.text('shirma_battle_turn_v1')||'null'); }catch(e){}
-  return { version:5, schema:(typeof SHIRA_SCHEMA_VERSION!=='undefined'?SHIRA_SCHEMA_VERSION:1), exported:Date.now(), blocks, media, sessions, map, battle, battleLog: battleLogData, battleTurn: turn, music: (typeof musicMetaSnapshot === 'function' ? musicMetaSnapshot() : null), ambience: (()=>{ try{ return JSON.parse(ShiraStore.text('shirma_ambience_v1')||'null'); }catch(e){ return null; } })(), templates: (typeof blockTemplates!=='undefined' ? blockTemplates : []), sessionTemplates: (()=>{ try{ return JSON.parse(ShiraStore.text('shirma_session_templates_v1')||'[]'); }catch(e){ return []; } })(), contentPacks: (()=>{ try{ return JSON.parse(ShiraStore.text('shirma_content_packs_v1')||'[]'); }catch(e){ return []; } })() };
+  const readJson = (key, fallback) => { try{ const v = JSON.parse(ShiraStore.text(key)||'null'); return v == null ? fallback : v; }catch(e){ return fallback; } };
+  return { version:5, schema:(typeof SHIRA_SCHEMA_VERSION!=='undefined'?SHIRA_SCHEMA_VERSION:1), exported:Date.now(), blocks, media, sessions, map, battle, battleLog: battleLogData, battleTurn: turn, music: (typeof musicMetaSnapshot === 'function' ? musicMetaSnapshot() : null), ambience: readJson('shirma_ambience_v1', null), templates: (typeof blockTemplates!=='undefined' ? blockTemplates : []), sessionTemplates: readJson('shirma_session_templates_v1', []), contentPacks: readJson('shirma_content_packs_v1', []), inventory: readJson('shirma_party_inventory_v1', null), scenes: readJson('shirma_map_scenes_v1', []), calendar: readJson('shirma_campaign_calendar_v1', null), kbRevealed: readJson('shirma_kb_revealed_v1', {}) };
 }
 function scheduleDirSave(){
   if(!saveDirHandle) return;
@@ -563,6 +571,10 @@ function applyAutoBackupData(data){
   if(Array.isArray(data.battleLog)) setKey('shirma_battle_log_v1', data.battleLog.slice(0, 200));
   if(data.battleTurn && typeof data.battleTurn === 'object') setKey('shirma_battle_turn_v1', data.battleTurn);
   if(data.ambience !== undefined) setKey('shirma_ambience_v1', data.ambience);
+  if(data.inventory !== undefined) setKey('shirma_party_inventory_v1', data.inventory);
+  if(data.scenes !== undefined) setKey('shirma_map_scenes_v1', data.scenes);
+  if(data.calendar !== undefined) setKey('shirma_campaign_calendar_v1', data.calendar);
+  if(data.kbRevealed !== undefined) setKey('shirma_kb_revealed_v1', data.kbRevealed);
   if(Array.isArray(data.templates)) setKey('shirma_templates_v1', data.templates.slice(0, 60));
   if(Array.isArray(data.sessionTemplates)) setKey('shirma_session_templates_v1', data.sessionTemplates.slice(0, 20));
   if(Array.isArray(data.contentPacks)) setKey('shirma_content_packs_v1', data.contentPacks);
@@ -649,7 +661,7 @@ window.ShiraAutoBackup = {
 };
 
 Object.assign(window, {
-  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, undoLast, findBlock, sanitizeBlocks, seed
+  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, defaultResRest, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, undoLast, findBlock, sanitizeBlocks, seed
 });
 
-export { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };
+export { readBlocks, makeBlock, sanitizeRes, defaultResRest, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };

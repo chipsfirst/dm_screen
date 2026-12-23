@@ -202,6 +202,7 @@ function initCanvasEvents(){
     }
     const hpBtn = t.closest('[data-hp-op]');
     if(hpBtn){ hpApply(hpBtn.dataset.hpId, hpBtn.dataset.hpOp); return; }
+    if(t.closest('[data-inv-open]')){ if(typeof window.openInventory === 'function') window.openInventory(); return; }
     // кнопки действий блока: delete / collapse / expand
     if(handleBlockAction(t)) return;
     const resBtn = t.closest('[data-res-op]');
@@ -221,11 +222,20 @@ function initCanvasEvents(){
     if(resAdd){
       const b=findBlock(resAdd.dataset.resAdd); if(!b) return;
       if(!Array.isArray(b.res)) b.res=[];
-      b.res.push({ name:'Ресурс', cur:3, max:3 });
+      b.res.push({ name:'Ресурс', cur:3, max:3, rec:'long' });
       if(b.res.length>20) b.res.shift();
       save(); renderBlockOnly(b.id);
       return;
     }
+    const resRec = t.closest('[data-res-rec]');
+    if(resRec){
+      const r=findBlockRes(resRec.dataset.resRec, +resRec.dataset.resI); if(!r) return;
+      r.rec = r.rec === 'short' ? 'long' : 'short';
+      save(); renderBlockOnly(resRec.dataset.resRec);
+      return;
+    }
+    const restBtn = t.closest('[data-rest]');
+    if(restBtn){ blockRest(restBtn.dataset.restId, restBtn.dataset.rest); return; }
     const resDel = t.closest('[data-res-del]');
     if(resDel){
       const b=findBlock(resDel.dataset.resDel); if(!b) return;

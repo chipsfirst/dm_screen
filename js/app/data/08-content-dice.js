@@ -142,6 +142,10 @@ document.getElementById('fileInput').addEventListener('change', e=>{
         if(data.battleTurn && typeof data.battleTurn==='object'){ try{ ShiraStore.setText('shirma_battle_turn_v1', JSON.stringify(data.battleTurn)); battleTurn=data.battleTurn; extra=true; }catch(e){} }
         if(data.music && typeof data.music==='object' && musicMetaRestore(data.music)) extra=true;
         if(data.ambience!==undefined){ try{ ShiraStore.setText('shirma_ambience_v1', JSON.stringify(data.ambience)); extra=true; }catch(e){} }
+        if(data.inventory!==undefined){ try{ ShiraStore.setText('shirma_party_inventory_v1', JSON.stringify(data.inventory)); extra=true; }catch(e){} }
+        if(data.scenes!==undefined){ try{ ShiraStore.setText('shirma_map_scenes_v1', JSON.stringify(data.scenes)); extra=true; }catch(e){} }
+        if(data.calendar!==undefined){ try{ ShiraStore.setText('shirma_campaign_calendar_v1', JSON.stringify(data.calendar)); extra=true; }catch(e){} }
+        if(data.kbRevealed!==undefined){ try{ ShiraStore.setText('shirma_kb_revealed_v1', JSON.stringify(data.kbRevealed)); extra=true; }catch(e){} }
         if(Array.isArray(data.templates)){
           try{
             const okTypes=['pc','mob','note','rule','img'];

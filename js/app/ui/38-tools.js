@@ -17,11 +17,22 @@
       { id:'btnTables', icon:'tables', title:'Таблицы', sub:'Случайные идеи за столом' },
       { id:'btnMonEffects', icon:'effects', title:'Эффекты монстров', sub:'Состояния и тактики' },
       { id:'btnTips', icon:'note', title:'Советы мастеру', sub:'80 коротких приёмов' },
-      { id:'btnPrintKit', icon:'export', title:'Печатные карточки', sub:'Палатки инициативы и НПС, предметы' },
+      { id:'btnInventory', icon:'shop', title:'Инвентарь партии', sub:'Предметы, настройка, заряды и вес' },
+      { id:'btnScenes', icon:'map', title:'Сцены карты', sub:'Сохранённые расстановки токенов и зон' },
+      { id:'btnKnowledge', icon:'book', title:'База знаний', sub:'НПС, фракции, локации и тайны' },
       { id:'btnAutoBackups', icon:'shield', title:'Авторезервные копии', sub:'Восстановление из локальных копий' },
       { id:'btnExport', icon:'export', title:'Экспорт всех данных', sub:'Резервная копия кампании в JSON' },
       { id:'btnPacks', icon:'folder', title:'Менеджер паков', sub:'Установка, экспорт и авторские паки' },
       { id:'btnHelp', icon:'book', title:'Центр помощи', sub:'Короткие инструкции и поиск' }
+    ] },
+    { id:'print', title:'Печать и календарь', items:[
+      { id:'btnPrintAll', icon:'export', title:'Печать ширмы', sub:'Карточки ширмы и сохранение в PDF' },
+      { id:'btnPrintBattle', icon:'battle', title:'Печать боя', sub:'Трекер боя и сохранение в PDF' },
+      { id:'btnPartySheet', icon:'character', title:'Партийная шпаргалка', sub:'КД, хиты и спасброски группы' },
+      { id:'btnPrintKit', icon:'note', title:'Печатные мелочи', sub:'Палатки инициативы и НПС, предметы' },
+      { id:'btnHandouts', icon:'note', title:'Раздатки', sub:'Письма, розыскные листы и записки' },
+      { id:'btnChronicle', icon:'book', title:'Хроника кампании', sub:'Сессии и журнал боя' },
+      { id:'btnCalendar', icon:'sessions', title:'Календарь кампании', sub:'Игровая дата и события по датам' }
     ] }
   ];
 
@@ -38,7 +49,16 @@
     btnTables:'таблицы случайные идеи',
     btnMonEffects:'эффекты монстров состояния тактики',
     btnTips:'советы мастеру',
-    btnPrintKit:'печать pdf палатки инициативы нпс предметы раздатки',
+    btnPrintAll:'печать pdf ширма карточки',
+    btnPrintBattle:'печать pdf бой трекер',
+    btnPartySheet:'печать pdf партийная шпаргалка кд хиты спасброски',
+    btnPrintKit:'печать pdf палатки инициативы нпс предметы',
+    btnHandouts:'печать раздатки письма розыскные листы меню таверны записки',
+    btnChronicle:'хроника кампании таймлайн события сессий журнал боя',
+    btnCalendar:'календарь кампании даты события',
+    btnInventory:'инвентарь партии предметы настройка заряды вес золото склад',
+    btnScenes:'сцены карты расстановка токенов встреча',
+    btnKnowledge:'база знаний нпс фракции локации тайны раздатка',
     btnAutoBackups:'бэкап резервные копии восстановление',
     btnExport:'экспорт резервная копия бэкап данные',
     btnPacks:'менеджер паков установка паки',

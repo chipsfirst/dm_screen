@@ -1,5 +1,5 @@
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
+import { battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter, battleMoraleCheck, battleMonsterModifier, battleStepSelected } from './13-battle.js';
 function bindBattleKeyboard(){
   const pal = document.getElementById('battleStatusPalette');
   if(pal){
@@ -272,6 +272,7 @@ function bindBattle(){
   const nextBtn = document.getElementById('battleNextTurn');
   if(nextBtn) nextBtn.addEventListener('click', battleNextTurn);
   document.getElementById('battleUndo')?.addEventListener('click', battleUndo);
+  document.getElementById('battleUndoTurn')?.addEventListener('click', battleUndoTurn);
   document.getElementById('battleImprovBtn')?.addEventListener('click', ()=>{ if(typeof window.openImprov === 'function') window.openImprov(); });
   const moreBtn = document.getElementById('battleMoreBtn');
   const morePanel = document.getElementById('battleMorePanel');

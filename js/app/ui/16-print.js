@@ -12,7 +12,7 @@ function printSanitizeSheet(root){
   root.querySelectorAll('.card-links').forEach(row=>{
     if(!row.querySelector('.ps-link')) row.remove();
   });
-  root.querySelectorAll('.sheet-actions, .sn-editbtn, .sn-editarea, .hp-ctl, .sa-roll, .sn-empty, .res-btn, .res-x, .res-add, .resize-handle, .block-foot, .del').forEach(el=> el.remove());
+  root.querySelectorAll('.sheet-actions, .sn-editbtn, .sn-editarea, .hp-ctl, .sheet-rest, .sheet-inv, .sa-roll, .sn-empty, .res-btn, .res-x, .res-add, .res-rec, .resize-handle, .block-foot, .del').forEach(el=> el.remove());
   root.querySelectorAll('details').forEach(d=>{ d.open = true; });
   root.querySelectorAll('button').forEach(el=> el.remove());
   root.querySelectorAll('input, textarea').forEach(el=>{

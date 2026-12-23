@@ -149,7 +149,7 @@ function initUiZoom(){
   const empty=document.getElementById('menuEmpty');
   if(!btn||!panel) return;
 
-  const TAB_TITLES={ view:'Вид', print:'Печать', data:'Данные' };
+  const TAB_TITLES={ view:'Вид', data:'Данные' };
   const tabBtns=[...panel.querySelectorAll('[data-menu-tab]')];
   const panes=[...panel.querySelectorAll('[data-menu-pane]')];
   const quickBox=panel.querySelector('.menu-quick');

@@ -633,7 +633,7 @@ html,body{height:100%}
   .session-editor h1{font-size:26px; margin:16px 0 10px; color:var(--accent2)}
   .session-editor h2{font-size:21px; margin:14px 0 8px; color:var(--accent2)}
   .session-editor h3{font-size:17px; margin:12px 0 6px; color:var(--accent2)}
-  .session-editor p{margin:8px 0}
+  .session-editor p,.session-editor > div:not([class]){margin:8px 0}
   .session-editor ul,.session-editor ol{margin:8px 0 8px 22px}
   .session-editor blockquote{border-left:3px solid var(--accent); margin:10px 0; padding:4px 12px; color:var(--muted); background:var(--panel2)}
   .session-editor pre{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow-x:auto; font-family:ui-monospace,Menlo,monospace; font-size:13px; white-space:pre-wrap}
@@ -842,6 +842,18 @@ html,body{height:100%}
   .res-chip .res-val{font-weight:700; color:var(--accent2); min-width:28px; text-align:center; font-size:11.5px}
   .res-chip.empty{opacity:.55}
   .res-chip.empty .res-val{color:var(--danger)}
+  .res-chip .res-rec{
+    min-height:0; padding:0 5px; border:1px solid var(--line); border-radius:999px;
+    background:transparent; color:var(--muted); font:inherit; font-size:9.5px; font-weight:700;
+    line-height:1.5; cursor:pointer;
+  }
+  .res-chip .res-rec.short{color:var(--accent2); border-color:color-mix(in srgb, var(--accent2) 45%, var(--line))}
+  .sheet-rest{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px}
+  .sheet-rest button{
+    min-height:0; padding:3px 10px; border:1px solid var(--line); border-radius:999px;
+    background:var(--panel2); color:var(--text); font:inherit; font-size:12px; font-weight:600; cursor:pointer;
+  }
+  .sheet-rest button:hover{border-color:var(--accent2); color:var(--heading)}
   .res-btn{
     background:none; border:1px solid var(--line); border-radius:50%;
     width:16px; height:16px; line-height:1; font-size:11px; cursor:pointer;

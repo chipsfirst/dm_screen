@@ -13,6 +13,9 @@
     packs:'btnPacks',
     help:'btnHelp',
     print:'btnPrintKit',
+    inventory:'btnInventory',
+    scenes:'btnScenes',
+    knowledge:'btnKnowledge',
     backup:'btnExport',
     autobackup:'btnAutoBackups'
   };
@@ -42,6 +45,10 @@
       { title:'Бой', hint:'вкладка', kw:'battle бой инициатива трекер', run:()=>goTab('battle') },
       { title:'Музыка', hint:'вкладка', kw:'music музыка плеер треки', run:()=>goTab('music') },
       { title:'Библиотека и инструменты', hint:'окно', kw:'tools инструменты библиотека книги генераторы печать данные', run:()=>{ if(typeof window.openTools === 'function') window.openTools(); } },
+      { title:'Инвентарь партии', hint:'инструмент', kw:'inventory инвентарь предметы настройка заряды золото', run:()=>{ if(typeof window.openInventory === 'function') window.openInventory(); } },
+      { title:'Сцены карты', hint:'инструмент', kw:'scenes сцены карта токены расстановка', run:()=>{ if(typeof window.openScenes === 'function') window.openScenes(); } },
+      { title:'База знаний кампании', hint:'инструмент', kw:'knowledge база знаний нпс фракции локации тайны', run:()=>{ if(typeof window.openKnowledge === 'function') window.openKnowledge(); } },
+      { title:'Хроника и таймлайн', hint:'инструмент', kw:'chronicle хроника таймлайн события', run:()=>clickId('btnChronicle') },
       { title:'Следующий ход в бою', hint:'бой', keys:'N', kw:'next turn следующий ход инициатива', run:()=>{ if(typeof battleNextTurn === 'function') battleNextTurn(); else { goTab('battle'); clickId('battleNextTurn'); } } },
       { title:'Бросить d20', hint:'кубик', kw:'roll d20 бросок кубик проверка', run:()=>{ if(typeof rollFormula === 'function') rollFormula('+0', 'check', 'Бросок d20'); } },
       { title:'Опыт партии', hint:'бой', kw:'xp опыт партия уровень награда прогресс', run:()=>{ if(typeof window.openPartyXp === 'function') window.openPartyXp(); } },

@@ -4,7 +4,7 @@ import { rollSessionDiceButton, renderSessionMobList, insertMobStatblock, carryS
 import { exportSessionMd, exportSessionPdf } from './12-sessions-export.js';
 import { bindSessionFind } from './12-sessions-find.js';
 import { pushSessionVersion, renderSessionHistory, openSessionHistory, restoreSessionVersion } from './12-sessions-history.js';
-import { ensureTaskDeleteButtons } from './12-sessions-html.js';
+import { ensureTaskDeleteButtons, wrapLooseSessionText } from './12-sessions-html.js';
 import { renderSessionsList, selectSession, newSession } from './12-sessions-list-ui.js';
 import { toggleSessionFold, renderSessionOutline, setSessionMode, setSessionStatus, updateSessionStats, deleteSessionTask, toggleSessionStatus, duplicateSession, carryOverTasks, insertSessionTemplate } from './12-sessions-list.js';
 import { insertSessionTask, cycleSessionHeading, cycleHeadingTodo, currentHeading, caretAtTaskEdge, moveCurrentHeading } from './12-sessions-org.js';
@@ -57,7 +57,17 @@ function bindSessionControls(){
     const s=findSession(activeSessionId); if(!s) return;
     s.title=titleEl.value; s.updated=Date.now(); scheduleSaveSessions(); renderSessionsList();
   });
+  if(ed) ed.addEventListener('focus', ()=>{
+    if(!ed.childNodes.length){
+      ed.innerHTML='<p><br></p>';
+      const r=document.createRange();
+      r.setStart(ed.firstChild,0); r.collapse(true);
+      const sel=window.getSelection();
+      if(sel){ sel.removeAllRanges(); sel.addRange(r); }
+    }
+  });
   if(ed) ed.addEventListener('input', ()=>{
+    wrapLooseSessionText(ed);
     const s=findSession(activeSessionId); if(!s) return;
     s.html=ed.innerHTML.replace(/\u200b/g,''); s.updated=Date.now(); scheduleSaveSessions();
     ensureTaskDeleteButtons(ed);
@@ -194,7 +204,26 @@ function bindSessionControls(){
         if(!sel || !sel.rangeCount) return;
         let n=sel.anchorNode; if(n && n.nodeType===3) n=n.parentNode;
         const task=n && n.closest ? n.closest('.org-task') : null;
-        if(!task || !ed.contains(task)) return;
+        if(!task || !ed.contains(task)){
+          const block=n && n.closest ? n.closest('p,div') : null;
+          const safeBlock=block && ed.contains(block) && !(block.tagName==='DIV' && block.className) && !block.querySelector('input,button,details,table');
+          if(!safeBlock) return;
+          e.preventDefault();
+          const range=sel.getRangeAt(0);
+          const after=range.cloneRange();
+          after.setStart(range.endContainer, range.endOffset);
+          after.setEnd(block, block.childNodes.length);
+          const frag=after.extractContents();
+          const np=document.createElement('p');
+          np.appendChild(frag);
+          if(!np.textContent.trim() && !np.querySelector('br,img')) np.appendChild(document.createElement('br'));
+          block.after(np);
+          if(!block.textContent.trim() && !block.querySelector('br,img')) block.appendChild(document.createElement('br'));
+          const nr=document.createRange(); nr.setStart(np,0); nr.collapse(true);
+          sel.removeAllRanges(); sel.addRange(nr);
+          ed.dispatchEvent(new Event('input',{bubbles:true}));
+          return;
+        }
         e.preventDefault();
         const nt=task.cloneNode(true);
         nt.querySelectorAll('input').forEach(cb=>{ cb.checked=false; cb.removeAttribute('checked'); });

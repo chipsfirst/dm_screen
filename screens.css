@@ -808,8 +808,27 @@ body.table-mode footer{display:none!important}
 .chr-top span{font-size:10.5px; color:var(--muted); white-space:nowrap}
 .chr-item p{margin:2px 0 0; font-size:12.5px; color:var(--muted); line-height:1.4}
 .chr-log{font-size:11.5px; color:var(--muted); padding:4px 0; border-top:1px dotted var(--line)}
-.chronicle-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px; border-top:1px solid var(--line)}
+.chronicle-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px; border-top:1px solid var(--line); flex-wrap:wrap}
 .chronicle-foot .hint{font-size:11px}
+.chr-foot-actions{display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap}
+.chr-player-toggle{display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); cursor:pointer; white-space:nowrap}
+.chr-player-toggle input{accent-color:var(--accent2)}
+.chr-timeline{display:flex; flex-direction:column}
+.chr-entry .chr-top{justify-content:flex-start}
+.chr-entry .chr-top b{flex:1 1 auto; min-width:0}
+.chr-kind{font-size:9.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:1px 7px; border-radius:999px; border:1px solid var(--line); background:var(--panel2); color:var(--muted); white-space:nowrap}
+.chr-kind-session .chr-kind{color:var(--accent2); border-color:color-mix(in srgb,var(--accent2) 40%,var(--line))}
+.chr-kind-calendar .chr-kind{color:var(--heading); border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.chr-kind-battle .chr-kind{color:var(--danger); border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.chr-actions{display:flex; flex-wrap:wrap; gap:5px; margin-top:5px}
+.chr-act{min-height:0; padding:2px 9px; font-size:11.5px; border:1px solid var(--line); border-radius:7px; background:var(--panel2); color:var(--text); cursor:pointer}
+.chr-act:hover{border-color:var(--accent2); color:var(--heading)}
+.chr-linked{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:4px}
+.chr-linked-lbl{font-size:10.5px; color:var(--muted); margin-right:2px}
+.chr-cards{display:flex; flex-wrap:wrap; gap:5px}
+.chr-chip{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; font-size:12px; border:1px solid var(--line); border-radius:999px; background:var(--panel2); color:var(--text); cursor:pointer}
+.chr-chip:hover{border-color:var(--accent2); color:var(--heading)}
+.chr-card-kind{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
 
 /* Свободный холст */
 #canvasFreeToggle{padding:4px 9px; font-size:12.5px}

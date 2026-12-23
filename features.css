@@ -750,7 +750,9 @@ body.table-mode .bt-palette{font-size:14px}
 .topbar #btnLibraryTop,
 .topbar #btnGameTimer,
 .topbar #btnMenu,
-.topbar #rollHistBtn{
+.topbar #rollHistBtn,
+.topbar #btnTheme,
+.topbar #btnFullscreen{
   color:var(--text);
   background:var(--panel2);
   border:1px solid var(--line);
@@ -760,10 +762,14 @@ body.table-mode .bt-palette{font-size:14px}
 .topbar #btnGameTimer:hover,
 .topbar #btnMenu:hover,
 .topbar #rollHistBtn:hover,
+.topbar #btnTheme:hover,
+.topbar #btnFullscreen:hover,
 .topbar #btnLibraryTop:focus-visible,
 .topbar #btnGameTimer:focus-visible,
 .topbar #btnMenu:focus-visible,
-.topbar #rollHistBtn:focus-visible{
+.topbar #rollHistBtn:focus-visible,
+.topbar #btnTheme:focus-visible,
+.topbar #btnFullscreen:focus-visible{
   color:var(--heading);
   border-color:var(--accent2);
   background:var(--panel);
@@ -771,11 +777,19 @@ body.table-mode .bt-palette{font-size:14px}
 }
 .topbar #btnGameTimer[aria-expanded="true"],
 .topbar #btnMenu[aria-expanded="true"],
-.topbar #rollHistBtn[aria-expanded="true"]{
+.topbar #rollHistBtn[aria-expanded="true"],
+.topbar #btnTheme[aria-expanded="true"]{
   color:var(--heading);
   border-color:var(--accent2);
   background:var(--panel);
 }
+.topbar #btnFullscreen,
+.topbar #btnTheme{
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  height:34px; min-width:34px; min-height:34px; padding:0;
+  border-radius:9px; font-family:var(--font-ui); font-size:16px; font-weight:700;
+}
+.topbar #btnTheme{width:34px}
 .topbar #btnGameTimer svg{color:currentColor; stroke:currentColor}
 .topbar #btnLibraryTop .gi,
 .topbar #rollHistBtn .gi{color:currentColor; fill:currentColor}
@@ -1282,25 +1296,25 @@ body[data-tab="home"] .musicbar{display:flex}
 /* Нижний плавающий док */
 .tabbar.dock{
   position:fixed; left:50%; bottom:42px; transform:translateX(-50%); z-index:900;
-  display:flex; align-items:center; gap:2px; padding:6px; margin:0;
+  display:flex; align-items:center; gap:1px; padding:5px; margin:0;
   width:auto; max-width:none; flex-wrap:nowrap; overflow:visible;
   background:color-mix(in srgb, var(--panel) 94%, transparent);
-  border:1px solid var(--line); border-radius:18px;
+  border:1px solid var(--line); border-radius:16px;
   box-shadow:0 14px 36px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.12);
   -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
 }
 .tabbar.dock .tab,
 html[data-theme] .tabbar.dock .tab{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-  min-width:62px; height:52px; min-height:0; padding:4px 8px; margin:0;
-  border:1px solid transparent; border-radius:12px; background:transparent;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-width:56px; height:50px; min-height:0; padding:4px 6px; margin:0;
+  border:1px solid transparent; border-radius:11px; background:transparent;
   box-shadow:none; color:var(--muted); filter:none;
-  font-family:var(--font-ui); font-size:10.5px; font-weight:600; line-height:1.1; letter-spacing:0;
+  font-family:var(--font-ui); font-size:10px; font-weight:600; line-height:1.1; letter-spacing:0;
   text-align:center; white-space:nowrap; cursor:pointer;
   transition:background .15s, color .15s;
 }
-.tabbar.dock .tab .gi{width:19px; height:19px; color:currentColor; flex:none}
-.tabbar.dock .tab .tab-label{display:inline-block; font-size:10.5px; font-weight:inherit}
+.tabbar.dock .tab .gi{width:18px; height:18px; color:currentColor; flex:none}
+.tabbar.dock .tab .tab-label{display:inline-block; font-size:10px; font-weight:inherit}
 .tabbar.dock .tab:hover,
 html[data-theme] .tabbar.dock .tab:hover{
   background:var(--panel2); color:var(--text); border-color:transparent; filter:none; box-shadow:none;
@@ -1372,7 +1386,8 @@ html[data-theme="light"] .menu-panel#menuPanel .menu-themes button.active{
   .topbar .topbar-search kbd{display:none}
   .topbar .musicbar{max-width:140px; padding-right:9px}
   .topbar .main-head .actions{gap:2px}
-  .topbar #btnGameTimer, .topbar #rollHistBtn, .topbar #btnMenu{min-width:32px; width:32px; height:32px; min-height:32px; padding:0}
+  .topbar #btnGameTimer, .topbar #rollHistBtn, .topbar #btnMenu,
+  .topbar #btnTheme, .topbar #btnFullscreen{min-width:32px; width:32px; height:32px; min-height:32px; padding:0}
   .tabbar.dock{left:8px; right:8px; bottom:46px; transform:none; overflow:visible; justify-content:flex-start; gap:1px; padding:5px; border-radius:16px}
   .tabbar.dock .tab,
   html[data-theme] .tabbar.dock .tab{flex:1 1 0; min-width:0; height:48px; padding:4px 2px; font-size:9.5px; gap:2px}
@@ -2461,3 +2476,70 @@ html[data-theme="light"] .arena-hero .bt-chip-mini[class*="tone-"]{
   .arena-stat b{font-size:15px;}
   .arena-upnext{padding:7px 9px;}
 }
+
+/* ═══ Инвентарь партии ═══ */
+.inv-box,.scenes-box,.kb-box{width:min(880px,calc(100vw - 32px)); max-height:88vh; display:flex; flex-direction:column}
+.inv-body,.scenes-body,.kb-body{flex:1; min-height:0; overflow:auto; padding:12px 14px}
+.inv-toolbar,.scene-toolbar,.kb-toolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+.inv-gold,.inv-summary{font-size:12.5px; color:var(--muted)}
+.inv-gold input,.scene-toolbar input,.kb-toolbar input{height:32px; padding:3px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text); font:inherit; font-size:13px}
+.inv-gold input{width:86px}
+.inv-summary{margin-left:auto}
+.inv-list,.scene-list,.kb-list{display:flex; flex-direction:column; gap:6px}
+.inv-row{display:grid; grid-template-columns:1.4fr 1.1fr 74px 80px 130px auto 1.2fr 26px; gap:6px; align-items:center; padding:7px 8px; border:1px solid var(--line); border-radius:10px; background:var(--panel2)}
+.inv-in,.inv-row input[type=number],.inv-row select{min-width:0; width:100%; height:28px; padding:2px 6px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px}
+.inv-num{display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); white-space:nowrap}
+.inv-num input{width:52px!important}
+.inv-charges input{width:42px!important}
+.inv-attune{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--muted); white-space:nowrap}
+.inv-note{grid-column:1/-2}
+.inv-del{width:26px; height:26px; padding:0; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--muted); cursor:pointer}
+.inv-del:hover{color:var(--danger); border-color:var(--line)}
+.inv-empty{padding:18px 8px; text-align:center; color:var(--muted); font-size:13px}
+.scene-toolbar input{flex:1 1 220px; min-width:160px}
+.scene-row{display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel2)}
+.scene-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.scene-main b{font-size:13.5px; color:var(--text)}
+.scene-main small{font-size:11px; color:var(--muted)}
+.scene-del{width:26px; height:26px; padding:0; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--muted); cursor:pointer}
+.scene-del:hover{color:var(--danger)}
+.kb-chips{display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px}
+.kb-chips button{min-height:0; padding:3px 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-size:11.5px; cursor:pointer}
+.kb-chips button.active{background:var(--sel); color:var(--sel-text); border-color:var(--card-edge-hi)}
+.kb-item{padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel2)}
+.kb-top{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+.kb-title{flex:1 1 auto; min-width:0; text-align:left; padding:0; border:0; background:transparent; color:var(--heading); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer}
+.kb-title:hover{color:var(--accent)}
+.kb-cat{font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:1px 6px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+.kb-cat-secret{color:var(--danger); border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.kb-cat-npc{color:var(--accent2); border-color:color-mix(in srgb,var(--accent2) 40%,var(--line))}
+.kb-rev{display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); white-space:nowrap}
+.kb-item p{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.45}
+@media (max-width:760px){
+  .inv-row{grid-template-columns:1fr 1fr; gap:5px}
+  .inv-note{grid-column:1/-1}
+  .inv-del{justify-self:end}
+}
+.sheet-inv{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:0 0 10px; font-size:12px}
+.sheet-inv .si-lbl{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700}
+.sheet-inv .si-item{padding:2px 8px; border:1px solid var(--line); border-radius:999px; background:var(--panel2); color:var(--text)}
+.sheet-inv .si-open{min-height:0; padding:2px 8px; border:1px dashed var(--line); border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-size:11px; cursor:pointer}
+.sheet-inv .si-open:hover{color:var(--accent); border-color:var(--accent)}
+.kb-links{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:5px}
+.kb-links-lbl{font-size:10.5px; color:var(--muted)}
+.scene-links{display:inline-flex; gap:4px; margin-top:4px}
+#sceneSession{height:32px; padding:3px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text); font:inherit; font-size:12.5px; max-width:220px}
+.ab-box{width:min(680px,calc(100vw - 32px)); max-height:88vh; display:flex; flex-direction:column}
+.ab-body{flex:1; min-height:0; overflow:auto; padding:12px 14px; display:flex; flex-direction:column; gap:10px}
+.ab-sum{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
+.ab-stat{padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); display:flex; flex-direction:column; gap:2px}
+.ab-stat span{font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700}
+.ab-stat b{font-size:17px; color:var(--text); font-variant-numeric:tabular-nums}
+.ab-chips{display:flex; flex-wrap:wrap; align-items:center; gap:5px}
+.ab-lbl{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700}
+.ab-chip{padding:2px 8px; border:1px solid var(--line); border-radius:999px; background:var(--panel2); font-size:11.5px; color:var(--muted)}
+.ab-loot{display:flex; flex-direction:column; gap:5px}
+.ab-loot label{font-size:12px; color:var(--muted); font-weight:600}
+.ab-loot textarea{min-height:70px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--text); font:inherit; font-size:13px; resize:vertical}
+.ab-actions{display:flex; flex-wrap:wrap; gap:7px}
+@media (max-width:560px){ .ab-sum{grid-template-columns:1fr 1fr} }

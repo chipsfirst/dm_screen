@@ -83,6 +83,10 @@ const APP_PARTS = [
   'js/app/ui/41-home-quote.js',
   'js/app/ui/42-dm-kit.js',
   'js/app/ui/43-calendar.js',
+  'js/app/ui/44-inventory.js',
+  'js/app/ui/45-scenes.js',
+  'js/app/ui/46-knowledge.js',
+  'js/app/ui/47-after-battle.js',
   'js/app/99-boot.js',
 ];
 const files = [
@@ -180,6 +184,10 @@ const CORE_MODULES = [
   'js/app/ui/31-handouts.js',
   'js/app/ui/32-chronicle.js',
   'js/app/ui/43-calendar.js',
+  'js/app/ui/44-inventory.js',
+  'js/app/ui/45-scenes.js',
+  'js/app/ui/46-knowledge.js',
+  'js/app/ui/47-after-battle.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',
   'js/app/ui/37-packs.js',

@@ -1438,6 +1438,49 @@ try{
     await context.close();
   }
 
+  {
+    const { context, page } = await fresh();
+    await page.evaluate(() => window.openTools());
+    await page.waitForSelector('#toolsModal:not([hidden])');
+    assert(await page.locator('[data-tool-id="btnInventory"]').count() === 1, 'нет карточки инвентаря в инструментах');
+    assert(await page.locator('[data-tool-id="btnScenes"]').count() === 1, 'нет карточки сцен в инструментах');
+    assert(await page.locator('[data-tool-id="btnKnowledge"]').count() === 1, 'нет карточки базы знаний в инструментах');
+    await page.locator('[data-tool-id="btnInventory"]').click();
+    await page.waitForSelector('#inventoryModal:not([hidden])');
+    await page.locator('#invAdd').click();
+    const invRow = page.locator('.inv-row').first();
+    await invRow.locator('.inv-name').fill('Меч +1');
+    await invRow.locator('[data-inv-field="qty"]').fill('2');
+    await invRow.locator('[data-inv-field="weight"]').fill('3');
+    await invRow.locator('[data-inv-field="attuned"]').check();
+    await page.waitForTimeout(120);
+    const inv = await page.evaluate(() => JSON.parse(localStorage.getItem('shirma_party_inventory_v1') || '{}').items || []);
+    assert(inv.length === 1 && inv[0].name === 'Меч +1' && inv[0].qty === 2 && inv[0].weight === 3 && inv[0].attuned === true, 'инвентарь не сохранился');
+    await page.locator('#invClose').click();
+    await page.evaluate(() => window.openTools());
+    await page.waitForTimeout(80);
+    await page.locator('[data-tool-id="btnScenes"]').click();
+    await page.waitForSelector('#scenesModal:not([hidden])');
+    await page.locator('#sceneName').fill('Засада на дороге');
+    await page.locator('#sceneSave').click();
+    await page.waitForTimeout(120);
+    assert(await page.locator('.scene-row').count() === 1, 'сцена не сохранилась');
+    await page.locator('#sceneClose').click();
+    await page.evaluate(() => window.openTools());
+    await page.waitForTimeout(80);
+    await page.locator('[data-tool-id="btnKnowledge"]').click();
+    await page.waitForSelector('#kbModal:not([hidden])');
+    assert(await page.locator('.kb-item').count() >= 1, 'база знаний пуста');
+    await page.locator('.kb-item [data-kb-reveal]').first().check();
+    await page.waitForTimeout(100);
+    assert(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('shirma_kb_revealed_v1') || '{}')).length) === 1, 'отметка раскрытия не сохранилась');
+    await page.locator('#kbClose').click();
+    const backup = await page.evaluate(() => buildBackupPayload());
+    assert(backup.inventory && backup.scenes && Array.isArray(backup.scenes) && backup.kbRevealed, 'новые данные не попали в резервную копию');
+    console.log('OK: инвентарь, сцены, база знаний и резервная копия');
+    await context.close();
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: E2E-сценарии пройдены');
 } finally {
