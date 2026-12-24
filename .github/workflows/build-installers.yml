@@ -22,14 +22,13 @@ jobs:
       matrix:
         include:
           - os: macos-15
-            target: aarch64-apple-darwin
-            label: macOS (Apple Silicon)
-          - os: macos-15
-            target: x86_64-apple-darwin
-            label: macOS (Intel)
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+            label: macOS (Apple Silicon + Intel)
+            artifact: installers-macos
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
+            targets: x86_64-pc-windows-msvc
             label: Windows (x64)
+            artifact: installers-windows-x64
 
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +39,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
 
       - name: Версия из тега
         if: startsWith(github.ref, 'refs/tags/v')
@@ -103,6 +102,7 @@ jobs:
       - name: Собрать установщики
         shell: bash
         env:
+          TARGETS: ${{ matrix.targets }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
@@ -116,15 +116,18 @@ jobs:
             unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
             echo "Apple ID/Team ID не заданы — без нотаризации"
           fi
-          tauri build --target ${{ matrix.target }}
+          for t in ${TARGETS//,/ }; do
+            echo "== tauri build --target $t =="
+            tauri build --target "$t"
+          done
 
       - name: Загрузить артефакты
         uses: actions/upload-artifact@v4
         with:
-          name: installers-${{ matrix.target }}
+          name: ${{ matrix.artifact }}
           if-no-files-found: error
           path: |
-            src-tauri/target/${{ matrix.target }}/release/bundle/**
+            src-tauri/target/*/release/bundle/**
 
   release:
     name: Публикация релиза
