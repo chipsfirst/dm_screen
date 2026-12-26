@@ -111,6 +111,15 @@ try{
     eq('monster participant', [monster.name, monster.side, monster.xp, monster.initMod, monster.acts[0].tag], ['Гоблин 2','opp',50,2,'Действия']);
     const pc = battleParticipantFromBlock({ id:'pc1', type:'pc', title:'Арин', props:{ 'Броня КК':'15', 'ХП':'24', 'Инициат':'+3' } });
     eq('pc participant', [pc.srcId, pc.side, pc.name, pc.ac, pc.hp, pc.hpMax, pc.init], ['pc1','char','Арин',15,24,24,3]);
+    const mobTpl = battleParticipantFromBlock({
+      id:'mob-tpl1', type:'mob', title:'Стражник',
+      props:{ 'Опасн.':'1/2', 'КД':'14 (кольчужная рубаха, щит)', 'ХП':'22 (4d8 + 4)', 'Иниц.':'+1 (11)', 'Скорость':'30 фт' },
+      stats:[13,12,12,10,11,10], attack:'+3',
+      text:'Действия\nКопьё. Бросок атаки +3, досягаемость 5 фт, одна цель. Попадание: 6 (1d8 + 2) колющего урона.'
+    });
+    eq('mob template participant fallback', [mobTpl.side, mobTpl.ac, mobTpl.hp, mobTpl.hpMax, mobTpl.init, mobTpl.initMod, mobTpl.cr, mobTpl.xp], ['opp',14,22,22,1,1,'1/2',100]);
+    eq('mob template actions', [mobTpl.acts.length, mobTpl.acts[0].tag, mobTpl.acts[0].text.includes('Копьё')], [1,'Действия',true]);
+    eq('mob template stats', mobTpl.stats, [13,12,12,10,11,10]);
 
     const normalized = normalizeBattleParticipant({ id:'x', name:'Очень длинное имя '.repeat(8), side:'???', ac:'15', hp:'7', tempHp:-4, deathOk:9, deathFail:-2, statuses:['Оглох'], statusTurns:{ 'Оглох':2, bad:'x' } });
     eq('normalize side', normalized.side, 'opp');

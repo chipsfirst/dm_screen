@@ -329,8 +329,8 @@ function battleSpeedLabel(p){
     const pr = (b && b.props) || {};
     return String(pr['Скорость'] || pr['Speed'] || '—');
   }
-  const md = (b && b.mdata) || {};
-  return md.sp ? String(md.sp) : '—';
+  const info = monsterBlockInfo(b);
+  return info.sp ? String(info.sp) : '—';
 }
 function battleHeroSubtitle(p){
   const b = statBlockOf(p);
@@ -344,10 +344,10 @@ function battleHeroSubtitle(p){
     parts.push('ПК');
     return parts.join(' · ');
   }
-  const md = (b && b.mdata) || {};
+  const info = monsterBlockInfo(b);
   const parts = [];
-  if(md.type) parts.push(String(md.type));
-  const cr = md.cr || p.cr;
+  if(info.type) parts.push(String(info.type));
+  const cr = info.cr || p.cr;
   if(cr) parts.push('ОП ' + String(cr).split(/\s+/)[0]);
   if(!parts.length) parts.push('Противник');
   return parts.join(' · ');
@@ -443,8 +443,8 @@ function battleCombatHtml(p){
       }
     }
   } else {
-    const md = (b && b.mdata) || {};
-    const acts = Array.isArray(md.acts) && md.acts.length ? md.acts : (Array.isArray(p.acts) ? p.acts : []);
+    const info = monsterBlockInfo(b);
+    const acts = info.acts.length ? info.acts : (Array.isArray(p.acts) ? p.acts : []);
     acts.slice(0, 8).forEach(a => {
       const txt = (typeof a === 'string') ? a : ((a && a.text) || '');
       if(!String(txt || '').trim()) return;
@@ -619,11 +619,58 @@ function battleRoll(p, label, bonus){
   try{ showRollPopup(total, `d20 (${roll}) ${mod}`); }catch(e){}
   battleLogPush(`«${p.name}» — ${label}: d20 ${roll} ${mod} = ${total}`);
 }
+function nonEmptyValue(v){
+  return v !== undefined && v !== null && String(v).trim() !== '';
+}
+function monsterTextActs(b){
+  const text = String((b && b.text) || '').replace(/\r\n?/g, '\n');
+  if(!text.trim()) return [];
+  const acts = [];
+  let tag = 'Действия';
+  text.split('\n').forEach(raw => {
+    const line = raw.replace(/\u00a0/g, ' ').replace(/\*\*/g, '').trim();
+    if(!line) return;
+    const clean = line.replace(/[:：]\s*$/, '').trim();
+    if(/^(черты|свойства|traits)$/i.test(clean)){ tag = 'Черты'; return; }
+    if(/^(действия|actions)$/i.test(clean)){ tag = 'Действия'; return; }
+    if(/^(бонусные действия|bonus actions)$/i.test(clean)){ tag = 'Бонус'; return; }
+    if(/^(реакции|reactions)$/i.test(clean)){ tag = 'Реакция'; return; }
+    if(/^легендарные действия(?:\s*\([^)]*\))?$/i.test(clean) || /^мифические действия(?:\s*\([^)]*\))?$/i.test(clean)){ tag = 'Легендарные'; return; }
+    if(line.length < 2) return;
+    acts.push({ tag, text: line.slice(0, 3000) });
+  });
+  return acts.slice(0, 60);
+}
+function monsterBlockInfo(b){
+  const md = (b && b.mdata && typeof b.mdata === 'object') ? b.mdata : {};
+  const pr = (b && b.props && typeof b.props === 'object') ? b.props : {};
+  const pick = (...vals) => {
+    for(const v of vals){ if(nonEmptyValue(v)) return String(v).trim(); }
+    return '';
+  };
+  const mdActs = Array.isArray(md.acts)
+    ? md.acts.map(a => (typeof a === 'string') ? { tag:'Действия', text:a } : a)
+      .filter(a => a && String(a.text || '').trim())
+    : [];
+  const acts = mdActs.length ? mdActs : monsterTextActs(b);
+  return {
+    md,
+    ac: pick(md.ac, pr['КД'], pr['Броня КК'], pr['AC']),
+    hp: pick(md.hp, pr['ХП'], pr['HP']),
+    init: pick(md.init, pr['Иниц.'], pr['Инициат'], pr['Инициатива'], pr['Init']),
+    sp: pick(md.sp, pr['Скорость'], pr['Speed']),
+    cr: pick(md.cr, pr['Опасн.'], pr['ОП'], pr['Опасность'], pr['CR']),
+    type: pick(md.type, pr['Тип']),
+    imm: pick(md.imm),
+    sav: pick(md.sav),
+    acts
+  };
+}
 function statBlockOf(p){
   if(!p || !p.srcId || typeof findBlock !== 'function') return null;
   try{
     const b = findBlock(p.srcId);
-    return (b && (b.mdata || b.type==='pc')) ? b : null;
+    return (b && (b.type==='pc' || b.type==='mob')) ? b : null;
   }catch(e){ return null; }
 }
 function modOf(v){
@@ -682,12 +729,13 @@ function pcStatBlockHtml(p, b){
 function statBlockHtml(p){
   const b = statBlockOf(p);
   if(b && b.type==='pc') return pcStatBlockHtml(p, b);
-  const md = (b && b.mdata) || {};
-  const acts = Array.isArray(md.acts) ? md.acts : (Array.isArray(p.acts) ? p.acts : []);
+  const info = monsterBlockInfo(b);
+  const md = info.md;
+  const acts = info.acts.length ? info.acts : (Array.isArray(p.acts) ? p.acts : []);
   const stats = (b && Array.isArray(b.stats)) ? b.stats : [];
   const names = ['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'];
-  const ac = (md.ac!==undefined && md.ac!=='') ? md.ac : p.ac;
-  const cr = md.cr ? String(md.cr).split(' ')[0] : '';
+  const ac = (info.ac!=='') ? info.ac : p.ac;
+  const cr = info.cr ? String(info.cr).split(/\s+/)[0] : '';
   const line = (lbl, val) => val ? `<div class="sc-line"><b>${lbl}</b> ${escapeHtml(val)}</div>` : '';
   const actionsLen = acts.reduce((n,a)=>n + String((typeof a==='string') ? a : ((a && a.text) || '')).length, 0);
   const wide = acts.length >= 2 && (acts.length >= 3 || actionsLen > 320);
@@ -695,10 +743,10 @@ function statBlockHtml(p){
       ${(ac!=='' && ac!=null)?`<div class="sc-badge"><span class="l">КД</span><span class="v">${escapeHtml(String(ac))}</span></div>`:''}
       <div class="sc-badge hp"><span class="l">ХП</span><span class="v">${escapeHtml(String(p.hp))}</span></div>
       ${cr?`<div class="sc-badge"><span class="l">ОП</span><span class="v">${escapeHtml(cr)}</span></div>`:''}
-      ${md.sp?`<div class="sc-badge wide"><span class="l">Скорость</span><span class="v small">${escapeHtml(md.sp)}</span></div>`:''}`;
+      ${info.sp?`<div class="sc-badge wide"><span class="l">Скорость</span><span class="v small">${escapeHtml(info.sp)}</span></div>`:''}`;
   const abilityCells = stats.length ? stats.slice(0,6).map((v,i)=>`<div class="sc-badge ab" data-ab-roll="${names[i]||''}" data-ab-mod="${modOf(v)}" title="Проверка ${names[i]||''}"><span class="l">${names[i]||''}</span><span class="v">${escapeHtml(String(v))}<span class="m">${modOf(v)}</span></span></div>`).join('') : '';
   const topRow = `<div class="sc-top">${badgesInner}${abilityCells}</div>`;
-  const initLine = md.init ? `<div class="sc-line"><b>Инициатива</b> ${escapeHtml(md.init)}</div>` : '';
+  const initLine = info.init ? `<div class="sc-line"><b>Инициатива</b> ${escapeHtml(info.init)}</div>` : '';
   const actHtml = a => {
     const txt = (typeof a==='string') ? a : ((a && a.text) || '');
     const rawTag = (a && typeof a==='object' && a.tag) ? a.tag : '';
@@ -747,12 +795,12 @@ function openStatBlock(p){
   if(!box || !body || !title || !p) return;
   const b = statBlockOf(p);
   if(!b) return;
-  const md = b.mdata || {};
+  const info = monsterBlockInfo(b);
   battleStatBid = p.id;
   title.textContent = p.name;
   sub.textContent = (b.type==='pc')
     ? [(b.props||{})['Раса'], (b.props||{})['Класс']].filter(Boolean).join(' · ')
-    : (md.type || '');
+    : (info.type || '');
   body.innerHTML = statBlockHtml(p);
   box.hidden = false;
   placeStatExtra(body);
@@ -1226,23 +1274,28 @@ function battleParticipantFromBlock(b){
   const side = b.type === 'mob' ? 'opp' : 'char';
   const md = b.mdata || {};
   const pr = b.props || {};
-  const ac = side === 'opp' ? (md.ac !== undefined ? md.ac : '') : (pr['Броня КК'] ?? pr['КД'] ?? pr['AC'] ?? '');
-  const hp = side === 'opp' ? (md.hp !== undefined ? md.hp : '') : (hpMaxOf(b) || (pr['ХП'] ?? pr['HP'] ?? ''));
-  const init = side === 'opp' ? (md.init !== undefined ? md.init : '') : (pr['Инициат'] ?? pr['Иниц'] ?? '');
-  const acts = side === 'opp' ? (md.acts || []) : [];
+  const info = monsterBlockInfo(b);
+  const ac = side === 'opp' ? info.ac : (pr['Броня КК'] ?? pr['КД'] ?? pr['AC'] ?? '');
+  const hp = side === 'opp' ? info.hp : (hpMaxOf(b) || (pr['ХП'] ?? pr['HP'] ?? ''));
+  const init = side === 'opp' ? info.init : (pr['Инициат'] ?? pr['Иниц'] ?? '');
+  const acts = side === 'opp' ? info.acts : [];
+  const cr = side === 'opp' ? info.cr : (md.cr ? String(md.cr) : '');
   const rec = makeBattleParticipant({
     srcId: b.id, name: b.title || 'Участник', side,
     ac, hp, hpMax: hp, init, initMod: init,
-    xp: side === 'opp' ? xpForCr(md.cr) : 0,
-    cr: md.cr ? String(md.cr) : '',
+    xp: side === 'opp' ? xpForCr(info.cr) : 0,
+    cr,
+    atk: side === 'opp' ? (b.attack != null ? b.attack : '') : '',
     acts,
     legendaryMax: side === 'opp' ? detectLegendaryMax(acts) : 0,
     reactionsMax: side === 'opp' ? detectReactionsMax(acts) : 1
   });
   if(side === 'opp'){
-    rec.stats = Array.isArray(b.stats) ? b.stats.slice() : null;
-    rec.imm = md.imm || '';
-    rec.sav = md.sav || '';
+    rec.stats = Array.isArray(b.stats)
+      ? b.stats.slice()
+      : (Array.isArray(info.md.ab_list) ? info.md.ab_list.map(x => x && x.v) : null);
+    rec.imm = info.imm || '';
+    rec.sav = info.sav || '';
   }
   return rec;
 }

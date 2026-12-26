@@ -947,6 +947,50 @@ try{
     await context.close();
   }
 
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(250);
+    await page.evaluate(() => document.getElementById('createMobTop').click());
+    await page.waitForSelector('#mobPresetModal:not([hidden])');
+    await page.locator('#mobPresetList .preset-card').first().click();
+    await page.waitForTimeout(450);
+    const mobId = await page.evaluate(() => blocks[blocks.length - 1].id);
+    await page.evaluate(id => {
+      const head = document.querySelector(`.block[data-id="${id}"] .block-head`);
+      if(head) head.click();
+    }, mobId);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const btn = document.querySelector('.card-drawer [data-action="tpl"]');
+      if(btn) btn.click();
+    });
+    await page.waitForSelector('#uiModal:not([hidden])');
+    await page.fill('#uiInput', 'Шаблон стража');
+    await page.click('#uiOk');
+    await page.waitForTimeout(350);
+    assert(await page.evaluate(() => blockTemplates.some(t => t.name === 'Шаблон стража')), 'монстр не сохранился в шаблон');
+    await page.evaluate(() => document.getElementById('tplOpenTop').click());
+    await page.waitForSelector('#tplModal:not([hidden])');
+    await page.locator('#tplList [data-tpl-add]').first().click();
+    await page.waitForTimeout(400);
+    const tplBlock = await page.evaluate(() => blocks[blocks.length - 1]);
+    assert(tplBlock && tplBlock.type === 'mob' && tplBlock.title === 'Шаблон стража', 'карточка из шаблона не создана');
+    await page.evaluate(id => {
+      const head = document.querySelector(`.block[data-id="${id}"] .block-head`);
+      if(head) head.click();
+    }, tplBlock.id);
+    await page.waitForTimeout(300);
+    await page.locator('.card-drawer [data-action="battle"]').click();
+    await page.waitForTimeout(400);
+    const rec = await page.evaluate(() => battleParts[battleParts.length - 1]);
+    assert(rec && rec.name === 'Шаблон стража' && rec.side === 'opp', 'монстр из шаблона не добавился в бой');
+    assert(rec.ac === 13 && rec.hp === 7 && rec.hpMax === 7 && rec.init === 2 && rec.cr === '1/8' && rec.xp === 25, `участник из шаблона пустой: ${JSON.stringify({ac:rec.ac,hp:rec.hp,init:rec.init,cr:rec.cr,xp:rec.xp})}`);
+    assert(Array.isArray(rec.acts) && rec.acts.length === 2 && rec.acts.some(a => /Мультиатака/.test(a.text)), 'действия монстра из шаблона не попали в бой');
+    console.log('OK: монстр из шаблона добавляется в бой с КД, ХП, инициативой и действиями');
+    await context.close();
+  }
+
 
   {
     const { context, page } = await fresh();
