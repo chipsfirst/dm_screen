@@ -32,17 +32,22 @@ function mergeWowBestiary(){
   window.BESTIARY.__wowMerged = true;
 }
 
+function refreshBestAll(){
+  if(!window.BESTIARY) return;
+  const books = (typeof BOOKS_CREATURES !== 'undefined' && Array.isArray(BOOKS_CREATURES)) ? BOOKS_CREATURES : [];
+  bestAll = (window.BESTIARY || []).slice().concat(books);
+}
 function ensureBestiary(){
   if(window.BESTIARY && window.BESTIARY.length){
-    return ensureWow().then(()=>{ mergeWowBestiary(); syncHomeBestiaryCount(); }).catch(()=>{ mergeWowBestiary(); syncHomeBestiaryCount(); });
+    return ensureWow().then(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); }).catch(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); });
   }
   if(bestiaryLoadingPromise) return bestiaryLoadingPromise;
   bestiaryLoadingPromise = new Promise((resolve, reject)=>{
     const s=document.createElement('script');
     s.src='js/data/bestiary-data.js?v='+DATA_VER;
     s.onload=()=>{
-      ensureWow().then(()=>{ mergeWowBestiary(); syncHomeBestiaryCount(); resolve(); })
-               .catch(()=>{ mergeWowBestiary(); syncHomeBestiaryCount(); resolve(); });
+      ensureWow().then(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); resolve(); })
+               .catch(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); resolve(); });
     };
     s.onerror=()=>{ bestiaryLoadingPromise=null; reject(new Error('не удалось загрузить bestiary-data.js')); };
     document.head.appendChild(s);
@@ -131,17 +136,12 @@ function renderBestMonster(m){
   }
   bestResults.querySelectorAll('[data-best-add]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const id=+btn.dataset.bestAdd;
-      const mon = bestAll.find(x=>x.id===id);
-      if(mon) addMonsterBlock(mon);
+      addMonsterBlock(m);
     });
   });
   bestResults.querySelectorAll('[data-best-battle]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const id=+btn.dataset.bestBattle;
-      const mon = bestAll.find(x=>x.id===id);
-      if(!mon) return;
-      const rec = battleParticipantFromMonster(mon, 1, 1);
+      const rec = battleParticipantFromMonster(m, 1, 1);
       battleParts.push(rec);
       saveBattle(); renderBattle();
       toast('«'+rec.name+'» добавлен(а) в бой', { action:{ label:'Отменить', onClick:()=>{ if(typeof battleUndo === 'function') battleUndo(); } } });
@@ -150,23 +150,17 @@ function renderBestMonster(m){
   });
   bestResults.querySelectorAll('[data-best-token]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const id=+btn.dataset.bestToken;
-      const mon = bestAll.find(x=>x.id===id);
-      if(mon) addMarkerFromMonster(mon);
+      addMarkerFromMonster(m);
     });
   });
   bestResults.querySelectorAll('[data-best-map]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const id=+btn.dataset.bestMap;
-      const mon = bestAll.find(x=>x.id===id);
-      if(mon) addMarkerFromMonster(mon);
+      addMarkerFromMonster(m);
     });
   });
   bestResults.querySelectorAll('[data-best-mod]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      const mon = bestAll.find(x=>x.id==btn.dataset.bestModId);
-      if(!mon) return;
-      const rec = battleParticipantFromMonster(mon, 1, 1);
+      const rec = battleParticipantFromMonster(m, 1, 1);
       if(typeof window.battleMonsterModifier === 'function') window.battleMonsterModifier(rec, btn.dataset.bestMod);
       battleParts.push(rec);
       saveBattle(); renderBattle();
@@ -268,7 +262,8 @@ document.getElementById('bestImportBtn')?.addEventListener('click', ()=>{
 document.getElementById('btnBestiary').addEventListener('click', ()=>{
   ensureBestiary().then(()=>{
     mergeCustomBestiary();
-    bestAll = (window.BESTIARY || []).slice().concat(BOOKS_CREATURES);
+    refreshBestAll();
+    refreshBestAll();
     bestState = { list:true, monster:null };
     bestSearch.value='';
     bestShowCount = 60;
@@ -468,13 +463,14 @@ function acAttach(input, getItems, opts){
 
 function openBestiaryMonster(m){
   if(!m || typeof m !== 'object') return;
+  if(!bestAll.length) refreshBestAll();
   bestState.list = false;
   bestState.monster = m;
   openModal(bestModal, document.getElementById('btnBestiary'));
   renderBestiary();
 }
 Object.assign(window, {
-  syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, openBestiaryMonster, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, parseStatblock, normalizeLib, acNorm, acPropItems, acClose, acAttach
+  refreshBestAll, syncHomeBestiaryCount, mergeWowBestiary, ensureBestiary, bestModal, bestSearch, bestResults, bestResultClose, renderBestiary, openBestiaryMonster, shortCr, str, safeArr, addBlockToMap, addMarkerFromMonster, addMonsterBlock, parseStatblock, normalizeLib, acNorm, acPropItems, acClose, acAttach
 });
 
 export {};
