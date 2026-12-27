@@ -403,13 +403,21 @@
 .sessions-editor .session-links{display:none!important}
 .sessions-editor .editor-toolbar{display:none}
 .sessions-editor.format-open .editor-toolbar{
-  display:flex; position:absolute; top:72px; right:10px; z-index:65;
-  width:max-content; max-width:min(760px,calc(100% - 20px)); padding:6px;
-  border:1px solid var(--card-edge); border-radius:9px; border-bottom:1px solid var(--card-edge);
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+  position:absolute; top:72px; right:10px; z-index:65;
+  width:min(540px,calc(100% - 20px)); max-width:calc(100% - 20px); padding:8px;
+  border:1px solid var(--card-edge); border-radius:9px;
   background:var(--panel); box-shadow:0 12px 30px rgba(0,0,0,.28);
-  overflow:visible; flex-wrap:wrap;
+  overflow:visible; align-items:stretch;
 }
-.sessions-editor.format-open .editor-toolbar > *{flex:0 0 auto}
+.sessions-editor.format-open .editor-toolbar > *{min-width:0}
+.sessions-editor.format-open .editor-toolbar .menu-caption{grid-column:1/-1; margin-top:2px}
+.sessions-editor.format-open .editor-toolbar .menu-caption:first-child{margin-top:0}
+.sessions-editor.format-open .editor-toolbar .acts-sep{display:none}
+.sessions-editor.format-open .editor-toolbar button{justify-content:flex-start; width:100%}
+.sessions-editor.format-open .editor-toolbar .outline-wrap{grid-column:1/-1}
+.sessions-editor.meta-collapsed .session-meta{display:none}
+#sessionMetaToggle[aria-expanded="false"]{opacity:.7}
 #sessionFormatBtn[aria-expanded="true"]{background:linear-gradient(180deg,var(--sel),var(--sel2)); color:var(--sel-text); border-color:var(--card-edge-hi)}
 .session-meta{padding:4px 8px}
 .sm-status button,.sm-modes button{min-height:23px}

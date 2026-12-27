@@ -22,6 +22,12 @@ function serve(){
 }
 
 function assert(ok, msg){ if(!ok) throw new Error(msg); }
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 
 const server = await serve();
 const browser = await chromium.launch({ headless:true });
@@ -63,7 +69,7 @@ try{
   console.log('OK: неполная сессия не ломает вкладку');
 
   await withStorage({ name:'битая карта', storage:{ 'shirma_map_v1':'[{"id":"m"}]' } }, async page => {
-    await page.locator('.tabbar [data-tab="map"]').click();
+    await clickTab(page, 'map');
     await page.waitForTimeout(300);
     assert(await page.locator('#view-map').isVisible(), 'битая карта сломала вкладку');
   });

@@ -91,7 +91,10 @@ function bindBattle(){
   if(nextBtn) nextBtn.addEventListener('click', battleNextTurn);
   document.getElementById('battleUndo')?.addEventListener('click', battleUndo);
   document.getElementById('battleUndoTurn')?.addEventListener('click', battleUndoTurn);
-  document.getElementById('battleImprovBtn')?.addEventListener('click', ()=>{ if(typeof window.openImprov === 'function') window.openImprov(); });
+  document.getElementById('battleImprovBtn')?.addEventListener('click', e=>{
+    if(typeof window.openGenerators === 'function') window.openGenerators(null, e.currentTarget);
+    else if(typeof window.openImprov === 'function') window.openImprov();
+  });
   const moreBtn = document.getElementById('battleMoreBtn');
   const morePanel = document.getElementById('battleMorePanel');
   if(moreBtn && morePanel){

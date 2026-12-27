@@ -445,6 +445,25 @@ function sanitizeBlocks(arr){
     }
     if(raw.attack!=null) b.attack=String(raw.attack).slice(0,20);
     b.dmg = Math.max(0, Math.round(+raw.dmg)||0);
+    if(Array.isArray(raw.attacks)){
+      b.attacks = raw.attacks.filter(a => a && typeof a === 'object').slice(0, 12).map(a => ({
+        name: String(a.name || '').slice(0, 80),
+        attack: String(a.attack || '').slice(0, 20),
+        damage: String(a.damage || '').slice(0, 80)
+      }));
+    }
+    if(Array.isArray(raw.spells)){
+      b.spells = raw.spells.filter(s => s && typeof s === 'object' && String(s.n || '').trim()).slice(0, 100).map(s => ({
+        n: String(s.n || '').slice(0, 120),
+        l: Math.max(0, Math.min(9, Math.round(+s.l) || 0)),
+        sc: String(s.sc || '').slice(0, 60),
+        t: String(s.t || '').slice(0, 100),
+        r: String(s.r || '').slice(0, 100),
+        c: String(s.c || '').slice(0, 160),
+        d: String(s.d || '').slice(0, 100),
+        desc: String(s.desc || '').slice(0, 5000)
+      }));
+    }
     if(raw.res) b.res=sanitizeRes(raw.res);
     if(raw.fileName) b.fileName=String(raw.fileName).slice(0,120);
     if(raw.kind==='image'||raw.kind==='doc') b.kind=raw.kind;

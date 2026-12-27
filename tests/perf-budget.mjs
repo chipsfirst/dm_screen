@@ -27,6 +27,12 @@ function median(a){
   const b = [...a].sort((x,y)=>x-y);
   return b[Math.floor(b.length/2)];
 }
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 
 const BUDGET = { dcl: 2000, load: 3000, tab: 400, lazy: 1500, heap: 260 * 1024 * 1024 };
 
@@ -64,7 +70,7 @@ try{
     for(const [key, sel] of [['music','.tabbar [data-tab="music"]'], ['print','#printKitModal']]){
       const start = Date.now();
       if(key === 'music'){
-        await page.locator(sel).click();
+        await clickTab(page, 'music');
         await page.locator('#musicLists .music-list').first().waitFor({ state:'attached', timeout:5000 });
       } else {
         await page.evaluate(() => document.getElementById('btnPrintKit').click());

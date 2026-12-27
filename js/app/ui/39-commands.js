@@ -145,8 +145,10 @@ import { ShiraHtml } from '../core/00-html.js';
   function generatorCommands(){
     return [
       { title:'НПС на ходу', hint:'генератор', kw:'npc нпс случайный персонаж имя цель привычка секрет', group:'Генераторы', run:()=>{ if(typeof window.openQuickNpc === 'function') window.openQuickNpc(); } },
-      { title:'Импровизация', hint:'генератор', kw:'improv импровизация нпс имя зацепка лут слух дорога погода', group:'Генераторы', run:()=>{ if(typeof window.openImprov === 'function') window.openImprov(); } },
-      { title:'Событие в дороге', hint:'генератор', kw:'travel дорога путешествие погода событие', group:'Генераторы', run:()=>{ if(typeof window.openImprov === 'function') window.openImprov('travel'); } },
+      { title:'Сгенерировать НПС', hint:'быстро', kw:'generate npc сгенерировать нпс случайный персонаж быстрый', group:'Генераторы', run:()=>{ if(window.ShiraGenerators && typeof window.ShiraGenerators.quick === 'function') window.ShiraGenerators.quick('npc'); else if(typeof window.openGenerators === 'function') window.openGenerators('npc'); } },
+      { title:'Сгенерировать зацепку', hint:'быстро', kw:'generate hook сгенерировать зацепку сюжет идея', group:'Генераторы', run:()=>{ if(window.ShiraGenerators && typeof window.ShiraGenerators.quick === 'function') window.ShiraGenerators.quick('hook'); else if(typeof window.openGenerators === 'function') window.openGenerators('hook'); } },
+      { title:'Генератор мастера', hint:'генератор', kw:'improv импровизация генератор случайности нпс имя зацепка лут слух дорога погода сокровища', group:'Генераторы', run:()=>{ if(typeof window.openGenerators === 'function') window.openGenerators(); else if(typeof window.openImprov === 'function') window.openImprov(); } },
+      { title:'Событие в дороге', hint:'генератор', kw:'travel дорога путешествие погода событие', group:'Генераторы', run:()=>{ if(typeof window.openGenerators === 'function') window.openGenerators('travel'); else if(typeof window.openImprov === 'function') window.openImprov('travel'); } },
       { title:'Календарь кампании', hint:'мастерская', kw:'calendar календарь дата событие кампания хроника', group:'Мастерская', run:()=>{ if(typeof window.openCalendar === 'function') window.openCalendar(); } },
       { title:'Хроника кампании', hint:'мастерская', kw:'chronicle хроника таймлайн события сессии', group:'Мастерская', run:()=>{ clickId('btnChronicle'); } }
     ];

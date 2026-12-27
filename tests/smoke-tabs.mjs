@@ -45,6 +45,12 @@ function serve() {
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 
 const server = await serve();
 const browser = await chromium.launch({ headless: true });
@@ -63,7 +69,7 @@ try {
     assert(selected === 1, `[${width}px] выбрано вкладок: ${selected}`);
 
     for (const name of TABS) {
-      await page.locator(`.tabbar [data-tab="${name}"]`).click();
+      await clickTab(page, name);
       await page.waitForTimeout(80);
       const state = await page.evaluate((tab) => {
         const btn = document.querySelector(`.tabbar [data-tab="${tab}"]`);
@@ -104,7 +110,7 @@ try {
   await persisted.waitForTimeout(120);
   assert(await persisted.locator('#view-map').isVisible(), 'вкладка map не восстановилась после перезапуска');
   assert(await persisted.evaluate(() => typeof window.musicInit) === 'undefined', 'музыка загрузилась сразу, а не лениво');
-  await persisted.locator('.tabbar [data-tab="music"]').click();
+  await clickTab(persisted, 'music');
   for(let i=0;i<50;i++){
     if(await persisted.evaluate(() => typeof window.musicInit === 'function')) break;
     await persisted.waitForTimeout(100);

@@ -30,7 +30,7 @@
         <button type="button" data-tm-tab="battle">Бой</button>
         <button type="button" data-tm-tab="map">Карта</button>
         <button type="button" data-tm-action="rules">Правила</button>
-        <button type="button" data-tm-action="improv">Импровизация</button>
+        <button type="button" data-tm-action="improv">Генератор</button>
       </div>
       <button type="button" id="tableExit" class="tb-exit">Выйти</button>
     </nav>
@@ -49,14 +49,24 @@
         <span class="topbar-search-text">Найти заклинание, монстра, правило, сессию…</span>
         <kbd>Ctrl K</kbd>
       </button>
-      <!-- Навигация: на десктопе — вкладки в шапке, на мобильных — нижний док -->
-      <div class="tabbar dock" role="tablist" aria-label="Разделы приложения">
-        <button class="tab active" data-tab="home" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" title="Главная (Alt+1)"><span class="gi" data-gi="home"></span><span class="tab-label">Главная</span></button>
-        <button class="tab" data-tab="sessions" id="tab-sessions" role="tab" aria-selected="false" aria-controls="view-sessions" tabindex="-1" title="Сессии (Alt+2)"><span class="gi" data-gi="sessions"></span><span class="tab-label">Сессии</span></button>
-        <button class="tab" data-tab="chars" id="tab-chars" role="tab" aria-selected="false" aria-controls="view-chars" tabindex="-1" title="Карточки (Alt+3)"><span class="gi" data-gi="character"></span><span class="tab-label">Карточки</span></button>
-        <button class="tab tab-secondary" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+4)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
-        <button class="tab tab-secondary" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+5)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
-        <button class="tab tab-secondary" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+6)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
+      <!-- Навигация: на десктопе — боковое меню, на мобильных — нижний док -->
+      <div class="tabbar dock" id="appNav" role="tablist" aria-label="Разделы приложения">
+        <div class="side-nav-head">
+          <span class="side-nav-title" aria-hidden="true">Разделы</span>
+          <button type="button" id="sideNavToggle" class="side-nav-toggle" title="Свернуть меню" aria-label="Свернуть меню" aria-expanded="true" aria-controls="appNav">«</button>
+        </div>
+        <div class="tab-group" role="presentation">
+          <span class="tab-group-label" aria-hidden="true">Подготовка</span>
+          <button class="tab active" data-tab="home" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" title="Главная (Alt+1)"><span class="gi" data-gi="home"></span><span class="tab-label">Главная</span></button>
+          <button class="tab" data-tab="sessions" id="tab-sessions" role="tab" aria-selected="false" aria-controls="view-sessions" tabindex="-1" title="Сессии (Alt+2)"><span class="gi" data-gi="sessions"></span><span class="tab-label">Сессии</span></button>
+          <button class="tab" data-tab="chars" id="tab-chars" role="tab" aria-selected="false" aria-controls="view-chars" tabindex="-1" title="Карточки (Alt+3)"><span class="gi" data-gi="character"></span><span class="tab-label">Карточки</span></button>
+        </div>
+        <div class="tab-group" role="presentation">
+          <span class="tab-group-label" aria-hidden="true">За столом</span>
+          <button class="tab" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+4)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
+          <button class="tab" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+5)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
+          <button class="tab" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+6)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
+        </div>
       </div>
       <div class="main-head">
         <div class="actions">
@@ -207,21 +217,21 @@
         </div>
 
         <aside class="pult-side">
+          <section class="home-card pult-recent-card">
+            <div class="home-dash-head"><div><span class="dash-kicker">Последние карточки</span></div><button type="button" class="pult-link" data-pult="charsAll">Все</button></div>
+            <div class="pult-recent-list" id="homeRecent"></div>
+          </section>
+
           <section class="home-card pult-quick-card">
             <div class="home-dash-head"><div><span class="dash-kicker">Быстрые действия</span></div></div>
             <div class="pult-quick-grid">
-              <button type="button" class="home-btn" data-pult="newsession">＋ Сессия</button>
-              <button type="button" class="home-btn" data-pult="dice">🎲 Бросок</button>
+              <button type="button" class="home-btn" data-pult="newsession">Сессия</button>
+              <button type="button" class="home-btn" data-pult="dice">Бросок</button>
               <button type="button" class="home-btn" data-pult="mob">Бестиарий</button>
               <button type="button" class="home-btn" data-pult="map">Карта</button>
               <button type="button" class="home-btn" data-pult="gen">Генераторы</button>
               <button type="button" class="home-btn" data-print-act="hub">Печать</button>
             </div>
-          </section>
-
-          <section class="home-card pult-recent-card">
-            <div class="home-dash-head"><div><span class="dash-kicker">Последние карточки</span></div><button type="button" class="pult-link" data-pult="charsAll">Все</button></div>
-            <div class="pult-recent-list" id="homeRecent"></div>
           </section>
 
           <section class="home-quote home-quote-line" id="homeQuote" aria-live="polite">
@@ -370,7 +380,7 @@
                 <span class="menu-caption">Абзац</span>
                 <button data-block="p" title="Обычный текст">Обычный текст</button>
                 <button data-cmd="insertOrderedList" title="Нумерованный список">Нумерованный список</button>
-                <span class="menu-caption">Начертание</span>
+                <span class="menu-caption">Выделение</span>
                 <button data-cmd="underline" title="Подчёркнутый"><u>Подчёркнутый</u></button>
                 <button data-cmd="strikeThrough" title="Зачёркнутый"><s>Зачёркнутый</s></button>
                 <span class="menu-caption">Блоки</span>
@@ -395,6 +405,7 @@
             <input id="sessionTitle" class="session-title-input" placeholder="Название сессии" aria-label="Название сессии">
             <span class="hint" id="sessionSaved" role="status" aria-live="polite"></span>
             <span class="hint" id="sessionStats"></span>
+            <button id="sessionMetaToggle" type="button" title="Параметры сессии" aria-label="Показать или скрыть параметры сессии" aria-expanded="true">▤</button>
             <button id="sessionRailBtn" type="button" title="Панель сессии" aria-label="Показать или скрыть панель сессии" aria-expanded="true">▥</button>
             <button id="sessionFormatBtn" type="button" title="Форматирование" aria-label="Форматирование" aria-expanded="false">Aa</button>
             <button id="sessionFindBtn" type="button" title="Найти в сессии (Ctrl+F)" aria-label="Найти в сессии">⌕</button>
@@ -525,7 +536,7 @@
         <button type="button" data-play-act="fog-show">Открыть всё</button>
         <button type="button" data-play-act="fog-room">Открыть комнату</button>
         <span class="mps-sep" aria-hidden="true"></span>
-        <button type="button" data-play-act="improv"><span class="gi" data-gi="dice"></span> Импровизация</button>
+        <button type="button" data-play-act="improv"><span class="gi" data-gi="dice"></span> Генератор</button>
         <button type="button" data-play-act="player">Экран игроков</button>
         <button type="button" data-play-act="present">Показ карты</button>
       </div>
@@ -709,7 +720,7 @@
           <button id="battleUndo" title="Отменить последнее действие в бою">↶</button>
           <button id="battleUndoTurn" title="Отменить все изменения текущего хода">↶ Ход</button>
           <button id="battleStatesBtn" title="Эффекты состояний и реакции монстров"><span class="gi" data-gi="effects"></span> Состояния</button>
-          <button id="battleImprovBtn" title="Быстрая импровизация: НПС, имя, зацепка, лут или слух"><span class="gi" data-gi="dice"></span> Импровизация</button>
+          <button id="battleImprovBtn" title="Генератор мастера: НПС, имена, сокровища, лут, зацепки, слухи, дорога и бой"><span class="gi" data-gi="dice"></span> Генератор</button>
           <button id="battlePlayerScreen" title="Открыть экран игроков и выбрать, что показать">Экран игроков ▾</button>
           <span class="menu-wrap battle-more-wrap">
             <button id="battleMoreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="battleMorePanel">Ещё ▾</button>
@@ -836,7 +847,7 @@
           <span class="af-title">Ширма мастера</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
           <span class="af-right">
-            <span class="af-hint af-ver"><span id="appVersion">1.12.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver"><span id="appVersion">1.13.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </span>
@@ -1548,8 +1559,11 @@
 <div class="modal" id="genModal" hidden>
   <div class="modal-box modal-lg">
     <div class="modal-head">
-      <strong><span class="gi" data-gi="dice"></span> Генераторы</strong>
+      <strong><span class="gi" data-gi="dice"></span> Генератор мастера</strong>
       <button class="modal-close" id="genClose">✕</button>
+    </div>
+    <div class="modal-search gen-tab-search-wrap">
+      <input id="genTabSearch" type="search" placeholder="Найти генератор…" aria-label="Поиск по генераторам">
     </div>
     <div class="modal-search gen-tabs">
       <button class="gen-tab on" data-gen="treasure">Сокровища</button>
@@ -1559,12 +1573,17 @@
       <button class="gen-tab" data-gen="quest">Квесты</button>
       <button class="gen-tab" data-gen="npc">НПС</button>
       <button class="gen-tab" data-gen="names">Имена</button>
+      <button class="gen-tab" data-gen="hook">Зацепка</button>
+      <button class="gen-tab" data-gen="loot">Лут</button>
+      <button class="gen-tab" data-gen="rumor">Слух</button>
+      <button class="gen-tab" data-gen="travel">Дорога</button>
       <button class="gen-tab" data-gen="adv">Приключения</button>
       <button class="gen-tab" data-gen="dungeon">Подземелья</button>
       <button class="gen-tab" data-gen="trap">Ловушки</button>
       <button class="gen-tab" data-gen="ach">Достижения</button>
     </div>
     <div class="modal-results" id="genBody"></div>
+    <div class="gen-history" id="genHistory" hidden></div>
   </div>
 </div>
 
@@ -1875,46 +1894,148 @@
 </div>
 
 <div class="modal" id="characterModal" hidden>
-  <div class="modal-box">
+  <div class="modal-box char-modal-box">
     <div class="modal-head">
-      <strong>Новый персонаж</strong>
+      <strong>Новый персонаж — билдер D&amp;D 5.5</strong>
       <button class="modal-close" id="characterClose" type="button" aria-label="Закрыть">✕</button>
     </div>
     <div class="char-builder">
-      <label class="char-field char-wide"><span>Имя</span><input id="charName" maxlength="60" placeholder="Имя героя"></label>
+      <div class="char-name-row">
+        <label class="char-field char-wide"><span>Имя</span><input id="charName" maxlength="60" placeholder="Имя героя"></label>
+        <button type="button" id="charRandomName" class="char-mini-btn" title="Случайное имя по культуре вида">🎲 Имя</button>
+        <button type="button" id="charRandom" class="char-mini-btn char-random-btn" title="Случайный герой: вид, предыстория, класс и характеристики">🎲 Случайный герой</button>
+      </div>
       <div class="char-grid">
         <label class="char-field"><span>Вид</span><select id="charSpecies"></select></label>
         <label class="char-field"><span>Предыстория</span><select id="charBackground"></select></label>
         <label class="char-field"><span>Класс</span><select id="charClass"></select></label>
         <label class="char-field"><span>Уровень</span><select id="charLevel"></select></label>
       </div>
+      <div class="char-row-2 char-extra-row">
+        <label class="char-field"><span>Источник данных</span><select id="charSource">
+          <option value="srd">SRD 5.2.1 (рус.)</option>
+          <option value="xphb">5e.tools — PHB 2024 / EFA (рус.)</option>
+        </select></label>
+        <label class="char-field"><span>Подкласс</span><select id="charSubclass"></select></label>
+      </div>
+      <div class="char-multi">
+        <div class="char-multi-head">
+          <span class="char-loadout-title">Мультиклассирование</span>
+          <span class="hint" id="charMultiHint"></span>
+        </div>
+        <div class="char-multi-list" id="charMultiList"></div>
+        <div class="char-row-2">
+          <button type="button" id="charMultiAdd" class="char-mini-btn">＋ Добавить класс</button>
+          <span class="hint">Дополнительный класс добавляет свои умения и подкласс; спасброски и навыки остаются от основного класса.</span>
+        </div>
+      </div>
+      <div class="char-grid char-grid-3 char-extra-row">
+        <label class="char-field"><span>Игрок</span><input id="charPlayer" maxlength="60" placeholder="Имя игрока"></label>
+        <label class="char-field"><span>Мировоззрение</span><input id="charAlign" maxlength="40" placeholder="Например, нейтрально-добрый"></label>
+        <label class="char-field"><span>Опыт</span><input id="charXp" maxlength="20" placeholder="0"></label>
+      </div>
+      <div class="char-grid char-grid-3">
+        <label class="char-field"><span>Характеристики</span><select id="charMethod">
+          <option value="standard">Стандартный набор (15…8)</option>
+          <option value="roll">Случайный бросок 4к6</option>
+          <option value="pointbuy">Покупка очков (27)</option>
+          <option value="manual">Вручную</option>
+        </select></label>
+        <label class="char-field"><span>Бонус предыстории +2</span><select id="charBonus2" aria-label="Бонус +2 к характеристике"></select></label>
+        <label class="char-field"><span>Бонус предыстории +1</span><select id="charBonus1" aria-label="Бонус +1 к характеристике"></select></label>
+      </div>
+      <div class="char-abil-grid">
+        <label class="char-abil"><span>Сила <i data-mod="str"></i></span><input type="number" id="charStr" data-abil="str" min="8" max="18" value="8"></label>
+        <label class="char-abil"><span>Ловкость <i data-mod="dex"></i></span><input type="number" id="charDex" data-abil="dex" min="8" max="18" value="8"></label>
+        <label class="char-abil"><span>Телосложение <i data-mod="con"></i></span><input type="number" id="charCon" data-abil="con" min="8" max="18" value="8"></label>
+        <label class="char-abil"><span>Интеллект <i data-mod="int"></i></span><input type="number" id="charInt" data-abil="int" min="8" max="18" value="8"></label>
+        <label class="char-abil"><span>Мудрость <i data-mod="wis"></i></span><input type="number" id="charWis" data-abil="wis" min="8" max="18" value="8"></label>
+        <label class="char-abil"><span>Харизма <i data-mod="cha"></i></span><input type="number" id="charCha" data-abil="cha" min="8" max="18" value="8"></label>
+      </div>
+      <div class="char-row-2">
+        <label class="char-field"><span>Доспех</span><select id="charArmor">
+          <option value="none">Без брони (10 + Лов)</option>
+          <option value="light">Лёгкий (11 + Лов)</option>
+          <option value="medium">Средний (12 + Лов, макс 2)</option>
+          <option value="heavy">Тяжёлый (16)</option>
+        </select></label>
+        <label class="char-shield-check"><input type="checkbox" id="charShield"> Щит (+2 КД)</label>
+        <button type="button" id="charRollStats" class="char-mini-btn" title="Бросить характеристики 4к6 (лучшие три из четырёх)">🎲 Перебросить характеристики</button>
+        <span class="char-points" id="charPoints" hidden></span>
+      </div>
+      <div class="char-loadout">
+        <div class="char-loadout-head">Оружие, заклинания и снаряжение</div>
+        <div class="char-loadout-grid">
+          <div class="char-loadout-col">
+            <div class="char-loadout-title">Оружие</div>
+            <div class="char-pick-list" id="charWeapons"></div>
+          </div>
+          <div class="char-loadout-col">
+            <div class="char-loadout-title">Снаряжение и мелочи</div>
+            <input id="charGearSearch" class="char-pick-search" maxlength="60" placeholder="Поиск снаряжения">
+            <div class="char-pick-list" id="charGear"></div>
+            <input id="charGearExtra" class="char-pick-search" maxlength="160" placeholder="Своё снаряжение через запятую">
+          </div>
+        </div>
+        <div class="char-loadout-col">
+          <div class="char-loadout-title">Заклинания</div>
+          <div class="char-spell-filters">
+            <select id="charSpellScope" aria-label="Область заклинаний">
+              <option value="class">Только класса</option>
+              <option value="all">Все заклинания</option>
+            </select>
+            <select id="charSpellLevel" aria-label="Уровень заклинания">
+              <option value="">Все уровни</option>
+              <option value="0">Заговоры</option>
+              <option value="1">1-й круг</option>
+              <option value="2">2-й круг</option>
+              <option value="3">3-й круг</option>
+              <option value="4">4-й круг</option>
+              <option value="5">5-й круг</option>
+              <option value="6">6-й круг</option>
+              <option value="7">7-й круг</option>
+              <option value="8">8-й круг</option>
+              <option value="9">9-й круг</option>
+            </select>
+            <input id="charSpellSearch" class="char-pick-search" maxlength="60" placeholder="Поиск заклинания">
+          </div>
+          <div class="char-pick-list char-pick-list-spells" id="charSpells"></div>
+          <div class="char-spell-hint hint" id="charSpellHint"></div>
+        </div>
+      </div>
       <div class="char-preview" id="charPreview"></div>
+      <div class="char-levels" id="charLevels"></div>
       <div class="char-actions">
         <button type="button" id="charCreate" class="btn-primary">Создать карточку</button>
+        <button type="button" id="charExportPdf">Лист персонажа (PDF)</button>
         <button type="button" id="charBlank">Пустая карточка</button>
-        <span class="hint" id="charHint"></span>
+        <span class="hint" id="charHint">Классический лист D&amp;D (A4): печать или сохранение в PDF.</span>
       </div>
     </div>
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.12.0"></script>
-<script src="js/data/shop-catalog-data.js?v=1.12.0"></script>
-<script src="js/data/app-data.js?v=1.12.0"></script>
-<script src="js/data/rules-data.js?v=1.12.0"></script>
-<script src="js/data/class-progress-data.js?v=1.12.0"></script>
-<script src="js/data/books-data.js?v=1.12.0"></script>
-<script src="js/data/srd-data.js?v=1.12.0"></script>
-<script src="js/data/srd-chars-data.js?v=1.12.0"></script>
-<script src="js/data/conditions-data.js?v=1.12.0"></script>
-<script src="js/data/content-packs.js?v=1.12.0"></script>
-<script src="js/data/content-packs-extra.js?v=1.12.0"></script>
-<script src="js/data/content-packs-more.js?v=1.12.0"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.12.0"></script>
-<script src="js/data/feats-data.js?v=1.12.0"></script>
-<script src="js/data/adventure-cast.js?v=1.12.0"></script>
-<script src="js/data/tiles-data.js?v=1.12.0"></script>
-<script src="js/icons.js?v=1.12.0"></script>
+<script src="js/data/shop-data.js?v=1.13.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.13.0"></script>
+<script src="js/data/app-data.js?v=1.13.0"></script>
+<script src="js/data/rules-data.js?v=1.13.0"></script>
+<script src="js/data/class-progress-data.js?v=1.13.0"></script>
+<script src="js/data/books-data.js?v=1.13.0"></script>
+<script src="js/data/srd-data.js?v=1.13.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.13.0"></script>
+<script src="js/data/conditions-data.js?v=1.13.0"></script>
+<script src="js/data/content-packs.js?v=1.13.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.13.0"></script>
+<script src="js/data/content-packs-more.js?v=1.13.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.13.0"></script>
+<script src="js/data/feats-data.js?v=1.13.0"></script>
+<script src="js/data/class-levels-ru.js?v=1.13.0"></script>
+<script src="js/data/subclasses-ru.js?v=1.13.0"></script>
+<script src="js/data/xphb-chars-data.js?v=1.13.0"></script>
+<script src="js/data/artificer-ru.js?v=1.13.0"></script>
+<script src="js/data/adventure-cast.js?v=1.13.0"></script>
+<script src="js/data/tiles-data.js?v=1.13.0"></script>
+<script src="js/icons.js?v=1.13.0"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>
@@ -1987,6 +2108,7 @@
 <script type="module" src="js/app/pages/14-generators-treasure.js"></script>
 <script type="module" src="js/app/pages/14-generators-tables.js"></script>
 <script type="module" src="js/app/pages/14-generators-injury.js"></script>
+<script type="module" src="js/app/pages/14-generators-improv.js"></script>
 <script type="module" src="js/app/pages/14-generators.js"></script>
 <script type="module" src="js/app/pages/14-generator-tips.js"></script>
 <script type="module" src="js/app/ui/15-cards.js"></script>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вкладка «Бой» — быстрые макеты</title>
+<style>
+:root{
+  --bg:#181b20; --panel:#23272e; --panel2:#2e333c; --line:#414a55;
+  --card-edge:#6b5624; --card-edge-hi:#c9a227;
+  --text:#eef2f6; --muted:#9aa6b5; --accent:#ffd54a; --accent2:#ffcf3f; --accent3:#ffb300;
+  --danger:#ff6b60; --ok:#7bd88f; --heading:#e57c73;
+  --btn-bg:linear-gradient(180deg,#fdf5e2 0%,#f2e2ba 55%,#e7d29d 100%);
+  --btn-text:#2e2408; --btn-border:#c9a227;
+  --page-bg:
+    radial-gradient(760px 340px at 18% -8%, rgba(255,213,74,.07) 0%, rgba(255,213,74,0) 62%),
+    radial-gradient(1100px 560px at 50% -12%, #262b35 0%, rgba(38,43,53,0) 60%),
+    radial-gradient(900px 520px at 100% 108%, #1d2026 0%, rgba(29,32,38,0) 58%),
+    linear-gradient(180deg,#1a1d22 0%,#15181d 100%);
+  --well:rgba(0,0,0,.24); --soft-line:rgba(255,255,255,.06); --shadow:0 14px 34px rgba(0,0,0,.38);
+  --font-head:'Literata', Georgia, 'Times New Roman', serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4efe5; --panel:#fcfaf3; --panel2:#f0e9dc; --line:#c9b99d;
+  --card-edge:#b9a47f; --card-edge-hi:#9f855a;
+  --text:#1d1a13; --muted:#554e3d; --accent:#5b6b44; --accent2:#4a3b22; --accent3:#606e4a;
+  --danger:#9d2f22; --ok:#3a6b45; --heading:#8a352a;
+  --btn-bg:linear-gradient(180deg,#fbf7ee 0%,#eee3cf 52%,#ddceb4 100%);
+  --btn-text:#241d10; --btn-border:#b79f74;
+  --page-bg:
+    radial-gradient(1200px 620px at 50% -12%, #fdfaf1 0%, rgba(253,250,241,0) 62%),
+    radial-gradient(900px 520px at 100% 108%, #e6ddc6 0%, rgba(230,221,198,0) 58%),
+    linear-gradient(180deg,#f7f2e5 0%,#f0ead9 100%);
+  --well:rgba(120,100,60,.08); --soft-line:rgba(70,55,25,.12); --shadow:0 12px 30px rgba(90,72,42,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0d0f13; color:#dfe5ec; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; padding-bottom:48px}
+button{font:inherit; cursor:pointer}
+input{font:inherit}
+.mk-top{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 20px; background:rgba(12,14,18,.94); border-bottom:1px solid #232932}
+.mk-brand{font-weight:700; font-size:13px; color:#f0f3f7; white-space:nowrap}
+.mk-brand span{color:#8f9aa8; font-weight:500}
+.mk-switch{display:flex; gap:6px; flex-wrap:wrap}
+.mk-switch button, .mk-tools button{height:30px; padding:0 12px; border-radius:999px; border:1px solid #2c343f; background:#171b21; color:#c7d0db; font-size:12.5px; font-weight:600}
+.mk-switch button.active{background:#f2e2ba; color:#2e2408; border-color:#c9a227}
+.mk-tools{margin-left:auto; display:flex; gap:8px}
+.mk-tools button{border-radius:9px}
+.mk-tools button:hover{border-color:#c9a227; color:#ffd54a}
+.mk-stage{width:min(1440px, calc(100vw - 28px)); margin:14px auto 0}
+.mk-note{margin:0 0 12px; padding:10px 14px; border:1px solid #2a313b; border-radius:12px; background:#14181e; color:#b9c3cf; font-size:12.5px; line-height:1.55; display:flex; gap:10px; align-items:baseline}
+.mk-note b{color:#ffd54a; font-size:13px; white-space:nowrap}
+.mock{position:relative; display:flex; flex-direction:column; width:100%; height:860px; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--page-bg); color:var(--text); font-family:var(--font-body); box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.mock[hidden]{display:none}
+.mock *{min-width:0}
+/* ── общие элементы интерфейса ── */
+.scr-head{display:flex; align-items:center; gap:12px; padding:13px 20px 10px; flex:0 0 auto}
+.scr-ico{width:34px; height:34px; flex:0 0 34px; border-radius:10px; border:1px solid var(--line); background:linear-gradient(160deg,var(--panel2),var(--panel)); display:grid; place-items:center; color:var(--accent)}
+.scr-copy h1{margin:0; font:700 21px/1.1 var(--font-head); color:var(--text)}
+.scr-sub{margin-top:2px; font-size:12px; color:var(--muted)}
+.scr-right{margin-left:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.pill{display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:12px; font-weight:700; white-space:nowrap}
+.pill.round{color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.pill.lair{color:var(--accent); border-style:dashed}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; padding:0 12px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:12.5px; font-weight:600; white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.sm{height:27px; padding:0 9px; font-size:12px; border-radius:8px}
+.btn.primary{background:var(--btn-bg); color:var(--btn-text); border-color:var(--btn-border); font-weight:700}
+.btn.ghost{background:transparent; color:var(--muted)}
+.btn kbd{font:600 10px/1 var(--font-body); border:1px solid color-mix(in srgb, var(--btn-text) 35%, transparent); background:color-mix(in srgb, var(--btn-text) 10%, transparent); border-radius:5px; padding:2px 5px; color:var(--btn-text)}
+.chip{display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:11px; font-weight:600; white-space:nowrap}
+.chip.tone-buff{--tone:var(--ok); color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, var(--line)); background:color-mix(in srgb, var(--ok) 12%, transparent)}
+.chip.tone-poison{--tone:#a9d35f; color:#a9d35f; border-color:color-mix(in srgb, #a9d35f 45%, var(--line)); background:color-mix(in srgb, #a9d35f 12%, transparent)}
+.chip.tone-fear{--tone:#c58cf0; color:#c58cf0; border-color:color-mix(in srgb, #c58cf0 45%, var(--line)); background:color-mix(in srgb, #c58cf0 12%, transparent)}
+.chip.tone-conc{--tone:#7fb3e6; color:#7fb3e6; border-color:color-mix(in srgb, #7fb3e6 45%, var(--line)); background:color-mix(in srgb, #7fb3e6 12%, transparent)}
+.chip.tone-danger{--tone:var(--danger); color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, var(--line)); background:color-mix(in srgb, var(--danger) 12%, transparent)}
+.chip b{font-weight:800}
+html[data-theme="light"] .chip.tone-poison{color:#4f6a1c; border-color:color-mix(in srgb, #4f6a1c 45%, var(--line))}
+html[data-theme="light"] .chip.tone-fear{color:#6a3b99; border-color:color-mix(in srgb, #6a3b99 45%, var(--line))}
+html[data-theme="light"] .chip.tone-conc{color:#1f558a; border-color:color-mix(in srgb, #1f558a 45%, var(--line))}
+.hpbar{height:9px; border-radius:999px; background:var(--well); border:1px solid var(--line); overflow:hidden}
+.hpbar>i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#56ad70,var(--ok))}
+.hpbar.low>i{background:linear-gradient(90deg,#d9a23a,var(--accent))}
+.hpbar.crit>i{background:linear-gradient(90deg,#d6493f,var(--danger))}
+.hpbar.sm{height:6px}
+.hpbar.big{height:14px}
+.ctr{display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 7px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:11px; font-weight:700; white-space:nowrap}
+.ctr.on{border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent)}
+.ctr.ld{border-color:var(--accent); color:var(--accent)}
+.ctr.rx{border-color:#7fb3e6; color:#7fb3e6}
+.ctr.spent{opacity:.45; text-decoration:line-through}
+html[data-theme="light"] .ctr.rx{color:#1f558a; border-color:color-mix(in srgb, #1f558a 40%, var(--line))}
+.journal{background:var(--panel); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; min-height:0; overflow:hidden}
+.j-head{display:flex; align-items:center; justify-content:space-between; padding:11px 13px; border-bottom:1px solid var(--line); font-size:11.5px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; color:var(--accent2)}
+.j-head button{width:22px; height:22px; border-radius:7px; border:0; background:transparent; color:var(--muted); font-size:11px}
+.j-note{display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid var(--soft-line)}
+.j-note input{flex:1; height:30px; padding:0 9px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:12px}
+.j-note button{width:30px; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--accent); font-size:15px}
+.j-list{flex:1; overflow:auto; padding:4px 13px 10px; display:flex; flex-direction:column}
+.log-item{padding:7px 0; border-bottom:1px solid var(--soft-line); font-size:12.3px; line-height:1.45; color:var(--text)}
+.log-item:last-child{border-bottom:0}
+.log-item .lt{display:inline; margin-right:5px; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums}
+.log-item b{color:var(--accent); font-weight:700}
+.log-item .dmg{color:var(--danger); font-weight:700}
+.log-item .opp{color:var(--danger)}
+/* ═══════════ Вариант 1 · «Арена» ═══════════ */
+.v1-body{display:grid; grid-template-columns:280px minmax(0,1fr) 300px; gap:14px; padding:2px 18px 18px; flex:1; min-height:0}
+.v1-rail{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:5px; min-height:0}
+.v1-rail-title{display:flex; justify-content:space-between; align-items:baseline; padding:2px 4px 6px; font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--muted)}
+.rail-item{display:flex; align-items:center; gap:8px; width:100%; padding:7px 8px; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--text); text-align:left}
+.rail-item:hover{background:var(--panel2)}
+.rail-item.cur{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 13%, var(--panel2)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 6px 18px rgba(0,0,0,.25)}
+.ri-init{width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border-radius:9px; border:1px solid var(--line); background:var(--panel2); font-weight:800; font-size:13px; color:var(--accent2); font-variant-numeric:tabular-nums}
+.rail-item.opp .ri-init{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 40%, var(--line)); background:color-mix(in srgb, var(--danger) 10%, var(--panel2))}
+.ri-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px}
+.ri-name{display:flex; align-items:center; gap:5px; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ri-name em{font-style:normal; font-size:9px; font-weight:800; letter-spacing:.4px; padding:1px 4px; border-radius:4px; background:var(--panel2); border:1px solid var(--line); color:var(--muted)}
+.ri-name em.opp{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 35%, var(--line))}
+.ri-tag{font-size:10px; font-weight:700; color:var(--danger); margin-left:2px}
+.ri-tag.fear{color:#c58cf0}
+.ri-hp{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600}
+.v1-rail-foot{margin-top:auto; padding-top:8px; display:flex; flex-direction:column; gap:7px}
+.rail-add{height:30px; border-radius:9px; border:1px dashed var(--line); background:transparent; color:var(--muted); font-size:12px; font-weight:600}
+.rail-add:hover{color:var(--accent); border-color:var(--accent)}
+.rail-meta{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted)}
+.v1-main{display:flex; flex-direction:column; gap:12px; min-height:0}
+.v1-hero{position:relative; flex:1; display:flex; flex-direction:column; gap:13px; padding:20px 20px 16px; border-radius:16px; border:1px solid var(--card-edge-hi); background:var(--panel); box-shadow:var(--shadow), inset 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent)}
+.v1-hero-flag{position:absolute; top:-11px; left:20px; display:inline-flex; align-items:center; height:22px; padding:0 10px; border-radius:999px; border:1px solid var(--btn-border); background:var(--btn-bg); color:var(--btn-text); font-size:10px; font-weight:800; letter-spacing:.8px; text-transform:uppercase}
+.v1-hero-top{display:flex; align-items:center; gap:14px}
+.v1-ava{width:60px; height:60px; flex:0 0 60px; border-radius:50%; display:grid; place-items:center; font:700 24px/1 var(--font-head); color:var(--btn-text); background:var(--btn-bg); border:1px solid var(--btn-border); box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.v1-hero-name h2{margin:0; font:700 25px/1.1 var(--font-head); color:var(--text)}
+.v1-hero-name p{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
+.v1-stats{margin-left:auto; display:flex; gap:8px}
+.v1-stat{min-width:66px; text-align:center; padding:7px 10px; border-radius:11px; border:1px solid var(--line); background:var(--panel2)}
+.v1-stat b{display:block; font-size:17px; font-weight:800; color:var(--text); line-height:1.1; font-variant-numeric:tabular-nums}
+.v1-stat span{display:block; margin-top:2px; font-size:9.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); font-weight:700}
+.v1-hpbox{display:flex; flex-direction:column; gap:10px; padding:12px 14px; border-radius:12px; border:1px solid var(--soft-line); background:var(--well)}
+.v1-hp-line{display:flex; align-items:baseline; gap:8px}
+.v1-hp-line .lbl{font-size:10.5px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-weight:800}
+.v1-hp-line .val{margin-left:auto; font:700 26px/1 var(--font-head); color:var(--text); font-variant-numeric:tabular-nums}
+.v1-hp-line .val small{font-size:15px; color:var(--muted); font-weight:600}
+.v1-hp-ctl{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.v1-hp-ctl input{width:96px; height:30px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); padding:0 9px; font-size:12px; text-align:center}
+.v1-hp-ctl .spacer{flex:1}
+.v1-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.v1-row .lbl{font-size:10.5px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-weight:800; margin-right:2px}
+.v1-actions{display:flex; align-items:center; gap:8px; margin-top:auto}
+.v1-actions .btn.primary{flex:1; height:42px; font-size:14.5px; border-radius:11px; justify-content:center}
+.v1-upnext{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel)}
+.v1-upnext .lbl{font-size:10.5px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-weight:800}
+.upchip{display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:12px; font-weight:600; white-space:nowrap}
+.upchip small{font-size:10.5px; color:var(--muted); font-weight:800; font-variant-numeric:tabular-nums}
+.upchip.opp{border-color:color-mix(in srgb, var(--danger) 40%, var(--line)); color:var(--danger)}
+.upchip.opp small{color:var(--danger); opacity:.85}
+.up-next-arrow{color:var(--muted); font-size:12px}
+/* ═══════════ Вариант 2 · «Лента ходов» ═══════════ */
+.v2-body{display:flex; flex-direction:column; gap:10px; padding:2px 18px 14px; flex:1; min-height:0}
+.v2-ribbon{display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; border:1px solid var(--line); background:var(--panel); overflow-x:auto; flex:0 0 auto}
+.ribbon-lbl{font-size:10.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); font-weight:800; padding:0 4px}
+.rchip{flex:0 0 auto; display:flex; align-items:center; gap:7px; height:44px; padding:0 11px 0 7px; border-radius:12px; border:1px solid var(--line); background:var(--panel2); color:var(--text); text-align:left}
+.rchip .ri-init{width:28px; height:28px; flex:0 0 28px; border-radius:8px; font-size:12px}
+.rc-main{display:flex; flex-direction:column; gap:3px}
+.rc-name{white-space:nowrap; font-size:12.5px; font-weight:700; line-height:1}
+.rc-hp{display:flex; align-items:center; gap:5px; font-size:10px; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums}
+.rc-hp .hpbar{width:54px; height:5px}
+.rchip.opp{border-color:color-mix(in srgb, var(--danger) 38%, var(--line))}
+.rchip.cur{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--panel2)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 6px 16px rgba(0,0,0,.25); padding-right:14px}
+.rchip.cur .rc-name{color:var(--accent)}
+.rchip.done{opacity:.5}
+.rchip.done .rc-name{text-decoration:line-through}
+.v2-ribbon .btn.primary{margin-left:auto; flex:0 0 auto; height:38px; padding:0 16px; font-size:13.5px; border-radius:10px}
+.v2-content{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:12px}
+.v2-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:start; overflow:auto; padding-right:2px}
+.pcard{display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:13px; border:1px solid var(--line); border-left:3px solid var(--card-edge); background:var(--panel)}
+.pcard.opp{border-left-color:var(--danger)}
+.pcard.cur{border-color:var(--accent); border-left-color:var(--accent); background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, var(--panel)), var(--panel)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent)}
+.pc-top{display:flex; align-items:center; gap:8px}
+.pc-ico{width:28px; height:28px; flex:0 0 28px; border-radius:8px; display:grid; place-items:center; border:1px solid var(--line); background:var(--panel2); color:var(--accent2)}
+.pc-ico.opp{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 40%, var(--line)); background:color-mix(in srgb, var(--danger) 10%, var(--panel2))}
+.pc-name{flex:1; border:0; background:transparent; color:var(--text); font-size:14.5px; font-weight:700; padding:2px 4px; border-radius:6px; text-overflow:ellipsis}
+.pc-init{display:flex; align-items:baseline; gap:4px; font-size:14px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums}
+.pc-init small{font-size:9.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
+.pc-hprow{display:flex; align-items:center; gap:8px}
+.pc-hprow .hpbar{flex:1}
+.pc-hpnum{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.pc-hpnum b{color:var(--text); font-size:13.5px}
+.pc-bottom{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.pc-ac{display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); font-size:11.5px; color:var(--muted)}
+.pc-ac b{color:var(--text); font-size:12.5px}
+.pc-dmg{display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--muted)}
+.pc-dmg input{width:58px; height:26px; border-radius:7px; border:1px solid var(--line); background:var(--panel2); color:var(--text); text-align:center; font-size:12px; padding:0 4px}
+.mini-btn{width:24px; height:24px; border-radius:7px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:12px; font-weight:700; line-height:1; padding:0}
+.pc-chips{display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-left:auto}
+.pc-more{width:26px; height:26px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--muted); font-weight:700}
+.v2-stat{background:var(--panel); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; min-height:0; overflow:hidden}
+.bs-head{display:flex; align-items:center; gap:6px; padding:10px 12px; border-bottom:1px solid var(--line)}
+.bs-title{flex:1; font:700 14px/1.2 var(--font-head); color:var(--text)}
+.bs-sub{font-size:11px; color:var(--muted)}
+.bs-btn{height:24px; min-width:24px; padding:0 6px; border-radius:7px; border:1px solid var(--line); background:var(--panel2); color:var(--muted); font-size:11px; font-weight:700}
+.bs-body{padding:10px 13px 12px; overflow:auto; display:flex; flex-direction:column; gap:8px; font-size:12.5px}
+.bs-badges{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+.bs-badge{border:1px solid var(--line); border-radius:9px; background:var(--panel2); padding:6px 8px; text-align:center}
+.bs-badge b{display:block; font-size:15px; color:var(--text); font-variant-numeric:tabular-nums}
+.bs-badge span{display:block; font-size:9.5px; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; margin-top:1px; font-weight:700}
+.bs-sec{font-size:10.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin-top:4px}
+.bs-line{font-size:12.3px; line-height:1.45; color:var(--text)}
+.bs-line b{color:var(--accent)}
+.v2-logbar{display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); font-size:12.5px; color:var(--text); flex:0 0 auto}
+.v2-logbar .tick{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted)}
+.v2-logbar .tick b{color:var(--danger)}
+.v2-logbar input{width:170px; height:28px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:0 9px; font-size:12px}
+/* ═══════════ Вариант 3 · «Таблица мастера» ═══════════ */
+.v3-body{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:12px; padding:2px 18px 14px}
+.v3-main{display:flex; flex-direction:column; gap:8px; min-height:0}
+.v3-table{background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column}
+.t-row{position:relative; display:grid; grid-template-columns:34px minmax(130px,1.25fr) 54px 50px minmax(160px,1.15fr) 100px minmax(140px,1.2fr) 28px; align-items:center; gap:6px; height:52px; padding:0 10px; border-bottom:1px solid var(--soft-line); font-size:13px}
+.t-row.head{height:30px; background:var(--panel2); border-bottom:1px solid var(--line); font-size:9.5px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-weight:800}
+.t-row.cur{background:color-mix(in srgb, var(--accent) 11%, var(--panel)); box-shadow:inset 3px 0 0 var(--accent)}
+.t-row.opp{box-shadow:inset 3px 0 0 color-mix(in srgb, var(--danger) 65%, transparent)}
+.t-row.opp.cur{box-shadow:inset 3px 0 0 var(--accent)}
+.t-row:last-of-type{border-bottom:0}
+.t-ico{width:26px; height:26px; border-radius:8px; display:grid; place-items:center; border:1px solid var(--line); background:var(--panel2); color:var(--accent2)}
+.t-ico.opp{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 35%, var(--line))}
+.t-name{display:flex; align-items:center; gap:6px}
+.t-name input{flex:1; border:0; background:transparent; color:var(--text); font-weight:700; font-size:13.5px; padding:4px 5px; border-radius:6px; text-overflow:ellipsis}
+.t-turn{font-size:8.5px; font-weight:800; letter-spacing:.5px; padding:1px 4px; border-radius:4px; background:var(--btn-bg); color:var(--btn-text); border:1px solid var(--btn-border); white-space:nowrap}
+.t-wound{font-size:10px; color:var(--danger); white-space:nowrap; font-weight:600}
+.t-in{width:100%; height:28px; border-radius:7px; border:1px solid var(--line); background:var(--panel2); color:var(--text); text-align:center; font-size:12.5px; font-weight:600; padding:0 4px}
+.t-hp{display:flex; align-items:center; gap:5px}
+.t-hp .hpbar{width:52px; flex:0 0 52px}
+.t-hp .t-in{width:42px; flex:0 0 42px}
+.t-hp .max{font-size:11px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+.t-dmg{display:flex; align-items:center; gap:3px}
+.t-dmg .mini-btn{width:22px; height:22px; font-size:11px}
+.t-status{display:flex; align-items:center; gap:3px; flex-wrap:wrap; max-height:44px; overflow:hidden}
+.t-sep{width:1px; height:14px; background:var(--line); margin:0 1px}
+.v3-add{height:40px; border-radius:12px; border:1px dashed var(--line); background:transparent; color:var(--muted); font-size:12.5px; font-weight:600}
+.v3-add:hover{color:var(--accent); border-color:var(--accent)}
+.v3-hint{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 4px; font-size:11px; color:var(--muted)}
+.v3-hint kbd{font:600 10px/1 var(--font-body); border:1px solid var(--line); border-radius:4px; padding:1px 4px; background:var(--panel)}
+.v3-summary{display:flex; gap:8px; margin-top:auto}
+.v3-sum{flex:1; display:flex; align-items:baseline; gap:8px; padding:9px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel)}
+.v3-sum span{font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); font-weight:800}
+.v3-sum b{margin-left:auto; font-size:15px; color:var(--text); font-variant-numeric:tabular-nums}
+/* ═══════════ Вариант 4 · «Две стороны» ═══════════ */
+.v4-banner{display:flex; align-items:center; gap:12px; margin:2px 18px 10px; padding:9px 14px; border-radius:14px; border:1px solid var(--line); background:var(--panel); flex:0 0 auto}
+.v4-banner .round{display:inline-flex; align-items:center; height:28px; padding:0 11px; border-radius:999px; background:var(--btn-bg); color:var(--btn-text); border:1px solid var(--btn-border); font-size:12px; font-weight:800; white-space:nowrap}
+.v4-banner .who{font-size:13px; color:var(--muted)}
+.v4-banner .who b{color:var(--text); font-size:15px; font-family:var(--font-head); font-weight:700}
+.v4-banner .lair{font-size:11.5px; color:var(--accent); border:1px dashed var(--line); border-radius:999px; padding:3px 9px; font-weight:700; white-space:nowrap}
+.v4-banner .place{font-size:11.5px; color:var(--muted)}
+.v4-banner .btn.primary{margin-left:auto; height:38px; padding:0 16px; font-size:13.5px; border-radius:10px}
+.v4-body{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:0 18px 12px}
+.side{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 12px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:auto}
+.side-head{display:flex; align-items:center; gap:8px; padding:0 2px 4px; font-size:10.5px; letter-spacing:.7px; text-transform:uppercase; color:var(--muted); font-weight:800}
+.side-head .dot{width:8px; height:8px; border-radius:50%; background:var(--accent2)}
+.side-head.opps .dot{background:var(--danger)}
+.side-head .cnt{color:var(--text); font-size:11px}
+.side-head .btn{margin-left:auto; height:26px; font-size:11.5px}
+.side-note{margin-left:auto; font-size:10.5px; color:var(--muted); font-weight:600; text-transform:none; letter-spacing:0}
+.scard{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+.scard.cur{border-color:var(--accent); background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, var(--panel2)), var(--panel2)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent)}
+.sc-top{display:flex; align-items:center; gap:9px}
+.sc-ava{width:34px; height:34px; flex:0 0 34px; border-radius:50%; display:grid; place-items:center; font:700 14px/1 var(--font-head); color:var(--btn-text); background:var(--btn-bg); border:1px solid var(--btn-border)}
+.sc-ava.opp{background:linear-gradient(180deg,#ffb0a8,#e2604f); border-color:#b3463a; color:#2b0c08}
+.sc-name{flex:1; font-size:14px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sc-name small{display:block; font-size:10.5px; font-weight:600; color:var(--muted); margin-top:1px}
+.sc-init{font-size:13px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; text-align:right}
+.sc-init small{display:block; font-size:8.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.4px}
+.sc-hp{display:flex; align-items:center; gap:8px}
+.sc-hp .hpbar{flex:1}
+.sc-hp b{font-size:14px; color:var(--text); font-variant-numeric:tabular-nums}
+.sc-hp span{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+.sc-hp .sc-ac{margin-left:auto; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:2px 7px; background:var(--panel); white-space:nowrap}
+.sc-hp .sc-ac b{font-size:12px; color:var(--text)}
+.sc-foot{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+.sc-foot .spacer{flex:1}
+.sc-foot .btn{height:24px; padding:0 7px; font-size:11px; border-radius:7px}
+.v4-console{margin:0 18px 16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; flex:0 0 auto}
+.v4-console-head{display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--soft-line)}
+.v4-console-head b{font-size:10.5px; letter-spacing:.7px; text-transform:uppercase; color:var(--accent2); white-space:nowrap}
+.v4-console-head input{flex:1; height:28px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:0 9px; font-size:12px}
+.v4-console-head .btn{height:28px}
+.v4-console-list{display:grid; grid-template-columns:1fr 1fr; gap:0 18px; padding:5px 13px 8px; max-height:92px; overflow:hidden}
+.v4-console-list .log-item{padding:5px 0; font-size:12px}
+/* стрелка-хвостик у текущего хода */
+.cur-tail{position:relative}
+.cur-tail::after{content:''; position:absolute; left:22px; bottom:-6px; width:10px; height:10px; background:var(--panel); border-right:1px solid var(--card-edge-hi); border-bottom:1px solid var(--card-edge-hi); transform:rotate(45deg)}
+html[data-theme="light"] .v1-hero{box-shadow:var(--shadow)}
+.rchip.opp .ri-init{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 40%, var(--line)); background:color-mix(in srgb, var(--danger) 10%, var(--panel2))}
+.rchip.cur .ri-init{border-color:var(--accent); color:var(--accent)}
+.ico{flex:0 0 auto; display:block}
+.pc-hpbtns{display:inline-flex; gap:3px}
+</style>
+</head>
+<body>
+<header class="mk-top">
+  <div class="mk-brand">Ширма мастера <span>· вкладка «Бой» · быстрые макеты</span></div>
+  <div class="mk-switch" role="tablist" aria-label="Варианты макета">
+    <button type="button" data-variant="1" class="active">1 · Арена</button>
+    <button type="button" data-variant="2">2 · Лента ходов</button>
+    <button type="button" data-variant="3">3 · Таблица мастера</button>
+    <button type="button" data-variant="4">4 · Две стороны</button>
+  </div>
+  <div class="mk-tools">
+    <button type="button" id="themeBtn">Светлая тема</button>
+  </div>
+</header>
+<main class="mk-stage">
+  <div class="mk-note" id="mkNote"><b>Вариант 1 · «Арена»</b><span>Фокус на том, кто ходит сейчас: крупная карточка активного участника с хитами, статусами и кнопкой «Следующий ход»; слева — компактная лента инициативы, справа — журнал боя.</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-battle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5h6v6L10 20l-6-6L14.5 3.5Z"/><path d="m3 21 3-3"/><path d="m7 17 2 2"/></g></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.3-3.5 4-5 7.5-5s6.2 1.5 7.5 5"/></g></symbol>
+  <symbol id="i-mob" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l3 3M19 4l-3 3M4 11c0-2 2-4 8-4s8 2 8 4c0 5-3.5 9-8 9s-8-4-8-9Z"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><path d="M9 16c1.5 1 4.5 1 6 0"/></g></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="m8 5-4 4 4 4"/></g></symbol>
+</svg>
+
+<!-- ═══════════ Вариант 1 · «Арена» ═══════════ -->
+<section class="mock" data-variant="1" aria-label="Вариант 1 — Арена">
+  <header class="scr-head">
+    <span class="scr-ico"><svg class="ico" width="18" height="18"><use href="#i-battle"/></svg></span>
+    <div class="scr-copy"><h1>Бой</h1><div class="scr-sub">Инициатива, раунды, статусы и журнал сражения</div></div>
+    <div class="scr-right">
+      <span class="pill round">Раунд 3</span>
+      <span class="pill">Старая мельница</span>
+      <span class="pill lair">Логово 2/3</span>
+      <button class="btn sm ghost" title="Отменить"><svg class="ico" width="14" height="14"><use href="#i-undo"/></svg></button>
+      <button class="btn sm">Экран игроков ▾</button>
+      <button class="btn sm">Ещё ▾</button>
+    </div>
+  </header>
+  <div class="v1-body">
+    <aside class="v1-rail">
+      <div class="v1-rail-title"><span>Инициатива</span><span>6 участников</span></div>
+      <button class="rail-item cur" type="button">
+        <span class="ri-init">19</span>
+        <span class="ri-main"><span class="ri-name">Эйрин <em>ПК</em></span><span class="hpbar sm"><i style="width:77%"></i></span></span>
+        <span class="ri-hp">24/31</span>
+      </button>
+      <button class="rail-item opp" type="button">
+        <span class="ri-init">16</span>
+        <span class="ri-main"><span class="ri-name">Гоблин-вождь</span><span class="hpbar sm"><i style="width:71%"></i></span></span>
+        <span class="ri-hp">30/42</span>
+      </button>
+      <button class="rail-item" type="button">
+        <span class="ri-init">14</span>
+        <span class="ri-main"><span class="ri-name">Гром <em>ПК</em><span class="ri-tag">потрёпан</span></span><span class="hpbar sm low"><i style="width:35%"></i></span></span>
+        <span class="ri-hp">12/34</span>
+      </button>
+      <button class="rail-item opp" type="button">
+        <span class="ri-init">12</span>
+        <span class="ri-main"><span class="ri-name">Гоблин-лучник <span class="ri-tag fear">испуган</span></span><span class="hpbar sm low"><i style="width:42%"></i></span></span>
+        <span class="ri-hp">5/12</span>
+      </button>
+      <button class="rail-item" type="button">
+        <span class="ri-init">10</span>
+        <span class="ri-main"><span class="ri-name">Лисса <em>ПК</em></span><span class="hpbar sm"><i style="width:85%"></i></span></span>
+        <span class="ri-hp">22/26</span>
+      </button>
+      <button class="rail-item opp" type="button">
+        <span class="ri-init">8</span>
+        <span class="ri-main"><span class="ri-name">Волк <span class="ri-tag">бежит</span></span><span class="hpbar sm low"><i style="width:42%"></i></span></span>
+        <span class="ri-hp">11/26</span>
+      </button>
+      <div class="v1-rail-foot">
+        <button class="rail-add" type="button">＋ Участник</button>
+        <div class="rail-meta"><span>Партия 3</span><span>Противники 3</span></div>
+      </div>
+    </aside>
+    <main class="v1-main">
+      <section class="v1-hero">
+        <span class="v1-hero-flag">Сейчас ходит · Раунд 3</span>
+        <div class="v1-hero-top">
+          <span class="v1-ava">Э</span>
+          <div class="v1-hero-name"><h2>Эйрин</h2><p>Жрица света · 4 уровень · ПК</p></div>
+          <div class="v1-stats">
+            <div class="v1-stat"><b>17</b><span>КД</span></div>
+            <div class="v1-stat"><b>+4</b><span>Иниц.</span></div>
+            <div class="v1-stat"><b>30</b><span>Скорость</span></div>
+          </div>
+        </div>
+        <div class="v1-hpbox">
+          <div class="v1-hp-line"><span class="lbl">Хиты</span><span class="val">24 <small>/ 31</small></span></div>
+          <div class="hpbar big"><i style="width:77%"></i></div>
+          <div class="v1-hp-ctl">
+            <button class="btn sm">−5</button><button class="btn sm">−1</button>
+            <input value="Урон ⏎" aria-label="Урон">
+            <button class="btn sm">+1</button><button class="btn sm">+5</button>
+            <span class="spacer"></span>
+            <button class="btn sm ghost">Временные ХП</button>
+          </div>
+        </div>
+        <div class="v1-row">
+          <span class="lbl">Статусы</span>
+          <span class="chip tone-buff">Благословение · 3 р.</span>
+          <span class="chip tone-conc">Концентрация</span>
+          <button class="btn sm ghost">＋ Статус</button>
+        </div>
+        <div class="v1-row">
+          <span class="lbl">Счётчики</span>
+          <span class="ctr on">К концентрация</span>
+          <span class="ctr rx">Р реакция 1/1</span>
+        </div>
+        <div class="v1-actions">
+          <button class="btn primary">Следующий ход ▸ <kbd>N</kbd></button>
+          <button class="btn">Статблок</button>
+          <button class="btn">Итог боя</button>
+          <button class="btn">Состояния</button>
+        </div>
+      </section>
+      <div class="v1-upnext">
+        <span class="lbl">Далее</span>
+        <span class="upchip opp">Гоблин-вождь <small>16</small></span>
+        <span class="up-next-arrow">→</span>
+        <span class="upchip">Гром <small>14</small></span>
+        <span class="up-next-arrow">→</span>
+        <span class="upchip opp">Гоблин-лучник <small>12</small></span>
+        <span class="up-next-arrow">→</span>
+        <span class="upchip">Лисса <small>10</small></span>
+        <span class="up-next-arrow">→</span>
+        <span class="upchip opp">Волк <small>8</small></span>
+        <span class="up-next-arrow">→</span>
+        <span class="upchip">Эйрин <small>раунд 4</small></span>
+      </div>
+    </main>
+    <aside class="journal">
+      <div class="j-head"><span>Журнал боя</span><button type="button">✕</button></div>
+      <div class="j-note"><input placeholder="Короткая заметка…" aria-label="Заметка"><button type="button">＋</button></div>
+      <div class="j-list">
+        <div class="log-item"><span class="lt">21:04</span> Раунд 3 · ход: <b>Эйрин</b></div>
+        <div class="log-item"><span class="lt">21:03</span> «Гром» получает <b class="dmg">9 урона</b> — потрёпан (ХП 12/34)</div>
+        <div class="log-item"><span class="lt">21:03</span> «Гоблин-лучник»: проверка морали — Мдр d20 7 −1 = 6 против Сл 10 — <b class="opp">дрогнул, хочет бежать</b></div>
+        <div class="log-item"><span class="lt">21:02</span> «Эйрин»: концентрация Сл 10 — бросок 14 +2 = 16, успех</div>
+        <div class="log-item"><span class="lt">21:01</span> «Гоблин-вождь»: легендарное действие — осталось 2/3</div>
+        <div class="log-item"><span class="lt">21:00</span> «Гоблин-вождь»: реакция — осталось 0/1</div>
+        <div class="log-item"><span class="lt">20:59</span> Бой начат: «Засада у старой мельницы» · участников 6</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ═══════════ Вариант 2 · «Лента ходов» ═══════════ -->
+<section class="mock" data-variant="2" aria-label="Вариант 2 — Лента ходов" hidden>
+  <header class="scr-head">
+    <span class="scr-ico"><svg class="ico" width="18" height="18"><use href="#i-battle"/></svg></span>
+    <div class="scr-copy"><h1>Бой</h1><div class="scr-sub">Инициатива, раунды, статусы и журнал сражения</div></div>
+    <div class="scr-right">
+      <button class="btn sm ghost" title="Отменить"><svg class="ico" width="14" height="14"><use href="#i-undo"/></svg></button>
+      <button class="btn sm">Импровизация</button>
+      <button class="btn sm">Состояния</button>
+      <button class="btn sm">Экран игроков ▾</button>
+      <button class="btn sm">Ещё ▾</button>
+    </div>
+  </header>
+  <div class="v2-body">
+    <div class="v2-ribbon">
+      <span class="ribbon-lbl">Ход</span>
+      <button class="rchip cur" type="button"><span class="ri-init">19</span><span class="rc-main"><span class="rc-name">Эйрин</span><span class="rc-hp"><span class="hpbar"><i style="width:77%"></i></span>24/31</span></span></button>
+      <button class="rchip opp" type="button"><span class="ri-init">16</span><span class="rc-main"><span class="rc-name">Гоблин-вождь</span><span class="rc-hp"><span class="hpbar"><i style="width:71%"></i></span>30/42</span></span></button>
+      <button class="rchip" type="button"><span class="ri-init">14</span><span class="rc-main"><span class="rc-name">Гром</span><span class="rc-hp"><span class="hpbar low"><i style="width:35%"></i></span>12/34</span></span></button>
+      <button class="rchip opp" type="button"><span class="ri-init">12</span><span class="rc-main"><span class="rc-name">Гоблин-лучник</span><span class="rc-hp"><span class="hpbar low"><i style="width:42%"></i></span>5/12</span></span></button>
+      <button class="rchip" type="button"><span class="ri-init">10</span><span class="rc-main"><span class="rc-name">Лисса</span><span class="rc-hp"><span class="hpbar"><i style="width:85%"></i></span>22/26</span></span></button>
+      <button class="rchip opp" type="button"><span class="ri-init">8</span><span class="rc-main"><span class="rc-name">Волк</span><span class="rc-hp"><span class="hpbar low"><i style="width:42%"></i></span>11/26</span></span></button>
+      <button class="btn primary" type="button">Следующий ▸ <kbd>N</kbd></button>
+    </div>
+    <div class="v2-content">
+      <div class="v2-grid">
+        <article class="pcard cur">
+          <div class="pc-top">
+            <span class="pc-ico"><svg class="ico" width="15" height="15"><use href="#i-pc"/></svg></span>
+            <input class="pc-name" value="Эйрин" readonly aria-label="Имя">
+            <span class="pc-init"><small>Иниц</small>19</span>
+          </div>
+          <div class="pc-hprow">
+            <div class="hpbar"><i style="width:77%"></i></div>
+            <span class="pc-hpnum"><b>24</b>/31</span>
+            <span class="pc-hpbtns"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          </div>
+          <div class="pc-bottom">
+            <span class="pc-ac">КД <b>17</b></span>
+            <span class="pc-dmg">Урон <input placeholder="⏎" aria-label="Урон"><button class="mini-btn">+</button><button class="mini-btn">−</button></span>
+            <span class="pc-chips"><span class="chip tone-buff">Благословение · 3</span><span class="chip tone-conc">Конц.</span><span class="ctr rx">Р 1/1</span></span>
+            <button class="pc-more">⋯</button>
+          </div>
+        </article>
+        <article class="pcard opp">
+          <div class="pc-top">
+            <span class="pc-ico opp"><svg class="ico" width="15" height="15"><use href="#i-mob"/></svg></span>
+            <input class="pc-name" value="Гоблин-вождь" readonly aria-label="Имя">
+            <span class="pc-init"><small>Иниц</small>16</span>
+          </div>
+          <div class="pc-hprow">
+            <div class="hpbar"><i style="width:71%"></i></div>
+            <span class="pc-hpnum"><b>30</b>/42</span>
+            <span class="pc-hpbtns"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          </div>
+          <div class="pc-bottom">
+            <span class="pc-ac">КД <b>16</b></span>
+            <span class="pc-dmg">Урон <input placeholder="⏎" aria-label="Урон"><button class="mini-btn">+</button><button class="mini-btn">−</button></span>
+            <span class="pc-chips"><span class="chip tone-danger">Вождь</span><span class="ctr ld">Л 2/3</span><span class="ctr rx">Р 1/1</span><span class="ctr">К</span></span>
+            <button class="pc-more">⋯</button>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pc-top">
+            <span class="pc-ico"><svg class="ico" width="15" height="15"><use href="#i-pc"/></svg></span>
+            <input class="pc-name" value="Гром" readonly aria-label="Имя">
+            <span class="pc-init"><small>Иниц</small>14</span>
+          </div>
+          <div class="pc-hprow">
+            <div class="hpbar low"><i style="width:35%"></i></div>
+            <span class="pc-hpnum"><b>12</b>/34</span>
+            <span class="pc-hpbtns"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          </div>
+          <div class="pc-bottom">
+            <span class="pc-ac">КД <b>15</b></span>
+            <span class="pc-dmg">Урон <input placeholder="⏎" aria-label="Урон"><button class="mini-btn">+</button><button class="mini-btn">−</button></span>
+            <span class="pc-chips"><span class="chip tone-poison">Отравлен · 2 р.</span><span class="ctr rx">Р 1/1</span></span>
+            <button class="pc-more">⋯</button>
+          </div>
+        </article>
+        <article class="pcard opp">
+          <div class="pc-top">
+            <span class="pc-ico opp"><svg class="ico" width="15" height="15"><use href="#i-mob"/></svg></span>
+            <input class="pc-name" value="Гоблин-лучник" readonly aria-label="Имя">
+            <span class="pc-init"><small>Иниц</small>12</span>
+          </div>
+          <div class="pc-hprow">
+            <div class="hpbar low"><i style="width:42%"></i></div>
+            <span class="pc-hpnum"><b>5</b>/12</span>
+            <span class="pc-hpbtns"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          </div>
+          <div class="pc-bottom">
+            <span class="pc-ac">КД <b>13</b></span>
+            <span class="pc-dmg">Урон <input placeholder="⏎" aria-label="Урон"><button class="mini-btn">+</button><button class="mini-btn">−</button></span>
+            <span class="pc-chips"><span class="chip tone-fear">Испуган · 1 р.</span><span class="ctr rx">Р 1/1</span></span>
+            <button class="pc-more">⋯</button>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pc-top">
+            <span class="pc-ico"><svg class="ico" width="15" height="15"><use href="#i-pc"/></svg></span>
+            <input class="pc-name" value="Лисса" readonly aria-label="Имя">
+            <span class="pc-init"><small>Иниц</small>10</span>
+          </div>
+          <div class="pc-hprow">
+            <div class="hpbar"><i style="width:85%"></i></div>
+            <span class="pc-hpnum"><b>22</b>/26</span>
+            <span class="pc-hpbtns"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          </div>
+          <div class="pc-bottom">
+            <span class="pc-ac">КД <b>14</b></span>
+            <span class="pc-dmg">Урон <input placeholder="⏎" aria-label="Урон"><button class="mini-btn">+</button><button class="mini-btn">−</button></span>
+            <span class="pc-chips"><span class="ctr rx">Р 1/1</span></span>
+            <button class="pc-more">⋯</button>
+          </div>
+        </article>
+        <article class="pcard opp">
+          <div class="pc-top">
+            <span class="pc-ico opp"><svg class="ico" width="15" height="15"><use href="#i-mob"/></svg></span>
+            <input class="pc-name" value="Волк" readonly aria-label="Имя">
+            <span class="pc-init"><small>Иниц</small>8</span>
+          </div>
+          <div class="pc-hprow">
+            <div class="hpbar low"><i style="width:42%"></i></div>
+            <span class="pc-hpnum"><b>11</b>/26</span>
+            <span class="pc-hpbtns"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          </div>
+          <div class="pc-bottom">
+            <span class="pc-ac">КД <b>12</b></span>
+            <span class="pc-dmg">Урон <input placeholder="⏎" aria-label="Урон"><button class="mini-btn">+</button><button class="mini-btn">−</button></span>
+            <span class="pc-chips"><span class="chip tone-danger">бежит</span><span class="ctr rx">Р 1/1</span></span>
+            <button class="pc-more">⋯</button>
+          </div>
+        </article>
+      </div>
+      <aside class="v2-stat">
+        <div class="bs-head"><span class="bs-title">Гоблин-вождь</span><span class="bs-sub">CR 1</span><button class="bs-btn">PDF</button><button class="bs-btn">⤢</button><button class="bs-btn">✕</button></div>
+        <div class="bs-body">
+          <div class="bs-badges"><div class="bs-badge"><b>16</b><span>КД</span></div><div class="bs-badge"><b>30/42</b><span>Хиты</span></div><div class="bs-badge"><b>30 фт</b><span>Скорость</span></div></div>
+          <div class="bs-sec">Действия</div>
+          <div class="bs-line"><b>Мультиатака.</b> Две атаки скимитаром.</div>
+          <div class="bs-line"><b>Скимитар.</b> +5 к попаданию, 5 фт, 1d6+3 рубящего урона.</div>
+          <div class="bs-line"><b>Боевой клич (1/день).</b> Союзники в 30 фт получают преимущество на атаки до конца следующего хода.</div>
+          <div class="bs-sec">Легендарные действия · 3/раунд</div>
+          <div class="bs-line"><b>Рывок.</b> Перемещается на половину скорости.</div>
+          <div class="bs-line"><b>Удар вождя.</b> Одна атака скимитаром.</div>
+          <div class="bs-line"><b>Приказ.</b> Один союзник в 30 фт реакцией совершает одну атаку.</div>
+          <div class="bs-sec">Реакции</div>
+          <div class="bs-line"><b>Парирование.</b> +2 к КД против одной рукопашной атаки.</div>
+        </div>
+      </aside>
+    </div>
+    <div class="v2-logbar">
+      <span class="lt" style="font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px">Журнал</span>
+      <span class="tick">…«Гоблин-лучник» дрогнул — <b>хочет бежать</b> · «Эйрин» удержала концентрацию…</span>
+      <input placeholder="Заметка в журнал…" aria-label="Заметка в журнал">
+      <button class="btn sm" type="button">Журнал · 12 ▴</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Вариант 3 · «Таблица мастера» ═══════════ -->
+<section class="mock" data-variant="3" aria-label="Вариант 3 — Таблица мастера" hidden>
+  <header class="scr-head">
+    <span class="scr-ico"><svg class="ico" width="18" height="18"><use href="#i-battle"/></svg></span>
+    <div class="scr-copy"><h1>Бой</h1><div class="scr-sub">Инициатива, раунды, статусы и журнал сражения</div></div>
+    <div class="scr-right">
+      <span class="pill round">Раунд 3</span>
+      <span class="pill lair">Логово 2/3</span>
+      <button class="btn primary">Следующий ход ▸ <kbd>N</kbd></button>
+      <button class="btn sm">＋ Противник</button>
+      <button class="btn sm">＋ Партия</button>
+      <button class="btn sm">Ещё ▾</button>
+    </div>
+  </header>
+  <div class="v3-body">
+    <div class="v3-main">
+      <div class="v3-table" role="table" aria-label="Участники боя">
+        <div class="t-row head" role="row"><span></span><span>Участник</span><span>Иниц</span><span>КД</span><span>Хиты</span><span>Урон</span><span>Статусы</span><span></span></div>
+        <div class="t-row cur" role="row">
+          <span class="t-ico"><svg class="ico" width="15" height="15"><use href="#i-pc"/></svg></span>
+          <span class="t-name"><input value="Эйрин" readonly aria-label="Имя"><span class="t-turn">ХОД</span></span>
+          <input class="t-in" value="19" readonly aria-label="Инициатива">
+          <input class="t-in" value="17" readonly aria-label="КД">
+          <span class="t-hp"><span class="hpbar"><i style="width:77%"></i></span><input class="t-in" value="24" readonly aria-label="ХП"><span class="max">/31</span></span>
+          <span class="t-dmg"><input class="t-in" placeholder="10" aria-label="Урон"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          <span class="t-status"><span class="chip tone-buff">Благословение · 3</span><span class="chip tone-conc">Конц.</span><span class="t-sep"></span><span class="ctr rx">Р 1/1</span></span>
+          <button class="pc-more" title="Статусы и действия">+</button>
+        </div>
+        <div class="t-row opp" role="row">
+          <span class="t-ico opp"><svg class="ico" width="15" height="15"><use href="#i-mob"/></svg></span>
+          <span class="t-name"><input value="Гоблин-вождь" readonly aria-label="Имя"></span>
+          <input class="t-in" value="16" readonly aria-label="Инициатива">
+          <input class="t-in" value="16" readonly aria-label="КД">
+          <span class="t-hp"><span class="hpbar"><i style="width:71%"></i></span><input class="t-in" value="30" readonly aria-label="ХП"><span class="max">/42</span></span>
+          <span class="t-dmg"><input class="t-in" placeholder="10" aria-label="Урон"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          <span class="t-status"><span class="chip tone-danger">Вождь</span><span class="t-sep"></span><span class="ctr ld">Л 2/3</span><span class="ctr rx">Р 1/1</span><span class="ctr">К</span></span>
+          <button class="pc-more" title="Статусы и действия">+</button>
+        </div>
+        <div class="t-row" role="row">
+          <span class="t-ico"><svg class="ico" width="15" height="15"><use href="#i-pc"/></svg></span>
+          <span class="t-name"><input value="Гром" readonly aria-label="Имя"><span class="t-wound">потрёпан</span></span>
+          <input class="t-in" value="14" readonly aria-label="Инициатива">
+          <input class="t-in" value="15" readonly aria-label="КД">
+          <span class="t-hp"><span class="hpbar low"><i style="width:35%"></i></span><input class="t-in" value="12" readonly aria-label="ХП"><span class="max">/34</span></span>
+          <span class="t-dmg"><input class="t-in" placeholder="10" aria-label="Урон"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          <span class="t-status"><span class="chip tone-poison">Отравлен · 2 р.</span><span class="ctr rx">Р 1/1</span></span>
+          <button class="pc-more" title="Статусы и действия">+</button>
+        </div>
+        <div class="t-row opp" role="row">
+          <span class="t-ico opp"><svg class="ico" width="15" height="15"><use href="#i-mob"/></svg></span>
+          <span class="t-name"><input value="Гоблин-лучник" readonly aria-label="Имя"></span>
+          <input class="t-in" value="12" readonly aria-label="Инициатива">
+          <input class="t-in" value="13" readonly aria-label="КД">
+          <span class="t-hp"><span class="hpbar low"><i style="width:42%"></i></span><input class="t-in" value="5" readonly aria-label="ХП"><span class="max">/12</span></span>
+          <span class="t-dmg"><input class="t-in" placeholder="10" aria-label="Урон"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          <span class="t-status"><span class="chip tone-fear">Испуган · 1 р.</span><span class="ctr rx">Р 1/1</span></span>
+          <button class="pc-more" title="Статусы и действия">+</button>
+        </div>
+        <div class="t-row" role="row">
+          <span class="t-ico"><svg class="ico" width="15" height="15"><use href="#i-pc"/></svg></span>
+          <span class="t-name"><input value="Лисса" readonly aria-label="Имя"></span>
+          <input class="t-in" value="10" readonly aria-label="Инициатива">
+          <input class="t-in" value="14" readonly aria-label="КД">
+          <span class="t-hp"><span class="hpbar"><i style="width:85%"></i></span><input class="t-in" value="22" readonly aria-label="ХП"><span class="max">/26</span></span>
+          <span class="t-dmg"><input class="t-in" placeholder="10" aria-label="Урон"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          <span class="t-status"><span class="ctr rx">Р 1/1</span></span>
+          <button class="pc-more" title="Статусы и действия">+</button>
+        </div>
+        <div class="t-row opp" role="row">
+          <span class="t-ico opp"><svg class="ico" width="15" height="15"><use href="#i-mob"/></svg></span>
+          <span class="t-name"><input value="Волк" readonly aria-label="Имя"></span>
+          <input class="t-in" value="8" readonly aria-label="Инициатива">
+          <input class="t-in" value="12" readonly aria-label="КД">
+          <span class="t-hp"><span class="hpbar low"><i style="width:42%"></i></span><input class="t-in" value="11" readonly aria-label="ХП"><span class="max">/26</span></span>
+          <span class="t-dmg"><input class="t-in" placeholder="10" aria-label="Урон"><button class="mini-btn">−</button><button class="mini-btn">+</button></span>
+          <span class="t-status"><span class="chip tone-danger">бежит</span><span class="ctr rx">Р 1/1</span></span>
+          <button class="pc-more" title="Статусы и действия">+</button>
+        </div>
+      </div>
+      <button class="v3-add" type="button">＋ Добавить участника в бой</button>
+      <div class="v3-hint">
+        <span><kbd>↑↓</kbd> выбор</span><span><kbd>Enter</kbd> / <kbd>S</kbd> статусы</span><span><kbd>D</kbd> урон</span><span><kbd>+</kbd>/<kbd>−</kbd> ХП ±1</span><span><kbd>X</kbd> урон отмеченным</span><span><kbd>N</kbd> следующий ход</span>
+      </div>
+      <div class="v3-summary">
+        <div class="v3-sum"><span>Партия</span><b>3</b></div>
+        <div class="v3-sum"><span>Противники</span><b>3</b></div>
+        <div class="v3-sum"><span>Опыт за побеждённых</span><b>0 XP</b></div>
+      </div>
+    </div>
+    <aside class="journal">
+      <div class="j-head"><span>Журнал боя</span><button type="button">✕</button></div>
+      <div class="j-note"><input placeholder="Короткая заметка…" aria-label="Заметка"><button type="button">＋</button></div>
+      <div class="j-list">
+        <div class="log-item"><span class="lt">21:04</span> Раунд 3 · ход: <b>Эйрин</b></div>
+        <div class="log-item"><span class="lt">21:03</span> «Гром» получает <b class="dmg">9 урона</b> — потрёпан (ХП 12/34)</div>
+        <div class="log-item"><span class="lt">21:03</span> «Гоблин-лучник»: проверка морали — Мдр d20 7 −1 = 6 против Сл 10 — <b class="opp">дрогнул, хочет бежать</b></div>
+        <div class="log-item"><span class="lt">21:02</span> «Эйрин»: концентрация Сл 10 — бросок 14 +2 = 16, успех</div>
+        <div class="log-item"><span class="lt">21:01</span> «Гоблин-вождь»: легендарное действие — осталось 2/3</div>
+        <div class="log-item"><span class="lt">21:00</span> «Гоблин-вождь»: реакция — осталось 0/1</div>
+        <div class="log-item"><span class="lt">20:59</span> Бой начат: «Засада у старой мельницы» · участников 6</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ═══════════ Вариант 4 · «Две стороны» ═══════════ -->
+<section class="mock" data-variant="4" aria-label="Вариант 4 — Две стороны" hidden>
+  <header class="scr-head">
+    <span class="scr-ico"><svg class="ico" width="18" height="18"><use href="#i-battle"/></svg></span>
+    <div class="scr-copy"><h1>Бой</h1><div class="scr-sub">Инициатива, раунды, статусы и журнал сражения</div></div>
+    <div class="scr-right">
+      <button class="btn sm ghost" title="Отменить"><svg class="ico" width="14" height="14"><use href="#i-undo"/></svg></button>
+      <button class="btn sm">Импровизация</button>
+      <button class="btn sm">Состояния</button>
+      <button class="btn sm">Экран игроков ▾</button>
+      <button class="btn sm">Ещё ▾</button>
+    </div>
+  </header>
+  <div class="v4-banner">
+    <span class="round">Раунд 3</span>
+    <span class="who">Сейчас ходит <b>Эйрин</b> · Жрица света</span>
+    <span class="lair">Логово 2/3</span>
+    <span class="place">Старая мельница</span>
+    <button class="btn primary">Следующий ход ▸ <kbd>N</kbd></button>
+  </div>
+  <div class="v4-body">
+    <section class="side">
+      <div class="side-head"><span class="dot"></span>Группа <span class="cnt">3</span><span class="side-note">ПК · инициатива</span></div>
+      <article class="scard cur">
+        <div class="sc-top">
+          <span class="sc-ava">Э</span>
+          <div class="sc-name">Эйрин<small>Жрица света · 4 уровень</small></div>
+          <div class="sc-init"><small>Иниц</small>19</div>
+        </div>
+        <div class="sc-hp">
+          <div class="hpbar"><i style="width:77%"></i></div>
+          <b>24</b><span>/ 31</span>
+          <span class="sc-ac">КД <b>17</b></span>
+        </div>
+        <div class="sc-foot">
+          <span class="chip tone-buff">Благословение · 3 р.</span>
+          <span class="chip tone-conc">Концентрация</span>
+          <span class="ctr rx">Р 1/1</span>
+          <span class="spacer"></span>
+          <button class="btn sm">Лист</button>
+        </div>
+      </article>
+      <article class="scard">
+        <div class="sc-top">
+          <span class="sc-ava">Г</span>
+          <div class="sc-name">Гром<small>Воин · 4 уровень</small></div>
+          <div class="sc-init"><small>Иниц</small>14</div>
+        </div>
+        <div class="sc-hp">
+          <div class="hpbar low"><i style="width:35%"></i></div>
+          <b>12</b><span>/ 34</span>
+          <span class="sc-ac">КД <b>15</b></span>
+        </div>
+        <div class="sc-foot">
+          <span class="chip tone-poison">Отравлен · 2 р.</span>
+          <span class="ctr rx">Р 1/1</span>
+          <span class="spacer"></span>
+          <button class="btn sm">Лист</button>
+        </div>
+      </article>
+      <article class="scard">
+        <div class="sc-top">
+          <span class="sc-ava">Л</span>
+          <div class="sc-name">Лисса<small>Плут · 4 уровень</small></div>
+          <div class="sc-init"><small>Иниц</small>10</div>
+        </div>
+        <div class="sc-hp">
+          <div class="hpbar"><i style="width:85%"></i></div>
+          <b>22</b><span>/ 26</span>
+          <span class="sc-ac">КД <b>14</b></span>
+        </div>
+        <div class="sc-foot">
+          <span class="ctr rx">Р 1/1</span>
+          <span class="spacer"></span>
+          <button class="btn sm">Лист</button>
+        </div>
+      </article>
+    </section>
+    <section class="side">
+      <div class="side-head opps"><span class="dot"></span>Противники <span class="cnt">3</span><button class="btn sm">＋ Противник</button></div>
+      <article class="scard">
+        <div class="sc-top">
+          <span class="sc-ava opp">Г</span>
+          <div class="sc-name">Гоблин-вождь<small>Гоблин · CR 1</small></div>
+          <div class="sc-init"><small>Иниц</small>16</div>
+        </div>
+        <div class="sc-hp">
+          <div class="hpbar"><i style="width:71%"></i></div>
+          <b>30</b><span>/ 42</span>
+          <span class="sc-ac">КД <b>16</b></span>
+        </div>
+        <div class="sc-foot">
+          <span class="chip tone-danger">Вождь</span>
+          <span class="ctr ld">Л 2/3</span>
+          <span class="ctr rx">Р 1/1</span>
+          <span class="ctr">К</span>
+          <span class="spacer"></span>
+          <button class="btn sm">Статблок</button>
+        </div>
+      </article>
+      <article class="scard">
+        <div class="sc-top">
+          <span class="sc-ava opp">Г</span>
+          <div class="sc-name">Гоблин-лучник<small>Гоблин · CR 1/4</small></div>
+          <div class="sc-init"><small>Иниц</small>12</div>
+        </div>
+        <div class="sc-hp">
+          <div class="hpbar low"><i style="width:42%"></i></div>
+          <b>5</b><span>/ 12</span>
+          <span class="sc-ac">КД <b>13</b></span>
+        </div>
+        <div class="sc-foot">
+          <span class="chip tone-fear">Испуган · 1 р.</span>
+          <span class="ctr rx">Р 1/1</span>
+          <span class="spacer"></span>
+          <button class="btn sm">Статблок</button>
+        </div>
+      </article>
+      <article class="scard">
+        <div class="sc-top">
+          <span class="sc-ava opp">В</span>
+          <div class="sc-name">Волк<small>Зверь · CR 1/4</small></div>
+          <div class="sc-init"><small>Иниц</small>8</div>
+        </div>
+        <div class="sc-hp">
+          <div class="hpbar low"><i style="width:42%"></i></div>
+          <b>11</b><span>/ 26</span>
+          <span class="sc-ac">КД <b>12</b></span>
+        </div>
+        <div class="sc-foot">
+          <span class="chip tone-danger">бежит</span>
+          <span class="ctr rx">Р 1/1</span>
+          <span class="spacer"></span>
+          <button class="btn sm">Статблок</button>
+        </div>
+      </article>
+    </section>
+  </div>
+  <div class="v4-console">
+    <div class="v4-console-head"><b>Журнал боя</b><input placeholder="Короткая заметка в журнал…" aria-label="Заметка в журнал"><button class="btn sm">＋</button><button class="btn sm">Журнал · 12 ▴</button></div>
+    <div class="v4-console-list">
+      <div class="log-item"><span class="lt">21:04</span> Раунд 3 · ход: <b>Эйрин</b></div>
+      <div class="log-item"><span class="lt">21:03</span> «Гром» получает <b class="dmg">9 урона</b> — потрёпан (ХП 12/34)</div>
+      <div class="log-item"><span class="lt">21:03</span> «Гоблин-лучник»: проверка морали — <b class="opp">дрогнул, хочет бежать</b></div>
+      <div class="log-item"><span class="lt">21:02</span> «Эйрин»: концентрация Сл 10 — бросок 14 +2 = 16, успех</div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+  var NOTES = {
+    '1': { t:'Вариант 1 · «Арена»', s:'Фокус на том, кто ходит сейчас: крупная карточка активного участника (хиты, КД, статусы, счётчики, кнопка «Следующий ход»), слева — компактная лента инициативы с полосками ХП, справа — журнал боя. Лучше всего для небольших боёв (до 6–7 участников): мастеру не нужно искать глазами, чей ход и сколько ХП. Минус — остальные участники видны только строками.' },
+    '2': { t:'Вариант 2 · «Лента ходов»', s:'Сверху горизонтальная лента инициативы (кто сейчас, кто следующий, полоски ХП), ниже — карточки всех участников в две колонки, справа — открытый статблок, журнал — нижней строкой-тикером. Компромисс: виден порядок ходов и детали каждого; подходит для средних боёв (6–9 участников) и частых проверок статблока.' },
+    '3': { t:'Вариант 3 · «Таблица мастера»', s:'Плотный табличный список: 8–12 участников на одном экране, всё редактируется инлайн (инициатива, КД, ХП, урон, статусы), текущий ход подсвечен строкой и меткой «ХОД», журнал справа. Привычный формат «всё как в таблице», минимум декора; плотнее по информации, но меньше воздуха.' },
+    '4': { t:'Вариант 4 · «Две стороны»', s:'Партия и противники в двух колонках «свои / враги»: у героев — статусы и реакции, у врагов — легендарные действия, мораль («бежит»), КД и кнопка статблока; сверху — плашка «Раунд · Ходит … · Логово» с кнопкой «Следующий ход», снизу — журнал-консоль. Удобно сканировать, где кто, и держать счётчики монстров перед глазами.' }
+  };
+  var mocks = Array.prototype.slice.call(document.querySelectorAll('.mock'));
+  function show(id){
+    mocks.forEach(function(m){ m.hidden = m.dataset.variant !== String(id); });
+    Array.prototype.forEach.call(document.querySelectorAll('.mk-switch button'), function(b){
+      b.classList.toggle('active', b.dataset.variant === String(id));
+    });
+    var n = NOTES[String(id)];
+    var note = document.getElementById('mkNote');
+    if(n && note){
+      note.innerHTML = '';
+      var b = document.createElement('b'); b.textContent = n.t;
+      var s = document.createElement('span'); s.textContent = n.s;
+      note.appendChild(b); note.appendChild(s);
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.mk-switch button'), function(b){
+    b.addEventListener('click', function(){ show(b.dataset.variant); });
+  });
+  var themeBtn = document.getElementById('themeBtn');
+  if(themeBtn) themeBtn.addEventListener('click', function(){
+    var root = document.documentElement;
+    var light = root.dataset.theme === 'light';
+    root.dataset.theme = light ? 'dark' : 'light';
+    themeBtn.textContent = light ? 'Светлая тема' : 'Тёмная тема';
+  });
+  var first = /[?&]v=(\d)/.exec(location.search);
+  show(first ? first[1] : '1');
+})();
+</script>
+</body>
+</html>

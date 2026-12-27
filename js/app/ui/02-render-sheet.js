@@ -59,10 +59,83 @@ function bonusChipsHtml(text){
     return checkChipHtml(name, bonus, name);
   }).join('');
 }
+let pcSpellLibLoading = null;
+function pcRequestSpellLibrary(){
+  if(window.LIBRARY || pcSpellLibLoading) return;
+  if(typeof window.ensureLibrary !== 'function') return;
+  pcSpellLibLoading = Promise.resolve().then(() => window.ensureLibrary()).then(() => {
+    pcSpellLibLoading = null;
+    if(typeof window.refreshOpenCardDrawers === 'function') window.refreshOpenCardDrawers();
+  }).catch(() => { pcSpellLibLoading = null; });
+}
+function pcSpellMeta(s){
+  const lvl=Number(s && s.l)||0;
+  return [
+    lvl===0?'Заговор':(lvl+'-й круг'),
+    s&&s.sc?s.sc:'',
+    s&&s.t?'Время: '+s.t:'',
+    s&&s.r?'Дистанция: '+s.r:'',
+    s&&s.c?'Компоненты: '+s.c:'',
+    s&&s.d?'Длительность: '+s.d:''
+  ].filter(Boolean).join(' · ');
+}
+function pcSpellRecords(b){
+  if(Array.isArray(b && b.spells) && b.spells.length){
+    return b.spells.filter(s=>s && s.n).map(s=>({
+      n:String(s.n), l:Number(s.l)||0, sc:String(s.sc||''), t:String(s.t||''),
+      r:String(s.r||''), c:String(s.c||''), d:String(s.d||''), desc:String(s.desc||'')
+    }));
+  }
+  const m=String((b && b.text)||'').match(/^\s*Выбранные заклинания:\s*(.+)$/mi);
+  const line=m ? String(m[1]||'').trim() : '';
+  if(!line || line==='—') return [];
+  if(!window.LIBRARY || !Array.isArray(window.LIBRARY.spells)){ pcRequestSpellLibrary(); return []; }
+  const lib=window.LIBRARY.spells;
+  const names=[];
+  line.split(';').forEach(chunk=>{
+    const ix=chunk.indexOf('—');
+    const body=ix>=0 ? chunk.slice(ix+1) : chunk;
+    body.split(',').forEach(n=>{ const v=n.trim(); if(v && v!=='—') names.push(v); });
+  });
+  const seen=new Set();
+  const out=[];
+  names.forEach(n=>{
+    if(seen.has(n)) return;
+    seen.add(n);
+    const sp=lib.find(x=>x && x.n===n);
+    if(sp) out.push(sp);
+  });
+  return out;
+}
+function pcLoadoutHtml(b){
+  const text=String((b && b.text)||'');
+  const pick=re=>{ const m=text.match(re); return m && String(m[1]||'').trim() && String(m[1]).trim()!=='—' ? String(m[1]).trim() : ''; };
+  const hasAtk = Array.isArray(b && b.attacks) && b.attacks.length > 0;
+  const weapon = hasAtk ? '' : pick(/^\s*Оружие:\s*(.+)$/mi);
+  const spellLine = pick(/^\s*Выбранные заклинания:\s*(.+)$/mi);
+  const gear = pick(/^\s*Выбранное снаряжение:\s*(.+)$/mi);
+  const spells = pcSpellRecords(b);
+  const parts=[];
+  if(weapon) parts.push(`<div class="sl-row"><i>Оружие</i><span>${escapeHtml(weapon)}</span></div>`);
+  if(spells.length){
+    parts.push('<div class="sl-spells"><div class="sl-spells-head">Заклинания</div>'+spells.map(s=>{
+      const meta=pcSpellMeta(s);
+      return '<div class="sl-spell"><b>'+escapeHtml(s.n||'Заклинание')+'</b>'+
+        (meta?'<span class="sl-spell-meta">'+escapeHtml(meta)+'</span>':'')+
+        (s.desc?'<p>'+escapeHtml(s.desc)+'</p>':'')+'</div>';
+    }).join('')+'</div>');
+  } else if(spellLine){
+    parts.push(`<div class="sl-row"><i>Заклинания</i><span>${escapeHtml(spellLine)}</span></div>`);
+  }
+  if(gear) parts.push(`<div class="sl-row"><i>Снаряжение</i><span>${escapeHtml(gear)}</span></div>`);
+  if(!parts.length) return '';
+  return `<div class="sheet-loadout">`+parts.join('')+`</div>`;
+}
 function pcNotesHtml(b){
   const raw=String(b.text||'').trim();
   if(!raw) return '';
-  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
+    .filter(l=>!/^(Оружие|Выбранные заклинания|Выбранное снаряжение):/i.test(l));
   return `<div class="sheet-notes">`+lines.map(line=>{
     if(line==='—'||line==='-'||line==='---') return '<div class="sn-hr"></div>';
     const sm=line.match(/^Спасброски\s*:\s*(.+)$/i);
@@ -192,6 +265,7 @@ function pcSheetRead(b){
     ${sheetStatsHtml(b)}
     ${sheetAtkHtml(b)}
     ${sheetResHtml(b)}
+    ${pcLoadoutHtml(b)}
     ${sheetExtraProps(b, known)}`;
 }
 function mobSheetRead(b){

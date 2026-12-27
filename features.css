@@ -599,7 +599,32 @@ html[data-theme="light"] .gen-tab.on:hover{
 html[data-theme="light"] #genModal .gen-row .btn:hover{
   color:var(--btn-text); filter:brightness(1.06);
 }
-
+.gen-tab-search-wrap{padding:8px 12px; border-bottom:0}
+.gen-tab-search-wrap input{max-width:340px}
+.gen-tabs{padding-top:2px}
+.gen-tab[hidden]{display:none}
+.gen-actions{gap:8px; padding-top:4px; flex-wrap:wrap}
+.gen-history{border-top:1px solid var(--divider); padding:8px 12px 12px; background:var(--panel2); border-radius:0 0 12px 12px; flex:0 0 auto}
+.gen-history[hidden]{display:none}
+.gen-history-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; font-size:12px; color:var(--muted)}
+.gen-history-head b{color:var(--heading); font-size:12px}
+.gen-history-clear{background:none; border:0; color:var(--muted); font-size:11.5px; cursor:pointer; padding:2px 4px}
+.gen-history-clear:hover{color:var(--danger)}
+.gen-history-row{display:flex; gap:6px; align-items:center; margin-top:4px}
+.gen-history-item{flex:1; min-width:0; display:flex; align-items:center; gap:8px; text-align:left; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:var(--text); font-size:12px; cursor:pointer}
+.gen-history-item:hover{border-color:var(--accent2)}
+.gen-history-kind{flex:0 0 auto; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--accent2)}
+.gen-history-text{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted)}
+.gen-history-add{flex:0 0 auto; width:28px; height:28px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:var(--accent2); font-size:16px; line-height:1; cursor:pointer}
+.gen-history-add:hover{border-color:var(--accent2)}
+.gen-history-full{white-space:pre-line; font-size:12.5px; line-height:1.45}
+/* Фокус с клавиатуры для элементов модалок и панелей */
+.modal button:focus-visible, .modal select:focus-visible, .modal input:focus-visible, .modal textarea:focus-visible,
+.modal-search input:focus-visible, .char-field input:focus-visible, .char-field select:focus-visible,
+.char-abil input:focus-visible, .gen-row select:focus-visible, .gen-row input:focus-visible,
+.view-toolbar button:focus-visible, .view-toolbar select:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px;
+}
 /* ═══ Бой: компактный тулбар и меню «Ещё» ═══ */
 .battle-toolbar{row-gap:6px}
 .battle-more-wrap{display:inline-flex; align-items:center; margin-left:auto}
@@ -1531,9 +1556,14 @@ body.map-present .map-canvas{border:0; border-radius:0}
   color:rgba(255,255,255,.86); font-weight:500;
 }
 .home-hero-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 2px}
+.home-cover .home-hero-actions > button{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  height:38px; min-height:38px; padding:0 14px!important;
+  font-size:13px!important; line-height:1; font-weight:600; white-space:nowrap; border-radius:11px;
+}
 .home-cover .home-hero-actions .cover-primary{
-  display:inline-flex; align-items:center; gap:8px; height:38px; min-height:38px; padding:0 16px!important;
-  border-radius:11px; border:1px solid var(--card-edge-hi); font-size:13px!important; font-weight:700;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; min-height:38px; padding:0 16px!important;
+  border-radius:11px; border:1px solid var(--card-edge-hi); font-size:13px!important; font-weight:700; line-height:1;
   background:linear-gradient(180deg,var(--sel),var(--sel2)); color:var(--sel-text);
   box-shadow:0 2px 6px rgba(0,0,0,.14);
 }
@@ -1585,7 +1615,7 @@ body.map-present .map-canvas{border:0; border-radius:0}
 }
 .home-cover .pult-start p{margin:0; flex:1 1 220px; font-size:12.5px; line-height:1.45; color:var(--muted)}
 .home-cover .pult-start-actions{display:flex; gap:7px; flex-wrap:wrap}
-.home-cover .pult-start-actions button{padding:7px 11px!important; min-height:0; font-size:12px!important; border-radius:9px}
+.home-cover .pult-start-actions button{display:inline-flex; align-items:center; justify-content:center; height:32px; padding:0 11px!important; min-height:0; font-size:12px!important; line-height:1; border-radius:9px}
 .home-quickstart-line{border:1px solid var(--line); border-radius:18px; background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
 .home-quickstart-line > summary{padding:11px 14px; font-size:13px}
 .home-quote-line{
@@ -2549,22 +2579,22 @@ html[data-theme="light"] .arena-hero .bt-chip-mini[class*="tone-"]{
 .home-cover .pult-grid{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr); gap:12px; align-items:start}
 .home-cover .pult-main,.home-cover .pult-side{display:flex; flex-direction:column; gap:10px; min-width:0}
 .home-cover .pult-main > *,.home-cover .pult-side > *{width:100%}
-.home-cover .home-dashboard .home-dash-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 9px}
-.home-cover .pult-continue-copy{flex:1 1 240px; min-width:0}
+.home-cover .home-dashboard .home-dash-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:nowrap; margin:0 0 9px}
+.home-cover .pult-continue-copy{flex:1 1 auto; min-width:0}
 .home-cover .home-dash-head h2{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .home-cover .dash-sub{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.35}
 .home-cover .dash-progress{height:7px; max-width:340px; margin-top:8px; border-radius:999px; background:var(--panel2); overflow:hidden; border:1px solid var(--line)}
 .home-cover .dash-progress[hidden]{display:none}
 .home-cover .dash-progress i{display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--accent3),var(--accent))}
 html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient(90deg,#8a9f6a,#5b6b44)}
-.home-cover .dash-open-btn{align-self:center; white-space:nowrap; height:34px; min-height:34px; padding:0 12px; font-size:12.5px}
+.home-cover .dash-open-btn{flex:0 0 auto; align-self:center; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; height:34px; min-height:34px; padding:0 12px; font-size:12.5px; line-height:1}
 .home-cover .dash-last-note{margin:0 0 10px; padding:9px 12px; border:1px solid var(--line); border-radius:11px; background:var(--panel2)}
 .home-cover .dash-last-note[hidden]{display:none}
 .home-cover .dash-last-note .note-label{display:block; font-size:9.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin-bottom:2px}
 .home-cover .dash-last-note p{margin:0; font-size:12.5px; line-height:1.45; color:var(--text)}
 .home-cover .pult-quick-card,.home-cover .pult-recent-card{padding:13px 14px; border-radius:18px; border:1px solid var(--line); background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
 .home-cover .pult-quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px}
-.home-cover .pult-quick-grid .home-btn{justify-content:flex-start; height:36px; min-height:36px; padding:0 10px; font-size:12.5px; width:100%}
+.home-cover .pult-quick-grid .home-btn{display:inline-flex; align-items:center; justify-content:center; text-align:center; height:36px; min-height:36px; padding:0 10px; font-size:12.5px; line-height:1; width:100%}
 .home-cover .pult-recent-card .home-dash-head{align-items:center; margin-bottom:6px}
 .home-cover .pult-link{border:0; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer; padding:2px 6px; border-radius:6px}
 .home-cover .pult-link:hover{color:var(--heading); background:var(--panel2)}
@@ -2586,6 +2616,8 @@ html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient
 @media (max-width:520px){
   .home-cover .pult-quick-grid{grid-template-columns:1fr 1fr}
   .home-cover .home-dash-head h2{white-space:normal}
+  .home-cover .home-dashboard .home-dash-head{flex-wrap:wrap}
+  .home-cover .dash-open-btn{width:100%}
 }
 
 /* ═══ Бой: статусы в очереди ходов ═══ */
@@ -2654,22 +2686,15 @@ html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient
   body.map-present .main > .tabview{padding-bottom:0}
   body.has-table-hud .topbar .tabbar.dock{bottom:auto}
 }
-/* 900–1399: вкладки второй строкой шапки, второстепенные — иконками */
-@media (min-width:900px) and (max-width:1399px){
-  .topbar{flex-wrap:wrap; height:auto; min-height:54px; padding:6px 14px; row-gap:6px}
-  .topbar-left{order:1}
-  .topbar .topbar-search{order:2; flex:1 1 220px; min-width:100px}
-  .topbar .main-head{order:3}
-  .topbar .tabbar.dock{order:4; flex:1 0 100%; margin:0; justify-content:center}
-  .topbar .tabbar.dock .tab-secondary .tab-label{display:none}
-  .topbar .tabbar.dock .tab-secondary{padding:0 9px}
-}
-/* ≥1400: всё в одну строку шапки */
-@media (min-width:1400px){
+/* 900+: шапка без вкладок — навигация в боковой панели */
+@media (min-width:900px){
+  .topbar{flex-wrap:nowrap; height:54px; padding:8px 16px; row-gap:0}
   .topbar-left{order:1}
   .topbar .topbar-search{order:2}
-  .topbar .tabbar.dock{order:3; margin:0 auto}
-  .topbar .main-head{order:4}
+  .topbar .main-head{order:3}
+}
+@media (min-width:900px) and (max-width:1010px){
+  .topbar .brand-name{display:none}
 }
 /* <900: прежний плавающий нижний док */
 @media (max-width:899px){
@@ -2725,4 +2750,128 @@ html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient
   body.has-table-hud .topbar .tabbar.dock{bottom:46px}
   .main > .tabview{padding-bottom:76px}
   body.has-table-hud .main > .tabview{padding-bottom:76px}
+}
+
+/* ═══ Мобильные модалки — шторка снизу на узких экранах ═══ */
+@media (max-width:600px){
+  .modal:not(.cmdk){align-items:flex-end; padding:0 0 116px}
+  .modal:not(.cmdk) > .modal-box{
+    width:100%; max-width:100%; border-radius:16px 16px 0 0;
+    max-height:min(84dvh, calc(100dvh - 170px));
+  }
+  body.has-table-hud .modal:not(.cmdk){padding-bottom:116px}
+  body.has-table-hud .modal:not(.cmdk) > .modal-box{max-height:calc(100dvh - 170px)}
+}
+
+/* ═══ Боковое меню разделов на десктопе ═══ */
+@media (min-width:900px){
+  :root{--side-nav-w:184px}
+  body.nav-collapsed{--side-nav-w:64px}
+  .main{padding-left:var(--side-nav-w)}
+  .dice-tray{
+    left:calc((var(--side-nav-w) - 62px) / 2); right:auto; bottom:14px;
+    align-items:flex-start; z-index:2500;
+  }
+  .topbar .tabbar.dock{
+    position:fixed; left:0; top:0; right:auto; bottom:0; transform:none; z-index:60;
+    display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:12px;
+    width:var(--side-nav-w); max-width:none; height:100vh; height:100dvh; margin:0; padding:12px 10px 18px;
+    flex-wrap:nowrap; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+    background:var(--bar-bg); border:0; border-right:1px solid var(--line); border-radius:0;
+    box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+    -webkit-mask-image:none; mask-image:none;
+    scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+  }
+  .topbar .tabbar.dock .side-nav-head{display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 2px 4px; min-height:30px}
+  .topbar .tabbar.dock .side-nav-title{font-family:var(--font-ui); font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); padding-left:8px}
+  .topbar .tabbar.dock .side-nav-toggle{
+    width:28px; height:28px; min-width:28px; min-height:28px; padding:0; border:1px solid transparent; border-radius:8px;
+    background:transparent; color:var(--muted); font-size:15px; line-height:1; cursor:pointer;
+  }
+  .topbar .tabbar.dock .side-nav-toggle:hover{background:var(--panel2); color:var(--text); border-color:var(--line)}
+  .topbar .tabbar.dock .side-nav-toggle:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  body.nav-collapsed .topbar .tabbar.dock .side-nav-head{justify-content:center; padding:0 0 4px}
+  body.nav-collapsed .topbar .tabbar.dock .side-nav-title,
+  body.nav-collapsed .topbar .tabbar.dock .tab .tab-label,
+  body.nav-collapsed .topbar .tabbar.dock .tab-group-label{display:none}
+  body.nav-collapsed .topbar .tabbar.dock .tab{justify-content:center; padding:0; gap:0}
+  body.nav-collapsed .topbar .tabbar.dock .tab .gi{width:22px; height:22px}
+  .topbar .tabbar.dock .tab-group{display:flex; flex-direction:column; gap:4px; min-width:0}
+  .topbar .tabbar.dock .tab-group + .tab-group{margin-top:2px; padding-top:12px; border-top:1px solid var(--line)}
+  .topbar .tabbar.dock .tab-group-label{
+    display:block; padding:0 10px 5px; font-family:var(--font-ui); font-size:10.5px; font-weight:700;
+    letter-spacing:.09em; text-transform:uppercase; color:var(--muted);
+  }
+  .topbar .tabbar.dock .tab,
+  html[data-theme] .topbar .tabbar.dock .tab{
+    display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:11px;
+    width:100%; min-width:0; height:42px; min-height:42px; padding:0 12px; margin:0;
+    border:1px solid transparent; border-radius:10px; background:transparent;
+    color:var(--muted); box-shadow:none; filter:none;
+    font-family:var(--font-ui); font-size:14px; font-weight:600; line-height:1; letter-spacing:0;
+    text-align:left; white-space:nowrap; cursor:pointer;
+  }
+  .topbar .tabbar.dock .tab .gi{width:20px; height:20px; color:currentColor; flex:none}
+  .topbar .tabbar.dock .tab .tab-label{
+    display:inline; font-size:14px; max-width:none; overflow:visible; text-overflow:clip;
+  }
+  .topbar .tabbar.dock .tab:hover,
+  html[data-theme] .topbar .tabbar.dock .tab:hover{
+    background:var(--panel2); color:var(--text); border-color:transparent; box-shadow:none; filter:none;
+  }
+  .topbar .tabbar.dock .tab.active,
+  html[data-theme] .topbar .tabbar.dock .tab.active{
+    background:linear-gradient(180deg, var(--sel), var(--sel2)); color:var(--sel-text);
+    border-color:var(--card-edge-hi); font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.16); filter:none;
+  }
+  .topbar .tabbar.dock .tab.active .gi{color:currentColor}
+  .topbar .tabbar.dock .tab:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .main > .tabview{padding-bottom:0}
+  body.has-table-hud .main > .tabview{padding-bottom:96px}
+  body.table-mode .main,
+  body.map-present .main{padding-left:0}
+  body.table-mode .topbar .tabbar.dock,
+  body.map-present .topbar .tabbar.dock{display:none!important}
+  body.table-mode .main > .tabview,
+  body.map-present .main > .tabview{padding-bottom:0}
+  body.has-table-hud .topbar .tabbar.dock{bottom:auto}
+}
+@media (max-width:899px){
+  .topbar .tabbar.dock .side-nav-head{display:none}
+  .topbar .tabbar.dock .tab-group{display:contents}
+  .topbar .tabbar.dock .tab-group-label{display:none}
+}
+
+/* ═══ Единый каркас страниц и главной ═══ */
+:root{
+  --page-x:16px;
+  --panel-radius:16px;
+  --panel-shadow:0 1px 2px rgba(18,20,24,.05);
+  --panel-border:1px solid var(--line);
+}
+.home-wrap, .home-cover{
+  max-width:none; width:100%; margin:0;
+  padding:12px var(--page-x) 10px; gap:10px;
+}
+.home-cover .cover-hero{min-height:200px; border-radius:var(--panel-radius)}
+.home-cover .cover-copy{min-height:200px; padding:20px 26px}
+.home-cover .cover-hero h1{font-size:clamp(30px, 3.4vw, 44px)}
+.home-cover .pult-grid{gap:10px}
+.home-cover .pult-quick-card,
+.home-cover .pult-recent-card{border-radius:var(--panel-radius); border:var(--panel-border); box-shadow:var(--panel-shadow)}
+.home-cover .home-dashboard,
+.home-cover .home-quickstart{border-radius:var(--panel-radius); border:var(--panel-border); box-shadow:var(--panel-shadow)}
+@media (min-width:900px){
+  .screen-head{padding:10px var(--page-x) 0}
+  .view-toolbar, .battle-toolbar, .music-toolbar, .map-toolbar{
+    width:calc(100% - var(--page-x) * 2); margin:8px var(--page-x) 0;
+  }
+  .sessions-wrap, .map-layout, .battle-body, .music-layout{
+    padding-left:var(--page-x); padding-right:var(--page-x);
+  }
+  #view-chars .canvas{padding-left:var(--page-x); padding-right:var(--page-x)}
+}
+@media (max-width:760px){
+  .home-cover .cover-hero, .home-cover .cover-copy{min-height:180px}
+  .home-cover .cover-copy{padding:16px 14px}
 }

@@ -75,6 +75,12 @@ function diffSnapshots(a, b){
   return out;
 }
 
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 const server = await serve();
 const browser = await chromium.launch({ headless:true });
 try{
@@ -88,7 +94,7 @@ try{
       await page.waitForSelector('.tabbar [role="tab"]');
       await page.evaluate(() => document.fonts && document.fonts.ready);
       for(const tab of TABS){
-        await page.locator(`.tabbar [data-tab="${tab}"]`).click();
+        await clickTab(page, tab);
         if(tab === 'music'){
           for(let i=0;i<50;i++){
             if(await page.evaluate(() => typeof window.musicInit === 'function')) break;
@@ -120,7 +126,7 @@ try{
       await page.waitForSelector('.tabbar [role="tab"]');
       await page.evaluate(() => document.fonts && document.fonts.ready);
       for(const tab of TABS){
-        await page.locator(`.tabbar [data-tab="${tab}"]`).click();
+        await clickTab(page, tab);
         if(tab === 'music'){
           for(let i=0;i<50;i++){
             if(await page.evaluate(() => typeof window.musicInit === 'function')) break;

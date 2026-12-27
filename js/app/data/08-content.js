@@ -173,13 +173,34 @@ function showTab(name){
   save();
 }
 document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> showTab(t.dataset.tab)));
+/* Сворачивание бокового меню на десктопе */
+(function sideNavToggle(){
+  const btn = document.getElementById('sideNavToggle');
+  if(!btn) return;
+  const KEY = 'shirma_side_nav_collapsed';
+  let collapsed = false;
+  try{ collapsed = window.ShiraStore.text(KEY) === '1'; }catch(e){}
+  const apply = () => {
+    document.body.classList.toggle('nav-collapsed', collapsed);
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    const t = collapsed ? 'Развернуть меню' : 'Свернуть меню';
+    btn.title = t; btn.setAttribute('aria-label', t);
+    btn.textContent = collapsed ? '»' : '«';
+  };
+  apply();
+  btn.addEventListener('click', () => {
+    collapsed = !collapsed;
+    try{ window.ShiraStore.setText(KEY, collapsed ? '1' : '0'); }catch(e){}
+    apply();
+  });
+})();
 /* Клавиатурная навигация по вкладкам */
 (function(){
   const bar=document.querySelector('.tabbar');
   if(!bar) return;
   bar.addEventListener('keydown', e=>{
     if(e.altKey || e.ctrlKey || e.metaKey) return;
-    const list=[...bar.querySelectorAll('[role="tab"]')];
+    const list=[...bar.querySelectorAll('[role="tab"]')].filter(el => el.offsetParent !== null);
     const i=list.indexOf(document.activeElement);
     if(i<0) return;
     let n=i;

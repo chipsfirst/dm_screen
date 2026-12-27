@@ -47,6 +47,12 @@ function assert(condition, message) {
 const server = await serve();
 const browser = await chromium.launch({ headless: true });
 const errors = [];
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on('pageerror', (err) => errors.push(err.message));
@@ -60,7 +66,7 @@ try {
   assert(helpersReady, 'ESM-модули ядра не загрузились');
 
   for (const tab of TABS) {
-    await page.locator(`.tabbar [data-tab="${tab}"]`).click();
+    await clickTab(page, tab);
     const panelId = await page.locator(`.tabbar [data-tab="${tab}"]`).getAttribute('aria-controls');
     await page.locator(`#${panelId}`).waitFor({ state: 'visible', timeout: 5000 });
   }

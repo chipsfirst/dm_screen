@@ -47,6 +47,12 @@ function assertNoOverlap(boxes, width, label){
   }
 }
 
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 const server = await serve();
 const browser = await chromium.launch({ headless:true });
 const errors = [];
@@ -83,7 +89,7 @@ try{
     }
 
     for(const tab of ['home','chars','map','battle']){
-      await page.locator(`.tabbar [data-tab="${tab}"]`).click();
+      await clickTab(page, tab);
       await page.waitForTimeout(80);
       const h = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert(h <= 1, `[${width}] ${tab}: переполнение ${h}px`);

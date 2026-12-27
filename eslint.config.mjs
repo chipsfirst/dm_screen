@@ -96,6 +96,7 @@ export default [
       'js/app/pages/14-generators-treasure.js',
       'js/app/pages/14-generators-tables.js',
       'js/app/pages/14-generators-injury.js',
+      'js/app/pages/14-generators-improv.js',
       'js/app/pages/14-generators.js',
       'js/app/pages/14-generator-tips.js',
       'js/app/ui/02-render-hp.js',

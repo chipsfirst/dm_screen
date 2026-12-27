@@ -196,6 +196,13 @@ function bindSessionControls(){
   document.getElementById('sessionLinksMenuBtn')?.addEventListener('click', ()=>{ if(typeof openSessLinks==='function') openSessLinks('links'); });
   const formatBtn=document.getElementById('sessionFormatBtn');
   const sessionsEditorBox=document.querySelector('.sessions-editor');
+  const metaToggle=document.getElementById('sessionMetaToggle');
+  metaToggle?.addEventListener('click', e=>{
+    e.stopPropagation();
+    const hidden=!sessionsEditorBox?.classList.contains('meta-collapsed');
+    sessionsEditorBox?.classList.toggle('meta-collapsed',hidden);
+    metaToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  });
   formatBtn?.addEventListener('click', e=>{
     e.stopPropagation();
     const on=!sessionsEditorBox.classList.contains('format-open');

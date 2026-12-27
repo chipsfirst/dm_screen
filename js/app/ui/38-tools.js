@@ -14,7 +14,7 @@ import { ShiraHtml } from '../core/00-html.js';
       { id:'btnShop', icon:'shop', title:'Магазин', sub:'Снаряжение и цены' }
     ] },
     { id:'master', title:'Мастеру', items:[
-      { id:'btnGen', icon:'dice', title:'Генераторы', sub:'Сокровища, НПС и события' },
+      { id:'btnGen', icon:'dice', title:'Генератор мастера', sub:'Сокровища, НПС, зацепки, дорога и бой' },
       { id:'btnTables', icon:'tables', title:'Таблицы', sub:'Случайные идеи за столом' },
       { id:'btnMonEffects', icon:'effects', title:'Эффекты монстров', sub:'Состояния и тактики' },
       { id:'btnTips', icon:'note', title:'Советы мастеру', sub:'80 коротких приёмов' },

@@ -22,6 +22,12 @@ function serve(){
 }
 
 function assert(ok, msg){ if(!ok) throw new Error(msg); }
+async function clickTab(page, name){
+  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
+  if(await direct.isVisible()){ await direct.click(); return; }
+  await page.locator('#tabMoreBtn').click();
+  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+}
 const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
 
 const server = await serve();
@@ -496,7 +502,7 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.locator('.tabbar [data-tab="map"]').click();
+    await clickTab(page, 'map');
     await page.waitForTimeout(300);
     const made = await page.evaluate(() => {
       window.addFullScreenMap();
@@ -591,7 +597,7 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(200);
     await page.locator('#battleMoreBtn').click();
     await page.locator('#battleEncounter').click();
@@ -668,7 +674,7 @@ try{
     await page.waitForTimeout(400);
     await page.reload({ waitUntil:'domcontentloaded' });
     await page.waitForSelector('.tabbar [role="tab"]');
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(300);
     assert(await page.locator('.battle-card').count() === 2, 'бой не сохранился после перезагрузки');
     console.log('OK: бой — участники, ход и сохранение');
@@ -773,7 +779,7 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.locator('.tabbar [data-tab="map"]').click();
+    await clickTab(page, 'map');
     await page.waitForTimeout(300);
     await page.evaluate(() => { if(!curMap()) addFullScreenMap(); const m=curMap(); m.markers.push({id:'e2e-drag',x:120,y:90,label:'Драг',color:'#7fb3e6'}); renderMap(); });
     const marker = page.locator('.map-marker[data-id="e2e-drag"]');
@@ -897,7 +903,7 @@ try{
     await page.waitForTimeout(400);
     await page.locator('#sessionNew').click();
     await page.waitForTimeout(400);
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(300);
     await page.evaluate(() => {
       battleParts.push(makeBattleParticipant({ name:'Тест-орк', side:'opp', hp:10, hpMax:10, ac:13, init:10 }));
@@ -1164,7 +1170,7 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(300);
     await page.evaluate(() => {
       battleParts.push(makeBattleParticipant({ name:'Откат-тест', side:'opp', hp:20, hpMax:20, ac:12, init:10 }));
@@ -1244,7 +1250,7 @@ try{
     await page.locator('#charLevel').selectOption('5');
     await page.locator('#charCreate').click();
     await page.waitForTimeout(400);
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(200);
     const arinId = await page.evaluate(() => blocks.find(b => b.title === 'Арин').id);
     await page.locator('#battleAddChar').click();
@@ -1298,7 +1304,7 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(200);
     await page.evaluate(() => {
       const a = makeBattleParticipant({ name:'Ария', side:'char', hp:24, hpMax:30, ac:15, init:14 });
@@ -1350,7 +1356,7 @@ try{
     await page.waitForTimeout(1200);
     assert(await page.locator('.tabbar [role="tab"]').count() === 6, 'по file:// не отрисовались вкладки');
     assert(await page.evaluate(() => Array.isArray(blocks) && blocks.length > 0), 'по file:// приложение не загрузило данные');
-    await page.locator('.tabbar [data-tab="battle"]').click();
+    await clickTab(page, 'battle');
     await page.waitForTimeout(200);
     await page.locator('#battleMoreBtn').click();
     await page.locator('#battleEncounter').click();

@@ -12,6 +12,11 @@ function refreshCardDrawer(id){
   const body=drawer.querySelector('.card-drawer-body');
   if(body) body.innerHTML=bodyHtml(b);
 }
+if(typeof window !== 'undefined'){
+  window.refreshOpenCardDrawers = function(){
+    document.querySelectorAll('#canvas .card-drawer').forEach(d => { if(d.dataset.id) refreshCardDrawer(d.dataset.id); });
+  };
+}
 function openCardDrawer(id){
   const host=document.getElementById('canvas');
   const b=findBlock(id); if(!b || !host) return;
