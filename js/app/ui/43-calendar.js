@@ -1,4 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { ShiraHtml } from '../core/00-html.js';
 /* Календарь кампании: текущая игровая дата и события по датам. */
 (function initCalendar(){
   const KEY = 'shirma_campaign_calendar_v1';
@@ -15,9 +16,7 @@ import { ShiraStore } from '../core/00-storage.js';
   const listEl = document.getElementById('calList');
   const hintEl = document.getElementById('calHint');
 
-  function esc(v){
-    return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
-  }
+  const esc = ShiraHtml.esc;
   function todayIso(){
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

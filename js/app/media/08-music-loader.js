@@ -1,6 +1,8 @@
 /* ═══ Ленивая загрузка музыки ═══ */
 (function(){
-  const SRC = 'js/app/media/09-music.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : '1.11.30');
+  const av = document.getElementById('appVersion');
+  const fallbackVer = (av && av.textContent && av.textContent.trim()) || '0';
+  const SRC = 'js/app/media/09-music.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : (window.DATA_VER || fallbackVer));
   let loading = null;
   function ensure(){
     if(typeof window.musicInit === 'function') return Promise.resolve();

@@ -8,7 +8,10 @@
     if(window.__SHIRMA_LAZY_LOAD && window.__SHIRMA_LAZY_LOAD('js/app/ui/34-print-kit.js')) return Promise.resolve(window.openPrintKit);
     loading = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'js/app/ui/34-print-kit.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : '1.11.4');
+      script.type = 'module';
+      const av = document.getElementById('appVersion');
+      const fallbackVer = (av && av.textContent && av.textContent.trim()) || '0';
+      script.src = 'js/app/ui/34-print-kit.js?v=' + (typeof DATA_VER !== 'undefined' ? DATA_VER : (window.DATA_VER || fallbackVer));
       script.onload = () => resolve(window.openPrintKit);
       script.onerror = () => {
         loading = null;

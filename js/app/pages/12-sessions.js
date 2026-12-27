@@ -39,58 +39,6 @@ function isInBlock(tag){
   }
   return false;
 }
-/* все текстовые узлы редактора, пересекающиеся с диапазоном */
-function textNodesInRange(range){
-  const out=[]; const root=document.getElementById('sessionEditor');
-  if(!root || !range) return out;
-  const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let n; while((n=walker.nextNode())){
-    if(n.nodeValue && n.nodeValue.trim()!=='' && range.intersectsNode(n)) out.push(n);
-  }
-  return out;
-}
-/* применить inline-стиль к выделению или каретке в редакторе сессий */
-function applyInlineStyle(prop, value){
-  const ed=document.getElementById('sessionEditor'); if(!ed) return;
-  ed.focus();
-  const r=selRange(); if(!r) return;
-  const px=Math.max(8, Math.min(96, parseInt(value,10)||16));
-  const styleProp = prop==='font-size' ? 'fontSize' : 'fontFamily';
-  const styleVal = prop==='font-size' ? px+'px' : String(value||'').trim();
-  if(!styleVal) return;
-
-  if(r.collapsed){
-    // каретка: span с нулевой шириной — дальше текст печатается уже нужным стилем
-    const span=document.createElement('span');
-    span.style[styleProp]=styleVal;
-    const zw=document.createTextNode('\u200b');
-    span.appendChild(zw);
-    r.insertNode(span);
-    const nr=document.createRange();
-    try{ nr.setStart(zw,1); nr.collapse(true); }
-    catch(e){ nr.selectNodeContents(span); nr.collapse(false); }
-    const sel=window.getSelection();
-    sel.removeAllRanges(); sel.addRange(nr);
-    return;
-  }
-
-  // выделение: оборачиваем текстовые узлы, размер — только в точных пикселях
-  textNodesInRange(r).forEach((node)=>{
-    const parent=node.parentNode;
-    let wrap;
-    if(parent && parent.nodeType===1 && parent.tagName==='FONT' && prop==='font-size'){
-      wrap=parent;
-      wrap.removeAttribute('size');
-    } else if(parent && parent.nodeType===1 && parent.tagName==='SPAN' && parent.style && parent.style[styleProp]){
-      wrap=parent;
-    } else {
-      wrap=document.createElement('span');
-      parent.insertBefore(wrap, node);
-      wrap.appendChild(node);
-    }
-    wrap.style[styleProp]=styleVal;
-  });
-}
 function bindSessionToolbar(){
   const bar=document.getElementById('sessionToolbar');
   const ed=document.getElementById('sessionEditor');

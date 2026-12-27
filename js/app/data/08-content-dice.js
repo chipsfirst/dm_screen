@@ -28,7 +28,7 @@ const dtSecretEl = document.getElementById('dtSecret');
 const dtSecretWrap = document.getElementById('dtSecretWrap');
 const DIE_SECRET_KEY = 'shirma_die_secret_v1';
 try{
-  const savedSecret = localStorage.getItem(DIE_SECRET_KEY) === '1';
+  const savedSecret = ShiraStore.text(DIE_SECRET_KEY) === '1';
   if(dtSecretEl) dtSecretEl.checked = savedSecret;
 }catch(e){}
 function isSecretRoll(){ return !!(dtSecretEl && dtSecretEl.checked); }
@@ -39,7 +39,7 @@ if(dtSecretEl){
   syncSecretUI();
   dtSecretEl.addEventListener('change', ()=>{
     syncSecretUI();
-    try{ localStorage.setItem(DIE_SECRET_KEY, dtSecretEl.checked ? '1' : '0'); }catch(e){}
+    try{ ShiraStore.setText(DIE_SECRET_KEY, dtSecretEl.checked ? '1' : '0'); }catch(e){}
   });
 }
 document.getElementById('btnRoll').addEventListener('click', ()=>{

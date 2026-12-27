@@ -1,4 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { ShiraHtml } from '../core/00-html.js';
 /* Сцены карты: сохранение карты, расстановки токенов, боя и привязки к сессии. */
 (function(){
   const KEY = 'shirma_map_scenes_v1';
@@ -6,7 +7,7 @@ import { ShiraStore } from '../core/00-storage.js';
   const body = document.getElementById('scenesBody');
   const closeBtn = document.getElementById('sceneClose');
   if(!modal || !body) return;
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  const esc = ShiraHtml.esc;
   function load(){
     try{
       const a = JSON.parse(ShiraStore.text(KEY) || '[]');

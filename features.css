@@ -2544,3 +2544,185 @@ html[data-theme="light"] .arena-hero .bt-chip-mini[class*="tone-"]{
 .ab-loot textarea{min-height:70px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--text); font:inherit; font-size:13px; resize:vertical}
 .ab-actions{display:flex; flex-wrap:wrap; gap:7px}
 @media (max-width:560px){ .ab-sum{grid-template-columns:1fr 1fr} }
+
+/* ═══ Пульт мастера: главная в две колонки ═══ */
+.home-cover .pult-grid{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr); gap:12px; align-items:start}
+.home-cover .pult-main,.home-cover .pult-side{display:flex; flex-direction:column; gap:10px; min-width:0}
+.home-cover .pult-main > *,.home-cover .pult-side > *{width:100%}
+.home-cover .home-dashboard .home-dash-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 9px}
+.home-cover .pult-continue-copy{flex:1 1 240px; min-width:0}
+.home-cover .home-dash-head h2{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.home-cover .dash-sub{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.35}
+.home-cover .dash-progress{height:7px; max-width:340px; margin-top:8px; border-radius:999px; background:var(--panel2); overflow:hidden; border:1px solid var(--line)}
+.home-cover .dash-progress[hidden]{display:none}
+.home-cover .dash-progress i{display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--accent3),var(--accent))}
+html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient(90deg,#8a9f6a,#5b6b44)}
+.home-cover .dash-open-btn{align-self:center; white-space:nowrap; height:34px; min-height:34px; padding:0 12px; font-size:12.5px}
+.home-cover .dash-last-note{margin:0 0 10px; padding:9px 12px; border:1px solid var(--line); border-radius:11px; background:var(--panel2)}
+.home-cover .dash-last-note[hidden]{display:none}
+.home-cover .dash-last-note .note-label{display:block; font-size:9.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin-bottom:2px}
+.home-cover .dash-last-note p{margin:0; font-size:12.5px; line-height:1.45; color:var(--text)}
+.home-cover .pult-quick-card,.home-cover .pult-recent-card{padding:13px 14px; border-radius:18px; border:1px solid var(--line); background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
+.home-cover .pult-quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.home-cover .pult-quick-grid .home-btn{justify-content:flex-start; height:36px; min-height:36px; padding:0 10px; font-size:12.5px; width:100%}
+.home-cover .pult-recent-card .home-dash-head{align-items:center; margin-bottom:6px}
+.home-cover .pult-link{border:0; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer; padding:2px 6px; border-radius:6px}
+.home-cover .pult-link:hover{color:var(--heading); background:var(--panel2)}
+.home-cover .pult-recent-list{display:flex; flex-direction:column; gap:5px}
+.home-cover .pult-recent-item{display:flex; align-items:center; gap:9px; width:100%; padding:7px 8px; border:1px solid transparent; border-radius:10px; background:transparent; text-align:left; cursor:pointer}
+.home-cover .pult-recent-item:hover{background:var(--panel2); border-color:var(--line)}
+.home-cover .pult-dot{width:9px; height:9px; flex:0 0 9px; border-radius:999px; background:var(--accent2)}
+.home-cover .pult-dot-pc{background:#7bd88f}
+.home-cover .pult-dot-mob{background:#c58cf0}
+.home-cover .pult-dot-note{background:#7fb3e6}
+.home-cover .pult-recent-copy{display:flex; flex-direction:column; min-width:0}
+.home-cover .pult-recent-copy b{font-size:12.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.home-cover .pult-recent-copy small{font-size:10.5px; color:var(--muted)}
+.home-cover .pult-recent-empty{margin:2px 0; font-size:12px; color:var(--muted); line-height:1.45}
+@media (max-width:900px){
+  .home-cover .pult-grid{grid-template-columns:1fr}
+  .home-cover .pult-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .home-cover .pult-quick-grid{grid-template-columns:1fr 1fr}
+  .home-cover .home-dash-head h2{white-space:normal}
+}
+
+/* ═══ Бой: статусы в очереди ходов ═══ */
+.battle-arena .rail-item .ri-tags .bt-chip-mini{
+  display:inline-block; max-width:84px; height:auto; line-height:15px; padding:0 5px; margin:0;
+  font-size:10px; border-radius:7px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+/* ═══ Карточки: счётчики типов и сортировка ═══ */
+.view-toolbar .canvas-types button .ct-n{
+  display:inline-block; min-width:16px; margin-left:3px; padding:0 4px; border-radius:999px;
+  font-size:10px; line-height:15px; text-align:center; font-variant-numeric:tabular-nums;
+  background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+}
+.view-toolbar .canvas-types button[aria-pressed="true"] .ct-n{
+  background:color-mix(in srgb, var(--sel-text) 14%, transparent);
+  border-color:color-mix(in srgb, var(--sel-text) 30%, transparent);
+  color:inherit;
+}
+.canvas-sort{
+  height:30px; padding:0 8px; border:1px solid var(--line); border-radius:8px;
+  background:var(--panel); color:var(--text); font:inherit; font-size:12px; cursor:pointer;
+  max-width:168px;
+}
+.canvas-sort:hover{border-color:var(--card-edge-hi)}
+.canvas-sort:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent)}
+@media (max-width:820px){
+  .canvas-sort{width:100%; max-width:none}
+}
+
+/* ═══ Вкладки: на десктопе — в шапке, на мобильных — нижний док ═══ */
+@media (min-width:900px){
+  .topbar .tabbar.dock{
+    position:static; left:auto; right:auto; bottom:auto; transform:none; z-index:auto;
+    display:flex; align-items:center; justify-content:center; gap:2px;
+    padding:3px; margin:0 auto; width:auto; max-width:none; flex-wrap:nowrap; overflow:visible;
+    background:transparent; border:1px solid transparent; border-radius:12px;
+    box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+    -webkit-mask-image:none; mask-image:none;
+  }
+  .topbar .tabbar.dock .tab,
+  html[data-theme] .topbar .tabbar.dock .tab{
+    display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:6px;
+    min-width:0; width:auto; height:34px; min-height:34px; padding:0 11px; margin:0;
+    border:1px solid transparent; border-radius:9px; background:transparent;
+    color:var(--muted); box-shadow:none; filter:none;
+    font-family:var(--font-ui); font-size:13.5px; font-weight:600; line-height:1; letter-spacing:0;
+    white-space:nowrap; cursor:pointer;
+  }
+  .topbar .tabbar.dock .tab .gi{width:16px; height:16px; color:currentColor; flex:none}
+  .topbar .tabbar.dock .tab .tab-label{display:inline; font-size:13.5px; max-width:none; overflow:visible; text-overflow:clip}
+  .topbar .tabbar.dock .tab:hover,
+  html[data-theme] .topbar .tabbar.dock .tab:hover{
+    background:var(--panel2); color:var(--text); border-color:transparent; filter:none; box-shadow:none;
+  }
+  .topbar .tabbar.dock .tab.active,
+  html[data-theme] .topbar .tabbar.dock .tab.active{
+    background:linear-gradient(180deg, var(--sel), var(--sel2)); color:var(--sel-text);
+    border-color:var(--card-edge-hi); font-weight:700; filter:none; box-shadow:none;
+  }
+  .topbar .tabbar.dock .tab.active .gi{color:currentColor}
+  .topbar .tabbar.dock .tab-secondary .tab-label{display:inline}
+  .main > .tabview{padding-bottom:0}
+  body.has-table-hud .main > .tabview{padding-bottom:96px}
+  body.table-mode .main > .tabview,
+  body.map-present .main > .tabview{padding-bottom:0}
+  body.has-table-hud .topbar .tabbar.dock{bottom:auto}
+}
+/* 900–1399: вкладки второй строкой шапки, второстепенные — иконками */
+@media (min-width:900px) and (max-width:1399px){
+  .topbar{flex-wrap:wrap; height:auto; min-height:54px; padding:6px 14px; row-gap:6px}
+  .topbar-left{order:1}
+  .topbar .topbar-search{order:2; flex:1 1 220px; min-width:100px}
+  .topbar .main-head{order:3}
+  .topbar .tabbar.dock{order:4; flex:1 0 100%; margin:0; justify-content:center}
+  .topbar .tabbar.dock .tab-secondary .tab-label{display:none}
+  .topbar .tabbar.dock .tab-secondary{padding:0 9px}
+}
+/* ≥1400: всё в одну строку шапки */
+@media (min-width:1400px){
+  .topbar-left{order:1}
+  .topbar .topbar-search{order:2}
+  .topbar .tabbar.dock{order:3; margin:0 auto}
+  .topbar .main-head{order:4}
+}
+/* <900: прежний плавающий нижний док */
+@media (max-width:899px){
+  .topbar .tabbar.dock{
+    position:fixed; left:50%; bottom:40px; transform:translateX(-50%); z-index:900;
+    display:flex; align-items:center; justify-content:flex-start; gap:1px;
+    width:auto; max-width:none; flex-wrap:nowrap; overflow:visible;
+    padding:5px; margin:0; border-radius:16px;
+    background:color-mix(in srgb, var(--panel) 94%, transparent);
+    border:1px solid var(--line);
+    box-shadow:0 14px 36px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.12);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    -webkit-mask-image:none; mask-image:none;
+  }
+  .topbar .tabbar.dock .tab,
+  html[data-theme] .topbar .tabbar.dock .tab{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    min-width:56px; width:auto; flex:0 0 auto;
+    height:50px; min-height:0; padding:4px 6px; margin:0;
+    border:1px solid transparent; border-radius:11px; background:transparent;
+    box-shadow:none; color:var(--muted); filter:none;
+    font-family:var(--font-ui); font-size:10px; font-weight:600; line-height:1.1; letter-spacing:0;
+    text-align:center; white-space:nowrap;
+  }
+  .topbar .tabbar.dock .tab .gi{width:18px; height:18px; color:currentColor}
+  .topbar .tabbar.dock .tab .tab-label{display:inline-block; font-size:10px; max-width:100%; overflow:hidden; text-overflow:ellipsis}
+  .topbar .tabbar.dock .tab-secondary .tab-label{display:inline-block}
+  .topbar .tabbar.dock .tab-secondary{padding-left:6px; padding-right:6px}
+  .topbar .tabbar.dock .tab:hover,
+  html[data-theme] .topbar .tabbar.dock .tab:hover{
+    background:var(--panel2); color:var(--text); border-color:transparent; filter:none; box-shadow:none;
+  }
+  .topbar .tabbar.dock .tab.active,
+  html[data-theme] .topbar .tabbar.dock .tab.active{
+    background:color-mix(in srgb, var(--accent) 14%, transparent);
+    color:var(--text); border-color:transparent; box-shadow:none; filter:none; font-weight:700;
+  }
+  .topbar .tabbar.dock .tab.active .gi{color:var(--accent)}
+  .main > .tabview{padding-bottom:78px}
+  body.has-table-hud .main > .tabview{padding-bottom:128px}
+  body.table-mode .topbar .tabbar.dock,
+  body.map-present .topbar .tabbar.dock{display:none!important}
+  body.table-mode .main > .tabview,
+  body.map-present .main > .tabview{padding-bottom:0}
+  body.has-table-hud .topbar .tabbar.dock{bottom:94px}
+}
+@media (max-width:700px){
+  .topbar .tabbar.dock{left:8px; right:8px; bottom:46px; transform:none; justify-content:space-between}
+  .topbar .tabbar.dock .tab,
+  html[data-theme] .topbar .tabbar.dock .tab{flex:1 1 0; min-width:0; height:48px; padding:4px 2px; font-size:9.5px; gap:2px}
+  .topbar .tabbar.dock .tab .gi{width:17px; height:17px}
+  .topbar .tabbar.dock .tab .tab-label{font-size:9.5px}
+  body.has-table-hud .topbar .tabbar.dock{bottom:46px}
+  .main > .tabview{padding-bottom:76px}
+  body.has-table-hud .main > .tabview{padding-bottom:76px}
+}

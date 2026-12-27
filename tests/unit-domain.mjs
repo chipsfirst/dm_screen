@@ -39,10 +39,15 @@ try{
     const out = [];
     const eq = (name, actual, expected) => out.push({ name, ok: JSON.stringify(actual) === JSON.stringify(expected), actual, expected });
 
-    eq('modOf(10)', modOf(10), '+0');
-    eq('modOf(15)', modOf(15), '+2');
-    eq('modOf(8)', modOf(8), '−1');
-    eq('modOf("abc")', modOf('abc'), '');
+    eq('modOf(10)', modOf(10), 0);
+    eq('modOf(15)', modOf(15), 2);
+    eq('modOf(8)', modOf(8), -1);
+    eq('modOf("abc")', modOf('abc'), 0);
+    eq('signed(-2)', signed(-2), '-2');
+    eq('modOfLabel(10)', modOfLabel(10), '+0');
+    eq('modOfLabel(15)', modOfLabel(15), '+2');
+    eq('modOfLabel(8)', modOfLabel(8), '−1');
+    eq('modOfLabel("abc")', modOfLabel('abc'), '');
 
     eq('parseSaves', parseSaves('Сил +5, Лов −2; Тел 3'), [{ label:'Сил', bonus:5 }, { label:'Лов', bonus:-2 }]);
     eq('attackBonusOf', attackBonusOf('Атака: +7, 1d8+3'), 7);

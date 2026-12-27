@@ -49,6 +49,15 @@
         <span class="topbar-search-text">Найти заклинание, монстра, правило, сессию…</span>
         <kbd>Ctrl K</kbd>
       </button>
+      <!-- Навигация: на десктопе — вкладки в шапке, на мобильных — нижний док -->
+      <div class="tabbar dock" role="tablist" aria-label="Разделы приложения">
+        <button class="tab active" data-tab="home" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" title="Главная (Alt+1)"><span class="gi" data-gi="home"></span><span class="tab-label">Главная</span></button>
+        <button class="tab" data-tab="sessions" id="tab-sessions" role="tab" aria-selected="false" aria-controls="view-sessions" tabindex="-1" title="Сессии (Alt+2)"><span class="gi" data-gi="sessions"></span><span class="tab-label">Сессии</span></button>
+        <button class="tab" data-tab="chars" id="tab-chars" role="tab" aria-selected="false" aria-controls="view-chars" tabindex="-1" title="Карточки (Alt+3)"><span class="gi" data-gi="character"></span><span class="tab-label">Карточки</span></button>
+        <button class="tab tab-secondary" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+4)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
+        <button class="tab tab-secondary" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+5)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
+        <button class="tab tab-secondary" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+6)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
+      </div>
       <div class="main-head">
         <div class="actions">
         <div class="musicbar" id="musicBar" aria-label="Музыкальный плеер">
@@ -163,33 +172,68 @@
         <span class="home-badges"><span>690 монстров</span><span>Заклинания PHB</span><span>Карта и бой</span></span>
       </div>
 
-      <section class="home-card home-dashboard" id="homeDashboard" hidden aria-labelledby="dashTitle">
-        <div class="home-dash-head"><div><span class="dash-kicker">Продолжить</span><h2 id="dashTitle">За столом</h2></div></div>
-        <div class="dash-last" id="dashLast"></div>
-        <div class="pult-start" id="pultStart" hidden>
-          <p>Пока пусто. Начните с героя или сессии — остальное появится здесь.</p>
-          <div class="pult-start-actions">
-            <button type="button" data-pult="newpc">Создать героя</button>
-            <button type="button" data-pult="session">Завести сессию</button>
-            <button type="button" data-pult="map">Поставить карту</button>
-          </div>
-        </div>
-      </section>
+      <div class="pult-grid">
+        <div class="pult-main">
+          <section class="home-card home-dashboard" id="homeDashboard" hidden aria-labelledby="dashTitle">
+            <div class="home-dash-head">
+              <div class="pult-continue-copy">
+                <span class="dash-kicker">Продолжить</span>
+                <h2 id="dashTitle">За столом</h2>
+                <p class="dash-sub" id="dashSub"></p>
+                <div class="dash-progress" id="dashProgress" hidden aria-hidden="true"><i id="dashProgressFill"></i></div>
+              </div>
+              <button type="button" class="home-btn dash-open-btn" data-dash-open="session" id="dashOpenBtn">Открыть сессию</button>
+            </div>
+            <div class="dash-last-note" id="dashLastNote" hidden>
+              <span class="note-label">Последняя заметка</span>
+              <p id="dashLastNoteText"></p>
+            </div>
+            <div class="dash-last" id="dashLast"></div>
+            <div class="pult-start" id="pultStart" hidden>
+              <p>Пока пусто. Начните с героя или сессии — остальное появится здесь.</p>
+              <div class="pult-start-actions">
+                <button type="button" data-pult="newpc">Создать героя</button>
+                <button type="button" data-pult="session">Завести сессию</button>
+                <button type="button" data-pult="map">Поставить карту</button>
+              </div>
+            </div>
+          </section>
 
-      <details class="home-quickstart-line" id="homeQuickStart">
-        <summary id="qsTitle">Быстрый старт <span class="qs-ring" id="qsRing" aria-hidden="true"><b id="qsRingVal">0/5</b></span><span class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться.</span></summary>
-        <ol class="qs-list" id="qsList"></ol>
-        <p class="qs-done" id="qsDone" hidden>Всё готово: можно вести игру.</p>
-      </details>
-
-      <section class="home-quote home-quote-line" id="homeQuote" aria-live="polite">
-        <span class="hq-mark" aria-hidden="true">“</span>
-        <div class="hq-body">
-          <span class="hq-kicker" id="hqKicker">Совет мастера</span>
-          <p id="hqText">Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
+          <details class="home-quickstart-line" id="homeQuickStart">
+            <summary id="qsTitle">Подготовка к игре <span class="qs-ring" id="qsRing" aria-hidden="true"><b id="qsRingVal">0/5</b></span><span class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться.</span></summary>
+            <ol class="qs-list" id="qsList"></ol>
+            <p class="qs-done" id="qsDone" hidden>Всё готово: можно вести игру.</p>
+          </details>
         </div>
-        <button type="button" id="hqNext" title="Другой совет">Ещё <span aria-hidden="true">⟳</span></button>
-      </section>
+
+        <aside class="pult-side">
+          <section class="home-card pult-quick-card">
+            <div class="home-dash-head"><div><span class="dash-kicker">Быстрые действия</span></div></div>
+            <div class="pult-quick-grid">
+              <button type="button" class="home-btn" data-pult="newsession">＋ Сессия</button>
+              <button type="button" class="home-btn" data-pult="dice">🎲 Бросок</button>
+              <button type="button" class="home-btn" data-pult="mob">Бестиарий</button>
+              <button type="button" class="home-btn" data-pult="map">Карта</button>
+              <button type="button" class="home-btn" data-pult="gen">Генераторы</button>
+              <button type="button" class="home-btn" data-print-act="hub">Печать</button>
+            </div>
+          </section>
+
+          <section class="home-card pult-recent-card">
+            <div class="home-dash-head"><div><span class="dash-kicker">Последние карточки</span></div><button type="button" class="pult-link" data-pult="charsAll">Все</button></div>
+            <div class="pult-recent-list" id="homeRecent"></div>
+          </section>
+
+          <section class="home-quote home-quote-line" id="homeQuote" aria-live="polite">
+            <span class="hq-mark" aria-hidden="true">“</span>
+            <div class="hq-body">
+              <span class="hq-kicker" id="hqKicker">Совет мастера</span>
+              <p id="hqText">Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
+            </div>
+            <button type="button" id="hqNext" title="Другой совет">Ещё <span aria-hidden="true">⟳</span></button>
+          </section>
+        </aside>
+      </div>
     </div>
     </div>
     <div class="tabview" id="view-chars" role="tabpanel" aria-labelledby="tab-chars" hidden>
@@ -209,6 +253,11 @@
             <button type="button" data-type-filter="rule" aria-pressed="false">Правила</button>
             <button type="button" data-type-filter="mob" aria-pressed="false">Монстры</button>
           </span>
+          <select id="canvasSort" class="canvas-sort" aria-label="Сортировка карточек" title="Сортировка карточек">
+            <option value="group">По группам</option>
+            <option value="title">По названию</option>
+            <option value="new">Сначала новые</option>
+          </select>
           <span class="menu-wrap">
             <button id="canvasViewBtn" type="button" aria-expanded="false">Вид ▾</button>
             <div class="menu-panel" id="canvasViewPanel">
@@ -783,20 +832,11 @@
         <button class="mn-btn mn-stop" id="mnStop" type="button" title="Остановить и скрыть" aria-label="Остановить">✕</button>
       </div>
     </div>
-    <!-- Нижний док навигации -->
-    <div class="tabbar dock" role="tablist" aria-label="Разделы приложения">
-        <button class="tab active" data-tab="home" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" title="Главная (Alt+1)"><span class="gi" data-gi="home"></span><span class="tab-label">Главная</span></button>
-        <button class="tab" data-tab="sessions" id="tab-sessions" role="tab" aria-selected="false" aria-controls="view-sessions" tabindex="-1" title="Сессии (Alt+2)"><span class="gi" data-gi="sessions"></span><span class="tab-label">Сессии</span></button>
-        <button class="tab" data-tab="chars" id="tab-chars" role="tab" aria-selected="false" aria-controls="view-chars" tabindex="-1" title="Карточки (Alt+3)"><span class="gi" data-gi="character"></span><span class="tab-label">Карточки</span></button>
-        <button class="tab tab-secondary" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+4)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
-        <button class="tab tab-secondary" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+5)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
-        <button class="tab tab-secondary" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+6)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
-    </div>
         <footer class="app-footer">
           <span class="af-title">Ширма мастера</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
           <span class="af-right">
-            <span class="af-hint af-ver"><span id="appVersion">1.11.30</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver"><span id="appVersion">1.12.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </span>
@@ -1858,23 +1898,23 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.11.30"></script>
-<script src="js/data/shop-catalog-data.js?v=1.11.30"></script>
-<script src="js/data/app-data.js?v=1.11.30"></script>
-<script src="js/data/rules-data.js?v=1.11.30"></script>
-<script src="js/data/class-progress-data.js?v=1.11.30"></script>
-<script src="js/data/books-data.js?v=1.11.30"></script>
-<script src="js/data/srd-data.js?v=1.11.30"></script>
-<script src="js/data/srd-chars-data.js?v=1.11.30"></script>
-<script src="js/data/conditions-data.js?v=1.11.30"></script>
-<script src="js/data/content-packs.js?v=1.11.30"></script>
-<script src="js/data/content-packs-extra.js?v=1.11.30"></script>
-<script src="js/data/content-packs-more.js?v=1.11.30"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.11.30"></script>
-<script src="js/data/feats-data.js?v=1.11.30"></script>
-<script src="js/data/adventure-cast.js?v=1.11.30"></script>
-<script src="js/data/tiles-data.js?v=1.11.30"></script>
-<script src="js/icons.js?v=1.11.30"></script>
+<script src="js/data/shop-data.js?v=1.12.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.12.0"></script>
+<script src="js/data/app-data.js?v=1.12.0"></script>
+<script src="js/data/rules-data.js?v=1.12.0"></script>
+<script src="js/data/class-progress-data.js?v=1.12.0"></script>
+<script src="js/data/books-data.js?v=1.12.0"></script>
+<script src="js/data/srd-data.js?v=1.12.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.12.0"></script>
+<script src="js/data/conditions-data.js?v=1.12.0"></script>
+<script src="js/data/content-packs.js?v=1.12.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.12.0"></script>
+<script src="js/data/content-packs-more.js?v=1.12.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.12.0"></script>
+<script src="js/data/feats-data.js?v=1.12.0"></script>
+<script src="js/data/adventure-cast.js?v=1.12.0"></script>
+<script src="js/data/tiles-data.js?v=1.12.0"></script>
+<script src="js/icons.js?v=1.12.0"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>
@@ -1883,10 +1923,18 @@
 <script type="module" src="js/app/core/03-battle-model.js"></script>
 <script type="module" src="js/app/core/04-schema.js"></script>
 <script type="module" src="js/app/core/05-boot-data.js"></script>
+<script type="module" src="js/app/ui/02-render-hp.js"></script>
+<script type="module" src="js/app/ui/02-render-fields.js"></script>
+<script type="module" src="js/app/ui/02-render-statblock.js"></script>
+<script type="module" src="js/app/ui/02-render-sheet.js"></script>
+<script type="module" src="js/app/ui/02-render-links.js"></script>
+<script type="module" src="js/app/ui/02-render-canvas-prefs.js"></script>
 <script type="module" src="js/app/ui/02-render.js"></script>
 <script type="module" src="js/app/ui/03-ui-settings.js"></script>
 <script type="module" src="js/app/ui/03-ui-sound.js"></script>
+<script type="module" src="js/app/ui/03-ui-blocks.js"></script>
 <script type="module" src="js/app/ui/03-ui.js"></script>
+<script type="module" src="js/app/ui/04-import-json.js"></script>
 <script type="module" src="js/app/ui/04-events.js"></script>
 <script type="module" src="js/app/data/05-rules.js"></script>
 <script type="module" src="js/app/ui/06-modals.js"></script>
@@ -1913,6 +1961,8 @@
 <script type="module" src="js/app/pages/12-sessions-find.js"></script>
 <script type="module" src="js/app/pages/12-sessions-history.js"></script>
 <script type="module" src="js/app/pages/12-sessions-blocks.js"></script>
+<script type="module" src="js/app/pages/12-sessions-rail-mobile.js"></script>
+<script type="module" src="js/app/pages/12-sessions-editor-keys.js"></script>
 <script type="module" src="js/app/pages/12-sessions-controls.js"></script>
 <script type="module" src="js/app/pages/12-sessions-ux.js"></script>
 <script type="module" src="js/app/pages/12-sessions-storage.js"></script>
@@ -1921,13 +1971,29 @@
 <script type="module" src="js/app/pages/12-sessions-rail.js"></script>
 <script type="module" src="js/app/pages/12-sessions.js"></script>
 <script type="module" src="js/app/pages/12-sessions-export.js"></script>
+<script type="module" src="js/app/pages/13-battle-statblock.js"></script>
+<script type="module" src="js/app/pages/13-battle-player.js"></script>
+<script type="module" src="js/app/pages/13-battle-log.js"></script>
+<script type="module" src="js/app/pages/13-battle-turn.js"></script>
+<script type="module" src="js/app/pages/13-battle-tags.js"></script>
+<script type="module" src="js/app/pages/13-battle-statuses.js"></script>
+<script type="module" src="js/app/pages/13-battle-view.js"></script>
+<script type="module" src="js/app/pages/13-battle-palette.js"></script>
+<script type="module" src="js/app/pages/13-battle-tools.js"></script>
 <script type="module" src="js/app/pages/13-battle.js"></script>
+<script type="module" src="js/app/pages/13-battle-keys.js"></script>
 <script type="module" src="js/app/pages/13-battle-ui.js"></script>
 <script type="module" src="js/app/pages/13-battle-effects.js"></script>
+<script type="module" src="js/app/pages/14-generators-treasure.js"></script>
+<script type="module" src="js/app/pages/14-generators-tables.js"></script>
+<script type="module" src="js/app/pages/14-generators-injury.js"></script>
 <script type="module" src="js/app/pages/14-generators.js"></script>
+<script type="module" src="js/app/pages/14-generator-tips.js"></script>
 <script type="module" src="js/app/ui/15-cards.js"></script>
 <script type="module" src="js/app/ui/16-print.js"></script>
 <script type="module" src="js/app/ui/17-sessions-ext.js"></script>
+<script type="module" src="js/app/ui/18-map-undo.js"></script>
+<script type="module" src="js/app/ui/18-map-fog-room.js"></script>
 <script type="module" src="js/app/ui/18-map-ext.js"></script>
 <script type="module" src="js/app/ui/19-polish.js"></script>
 <script type="module" src="js/app/ui/20-timer.js"></script>
@@ -1935,6 +2001,9 @@
 <script type="module" src="js/app/ui/22-hud.js"></script>
 <script type="module" src="js/app/ui/23-smoke.js"></script>
 <script type="module" src="js/app/ui/24-reference.js"></script>
+<script type="module" src="js/app/ui/26-encounter-saved.js"></script>
+<script type="module" src="js/app/ui/26-encounter-party.js"></script>
+<script type="module" src="js/app/ui/26-encounter-setup.js"></script>
 <script type="module" src="js/app/ui/26-encounter.js"></script>
 <script type="module" src="js/app/ui/27-character.js"></script>
 <script type="module" src="js/app/ui/28-home-dashboard.js"></script>
@@ -1942,7 +2011,12 @@
 <script type="module" src="js/app/media/30-ambience.js"></script>
 <script type="module" src="js/app/ui/31-handouts.js"></script>
 <script type="module" src="js/app/ui/32-chronicle.js"></script>
+<script type="module" src="js/app/ui/33-canvas-minimap.js"></script>
+<script type="module" src="js/app/ui/33-canvas-links.js"></script>
+<script type="module" src="js/app/ui/33-canvas-arrange.js"></script>
+<script type="module" src="js/app/ui/33-canvas-select.js"></script>
 <script type="module" src="js/app/ui/33-canvas.js"></script>
+<script type="module" src="js/app/ui/35-content-import.js"></script>
 <script type="module" src="js/app/ui/35-content.js"></script>
 <script type="module" src="js/app/ui/36-help.js"></script>
 <script type="module" src="js/app/ui/37-packs.js"></script>
@@ -1950,6 +2024,10 @@
 <script type="module" src="js/app/ui/39-commands.js"></script>
 <script type="module" src="js/app/ui/40-lazy-print.js"></script>
 <script type="module" src="js/app/ui/41-home-quote.js"></script>
+<script type="module" src="js/app/ui/42-dm-kit-xp.js"></script>
+<script type="module" src="js/app/ui/42-dm-kit-tips.js"></script>
+<script type="module" src="js/app/ui/42-dm-kit-recap.js"></script>
+<script type="module" src="js/app/ui/42-dm-kit-slides.js"></script>
 <script type="module" src="js/app/ui/42-dm-kit.js"></script>
 <script type="module" src="js/app/ui/43-calendar.js"></script>
 <script type="module" src="js/app/ui/44-inventory.js"></script>

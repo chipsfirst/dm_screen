@@ -1,10 +1,11 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* Сценарный поток «После боя»: сводка, опыт, добыча и запись в сессию/хронику. */
 (function(){
   const modal = document.getElementById('afterBattleModal');
   const body = document.getElementById('afterBattleBody');
   const closeBtn = document.getElementById('afterBattleClose');
   if(!modal || !body) return;
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  const esc = ShiraHtml.esc;
   function parts(){
     try{ return (typeof battleParts !== 'undefined' && Array.isArray(battleParts)) ? battleParts : []; }
     catch(e){ return []; }

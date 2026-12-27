@@ -1,4 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { ShiraHtml } from '../core/00-html.js';
 /* Инвентарь партии: общий склад, предметы у персонажей, настройка, заряды, вес и деньги. */
 (function(){
   const KEY = 'shirma_party_inventory_v1';
@@ -6,7 +7,7 @@ import { ShiraStore } from '../core/00-storage.js';
   const body = document.getElementById('invBody');
   const closeBtn = document.getElementById('invClose');
   if(!modal || !body) return;
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  const esc = ShiraHtml.esc;
   function load(){
     try{
       const d = JSON.parse(ShiraStore.text(KEY) || '{}');

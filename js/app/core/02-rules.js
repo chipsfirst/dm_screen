@@ -33,6 +33,37 @@ function encounterMultiplier(count){
   if(n <= 14) return 3;
   return 4;
 }
+/**
+ * Модификатор характеристики: Math.floor((score - 10) / 2).
+ * @param {*} value
+ * @returns {number}
+ */
+function modOf(value){
+  const n = Number(value);
+  if(!Number.isFinite(n)) return 0;
+  return Math.floor((n - 10) / 2);
+}
+/**
+ * Число со знаком: +2, -1, +0.
+ * @param {*} value
+ * @returns {string}
+ */
+function signed(value){
+  const n = Number(value);
+  if(!Number.isFinite(n)) return '';
+  return (n >= 0 ? '+' : '') + n;
+}
+/**
+ * Модификатор для показа в интерфейсе: +2, −1; для нечислового значения — ''.
+ * @param {*} value
+ * @returns {string}
+ */
+function modOfLabel(value){
+  const n = Number(value);
+  if(!Number.isFinite(n)) return '';
+  const m = Math.floor((n - 10) / 2);
+  return m >= 0 ? ('+' + m) : ('−' + Math.abs(m));
+}
 
 /**
  * Число из поля карточки: пустое или нечисловое значение остаётся ''.
@@ -197,11 +228,11 @@ function buildEncounter(pool, opts){
 
 /* Пилот ES-модуля: правила живут в области модуля, классический код получает их через window. */
 Object.assign(window, {
-  DND_CR_XP, numField, crNumber, crKey, xpForCr, encounterBudget, encounterMultiplier, parseHabitat, habitatMatches, ruPlural, buildEncounter
+  DND_CR_XP, modOf, signed, modOfLabel, numField, crNumber, crKey, xpForCr, encounterBudget, encounterMultiplier, parseHabitat, habitatMatches, ruPlural, buildEncounter
 });
 
 export {
   DND_CR_XP, DND_ENCOUNTER_XP, DND_DIFFICULTY, DND_2024_BUDGET, DND_2024_DIFFICULTY,
-  numField, crNumber, crKey, xpForCr, encounterBudget, encounterMultiplier,
+  modOf, signed, modOfLabel, numField, crNumber, crKey, xpForCr, encounterBudget, encounterMultiplier,
   parseHabitat, habitatMatches, ruPlural, buildEncounter
 };

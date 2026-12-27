@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ═══ Окно «Библиотека и инструменты» ═══ */
 (function(){
   const modal = document.getElementById('toolsModal');
@@ -36,9 +37,7 @@
     ] }
   ];
 
-  function esc(v){
-    return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
-  }
+  const esc = ShiraHtml.esc;
   const SEARCH = {
     btnLibrary:'заклинания предметы библиотека',
     btnRules:'правила справочник',

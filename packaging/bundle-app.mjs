@@ -68,7 +68,7 @@ function visit(rel){
   ordered.push(rel);
 }
 tags.forEach(t => visit(t.src));
-const LAZY_ENTRIES = ['js/app/ui/34-print-kit.js', 'js/app/media/09-music.js'];
+const LAZY_ENTRIES = JSON.parse(fs.readFileSync(new URL('./lazy-entries.json', import.meta.url), 'utf8'));
 const lazy = [];
 const lazySeen = new Set();
 function visitLazy(rel){

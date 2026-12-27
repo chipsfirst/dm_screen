@@ -57,6 +57,9 @@ jobs:
       - name: Загрузка Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Исходные ESM-модули
+        run: node tests/smoke-source.mjs
+
       - name: Сборка dist
         run: bash packaging/pack_web.sh dist
 
@@ -74,3 +77,6 @@ jobs:
 
       - name: Устойчивость к битым данным
         run: node tests/e2e-resilience.mjs
+
+      - name: Производительность
+        run: node tests/perf-budget.mjs

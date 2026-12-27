@@ -6,6 +6,7 @@
     "test:unit": "node tests/unit-storage.mjs",
     "test:static": "node tests/check-app.mjs",
     "test:smoke": "node tests/smoke-tabs.mjs",
+    "test:source": "node tests/smoke-source.mjs",
     "test": "npm run test:unit && npm run test:static",
     "test:visual": "node tests/visual-smoke.mjs",
     "style:record": "bash packaging/pack_web.sh dist && node tests/style-regression.mjs --record test-results/style-baseline.json",

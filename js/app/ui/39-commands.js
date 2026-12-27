@@ -1,3 +1,4 @@
+import { ShiraHtml } from '../core/00-html.js';
 /* ═══ Единый реестр команд для меню, хаба, вкладки «Ещё» и палитры (Ctrl+K) ═══ */
 (function(){
   const TARGETS = {
@@ -171,13 +172,19 @@
   }
   const RECENT_KEY = 'shirma_palette_recent_v1';
   function loadRecent(){
-    try{ const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.slice(0, 5) : []; }catch(e){ return []; }
+    try{
+      const st = window.ShiraStore;
+      const raw = st ? st.text(RECENT_KEY) : '';
+      const a = raw ? JSON.parse(raw) : [];
+      return Array.isArray(a) ? a.slice(0, 5) : [];
+    }catch(e){ return []; }
   }
   function rememberRecent(title){
     try{
+      const st = window.ShiraStore; if(!st) return;
       const a = loadRecent().filter(t => t !== title);
       a.unshift(title);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 5)));
+      st.setText(RECENT_KEY, JSON.stringify(a.slice(0, 5)));
     }catch(e){}
   }
   let loadingBest = false, loadingLib = false;
@@ -194,9 +201,7 @@
   }
 
   let pal=null, inputEl=null, listEl=null, items=[], active=0;
-  function esc(v){
-    return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
-  }
+  const esc = ShiraHtml.esc;
   function ensurePalette(){
     if(pal) return pal;
     const el = document.createElement('div');

@@ -1,7 +1,6 @@
 import { ShiraHtml } from '../core/00-html.js';
 import { initStatImport, openStatImport, loadCustomMonsters, parseStatblock } from './09-statblock-import.js';
-import { battleParticipantFromMonster, saveBattle, renderBattle } from '../pages/13-battle.js';
-import { mobPreviewSheetHtml } from '../ui/02-render.js';
+import { battleParticipantFromMonster } from '../core/03-battle-model.js';
 document.addEventListener('error', e => {
   const img = e.target;
   if(img && img.matches && img.matches('img[data-hide-on-error]')) img.hidden = true;
@@ -127,7 +126,7 @@ function renderBestMonster(m){
       <button type="button" data-best-mod="chief" data-best-mod-id="${m.id}" title="Вождь: ХП ×1.25, атака +2, бонус «Командный клич»">Вождь</button>
       <button type="button" data-best-mod="wounded" data-best-mod-id="${m.id}" title="Уже ранен: начинает бой с половиной ХП">Раненый</button>
     </div>
-    ${(typeof mobPreviewSheetHtml === 'function') ? `<div class="sheet best-sheet">${mobPreviewSheetHtml(m)}</div>` : ''}
+    ${typeof window.mobPreviewSheetHtml === 'function' ? `<div class="sheet best-sheet">${window.mobPreviewSheetHtml(m)}</div>` : ''}
   </div>`;
   } catch(e){
     bestResults.innerHTML = `<div class="best-card"><div class="best-h"><span class="bh-name">${escapeHtml(m.n||'Монстр')}</span></div>
@@ -143,7 +142,8 @@ function renderBestMonster(m){
     btn.addEventListener('click', ()=>{
       const rec = battleParticipantFromMonster(m, 1, 1);
       battleParts.push(rec);
-      saveBattle(); renderBattle();
+      if(typeof window.saveBattle === 'function') window.saveBattle();
+      if(typeof window.renderBattle === 'function') window.renderBattle();
       toast('«'+rec.name+'» добавлен(а) в бой', { action:{ label:'Отменить', onClick:()=>{ if(typeof battleUndo === 'function') battleUndo(); } } });
       showTab('battle');
     });
@@ -163,7 +163,8 @@ function renderBestMonster(m){
       const rec = battleParticipantFromMonster(m, 1, 1);
       if(typeof window.battleMonsterModifier === 'function') window.battleMonsterModifier(rec, btn.dataset.bestMod);
       battleParts.push(rec);
-      saveBattle(); renderBattle();
+      if(typeof window.saveBattle === 'function') window.saveBattle();
+      if(typeof window.renderBattle === 'function') window.renderBattle();
       toast('«'+rec.name+'» добавлен(а) в бой как ' + btn.textContent.trim().toLowerCase(), { action:{ label:'Отменить', onClick:()=>{ if(typeof battleUndo === 'function') battleUndo(); } } });
       showTab('battle');
     });

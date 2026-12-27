@@ -38,7 +38,7 @@ function initChronicle(){
     catch(e){ return []; }
   }
   function cleanHtml(source){
-    return (typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(source || '') : (source || '');
+    return (typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(source || '') : '';
   }
   function text(htmlText, playerView){
     const d = document.createElement('div');

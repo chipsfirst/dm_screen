@@ -1,17 +1,18 @@
 import { updateSessionEmpty, saveFile } from './12-sessions-core.js';
 import { callSessionHook } from './12-sessions-hooks.js';
-import { rollSessionDiceButton, renderSessionMobList, insertMobStatblock, carrySingleTask } from './12-sessions-blocks.js';
+import { rollSessionDiceButton, renderSessionMobList, insertMobStatblock } from './12-sessions-blocks.js';
 import { exportSessionMd, exportSessionPdf } from './12-sessions-export.js';
 import { bindSessionFind } from './12-sessions-find.js';
 import { pushSessionVersion, renderSessionHistory, openSessionHistory, restoreSessionVersion } from './12-sessions-history.js';
 import { ensureTaskDeleteButtons, wrapLooseSessionText } from './12-sessions-html.js';
 import { renderSessionsList, selectSession, newSession } from './12-sessions-list-ui.js';
 import { toggleSessionFold, renderSessionOutline, setSessionMode, setSessionStatus, updateSessionStats, deleteSessionTask, toggleSessionStatus, duplicateSession, carryOverTasks, insertSessionTemplate } from './12-sessions-list.js';
-import { insertSessionTask, cycleSessionHeading, cycleHeadingTodo, currentHeading, caretAtTaskEdge, moveCurrentHeading } from './12-sessions-org.js';
-import { scheduleSessionRail, syncSessionEdit, renderSessionRail, railScrollTo } from './12-sessions-rail.js';
+import { bindSessionEditorKeys } from './12-sessions-editor-keys.js';
+import { scheduleSessionRail, syncSessionEdit, renderSessionRail } from './12-sessions-rail.js';
 import { scheduleSaveSessions, findSession, persistSessions } from './12-sessions-storage.js';
 import { bindSessionUX } from './12-sessions-ux.js';
 import { openSessLinks } from '../ui/17-sessions-ext.js';
+import { bindSessionRailMobile } from './12-sessions-rail-mobile.js';
 /* Привязки панели управления сессией. */
 function bindSessionControls(){
   const titleEl=document.getElementById('sessionTitle');
@@ -136,124 +137,7 @@ function bindSessionControls(){
       e.preventDefault();
       toggleSessionFold(h);
     });
-    ed.addEventListener('keydown', e=>{
-      if(e.key!=='Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
-      const sel=window.getSelection();
-      if(!sel || !sel.rangeCount) return;
-      let n=sel.anchorNode;
-      if(n && n.nodeType===3) n=n.parentNode;
-      const h=n && n.closest ? n.closest('h1,h2,h3') : null;
-      if(h && ed.contains(h)){
-        e.preventDefault();
-        toggleSessionFold(h);
-      }
-    });
-    ed.addEventListener('keydown', e=>{
-      const hNow=currentHeading();
-      if((e.key==='Backspace' || e.key==='Delete') && !e.ctrlKey && !e.metaKey && !e.altKey){
-        const sel=window.getSelection();
-        if(sel && sel.rangeCount && sel.isCollapsed){
-          let n=sel.anchorNode; if(n && n.nodeType===3) n=n.parentNode;
-          const task=n && n.closest ? n.closest('.org-task') : null;
-          if(task && ed.contains(task)){
-            const txt=task.querySelector('.org-task-text');
-            const empty=!txt || !txt.textContent.trim();
-            if(empty || (e.key==='Backspace' && caretAtTaskEdge(task,'start')) || (e.key==='Delete' && caretAtTaskEdge(task,'end'))){
-              e.preventDefault();
-              deleteSessionTask(task);
-              return;
-            }
-          }
-        }
-      }
-      if(e.shiftKey && !e.altKey && e.key==='Enter' && hNow){
-        e.preventDefault(); cycleHeadingTodo(hNow); return;
-      }
-      if(e.ctrlKey && e.key==='Enter'){
-        const sel=window.getSelection();
-        if(sel && sel.rangeCount){
-          let n=sel.anchorNode; if(n && n.nodeType===3) n=n.parentNode;
-          const task=n && n.closest ? n.closest('.org-task') : null;
-          const cb=task ? task.querySelector('input[type=checkbox]') : null;
-          if(cb){ e.preventDefault(); cb.click(); return; }
-        }
-      }
-      if(e.altKey && (e.key==='ArrowUp' || e.key==='ArrowDown')){
-        e.preventDefault();
-        moveCurrentHeading(e.key==='ArrowUp' ? -1 : 1);
-        return;
-      }
-      if(e.altKey && (e.key==='ArrowLeft' || e.key==='ArrowRight')){
-        if(!hNow) return;
-        e.preventDefault();
-        const levels=['h1','h2','h3'];
-        const i=levels.indexOf(hNow.tagName.toLowerCase());
-        if(i<0) return;
-        const next=levels[Math.max(0, Math.min(levels.length-1, i + (e.key==='ArrowRight' ? 1 : -1)))];
-        try{ document.execCommand('formatBlock', false, next); }catch(err){}
-        return;
-      }
-      if(e.altKey && e.key==='Enter'){
-        e.preventDefault();
-        if(e.shiftKey) insertSessionTask('Новый шаг');
-        else { cycleSessionHeading(); scheduleSessionRail(); }
-        return;
-      }
-      if(e.key==='Enter' && !e.shiftKey && !e.altKey){
-        const sel=window.getSelection();
-        if(!sel || !sel.rangeCount) return;
-        let n=sel.anchorNode; if(n && n.nodeType===3) n=n.parentNode;
-        const task=n && n.closest ? n.closest('.org-task') : null;
-        if(!task || !ed.contains(task)){
-          const block=n && n.closest ? n.closest('p,div') : null;
-          const safeBlock=block && ed.contains(block) && !(block.tagName==='DIV' && block.className) && !block.querySelector('input,button,details,table');
-          if(!safeBlock) return;
-          e.preventDefault();
-          const range=sel.getRangeAt(0);
-          const after=range.cloneRange();
-          after.setStart(range.endContainer, range.endOffset);
-          after.setEnd(block, block.childNodes.length);
-          const frag=after.extractContents();
-          const np=document.createElement('p');
-          np.appendChild(frag);
-          if(!np.textContent.trim() && !np.querySelector('br,img')) np.appendChild(document.createElement('br'));
-          block.after(np);
-          if(!block.textContent.trim() && !block.querySelector('br,img')) block.appendChild(document.createElement('br'));
-          const nr=document.createRange(); nr.setStart(np,0); nr.collapse(true);
-          sel.removeAllRanges(); sel.addRange(nr);
-          ed.dispatchEvent(new Event('input',{bubbles:true}));
-          return;
-        }
-        e.preventDefault();
-        const nt=task.cloneNode(true);
-        nt.querySelectorAll('input').forEach(cb=>{ cb.checked=false; cb.removeAttribute('checked'); });
-        const txt=nt.querySelector('.org-task-text');
-        if(txt) txt.textContent='\u200b';
-        task.after(nt);
-        ensureTaskDeleteButtons(ed);
-        if(txt){
-          const r=document.createRange(); r.selectNodeContents(txt); r.collapse(false);
-          sel.removeAllRanges(); sel.addRange(r);
-        }
-      }
-    });
-    ed.addEventListener('change', e=>{
-      const sec=e.target && e.target.closest ? e.target.closest('.org-secret-done') : null;
-      if(sec){
-        sec.toggleAttribute('checked', sec.checked);
-        const det=sec.closest('.sess-secret');
-        if(det) det.setAttribute('data-revealed', sec.checked ? '1' : '0');
-        const sess=findSession(activeSessionId);
-        if(sess){ sess.html=ed.innerHTML.replace(/\u200b/g,''); sess.updated=Date.now(); scheduleSaveSessions(); }
-        return;
-      }
-      const cb=e.target && e.target.closest ? e.target.closest('.org-check') : null;
-      if(!cb) return;
-      cb.toggleAttribute('checked', cb.checked);
-      const s=findSession(activeSessionId);
-      if(s){ s.html=ed.innerHTML.replace(/\u200b/g,''); s.updated=Date.now(); scheduleSaveSessions(); updateSessionStats(); }
-    });
-    document.getElementById('sessionTaskBtn')?.addEventListener('click', ()=> insertSessionTask('Новый шаг'));
+    bindSessionEditorKeys(ed);
   }
   const listToggle=document.getElementById('sessionsListToggle');
   const sessWrap=document.querySelector('.sessions-wrap');
@@ -360,76 +244,7 @@ function bindSessionControls(){
     renderSessionsList();
   });
 
-  /* панель сессии */
-  const railBtn=document.getElementById('sessionRailBtn');
-  const railClose=document.getElementById('sessionRailClose');
-  const railWrap=document.querySelector('.sessions-wrap');
-  const narrowRail=()=> !!(window.matchMedia && window.matchMedia('(max-width:1100px)').matches);
-  function setRail(open){
-    if(!railWrap) return;
-    if(narrowRail()) railWrap.classList.toggle('rail-open',!!open);
-    else {
-      railWrap.classList.toggle('rail-collapsed',!open);
-      try{ ShiraStore.setText('shirma_session_rail_collapsed', open?'0':'1'); }catch(err){}
-    }
-    if(railBtn) railBtn.setAttribute('aria-expanded', open?'true':'false');
-  }
-  let railCollapsed=false;
-  try{ railCollapsed=ShiraStore.text('shirma_session_rail_collapsed')==='1'; }catch(err){}
-  if(!narrowRail()) railWrap?.classList.toggle('rail-collapsed',railCollapsed);
-  if(railBtn) railBtn.setAttribute('aria-expanded', narrowRail() ? 'false' : (railCollapsed ? 'false' : 'true'));
-  const closeRailMobile=()=>{ if(narrowRail()) setRail(false); };
-  railBtn?.addEventListener('click', ()=>{
-    if(narrowRail()) setRail(!railWrap.classList.contains('rail-open'));
-    else setRail(railWrap.classList.contains('rail-collapsed'));
-  });
-  railClose?.addEventListener('click', ()=> setRail(false));
-  const railBody=document.getElementById('sessionRailBody');
-  railBody?.addEventListener('click', e=>{
-    const carry=e.target.closest('[data-rail-carry]');
-    if(carry){ e.preventDefault(); e.stopPropagation(); carrySingleTask(+carry.dataset.railCarry); closeRailMobile(); return; }
-    const head=e.target.closest('[data-rail-head]');
-    if(head){ railScrollTo('h1,h2,h3',+head.dataset.railHead); closeRailMobile(); return; }
-    const task=e.target.closest('[data-rail-task-row]');
-    if(task && !e.target.closest('input')){ railScrollTo('.org-task',+task.dataset.railTaskRow); closeRailMobile(); return; }
-    if(e.target.closest('[data-rail-link]')){ if(typeof openSessLinks==='function') openSessLinks('links'); closeRailMobile(); return; }
-    const card=e.target.closest('[data-rail-card]');
-    if(card && typeof openLinkedBlock==='function'){ openLinkedBlock(card.dataset.railCard); closeRailMobile(); return; }
-    const next=e.target.closest('[data-rail-next]');
-    if(next){ selectSession(next.dataset.railNext); closeRailMobile(); }
-  });
-  railBody?.addEventListener('change', e=>{
-    const cb=e.target.closest('[data-rail-task]'); if(!cb) return;
-    const ed2=document.getElementById('sessionEditor');
-    const task=ed2 ? [...ed2.querySelectorAll('.org-task')][+cb.dataset.railTask] : null;
-    const box=task ? task.querySelector('input[type=checkbox]') : null;
-    if(box){ box.checked=cb.checked; box.toggleAttribute('checked',cb.checked); syncSessionEdit(); updateSessionStats(); }
-  });
-  const mobileBar=document.getElementById('sessionMobileBar');
-  if(mobileBar && !mobileBar.dataset.bound){
-    mobileBar.dataset.bound='1';
-    const isMobile=()=> !!(window.matchMedia && window.matchMedia('(max-width:820px)').matches);
-    const placeBar=()=>{
-      const vv=window.visualViewport;
-      const kb=vv ? Math.max(0, window.innerHeight-(vv.height+vv.offsetTop)) : 0;
-      mobileBar.style.bottom=Math.max(92,kb+8)+'px';
-    };
-    const showBar=()=>{ if(!isMobile()) return; mobileBar.hidden=false; placeBar(); };
-    const hideBar=()=>{ mobileBar.hidden=true; };
-    ed.addEventListener('focus', showBar);
-    ed.addEventListener('blur', ()=> setTimeout(()=>{ if(!mobileBar.contains(document.activeElement)) hideBar(); },80));
-    if(window.visualViewport){ window.visualViewport.addEventListener('resize', placeBar); window.visualViewport.addEventListener('scroll', placeBar); }
-    mobileBar.addEventListener('mousedown', e=>{ if(e.target.closest('button')) e.preventDefault(); });
-    mobileBar.addEventListener('click', e=>{
-      const b=e.target.closest('[data-mb]'); if(!b) return;
-      const cmd=b.dataset.mb;
-      ed.focus();
-      if(cmd==='task') insertSessionTask('Новый шаг');
-      else if(cmd==='commands') document.getElementById('sessionCmdBtn')?.click();
-      else if(cmd==='h2'){ try{ document.execCommand('formatBlock', false, 'h2'); }catch(err){} syncSessionEdit(); }
-      else { try{ document.execCommand(cmd, false, null); }catch(err){} syncSessionEdit(); }
-    });
-  }
+  bindSessionRailMobile(ed);
   document.getElementById('sessionMobClose')?.addEventListener('click', ()=> closeModal(document.getElementById('sessionMobModal')));
   document.getElementById('sessionMobModal')?.addEventListener('click', e=>{ if(e.target.id==='sessionMobModal') closeModal(e.target); });
   document.getElementById('sessionMobSearch')?.addEventListener('input', renderSessionMobList);

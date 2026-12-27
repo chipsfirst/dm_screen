@@ -1,5 +1,6 @@
 /* Импорт статблока из текста: разбор и добавление на ширму/карту. */
 import { ShiraStore } from '../core/00-storage.js';
+import { modOf, signed } from '../core/02-rules.js';
 
 const CUSTOM_KEY = 'shirma_custom_bestiary_v1';
 const CUSTOM_ID_BASE = 1000000;
@@ -28,16 +29,6 @@ function cleanLine(s){
 function grab(text, re){
   const m = text.match(re);
   return m ? cleanLine(m[1]) : '';
-}
-
-function modOf(v){
-  const n = Number(v);
-  if(!Number.isFinite(n)) return 0;
-  return Math.floor((n - 10) / 2);
-}
-
-function signed(n){
-  return (n >= 0 ? '+' : '') + n;
 }
 
 function parseAbilities(text){

@@ -162,7 +162,7 @@ let printPickEl = null;
 function loadPrintPick(){
   try{
     const st = window.ShiraStore;
-    const raw = st ? st.text(PRINT_PICK_KEY) : localStorage.getItem(PRINT_PICK_KEY);
+    const raw = st ? st.text(PRINT_PICK_KEY) : '';
     const a = raw ? JSON.parse(raw) : null;
     return Array.isArray(a) ? a : null;
   }catch(e){ return null; }
@@ -171,7 +171,7 @@ function savePrintPick(ids){
   try{
     const val = JSON.stringify(ids);
     const st = window.ShiraStore;
-    if(st) st.setText(PRINT_PICK_KEY, val); else localStorage.setItem(PRINT_PICK_KEY, val);
+    if(st) st.setText(PRINT_PICK_KEY, val);
   }catch(e){}
 }
 function ensurePrintPick(){
@@ -210,7 +210,7 @@ function ensurePrintPick(){
   m.addEventListener('change', e => {
     if(!e.target || !e.target.matches) return;
     if(e.target.matches('[data-pp-id]')) updatePrintPickCount();
-    if(e.target.matches('[data-pp-safe]')){ try{ localStorage.setItem('shirma_print_player_safe_v1', e.target.checked ? '1' : '0'); }catch(err){} }
+    if(e.target.matches('[data-pp-safe]')){ try{ if(window.ShiraStore) window.ShiraStore.setText('shirma_print_player_safe_v1', e.target.checked ? '1' : '0'); }catch(err){} }
   });
   printPickEl = m;
   return m;
@@ -231,7 +231,7 @@ function renderPrintPick(){
   const useSaved = Array.isArray(saved);
   const ids = new Set(useSaved ? saved : []);
   const safeCb = m.querySelector('[data-pp-safe]');
-  if(safeCb){ try{ safeCb.checked = localStorage.getItem('shirma_print_player_safe_v1') === '1'; }catch(e){} }
+  if(safeCb){ try{ safeCb.checked = !!(window.ShiraStore && window.ShiraStore.text('shirma_print_player_safe_v1') === '1'); }catch(e){} }
   list.innerHTML = blocks.map(b => {
     const on = useSaved ? ids.has(b.id) : true;
     return `<label class="pp-row"><input type="checkbox" data-pp-id="${escapeHtml(b.id)}"${on ? ' checked' : ''}><span class="pp-title">${escapeHtml(b.title || 'Без названия')}</span><span class="pp-type">${escapeHtml(TYPE_LABEL[b.type] || '')}</span></label>`;
@@ -279,7 +279,7 @@ function openPrintPlayerCards(){
   const m = printPickEl;
   if(!m) return;
   const cb = m.querySelector('[data-pp-safe]');
-  if(cb){ cb.checked = true; try{ localStorage.setItem('shirma_print_player_safe_v1', '1'); }catch(e){} }
+  if(cb){ cb.checked = true; try{ if(window.ShiraStore) window.ShiraStore.setText('shirma_print_player_safe_v1', '1'); }catch(e){} }
   const title = m.querySelector('.modal-head strong');
   if(title) title.textContent = 'Печать для игроков';
 }

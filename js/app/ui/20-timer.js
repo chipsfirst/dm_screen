@@ -266,12 +266,14 @@ import { ShiraStore } from '../core/00-storage.js';
   function render(){
     listEl.innerHTML = items.map(t=>{
       const ms = t.running ? Math.max(0,t.endAt-Date.now()) : t.remain;
-      return `<div class="gt-extra-item${t.done?' done':''}" data-id="${t.id}">
-        <span class="gte-dot" style="--c:${t.color}"></span>
+      const sid = escapeHtml(String(t.id));
+      const color = /^#[0-9a-f]{3,8}$/i.test(String(t.color || '')) ? t.color : '#7fb3e6';
+      return `<div class="gt-extra-item${t.done?' done':''}" data-id="${sid}">
+        <span class="gte-dot" style="--c:${escapeHtml(color)}"></span>
         <span class="gte-name" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>
         <span class="gte-time">${fmt(ms)}</span>
-        <button type="button" data-x="toggle" data-id="${t.id}" title="${t.running?'Пауза':'Запустить'}">${t.running?'Пауза':'Старт'}</button>
-        <button type="button" data-x="del" data-id="${t.id}" title="Удалить таймер">✕</button>
+        <button type="button" data-x="toggle" data-id="${sid}" title="${t.running?'Пауза':'Запустить'}">${t.running?'Пауза':'Старт'}</button>
+        <button type="button" data-x="del" data-id="${sid}" title="Удалить таймер">✕</button>
       </div>`;
     }).join('');
     ensureTick();

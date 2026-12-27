@@ -1,4 +1,4 @@
-import { numField } from './02-rules.js';
+import { numField, xpForCr } from './02-rules.js';
 
 /* Чистые переходы состояния боя: загрузка, инициатива, смерть, разбор урона. */
 
@@ -135,12 +135,124 @@ function parseBattleDamage(raw, random){
   return { amount: Math.max(0, total), heal: false, rolled: text };
 }
 
+/**
+ * Спасброски из строки «Сил +5, Лов −2; Тел 3».
+ * @param {*} str
+ * @returns {Array<{label:string,bonus:number}>}
+ */
+function parseSaves(str){
+  const out = [];
+  String(str||'').split(/[,;]/).forEach(part=>{
+    const m = part.trim().match(/^([А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z .\-]*?)\s*([+\-−]\s*\d+)$/);
+    if(m) out.push({ label: m[1].trim(), bonus: parseInt(m[2].replace('−','-').replace(/\s/g,''),10) });
+  });
+  return out;
+}
+
+/**
+ * Бонус атаки из текста статблока.
+ * @param {*} text
+ * @returns {number|null}
+ */
+function attackBonusOf(text){
+  const s = String(text||'');
+  let m = s.match(/(?:атак[аиуе]|попаданию)\s*:?\s*([+\-−]\s*\d+)/i);
+  if(!m) m = s.match(/([+\-−]\s*\d+)\s+к\s+попаданию/i);
+  return m ? parseInt(m[1].replace('−','-').replace(/\s/g,''),10) : null;
+}
+
+/** @param {*} acts @returns {number} */
+function detectLegendaryMax(acts){
+  const text = (Array.isArray(acts) ? acts : []).map(a => String(typeof a === 'string' ? a : ((a && a.text) || ''))).join('\n');
+  if(!/легендарн/i.test(text)) return 0;
+  const m = text.match(/легендарн[^\n]{0,60}?(\d)\s*(?:за\s+раунд|в\s+раунд|\/\s*раунд)/i)
+    || text.match(/легендарн[а-яё]*\s+действи[а-яё]*[^0-9]{0,12}(\d)/i);
+  return m ? Math.max(1, Math.min(9, +m[1] || 3)) : 3;
+}
+
+/** @param {*} acts @returns {number} */
+function detectReactionsMax(acts){
+  const text = (Array.isArray(acts) ? acts : []).map(a => String(typeof a === 'string' ? a : ((a && a.text) || ''))).join('\n');
+  return /реакци/i.test(text) ? 1 : 0;
+}
+
+/**
+ * Единая точка создания участника боя.
+ * @param {Object} input
+ * @returns {Object}
+ */
+function makeBattleParticipant(input){
+  const o = input || {};
+  const side = o.side === 'char' ? 'char' : 'opp';
+  const hp = o.hp;
+  const legendaryMax = Math.max(0, Math.min(9, Math.round(+o.legendaryMax || 0)));
+  const reactionsMax = Math.max(0, Math.min(3, o.reactionsMax == null || o.reactionsMax === '' ? 1 : Math.round(+o.reactionsMax || 0)));
+  return {
+    id: o.id || (typeof uniq === 'function' ? uniq() : 'b' + Date.now()),
+    srcId: o.srcId ? String(o.srcId) : '',
+    name: String(o.name || 'Участник').slice(0, 60),
+    side,
+    ac: numField(o.ac),
+    hp: numField(hp),
+    hpMax: numField(o.hpMax !== undefined ? o.hpMax : hp),
+    init: numField(o.init),
+    initMod: o.initMod !== undefined ? numField(o.initMod) : numField(o.init),
+    tempHp: Math.max(0, Math.round(+o.tempHp || 0)),
+    deathOk: 0,
+    deathFail: 0,
+    xp: Math.max(0, Math.round(+o.xp || 0)),
+    cr: o.cr ? String(o.cr) : '',
+    atk: o.atk === undefined ? '' : numField(o.atk),
+    acts: Array.isArray(o.acts) ? o.acts.map(a => ({ tag:String((a && a.tag) || ''), text:String((a && a.text) || '') })) : [],
+    applied: [], statuses: [], statusTurns: {},
+    legendaryMax, legendaryCur: legendaryMax,
+    reactionsMax, reactionsCur: reactionsMax,
+    morale: '', moraleChecked: false, mods: [], xpCounted: false
+  };
+}
+
+/**
+ * Участник боя из записи бестиария.
+ * @param {Object} m
+ * @param {number} index
+ * @param {number} total
+ * @returns {Object}
+ */
+function battleParticipantFromMonster(m, index, total){
+  const name = m.n || 'Монстр';
+  const rec = makeBattleParticipant({
+    name: total > 1 ? `${name} ${index}` : name,
+    side: 'opp', ac: m.ac, hp: m.hp, hpMax: m.hp,
+    init: m.init, initMod: m.init,
+    xp: xpForCr(m.cr), cr: m.cr,
+    acts: m.acts || [],
+    legendaryMax: detectLegendaryMax(m.acts || []),
+    reactionsMax: detectReactionsMax(m.acts || [])
+  });
+  rec.stats = Array.isArray(m.ab_list) ? m.ab_list.map(x => x && x.v) : null;
+  rec.imm = m.imm || '';
+  rec.sav = m.sav || '';
+  return rec;
+}
+
 /* Пилот ES-модуля: переходы боя доступны классическому коду через window. */
+function ensureHpMax(p){
+  if(!p) return;
+  const hp = (p.hp==='' || p.hp==null) ? null : +p.hp;
+  if(hp === null || !isFinite(hp)) return;
+  const max = (p.hpMax==='' || p.hpMax==null) ? 0 : (+p.hpMax || 0);
+  if(max <= 0 || hp > max) p.hpMax = Math.max(0, Math.round(hp));
+}
+
 Object.assign(window, {
-  normalizeBattleParticipant, rollBattleInitiative, applyDeathSave, parseBattleDamage
+  normalizeBattleParticipant, rollBattleInitiative, applyDeathSave, parseBattleDamage,
+  parseSaves, attackBonusOf, detectLegendaryMax, detectReactionsMax,
+  makeBattleParticipant, battleParticipantFromMonster, ensureHpMax
 });
 
 export {
   normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
-  applyDeathSave, parseBattleDamage
+  applyDeathSave, parseBattleDamage, parseSaves, attackBonusOf,
+  detectLegendaryMax, detectReactionsMax, makeBattleParticipant,
+  battleParticipantFromMonster, ensureHpMax
 };

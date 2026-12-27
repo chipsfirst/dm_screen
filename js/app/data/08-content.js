@@ -1,6 +1,7 @@
 import { ShiraHtml } from '../core/00-html.js';
 import { save, makeBlock } from '../core/01-state.js';
-import { render, escapeHtml } from '../ui/02-render.js';
+const esc = (s) => ShiraHtml.esc(s);
+function render(){ if(typeof window.render === 'function') window.render(); }
 function renderLib(){
   const q = normalizeLib(libSearch.value);
   const kind = libKind.value;
@@ -27,16 +28,16 @@ function renderLib(){
   let html = rows.slice(0,limit).map((r,i)=>{
     const addBtn = `<span class="lib-add" data-add="${i}" title="Добавить на ширму">＋</span>`;
     const favKey = window.libFavKey ? window.libFavKey(r) : '';
-    const favBtn = favKey ? `<button type="button" class="lib-fav${window.favHas && window.favHas(favKey) ? ' on' : ''}" data-fav="${escapeHtml(favKey)}" title="${window.favHas && window.favHas(favKey) ? 'Убрать из избранного' : 'В избранное'}">${window.favHas && window.favHas(favKey) ? '★' : '☆'}</button>` : '';
+    const favBtn = favKey ? `<button type="button" class="lib-fav${window.favHas && window.favHas(favKey) ? ' on' : ''}" data-fav="${esc(favKey)}" title="${window.favHas && window.favHas(favKey) ? 'Убрать из избранного' : 'В избранное'}">${window.favHas && window.favHas(favKey) ? '★' : '☆'}</button>` : '';
     if(r.kind==='spell'){
       const s=r.sp;
       const meta = `Ур.${s.l} · ${s.sc} · ${s.t} · ${s.r} · ${s.d}${s.c?' · '+s.c:''} · ${s.cls}`;
       return `<div class="lib-row" data-type="librow">
         <span class="lib-kind k-spell">Закл.</span>
         <div class="lib-main">
-          <div class="lib-title">${escapeHtml(s.n)}</div>
-          <div class="lib-meta">${escapeHtml(meta)}</div>
-          ${s.desc?`<div class="lib-p">${escapeHtml(s.desc.slice(0,140))}${s.desc.length>140?'…':''}</div>`:''}
+          <div class="lib-title">${esc(s.n)}</div>
+          <div class="lib-meta">${esc(meta)}</div>
+          ${s.desc?`<div class="lib-p">${esc(s.desc.slice(0,140))}${s.desc.length>140?'…':''}</div>`:''}
         </div>${favBtn}${addBtn}</div>`;
     }
     if(r.kind==='item'){
@@ -49,8 +50,8 @@ function renderLib(){
       return `<div class="lib-row" data-type="librow">
         <span class="lib-kind k-item">Предм.</span>
         <div class="lib-main">
-          <div class="lib-title">${escapeHtml(it.n)}</div>
-          <div class="lib-meta">${escapeHtml(meta)}</div>
+          <div class="lib-title">${esc(it.n)}</div>
+          <div class="lib-meta">${esc(meta)}</div>
         </div>${favBtn}${addBtn}</div>`;
     }
     if(r.kind==='feat'){
@@ -60,17 +61,17 @@ function renderLib(){
       return `<div class="lib-row" data-type="librow">
         <span class="lib-kind k-feat">Черта</span>
         <div class="lib-main">
-          <div class="lib-title">${escapeHtml(f.n)}${f.en?` <span class="lib-en">${escapeHtml(f.en)}</span>`:''}</div>
-          <div class="lib-meta">${escapeHtml(meta)}</div>
-          <div class="lib-p">${escapeHtml(String(f.d||'').replace(/\s+/g,' ').slice(0,140))}${String(f.d||'').length>140?'…':''}</div>
+          <div class="lib-title">${esc(f.n)}${f.en?` <span class="lib-en">${esc(f.en)}</span>`:''}</div>
+          <div class="lib-meta">${esc(meta)}</div>
+          <div class="lib-p">${esc(String(f.d||'').replace(/\s+/g,' ').slice(0,140))}${String(f.d||'').length>140?'…':''}</div>
         </div>${favBtn}${addBtn}</div>`;
     }
     const rl=r.rule;
     return `<div class="lib-row" data-type="librow">
       <span class="lib-kind k-rule">Прав.</span>
       <div class="lib-main">
-        <div class="lib-title">${escapeHtml(rl.title)}</div>
-        <div class="lib-p">${escapeHtml(String(rl.text||'').slice(0,120))}</div>
+        <div class="lib-title">${esc(rl.title)}</div>
+        <div class="lib-p">${esc(String(rl.text||'').slice(0,120))}</div>
       </div>${favBtn}${addBtn}</div>`;
   }).join('');
 

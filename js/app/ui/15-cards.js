@@ -192,8 +192,8 @@ function renderTemplates(){
   list.innerHTML = items.map(t=>`<div class="lib-row tpl-row">
       <span class="lib-kind">${escapeHtml(TYPE_LABEL[t.type]||t.type)}</span>
       <div class="lib-main"><div class="lib-title">${escapeHtml(t.name||'')}</div><div class="lib-meta">${escapeHtml(tplSummary(t)||'Шаблон карточки')}</div></div>
-      <button type="button" class="tpl-add" data-tpl-add="${t.id}" title="Создать карточку по шаблону" aria-label="Добавить карточку по шаблону">＋</button>
-      <button type="button" class="tpl-del" data-tpl-del="${t.id}" title="Удалить шаблон" aria-label="Удалить шаблон">✕</button>
+      <button type="button" class="tpl-add" data-tpl-add="${escapeHtml(String(t.id))}" title="Создать карточку по шаблону" aria-label="Добавить карточку по шаблону">＋</button>
+      <button type="button" class="tpl-del" data-tpl-del="${escapeHtml(String(t.id))}" title="Удалить шаблон" aria-label="Удалить шаблон">✕</button>
     </div>`).join('');
 }
 

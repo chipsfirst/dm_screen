@@ -13,10 +13,18 @@ const APP_PARTS = [
   'js/app/core/03-battle-model.js',
   'js/app/core/04-schema.js',
   'js/app/core/05-boot-data.js',
+  'js/app/ui/02-render-hp.js',
+  'js/app/ui/02-render-fields.js',
+  'js/app/ui/02-render-statblock.js',
+  'js/app/ui/02-render-sheet.js',
+  'js/app/ui/02-render-links.js',
+  'js/app/ui/02-render-canvas-prefs.js',
   'js/app/ui/02-render.js',
   'js/app/ui/03-ui-settings.js',
   'js/app/ui/03-ui-sound.js',
+  'js/app/ui/03-ui-blocks.js',
   'js/app/ui/03-ui.js',
+  'js/app/ui/04-import-json.js',
   'js/app/ui/04-events.js',
   'js/app/data/05-rules.js',
   'js/app/ui/06-modals.js',
@@ -43,6 +51,8 @@ const APP_PARTS = [
   'js/app/pages/12-sessions-find.js',
   'js/app/pages/12-sessions-history.js',
   'js/app/pages/12-sessions-blocks.js',
+  'js/app/pages/12-sessions-rail-mobile.js',
+  'js/app/pages/12-sessions-editor-keys.js',
   'js/app/pages/12-sessions-controls.js',
   'js/app/pages/12-sessions-ux.js',
   'js/app/pages/12-sessions-storage.js',
@@ -51,13 +61,29 @@ const APP_PARTS = [
   'js/app/pages/12-sessions-rail.js',
   'js/app/pages/12-sessions.js',
   'js/app/pages/12-sessions-export.js',
+  'js/app/pages/13-battle-statblock.js',
+  'js/app/pages/13-battle-player.js',
+  'js/app/pages/13-battle-log.js',
+  'js/app/pages/13-battle-turn.js',
+  'js/app/pages/13-battle-tags.js',
+  'js/app/pages/13-battle-statuses.js',
+  'js/app/pages/13-battle-view.js',
+  'js/app/pages/13-battle-palette.js',
+  'js/app/pages/13-battle-tools.js',
   'js/app/pages/13-battle.js',
+  'js/app/pages/13-battle-keys.js',
   'js/app/pages/13-battle-ui.js',
   'js/app/pages/13-battle-effects.js',
+  'js/app/pages/14-generators-treasure.js',
+  'js/app/pages/14-generators-tables.js',
+  'js/app/pages/14-generators-injury.js',
   'js/app/pages/14-generators.js',
+  'js/app/pages/14-generator-tips.js',
   'js/app/ui/15-cards.js',
   'js/app/ui/16-print.js',
   'js/app/ui/17-sessions-ext.js',
+  'js/app/ui/18-map-undo.js',
+  'js/app/ui/18-map-fog-room.js',
   'js/app/ui/18-map-ext.js',
   'js/app/ui/19-polish.js',
   'js/app/ui/20-timer.js',
@@ -65,6 +91,9 @@ const APP_PARTS = [
   'js/app/ui/22-hud.js',
   'js/app/ui/23-smoke.js',
   'js/app/ui/24-reference.js',
+  'js/app/ui/26-encounter-saved.js',
+  'js/app/ui/26-encounter-party.js',
+  'js/app/ui/26-encounter-setup.js',
   'js/app/ui/26-encounter.js',
   'js/app/ui/27-character.js',
   'js/app/ui/28-home-dashboard.js',
@@ -72,8 +101,13 @@ const APP_PARTS = [
   'js/app/media/30-ambience.js',
   'js/app/ui/31-handouts.js',
   'js/app/ui/32-chronicle.js',
+  'js/app/ui/33-canvas-minimap.js',
+  'js/app/ui/33-canvas-links.js',
+  'js/app/ui/33-canvas-arrange.js',
+  'js/app/ui/33-canvas-select.js',
   'js/app/ui/33-canvas.js',
   'js/app/ui/34-print-kit.js',
+  'js/app/ui/35-content-import.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',
   'js/app/ui/37-packs.js',
@@ -81,6 +115,10 @@ const APP_PARTS = [
   'js/app/ui/39-commands.js',
   'js/app/ui/40-lazy-print.js',
   'js/app/ui/41-home-quote.js',
+  'js/app/ui/42-dm-kit-xp.js',
+  'js/app/ui/42-dm-kit-tips.js',
+  'js/app/ui/42-dm-kit-recap.js',
+  'js/app/ui/42-dm-kit-slides.js',
   'js/app/ui/42-dm-kit.js',
   'js/app/ui/43-calendar.js',
   'js/app/ui/44-inventory.js',
@@ -125,6 +163,8 @@ const CORE_MODULES = [
   'js/app/ui/03-ui-settings.js',
   'js/app/media/10-map-picker.js',
   'js/app/media/10-map-rooms.js',
+  'js/app/pages/12-sessions-rail-mobile.js',
+  'js/app/pages/12-sessions-editor-keys.js',
   'js/app/pages/12-sessions-controls.js',
   'js/app/pages/12-sessions-ux.js',
   'js/app/pages/12-sessions-history.js',
@@ -135,13 +175,27 @@ const CORE_MODULES = [
   'js/app/ui/06-modals.js',
   'js/app/data/08-content.js',
   'js/app/pages/12-sessions.js',
+  'js/app/pages/13-battle-statblock.js',
+  'js/app/pages/13-battle-player.js',
+  'js/app/pages/13-battle-log.js',
+  'js/app/pages/13-battle-turn.js',
+  'js/app/pages/13-battle-tags.js',
+  'js/app/pages/13-battle-statuses.js',
+  'js/app/pages/13-battle-view.js',
+  'js/app/pages/13-battle-palette.js',
+  'js/app/pages/13-battle-tools.js',
   'js/app/pages/13-battle.js',
+  'js/app/pages/13-battle-keys.js',
   'js/app/data/07-bestiary.js',
   'js/app/media/10-map-ext.js',
   'js/app/media/10-map-ui.js',
   'js/app/media/10-map.js',
   'js/app/pages/13-battle-ui.js',
+  'js/app/pages/14-generators-treasure.js',
+  'js/app/pages/14-generators-tables.js',
+  'js/app/pages/14-generators-injury.js',
   'js/app/pages/14-generators.js',
+  'js/app/pages/14-generator-tips.js',
   'js/app/media/08-music-loader.js',
   'js/app/pages/12-sessions-export.js',
   'js/app/99-boot.js',
@@ -154,11 +208,21 @@ const CORE_MODULES = [
   'js/app/ui/39-commands.js',
   'js/app/ui/40-lazy-print.js',
   'js/app/ui/41-home-quote.js',
+  'js/app/ui/42-dm-kit-xp.js',
+  'js/app/ui/42-dm-kit-tips.js',
+  'js/app/ui/42-dm-kit-recap.js',
+  'js/app/ui/42-dm-kit-slides.js',
   'js/app/ui/42-dm-kit.js',
   'js/app/ui/15-cards.js',
+  'js/app/ui/33-canvas-minimap.js',
+  'js/app/ui/33-canvas-links.js',
+  'js/app/ui/33-canvas-arrange.js',
+  'js/app/ui/33-canvas-select.js',
   'js/app/ui/33-canvas.js',
   'js/app/ui/16-print.js',
   'js/app/ui/17-sessions-ext.js',
+  'js/app/ui/18-map-undo.js',
+  'js/app/ui/18-map-fog-room.js',
   'js/app/ui/18-map-ext.js',
   'js/app/ui/20-timer.js',
   'js/app/core/00-storage.js',
@@ -168,8 +232,16 @@ const CORE_MODULES = [
   'js/app/core/03-battle-model.js',
   'js/app/core/04-schema.js',
   'js/app/core/05-boot-data.js',
+  'js/app/ui/02-render-hp.js',
+  'js/app/ui/02-render-fields.js',
+  'js/app/ui/02-render-statblock.js',
+  'js/app/ui/02-render-sheet.js',
+  'js/app/ui/02-render-links.js',
+  'js/app/ui/02-render-canvas-prefs.js',
   'js/app/ui/02-render.js',
+  'js/app/ui/03-ui-blocks.js',
   'js/app/ui/03-ui.js',
+  'js/app/ui/04-import-json.js',
   'js/app/ui/04-events.js',
   'js/app/ui/19-polish.js',
   'js/app/ui/21-favorites.js',
@@ -177,6 +249,9 @@ const CORE_MODULES = [
   'js/app/ui/24-reference.js',
   'js/app/media/30-ambience.js',
   'js/app/ui/22-hud.js',
+  'js/app/ui/26-encounter-saved.js',
+  'js/app/ui/26-encounter-party.js',
+  'js/app/ui/26-encounter-setup.js',
   'js/app/ui/26-encounter.js',
   'js/app/ui/27-character.js',
   'js/app/ui/28-home-dashboard.js',
@@ -188,6 +263,7 @@ const CORE_MODULES = [
   'js/app/ui/45-scenes.js',
   'js/app/ui/46-knowledge.js',
   'js/app/ui/47-after-battle.js',
+  'js/app/ui/35-content-import.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',
   'js/app/ui/37-packs.js',
@@ -232,7 +308,9 @@ try {
   const CONCAT_PARTS = (() => { const parts = APP_PARTS.slice(); const j = parts.indexOf('js/app/pages/12-sessions.js'); if (j >= 0) parts.splice(j, 0, 'js/app/pages/12-sessions-core.js');
   const k = parts.indexOf('js/app/data/07-bestiary.js'); if (k >= 0) parts.splice(k, 0, 'js/app/data/09-statblock-import.js');
   const h = parts.indexOf('js/app/pages/12-sessions-storage.js'); if (h >= 0) parts.splice(h, 0, 'js/app/pages/12-sessions-hooks.js');
-  const i = parts.indexOf('js/app/media/10-map-model.js'); parts.splice(i < 0 ? 0 : i, 0, 'js/app/media/10-map-state.js'); return parts; })();
+  const i = parts.indexOf('js/app/media/10-map-model.js'); parts.splice(i < 0 ? 0 : i, 0, 'js/app/media/10-map-state.js');
+  const w = parts.indexOf('js/app/ui/35-content.js'); if (w >= 0) parts.splice(w, 0, 'js/app/ui/35-content-data.js');
+  const pk = parts.indexOf('js/app/ui/34-print-kit.js'); if (pk >= 0) { parts.splice(pk, 0, 'js/app/ui/34-print-kit-sheets.js'); parts.splice(pk, 0, 'js/app/ui/34-print-kit-tents.js'); } return parts; })();
 vm.runInContext(CONCAT_PARTS.map(readVm).join(''), ctx, { filename: 'app.js' });
 } catch (err) {
   console.error(`ОШИБКА при загрузке приложения: ${err && err.message}`);
@@ -341,7 +419,14 @@ if (appVersion !== cargoVersion) fail(`appVersion ${appVersion} ≠ Cargo.toml $
 const assetVersions = [...new Set([...html.matchAll(/[?&]v=([^"&]+)/g)].map((m) => m[1]))];
 const badVersions = assetVersions.filter((v) => v !== appVersion);
 if (badVersions.length) fail(`версии ассетов не совпадают: ${badVersions.join(', ')}`);
+const modalsSrc = fs.readFileSync(path.join(root, 'js/app/ui/06-modals.js'), 'utf8');
+const dataVer = (modalsSrc.match(/const DATA_VER\s*=\s*'([^']+)'/) || [])[1];
+if (!dataVer) fail('в js/app/ui/06-modals.js нет DATA_VER');
+if (dataVer !== appVersion) fail(`DATA_VER ${dataVer} ≠ appVersion ${appVersion}`);
+const lazyPrintSrc = fs.readFileSync(path.join(root, 'js/app/ui/40-lazy-print.js'), 'utf8');
+if (/1\.11\.4/.test(lazyPrintSrc)) fail('в js/app/ui/40-lazy-print.js остался устаревший fallback версии');
 console.log(`OK: версия совпадает везде — ${appVersion} (${assetVersions.length} версия ассетов)`);
+console.log('OK: DATA_VER совпадает с appVersion');
 
 if (/fonts\.googleapis|fonts\.gstatic/.test(html)) fail('внешние Google Fonts нарушают офлайн-режим');
 if (!tauriConf.app || !tauriConf.app.security || !tauriConf.app.security.csp) fail('в tauri.conf.json не задан CSP');
@@ -438,8 +523,42 @@ if(duplicateIds.size) fail(`дубли id: ${[...duplicateIds].join(', ')}`);
 
 const appScripts = [...html.matchAll(/<script[^>]+src="(js\/app\/[^"?]+)(?:\?[^"]*)?"/g)].map((m) => m[1]);
 const missingFromTests = appScripts.filter((f) => !APP_PARTS.includes(f));
-const lazyParts = ['js/app/ui/34-print-kit.js', 'js/app/media/09-music.js'];
+const lazyParts = JSON.parse(fs.readFileSync(new URL('../packaging/lazy-entries.json', import.meta.url), 'utf8'));
 const extraInTests = APP_PARTS.filter((f) => !appScripts.includes(f) && !lazyParts.includes(f));
 if(missingFromTests.length) fail(`скрипты не проверяются: ${missingFromTests.join(', ')}`);
 if(extraInTests.length) fail(`в тестах лишние скрипты: ${extraInTests.join(', ')}`);
 console.log(`OK: id уникальны (${allIds.length}), все app-скрипты в тестах (${appScripts.length})`);
+
+/* ── Прямой localStorage допустим только в слое хранилища и окне игроков ── */
+function collectAppJs(dir){
+  const out = [];
+  for(const name of fs.readdirSync(dir)){
+    const full = path.join(dir, name);
+    const stat = fs.statSync(full);
+    if(stat.isDirectory()) out.push(...collectAppJs(full));
+    else if(name.endsWith('.js')) out.push(full);
+  }
+  return out;
+}
+const storageAllowed = new Set([path.join(root, 'js/app/core/00-storage.js')]);
+const directStorage = collectAppJs(path.join(root, 'js/app'))
+  .filter((file) => !storageAllowed.has(file))
+  .filter((file) => /localStorage\./.test(fs.readFileSync(file, 'utf8')))
+  .map((file) => path.relative(root, file));
+if(directStorage.length) fail(`прямой localStorage вне ShiraStore: ${directStorage.join(', ')}`);
+console.log('OK: localStorage используется только через ShiraStore');
+
+/* ── Реестр ключей shirma_*: незнакомые ключи ловим до релиза ── */
+const storageRegistry = JSON.parse(fs.readFileSync(new URL('../packaging/storage-keys.json', import.meta.url), 'utf8'));
+const currentKeys = storageRegistry.current || [];
+const legacyKeys = storageRegistry.legacy || [];
+const registryKeys = new Set([...currentKeys, ...legacyKeys]);
+if(registryKeys.size !== currentKeys.length + legacyKeys.length) fail('в реестре storage-keys.json есть дубли ключей');
+const usedStorageKeys = new Set();
+for(const file of collectAppJs(path.join(root, 'js/app')).concat(path.join(root, 'js/player-screen.js'))){
+  const src = fs.readFileSync(file, 'utf8');
+  for(const m of src.matchAll(/['"](shirma_[a-z0-9_]+)['"]/g)) usedStorageKeys.add(m[1]);
+}
+const unknownKeys = [...usedStorageKeys].filter((key) => !registryKeys.has(key));
+if(unknownKeys.length) fail(`неизвестные ключи хранилища: ${unknownKeys.join(', ')}`);
+console.log(`OK: реестр ключей хранилища — ${registryKeys.size} ключей (${legacyKeys.length} legacy), неизвестных нет`);

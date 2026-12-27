@@ -1,4 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { ShiraHtml } from '../core/00-html.js';
 /* База знаний кампании: НПС, фракции, локации и тайны с отметкой раскрытия игрокам. */
 (function(){
   const KEY = 'shirma_kb_revealed_v1';
@@ -6,7 +7,7 @@ import { ShiraStore } from '../core/00-storage.js';
   const body = document.getElementById('kbBody');
   const closeBtn = document.getElementById('kbClose');
   if(!modal || !body) return;
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  const esc = ShiraHtml.esc;
   const CAT_LABEL = { npc:'НПС', faction:'Фракция', location:'Локация', secret:'Тайна', other:'Заметка' };
   function loadRevealed(){
     try{ const d = JSON.parse(ShiraStore.text(KEY) || '{}'); return (d && typeof d === 'object') ? d : {}; }catch(e){ return {}; }

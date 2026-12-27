@@ -197,6 +197,8 @@ declare function mapRedoStep(...args: any[]): any;
 declare function mapStableJson(...args: any[]): any;
 declare function mapUndoObserve(...args: any[]): any;
 declare function mapUndoStep(...args: any[]): any;
+declare var mapMultiSel: Set<any>;
+declare var mapPresentOn: boolean;
 declare function openMapMarker(...args: any[]): any;
 declare function openPrintAllCards(...args: any[]): any;
 declare function openPrintBattle(...args: any[]): any;

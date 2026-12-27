@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI/UX-макеты · Ширма мастера</title>
+<style>
+:root{
+  --bg:#181b20; --panel:#23272e; --panel2:#2e333c; --line:#414a55;
+  --card-edge:#6b5624; --card-edge-hi:#c9a227;
+  --text:#eef2f6; --muted:#9aa6b5; --accent:#ffd54a; --accent2:#ffcf3f; --accent3:#ffb300;
+  --danger:#ff6b60; --ok:#7bd88f; --heading:#e57c73;
+  --btn-bg:linear-gradient(180deg,#fdf5e2 0%,#f2e2ba 55%,#e7d29d 100%);
+  --btn-text:#2e2408; --btn-border:#c9a227;
+  --page-bg:
+    radial-gradient(760px 340px at 18% -8%, rgba(255,213,74,.07) 0%, rgba(255,213,74,0) 62%),
+    radial-gradient(1100px 560px at 50% -12%, #262b35 0%, rgba(38,43,53,0) 60%),
+    radial-gradient(900px 520px at 100% 108%, #1d2026 0%, rgba(29,32,38,0) 58%),
+    linear-gradient(180deg,#1a1d22 0%,#15181d 100%);
+  --well:rgba(0,0,0,.24); --soft-line:rgba(255,255,255,.06);
+  --font-head:'Literata', Georgia, 'Times New Roman', serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4efe5; --panel:#fcfaf3; --panel2:#f0e9dc; --line:#c9b99d;
+  --card-edge:#b9a47f; --card-edge-hi:#9f855a;
+  --text:#1d1a13; --muted:#554e3d; --accent:#5b6b44; --accent2:#4a3b22; --accent3:#606e4a;
+  --danger:#9d2f22; --ok:#3a6b45; --heading:#8a352a;
+  --btn-bg:linear-gradient(180deg,#fbf7ee 0%,#eee3cf 52%,#ddceb4 100%);
+  --btn-text:#241d10; --btn-border:#b79f74;
+  --page-bg:
+    radial-gradient(1200px 620px at 50% -12%, #fdfaf1 0%, rgba(253,250,241,0) 62%),
+    radial-gradient(900px 520px at 100% 108%, #e6ddc6 0%, rgba(230,221,198,0) 58%),
+    linear-gradient(180deg,#f7f2e5 0%,#f0ead9 100%);
+  --well:rgba(120,100,60,.08); --soft-line:rgba(70,55,25,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#0d0f13; color:#dfe5ec; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; padding-bottom:48px}
+button{font:inherit; cursor:pointer}
+input{font:inherit}
+.mk-top{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 20px; background:rgba(12,14,18,.94); border-bottom:1px solid #232932}
+.mk-brand{font-weight:700; font-size:13px; color:#f0f3f7; white-space:nowrap}
+.mk-brand span{color:#8f9aa8; font-weight:500}
+.mk-switch{display:flex; gap:6px; flex-wrap:wrap}
+.mk-switch button, .mk-tools button{height:30px; padding:0 12px; border-radius:999px; border:1px solid #2c343f; background:#171b21; color:#c7d0db; font-size:12.5px; font-weight:600}
+.mk-switch button.active{background:#f2e2ba; color:#2e2408; border-color:#c9a227}
+.mk-tools{margin-left:auto; display:flex; gap:8px}
+.mk-tools button{border-radius:9px}
+.mk-tools button:hover{border-color:#c9a227; color:#ffd54a}
+.mk-stage{width:min(1440px, calc(100vw - 28px)); margin:14px auto 0}
+.mk-note{margin:0 0 12px; padding:10px 14px; border:1px solid #2a313b; border-radius:12px; background:#14181e; color:#b9c3cf; font-size:12.5px; line-height:1.55; display:flex; gap:10px; align-items:baseline}
+.mk-note b{color:#ffd54a; font-size:13px; white-space:nowrap}
+.mock{position:relative; display:flex; flex-direction:column; width:100%; height:880px; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--page-bg); color:var(--text); font-family:var(--font-body); box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.mock[hidden]{display:none}
+.mock *{min-width:0}
+body.light-shell .mk-top{background:rgba(245,241,232,.96); border-bottom-color:#d8ccb4}
+body.light-shell .mk-brand{color:#1d1a13}
+body.light-shell .mk-brand span{color:#6b6250}
+body.light-shell .mk-switch button, body.light-shell .mk-tools button{background:#fcfaf3; border-color:#c9b99d; color:#3a3327}
+body.light-shell .mk-switch button.active{background:#5b6b44; color:#fbf6e6; border-color:#4b5937}
+body.light-shell .mk-note{background:#faf6ec; border-color:#d8ccb4; color:#4a4335}
+body.light-shell .mk-note b{color:#8a352a}
+body.light-shell .mk-tools button:hover{border-color:#5b6b44; color:#5b6b44}
+
+/* ── общие элементы внутри макетов ── */
+.scr-head{display:flex; align-items:center; gap:12px; padding:14px 20px 10px; flex:0 0 auto; flex-wrap:wrap}
+.scr-ico{width:34px; height:34px; flex:0 0 34px; border-radius:10px; border:1px solid var(--line); background:linear-gradient(160deg,var(--panel2),var(--panel)); display:grid; place-items:center; color:var(--accent); font-size:16px}
+.scr-copy h1{margin:0; font:700 21px/1.1 var(--font-head); color:var(--text)}
+.scr-sub{margin:2px 0 0; font-size:12px; color:var(--muted)}
+.scr-right{margin-left:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.pill{display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font-size:12px; font-weight:700; white-space:nowrap}
+.pill.round{color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.pill.lair{color:var(--accent); border-style:dashed}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; height:32px; padding:0 12px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:12.5px; font-weight:600; white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.sm{height:27px; padding:0 9px; font-size:12px; border-radius:8px}
+.btn.primary{background:var(--btn-bg); color:var(--btn-text); border-color:var(--btn-border); font-weight:700}
+.btn.ghost{background:transparent; color:var(--muted)}
+.chip{display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:11px; font-weight:600; white-space:nowrap}
+.chip.tone-conc{color:#7fb3e6; border-color:color-mix(in srgb, #7fb3e6 45%, var(--line)); background:color-mix(in srgb, #7fb3e6 12%, transparent)}
+.chip.tone-danger{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, var(--line)); background:color-mix(in srgb, var(--danger) 12%, transparent)}
+.chip.tone-poison{color:#a9d35f; border-color:color-mix(in srgb, #a9d35f 45%, var(--line)); background:color-mix(in srgb, #a9d35f 12%, transparent)}
+.chip.tone-fear{color:#c58cf0; border-color:color-mix(in srgb, #c58cf0 45%, var(--line)); background:color-mix(in srgb, #c58cf0 12%, transparent)}
+html[data-theme="light"] .chip.tone-poison{color:#4f6a1c; border-color:color-mix(in srgb, #4f6a1c 45%, var(--line))}
+html[data-theme="light"] .chip.tone-fear{color:#6a3b99; border-color:color-mix(in srgb, #6a3b99 45%, var(--line))}
+.panel{background:color-mix(in srgb, var(--panel) 92%, transparent); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+.panel-kicker{font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--accent)}
+.panel-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.panel-head h3{margin:0; font:700 14px/1.2 var(--font-head); color:var(--text)}
+.muted{color:var(--muted); font-size:12px}
+.progress{height:7px; border-radius:999px; background:var(--well); overflow:hidden; margin-top:9px}
+.progress i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent3),var(--accent))}
+html[data-theme="light"] .progress i{background:linear-gradient(90deg,#8a9f6a,#5b6b44)}
+
+/* ── Вариант 1: Пульт мастера ── */
+.v1-wrap{display:flex; flex-direction:column; height:100%; overflow:hidden}
+.v1-body{flex:1; display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr); gap:14px; padding:4px 20px 18px; overflow:auto}
+.v1-main{display:flex; flex-direction:column; gap:14px; min-height:0}
+.v1-continue-row{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-top:4px}
+.v1-continue-row h2{margin:0 0 3px; font:700 20px/1.15 var(--font-head)}
+.v1-last-note{margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--well); border:1px solid var(--soft-line)}
+.note-label{display:block; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:3px}
+.v1-last-note p{margin:0; font-size:13px; color:var(--text)}
+.v1-continue-actions{display:flex; gap:8px; margin-top:12px}
+.v1-grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+.tile{display:flex; flex-direction:column; gap:5px; align-items:flex-start; padding:12px 14px}
+.tile-k{font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.tile b{font-size:13.5px; line-height:1.25}
+.tile .btn{margin-top:6px}
+.v1-prep .checklist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+.checklist li{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--text)}
+.checklist li.done{color:var(--muted); text-decoration:line-through}
+.checklist .cb{width:16px; height:16px; flex:0 0 16px; border:1px solid var(--line); border-radius:5px; display:grid; place-items:center; background:var(--well)}
+.checklist li.done .cb{background:var(--ok); border-color:var(--ok); color:#0e1a12}
+.checklist li.done .cb::after{content:'✓'; font-size:11px; font-weight:800}
+.v1-side{display:flex; flex-direction:column; gap:14px; min-height:0}
+.v1-quick{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.v1-quick .btn{justify-content:flex-start; height:36px}
+.recent-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px}
+.recent-list li{display:flex; align-items:flex-start; gap:9px}
+.recent-list li b{display:block; font-size:13px}
+.recent-list li .muted{display:block; font-size:11.5px}
+.dot{width:9px; height:9px; border-radius:999px; margin-top:5px; flex:0 0 9px; background:var(--accent)}
+.dot.mob{background:#c58cf0}
+.dot.pc{background:#7bd88f}
+.dot.note{background:#7fb3e6}
+.quote p{margin:6px 0 9px; font-size:13px; font-style:italic; color:var(--text)}
+
+/* ── Вариант 2: Бой — фокус на ходе ── */
+.v2-wrap{display:flex; flex-direction:column; height:100%; overflow:hidden}
+.v2-body{flex:1; display:grid; grid-template-columns:262px minmax(0,1fr) minmax(230px,282px); gap:14px; padding:4px 20px 18px; overflow:hidden}
+.v2-rail{padding:12px; overflow:auto}
+.v2-rail .panel-head{margin-bottom:8px}
+.init-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
+.init-list li{display:flex; gap:9px; padding:8px 9px; border:1px solid var(--line); border-radius:11px; background:var(--well)}
+.init-list li.active{border-color:var(--card-edge-hi); background:color-mix(in srgb, var(--accent) 10%, var(--panel)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent)}
+.init-list li.fallen{opacity:.55}
+.init-pos{width:20px; height:20px; flex:0 0 20px; border-radius:7px; background:var(--panel2); display:grid; place-items:center; font-size:11px; font-weight:800; color:var(--muted)}
+.init-list li.active .init-pos{background:var(--accent); color:var(--btn-text)}
+.init-main{flex:1; display:flex; flex-direction:column; gap:5px}
+.init-row{display:flex; justify-content:space-between; align-items:center; gap:6px}
+.init-row b{font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.init-val{font-size:12px; font-weight:800; color:var(--accent); flex:0 0 auto}
+.hpbar{height:5px; border-radius:999px; background:var(--well); overflow:hidden}
+.hpbar i{display:block; height:100%; border-radius:999px; background:var(--ok)}
+.hpbar.warn i{background:var(--accent)}
+.hpbar.crit i{background:var(--danger)}
+.hpbar.zero i{width:0!important}
+.mini-meta{display:flex; justify-content:space-between; align-items:center; gap:5px; font-size:10.5px; color:var(--muted)}
+.mini-meta .chip{height:18px; padding:0 6px; font-size:10px}
+.v2-center{display:flex; flex-direction:column; gap:12px; overflow:auto}
+.active-card{padding:16px 18px}
+.active-card .panel-head{margin-bottom:10px}
+.active-card h2{margin:2px 0 0; font:700 24px/1.1 var(--font-head)}
+.active-stats{display:flex; gap:16px; text-align:right}
+.stat{display:flex; flex-direction:column; line-height:1.05}
+.stat b{font-size:20px; color:var(--accent)}
+.stat i{font-style:normal; font-size:10.5px; color:var(--muted); margin-top:3px}
+.chips-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+.attacks{display:flex; flex-direction:column; gap:7px; margin-bottom:10px}
+.attack-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--well)}
+.attack-row b{display:block; font-size:13px}
+.attack-row .muted{display:block; font-size:11.5px}
+.attack-btns{display:flex; gap:6px}
+.quick-row{display:flex; gap:7px; flex-wrap:wrap}
+.v2-upnext{padding:12px 14px}
+.upnext-row{display:flex; align-items:center; gap:9px; padding:6px 0; border-bottom:1px solid var(--soft-line); font-size:12.5px}
+.upnext-row:last-child{border-bottom:0}
+.upnext-row b{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.v2-log{padding:12px; display:flex; flex-direction:column; gap:8px; overflow:hidden}
+.log-note{display:flex; gap:6px}
+.log-note input{flex:1; height:28px; border:1px solid var(--line); border-radius:8px; background:var(--well); color:var(--text); padding:0 9px; font-size:12px}
+.log-list{flex:1; overflow:auto; display:flex; flex-direction:column; gap:7px; font-size:12px}
+.log-item{padding-bottom:7px; border-bottom:1px solid var(--soft-line); line-height:1.4; color:var(--muted)}
+.log-item:last-child{border-bottom:0}
+.log-item b{color:var(--text)}
+.log-item .dmg{color:var(--danger)}
+.log-item .opp{color:#c58cf0}
+.log-item .lt{color:var(--muted); opacity:.7; font-size:10.5px; margin-right:5px}
+.v2-foot-hint{border-top:1px solid var(--line); padding-top:8px; font-size:10.5px; color:var(--muted); line-height:1.45}
+
+/* ── Вариант 3: Карточки — мастерская ── */
+.v3-wrap{display:flex; flex-direction:column; height:100%; overflow:hidden}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--panel)}
+.seg button{height:29px; padding:0 11px; border:0; background:transparent; color:var(--muted); font-size:12px; font-weight:600}
+.seg button.on{background:var(--btn-bg); color:var(--btn-text)}
+.v3-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 20px 12px; padding:10px 12px; border-radius:12px}
+.search{flex:1 1 220px; height:32px; border:1px solid var(--line); border-radius:9px; background:var(--well); color:var(--text); padding:0 11px; font-size:12.5px}
+.fchips{display:flex; gap:6px; flex-wrap:wrap}
+.fchip{height:28px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--well); color:var(--muted); font-size:12px; font-weight:600}
+.fchip b{color:var(--text); font-weight:800}
+.fchip.on{background:var(--btn-bg); color:var(--btn-text); border-color:var(--btn-border)}
+.fchip.on b{color:var(--btn-text)}
+.toolbar-right{display:flex; gap:6px; margin-left:auto}
+.v3-body{flex:1; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:14px; padding:0 20px 18px; overflow:hidden}
+.v3-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-content:start; overflow:auto; padding-right:2px}
+.card{display:flex; flex-direction:column; gap:8px; padding:12px 13px; border:1px solid var(--line); border-radius:13px; background:var(--panel); border-top:3px solid var(--card-edge); box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.card.sel{border-color:var(--card-edge-hi); border-top-color:var(--card-edge-hi); box-shadow:0 0 0 1px color-mix(in srgb, var(--card-edge-hi) 40%, transparent)}
+.card-top{display:flex; align-items:center; justify-content:space-between; gap:6px}
+.kind{display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.03em; border:1px solid var(--line); background:var(--well); color:var(--muted)}
+.kind.mob{color:#c58cf0; border-color:color-mix(in srgb, #c58cf0 40%, var(--line))}
+.kind.pc{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, var(--line))}
+.kind.note{color:#7fb3e6; border-color:color-mix(in srgb, #7fb3e6 40%, var(--line))}
+.kind.rule{color:var(--accent)}
+.card h3{margin:0; font:700 14.5px/1.2 var(--font-head); color:var(--text)}
+.card p{margin:0; font-size:12px; color:var(--muted); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.card-foot{display:flex; gap:5px; flex-wrap:wrap; margin-top:auto; padding-top:4px}
+.v3-detail{overflow:auto; display:flex; flex-direction:column; gap:8px}
+.v3-detail h2{margin:2px 0 0; font:700 20px/1.15 var(--font-head)}
+.detail-text{margin:4px 0; font-size:12.5px; line-height:1.5; color:var(--text)}
+.detail-actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:6px}
+
+/* ── Вариант 4: Сессии — два экрана ── */
+.v4-wrap{display:flex; flex-direction:column; height:100%; overflow:hidden}
+.v4-body{flex:1; display:grid; grid-template-columns:250px minmax(0,1fr) 268px; gap:14px; padding:4px 20px 18px; overflow:hidden}
+.v4-list{padding:12px; display:flex; flex-direction:column; gap:9px; overflow:hidden}
+.list-actions{display:flex; gap:6px}
+.list-actions .btn{flex:1}
+.list-search{height:30px; border:1px solid var(--line); border-radius:8px; background:var(--well); color:var(--text); padding:0 9px; font-size:12px}
+.sfilters{display:flex; gap:4px; flex-wrap:wrap}
+.sfilters button{height:24px; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); font-size:11px; font-weight:600}
+.sfilters button.on{background:var(--btn-bg); color:var(--btn-text); border-color:var(--btn-border)}
+.sessions-items{display:flex; flex-direction:column; gap:6px; overflow:auto; flex:1}
+.sitem{padding:8px 9px; border:1px solid var(--line); border-radius:10px; background:var(--well); display:flex; flex-direction:column; gap:3px}
+.sitem.on{border-color:var(--card-edge-hi); background:color-mix(in srgb, var(--accent) 10%, var(--panel))}
+.sitem b{font-size:12.5px}
+.sitem .muted{font-size:11px}
+.v4-editor{padding:0; display:flex; flex-direction:column; overflow:hidden}
+.ed-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 14px 8px; border-bottom:1px solid var(--soft-line); flex-wrap:wrap}
+.ed-title{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
+.ed-title h2{margin:0; font:700 18px/1.2 var(--font-head)}
+.save-state{font-size:11px; color:var(--muted)}
+.ed-tools{display:flex; gap:5px}
+.ed-meta{display:flex; gap:6px; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid var(--soft-line)}
+.ed-meta .chip.status{color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.ed-content{flex:1; overflow:auto; padding:14px 18px; display:flex; flex-direction:column; gap:10px}
+.ed-content h3{margin:2px 0 0; font:700 15px/1.25 var(--font-head); color:var(--heading)}
+.ed-content p{margin:0; font-size:13px; line-height:1.55; color:var(--text)}
+.task-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.task-list li{display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:var(--text)}
+.task-list li::before{content:'☐'; color:var(--muted); font-size:13px; line-height:1.2}
+.task-list li.done{color:var(--muted); text-decoration:line-through}
+.task-list li.done::before{content:'☑'; color:var(--ok)}
+.split-block{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px; border:1px dashed var(--line); border-radius:11px; background:var(--well)}
+.split-block span{display:block; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:3px}
+.split-block p{font-size:12px; color:var(--muted)}
+.ed-footer{display:flex; justify-content:space-between; gap:10px; padding:8px 14px; border-top:1px solid var(--soft-line); font-size:10.5px; color:var(--muted); flex-wrap:wrap}
+.v4-side{padding:12px; display:flex; flex-direction:column; gap:13px; overflow:auto}
+.v4-side .panel-head{margin-bottom:6px}
+.outline{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; font-size:12.5px}
+.outline li{padding:5px 8px; border-radius:8px; color:var(--muted); border:1px solid transparent}
+.outline li.on{color:var(--text); background:var(--well); border-color:var(--line)}
+.linked{display:flex; gap:5px; flex-wrap:wrap}
+.hist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; font-size:11.5px; color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="mk-top">
+  <div class="mk-brand">Ширма мастера <span>· UI/UX-макеты</span></div>
+  <div class="mk-switch" role="tablist" aria-label="Варианты макетов">
+    <button data-mock="1" class="active">1 · Пульт мастера</button>
+    <button data-mock="2">2 · Бой: фокус на ходе</button>
+    <button data-mock="3">3 · Карточки: мастерская</button>
+    <button data-mock="4">4 · Сессии: два экрана</button>
+  </div>
+  <div class="mk-tools">
+    <button id="themeBtn" type="button">Светлая тема</button>
+  </div>
+</header>
+<main class="mk-stage">
+  <div class="mk-note" id="mkNote"></div>
+
+  <!-- ВАРИАНТ 1: Главная — «Пульт мастера» -->
+  <section class="mock" data-mock="1">
+    <div class="v1-wrap">
+      <header class="scr-head">
+        <span class="scr-ico" aria-hidden="true">⌂</span>
+        <div class="scr-copy">
+          <h1>Главная</h1>
+          <p class="scr-sub">Пульт мастера: что продолжить и что подготовить к следующей игре</p>
+        </div>
+        <div class="scr-right">
+          <span class="pill">D&amp;D 5.5 (2024)</span>
+          <span class="pill">офлайн · данные у вас</span>
+        </div>
+      </header>
+      <div class="v1-body">
+        <div class="v1-main">
+          <section class="panel v1-continue">
+            <div class="panel-kicker">Продолжить</div>
+            <div class="v1-continue-row">
+              <div>
+                <h2>Сессия 4 · Мост через Тарн</h2>
+                <p class="muted" style="margin:0">Изменена сегодня, 14:20 · статус: план · готово 3 из 7 шагов</p>
+                <div class="progress" aria-hidden="true"><i style="width:43%"></i></div>
+              </div>
+              <button class="btn primary" type="button">Открыть сессию</button>
+            </div>
+            <div class="v1-last-note">
+              <span class="note-label">Последняя заметка</span>
+              <p>Отряд договорился с перевозчиком; на рассвете — переправа. Нужно решить, кто первым ступит на мост.</p>
+            </div>
+            <div class="v1-continue-actions">
+              <button class="btn" type="button">Новая сессия</button>
+              <button class="btn ghost" type="button">Все сессии</button>
+            </div>
+          </section>
+
+          <section class="v1-grid3">
+            <article class="panel tile">
+              <span class="tile-k">Бой</span>
+              <b>Раунд 3 · 6 участников</b>
+              <span class="muted">Ходит Эйрин</span>
+              <button class="btn sm" type="button">Вернуться к бою</button>
+            </article>
+            <article class="panel tile">
+              <span class="tile-k">Карта</span>
+              <b>Мост через Тарн</b>
+              <span class="muted">Туман · сцена 2</span>
+              <button class="btn sm" type="button">Открыть карту</button>
+            </article>
+            <article class="panel tile">
+              <span class="tile-k">Музыка</span>
+              <b>Ночная переправа</b>
+              <span class="muted">Атмосфера · 2:14</span>
+              <button class="btn sm" type="button">Плеер</button>
+            </article>
+          </section>
+
+          <section class="panel v1-prep">
+            <div class="panel-head">
+              <h3>Подготовить к следующей игре</h3>
+              <span class="pill">2 из 5</span>
+            </div>
+            <ul class="checklist">
+              <li class="done"><span class="cb"></span>Отметить ключевых НПС в бестиарии</li>
+              <li class="done"><span class="cb"></span>Собрать карту переправы</li>
+              <li><span class="cb"></span>Подобрать противников на сцену</li>
+              <li><span class="cb"></span>Проверить раздатки игроков</li>
+              <li><span class="cb"></span>Записать зацепки для сцены 3</li>
+            </ul>
+          </section>
+        </div>
+
+        <aside class="v1-side">
+          <section class="panel">
+            <div class="panel-head"><h3>Быстрые действия</h3></div>
+            <div class="v1-quick">
+              <button class="btn" type="button">＋ Сессия</button>
+              <button class="btn" type="button">🎲 Бросок</button>
+              <button class="btn" type="button">Бестиарий</button>
+              <button class="btn" type="button">Карта</button>
+              <button class="btn" type="button">Генераторы</button>
+              <button class="btn" type="button">Печать</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h3>Последние карточки</h3><button class="btn sm ghost" type="button">Все</button></div>
+            <ul class="recent-list">
+              <li><span class="dot mob"></span><div><b>Гоблин-лучник</b><span class="muted">Монстр · ОП 1/4</span></div></li>
+              <li><span class="dot pc"></span><div><b>Эйрин</b><span class="muted">Персонаж · следопыт 5</span></div></li>
+              <li><span class="dot note"></span><div><b>Мост через Тарн</b><span class="muted">Заметка · сцена</span></div></li>
+            </ul>
+          </section>
+          <section class="panel quote">
+            <span class="panel-kicker">Совет мастера</span>
+            <p>Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
+            <button class="btn sm ghost" type="button">Ещё ⟳</button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВАРИАНТ 2: Бой — «Фокус на ходе» -->
+  <section class="mock" data-mock="2" hidden>
+    <div class="v2-wrap">
+      <header class="scr-head">
+        <span class="scr-ico" aria-hidden="true">⚔</span>
+        <div class="scr-copy">
+          <h1>Бой</h1>
+          <p class="scr-sub">Раунд 3 · сейчас ходит Эйрин · «Мост через Тарн»</p>
+        </div>
+        <div class="scr-right">
+          <span class="pill round">Раунд 3</span>
+          <span class="pill lair">Логово 1/3</span>
+          <button class="btn sm" type="button">＋ Противник</button>
+          <button class="btn sm" type="button">Партия</button>
+          <button class="btn sm" type="button">Состояния ▾</button>
+          <button class="btn primary" type="button">Следующий ▸</button>
+        </div>
+      </header>
+      <div class="v2-body">
+        <aside class="panel v2-rail" aria-label="Очередь ходов">
+          <div class="panel-head"><h3>Очередь ходов</h3><span class="pill">6</span></div>
+          <ol class="init-list">
+            <li class="active">
+              <span class="init-pos">1</span>
+              <div class="init-main">
+                <div class="init-row"><b>Эйрин</b><span class="init-val">19</span></div>
+                <div class="hpbar"><i style="width:89%"></i></div>
+                <div class="mini-meta"><span>ХП 34/38</span><span class="chip tone-conc">Концентрация</span></div>
+              </div>
+            </li>
+            <li>
+              <span class="init-pos">2</span>
+              <div class="init-main">
+                <div class="init-row"><b>Гром-сугроболом</b><span class="init-val">17</span></div>
+                <div class="hpbar crit"><i style="width:35%"></i></div>
+                <div class="mini-meta"><span>ХП 12/34</span><span class="chip tone-danger">бежит</span></div>
+              </div>
+            </li>
+            <li>
+              <span class="init-pos">3</span>
+              <div class="init-main">
+                <div class="init-row"><b>Гоблин-лучник</b><span class="init-val">14</span></div>
+                <div class="hpbar"><i style="width:100%"></i></div>
+                <div class="mini-meta"><span>ХП 7/7</span></div>
+              </div>
+            </li>
+            <li>
+              <span class="init-pos">4</span>
+              <div class="init-main">
+                <div class="init-row"><b>Лира</b><span class="init-val">11</span></div>
+                <div class="hpbar warn"><i style="width:62%"></i></div>
+                <div class="mini-meta"><span>ХП 18/29</span><span class="chip tone-poison">Отравлен · 2 р.</span></div>
+              </div>
+            </li>
+            <li>
+              <span class="init-pos">5</span>
+              <div class="init-main">
+                <div class="init-row"><b>Тарн</b><span class="init-val">8</span></div>
+                <div class="hpbar"><i style="width:100%"></i></div>
+                <div class="mini-meta"><span>ХП 31/31</span></div>
+              </div>
+            </li>
+            <li class="fallen">
+              <span class="init-pos">6</span>
+              <div class="init-main">
+                <div class="init-row"><b>Гоблин-вожак</b><span class="init-val">6</span></div>
+                <div class="hpbar zero"><i style="width:0%"></i></div>
+                <div class="mini-meta"><span>ХП 0/22</span><span class="chip tone-danger">пал</span></div>
+              </div>
+            </li>
+          </ol>
+        </aside>
+
+        <div class="v2-center">
+          <section class="panel active-card">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Сейчас ходит</span>
+                <h2>Эйрин</h2>
+              </div>
+              <div class="active-stats">
+                <span class="stat"><b>34</b><i>/38 ХП</i></span>
+                <span class="stat"><b>16</b><i>КД</i></span>
+                <span class="stat"><b>30</b><i>фт</i></span>
+              </div>
+            </div>
+            <div class="chips-row">
+              <span class="chip tone-conc">Концентрация · 2 р.</span>
+              <span class="chip">Вдохновение</span>
+            </div>
+            <div class="attacks">
+              <div class="attack-row">
+                <div><b>Длинный лук</b><span class="muted">+7 · 1к8+4 колющий</span></div>
+                <div class="attack-btns">
+                  <button class="btn sm" type="button">Атака</button>
+                  <button class="btn sm" type="button">Урон</button>
+                </div>
+              </div>
+              <div class="attack-row">
+                <div><b>Клинок теней</b><span class="muted">+7 · 1к6+4 · в упор</span></div>
+                <div class="attack-btns">
+                  <button class="btn sm" type="button">Атака</button>
+                  <button class="btn sm" type="button">Урон</button>
+                </div>
+              </div>
+            </div>
+            <div class="quick-row">
+              <button class="btn" type="button">Статус ▾</button>
+              <button class="btn" type="button">Урон</button>
+              <button class="btn" type="button">Лечение</button>
+              <button class="btn" type="button">Реакция</button>
+              <button class="btn ghost" type="button">Отменить действие</button>
+            </div>
+          </section>
+
+          <section class="panel v2-upnext">
+            <div class="panel-head"><h3>Далее в раунде</h3></div>
+            <div class="upnext-row"><span class="init-val">17</span><b>Гром-сугроболом</b><span class="chip tone-danger">бежит</span><span class="muted">ХП 12/34</span></div>
+            <div class="upnext-row"><span class="init-val">14</span><b>Гоблин-лучник</b><span class="muted">ХП 7/7</span></div>
+            <div class="upnext-row"><span class="init-val">11</span><b>Лира</b><span class="chip tone-poison">Отравлен · 2 р.</span></div>
+          </section>
+        </div>
+
+        <aside class="panel v2-log" aria-label="Журнал боя">
+          <div class="panel-head"><h3>Журнал боя</h3><button class="btn sm ghost" type="button">Очистить</button></div>
+          <div class="log-note">
+            <input placeholder="Короткая заметка в журнал…" aria-label="Короткая заметка в журнал">
+            <button class="btn sm" type="button">＋</button>
+          </div>
+          <div class="log-list">
+            <div class="log-item"><span class="lt">21:04</span> Раунд 3 · ход: <b>Эйрин</b></div>
+            <div class="log-item"><span class="lt">21:03</span> «Гром-сугроболом» получает <b class="dmg">9 урона</b> — ХП 12/34, потрёпан</div>
+            <div class="log-item"><span class="lt">21:03</span> Проверка морали: <b class="opp">дрогнул, хочет бежать</b></div>
+            <div class="log-item"><span class="lt">21:02</span> «Эйрин»: концентрация Сл 10 — 14 + 2 = 16, успех</div>
+            <div class="log-item"><span class="lt">21:01</span> «Лира»: Отравлен, 2 раунда</div>
+          </div>
+          <div class="v2-foot-hint">N — следующий ход · D — урон · S — статусы · U — отмена</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВАРИАНТ 3: Карточки — «Мастерская» -->
+  <section class="mock" data-mock="3" hidden>
+    <div class="v3-wrap">
+      <header class="scr-head">
+        <span class="scr-ico" aria-hidden="true">▦</span>
+        <div class="scr-copy">
+          <h1>Карточки</h1>
+          <p class="scr-sub">Персонажи, заметки, правила и монстры на одной доске</p>
+        </div>
+        <div class="scr-right">
+          <div class="seg" role="group" aria-label="Вид холста">
+            <button class="on" type="button">Сетка</button>
+            <button type="button">Список</button>
+            <button type="button">Свободный холст</button>
+          </div>
+          <span class="pill">100%</span>
+          <button class="btn primary" type="button">＋ Карточка ▾</button>
+          <button class="btn sm" type="button">Печать</button>
+        </div>
+      </header>
+
+      <div class="v3-toolbar panel">
+        <input class="search" placeholder="Поиск по карточкам…  (Ctrl+K)" aria-label="Поиск по карточкам">
+        <div class="fchips">
+          <button class="fchip on" type="button">Все <b>12</b></button>
+          <button class="fchip" type="button">Персонажи <b>3</b></button>
+          <button class="fchip" type="button">Монстры <b>4</b></button>
+          <button class="fchip" type="button">Заметки <b>2</b></button>
+          <button class="fchip" type="button">Правила <b>2</b></button>
+          <button class="fchip" type="button">Файлы <b>1</b></button>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn sm" type="button">Сортировка ▾</button>
+          <button class="btn sm" type="button">Связи</button>
+        </div>
+      </div>
+
+      <div class="v3-body">
+        <div class="v3-grid">
+          <article class="card">
+            <div class="card-top"><span class="kind pc">Персонаж</span><span class="muted">…</span></div>
+            <h3>Эйрин</h3>
+            <p>Полуэльф, следопыт 5. Длинный лук, концентрация, любит заходить с фланга.</p>
+            <div class="card-foot"><span class="chip">ХП 34/38</span><span class="chip">КД 16</span></div>
+          </article>
+          <article class="card sel">
+            <div class="card-top"><span class="kind mob">Монстр</span><span class="muted">выбрано</span></div>
+            <h3>Гоблин-лучник</h3>
+            <p>Гуманоид, ОП 1/4. Короткий лук +4, 1к6+2. Бежит, если пал союзник.</p>
+            <div class="card-foot"><span class="chip">Лес</span><span class="chip">ХП 7</span></div>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="kind note">Заметка</span><span class="muted">…</span></div>
+            <h3>Мост через Тарн</h3>
+            <p>Деревянный мост в тумане. Перевозчик ждёт у перил, берёт плату за переправу.</p>
+            <div class="card-foot"><span class="chip">Сцена</span></div>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="kind mob">Монстр</span><span class="muted">…</span></div>
+            <h3>Гром-сугроболом</h3>
+            <p>Огромный зверь с ледяной шкурой. Атака лапой +6, 2к6+4 дробящий.</p>
+            <div class="card-foot"><span class="chip">Тундра</span><span class="chip">ХП 34</span></div>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="kind rule">Правило</span><span class="muted">…</span></div>
+            <h3>Концентрация</h3>
+            <p>При уроне — спасбросок Выносливости Сл 10 или половина урона, максимум 30.</p>
+            <div class="card-foot"><span class="chip">2024</span></div>
+          </article>
+          <article class="card">
+            <div class="card-top"><span class="kind pc">Персонаж</span><span class="muted">…</span></div>
+            <h3>Лира</h3>
+            <p>Жрица 4. Лечение, благословение, отравлена на 2 раунда.</p>
+            <div class="card-foot"><span class="chip">ХП 18/29</span><span class="chip">КД 15</span></div>
+          </article>
+        </div>
+
+        <aside class="panel v3-detail" aria-label="Выбранная карточка">
+          <span class="panel-kicker">Выбрано</span>
+          <h2>Гоблин-лучник</h2>
+          <p class="muted" style="margin:0">Монстр · ОП 1/4 · ХП 7 · КД 13</p>
+          <div class="chips-row" style="margin-bottom:2px">
+            <span class="chip">Гуманоид</span><span class="chip">Лес</span><span class="chip">2024</span>
+          </div>
+          <p class="detail-text">Атака: короткий лук +4, 1к6+2 колющий. Мораль: бежит, если один из союзников пал.</p>
+          <div class="detail-actions">
+            <button class="btn primary" type="button">Открыть карточку</button>
+            <button class="btn" type="button">В бой</button>
+            <button class="btn" type="button">На карту</button>
+            <button class="btn ghost" type="button">Связать</button>
+          </div>
+          <p class="muted" style="margin:8px 0 0">Совет: удерживайте Shift, чтобы выбрать несколько карточек для связи.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВАРИАНТ 4: Сессии — «Два экрана» -->
+  <section class="mock" data-mock="4" hidden>
+    <div class="v4-wrap">
+      <header class="scr-head">
+        <span class="scr-ico" aria-hidden="true">✎</span>
+        <div class="scr-copy">
+          <h1>Сессии</h1>
+          <p class="scr-sub">Планы, сцены, итоги и заметки по кампании</p>
+        </div>
+        <div class="scr-right">
+          <span class="pill">Кампания «Мост через Тарн»</span>
+        </div>
+      </header>
+      <div class="v4-body">
+        <aside class="panel v4-list" aria-label="Список сессий">
+          <div class="list-actions">
+            <button class="btn" type="button">＋ Сессия</button>
+            <button class="btn sm" type="button">Шаблоны</button>
+          </div>
+          <input class="list-search" placeholder="Поиск по сессиям…" aria-label="Поиск по сессиям">
+          <div class="sfilters">
+            <button class="on" type="button">Все</button>
+            <button type="button">План</button>
+            <button type="button">Идут</button>
+            <button type="button">Проведены</button>
+          </div>
+          <div class="sessions-items">
+            <div class="sitem on"><b>Сессия 4 · Мост через Тарн</b><span class="muted">28 дек · план · 3/7 шагов</span></div>
+            <div class="sitem"><b>Сессия 3 · Ночь в лесу</b><span class="muted">21 дек · проведена</span></div>
+            <div class="sitem"><b>Сессия 2 · Таверна «У моста»</b><span class="muted">14 дек · проведена</span></div>
+            <div class="sitem"><b>Сессия 1 · Пролог</b><span class="muted">7 дек · проведена</span></div>
+          </div>
+        </aside>
+
+        <div class="panel v4-editor">
+          <div class="ed-head">
+            <div class="ed-title">
+              <h2>Сессия 4 · Мост через Тарн</h2>
+              <span class="save-state">Сохранено 14:20</span>
+            </div>
+            <div class="ed-tools">
+              <button class="btn sm ghost" type="button" title="Форматирование">Aa</button>
+              <button class="btn sm ghost" type="button" title="Поиск">⌕</button>
+              <button class="btn sm ghost" type="button" title="Панель сессии">▥</button>
+              <button class="btn sm ghost" type="button" title="Действия">⋯</button>
+            </div>
+          </div>
+          <div class="ed-meta">
+            <span class="pill">28 дек 2026</span>
+            <span class="chip status">План</span>
+            <span class="pill">Подготовка</span>
+            <span class="pill">Эйрин · Лира · Тарн</span>
+          </div>
+          <div class="ed-content">
+            <h3>Сцена 1. Разговор у моста</h3>
+            <p>Перевозчик ждёт у перил и не спешит начинать разговор. Туман поднимается с реки, фонари еле видны.</p>
+            <ul class="task-list">
+              <li class="done">Решить, что перевозчик знает о тумане</li>
+              <li>Придумать зацепку про пропавший обоз</li>
+              <li>Назначить цену переправы</li>
+            </ul>
+            <div class="split-block">
+              <div><span>Игроки</span><p>Знают: мост охраняют гоблины, обоз пропал три дня назад.</p></div>
+              <div><span>Мастер</span><p>Тайна: перевозчик — оборотень, служит речному духу.</p></div>
+            </div>
+            <h3>Сцена 2. Ночь на переправе</h3>
+            <p>Если отряд решает остаться до рассвета, ночью на мосту появляются огни и слышится стук копыт.</p>
+          </div>
+          <div class="ed-footer">
+            <span>Ctrl+Enter — сохранить · Alt+Enter — новый шаг · [[ — ссылка на карточку</span>
+            <span>Шаги: 3/7</span>
+          </div>
+        </div>
+
+        <aside class="panel v4-side" aria-label="Помощник сессии">
+          <section>
+            <div class="panel-head"><h3>Структура</h3><button class="btn sm ghost" type="button">＋</button></div>
+            <ol class="outline">
+              <li class="on">Сцена 1. Разговор у моста</li>
+              <li>Сцена 2. Ночь на переправе</li>
+              <li>Итоги и награды</li>
+            </ol>
+          </section>
+          <section>
+            <div class="panel-head"><h3>Карточки</h3><button class="btn sm ghost" type="button">＋ Связать</button></div>
+            <div class="linked">
+              <span class="chip">Эйрин</span><span class="chip">Гоблин-лучник</span><span class="chip">Мост через Тарн</span>
+            </div>
+          </section>
+          <section>
+            <div class="panel-head"><h3>История</h3><button class="btn sm ghost" type="button">Открыть</button></div>
+            <ul class="hist">
+              <li>14:20 — версия «Перед игрой»</li>
+              <li>12:05 — добавлена сцена 2</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  var NOTES = {
+    '1': { t:'Вариант 1 · «Пульт мастера»', s:'Главная становится рабочим центром: сверху — что продолжить (активная сессия, её прогресс и последняя заметка), ниже — состояние «за столом» (бой, карта, музыка) и чек-лист подготовки к игре; справа — быстрые действия, последние карточки и совет. Цель — меньше кликов до следующего действия и ясная картина «что сейчас важно».' },
+    '2': { t:'Вариант 2 · «Бой: фокус на ходе»', s:'Главный экран боя показывает того, кто ходит сейчас: крупная карточка с ХП, КД, статусами, атаками и быстрыми действиями; слева — компактная очередь ходов с полосками ХП и статусами, справа — журнал с заметкой; раунд, логово и «Следующий ▸» всегда в шапке. Цель — вести бой без поиска нужной кнопки, когда в инициативе 6+ участников.' },
+    '3': { t:'Вариант 3 · «Карточки: мастерская»', s:'Один ряд инструментов вместо разрозненных панелей: поиск с подсказкой Ctrl+K, счётчики по типам карточек, переключатель вида (сетка / список / свободный холст) и сортировка. Справа — панель выбранной карточки с быстрыми действиями «В бой», «На карту», «Связать». Цель — быстрее находить и применять карточки, не теряя контекст.' },
+    '4': { t:'Вариант 4 · «Сессии: два экрана»', s:'Три зоны вместо длинной ленты: список сессий с фильтрами состояния, редактор с компактной шапкой (статус, режим, участники, сохранение) и правый помощник со структурой, связанными карточками и историей версий. Внутри текста — чек-листы шагов и блок «Игроки / Мастер». Цель — держать план сессии и её наполнение перед глазами в одном экране.' }
+  };
+  var mocks = Array.prototype.slice.call(document.querySelectorAll('.mock'));
+  function show(id){
+    mocks.forEach(function(m){ m.hidden = m.dataset.mock !== String(id); });
+    Array.prototype.forEach.call(document.querySelectorAll('.mk-switch button'), function(b){
+      b.classList.toggle('active', b.dataset.mock === String(id));
+    });
+    var n = NOTES[String(id)];
+    var note = document.getElementById('mkNote');
+    if(n && note){
+      note.innerHTML = '';
+      var b = document.createElement('b'); b.textContent = n.t;
+      var s = document.createElement('span'); s.textContent = n.s;
+      note.appendChild(b); note.appendChild(s);
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.mk-switch button'), function(b){
+    b.addEventListener('click', function(){ show(b.dataset.mock); });
+  });
+  var themeBtn = document.getElementById('themeBtn');
+  if(themeBtn) themeBtn.addEventListener('click', function(){
+    var root = document.documentElement;
+    var light = root.dataset.theme === 'light';
+    root.dataset.theme = light ? 'dark' : 'light';
+    document.body.classList.toggle('light-shell', !light);
+    themeBtn.textContent = light ? 'Светлая тема' : 'Тёмная тема';
+  });
+  var first = /[?&]v=(\d)/.exec(location.search);
+  show(first ? first[1] : '1');
+})();
+</script>
+</body>
+</html>

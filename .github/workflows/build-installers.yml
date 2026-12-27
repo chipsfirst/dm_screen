@@ -60,6 +60,15 @@ jobs:
             const s=fs.readFileSync(p,'utf8');
             fs.writeFileSync(p, s.replace(/<span id=\"appVersion\">[^<]*<\/span>/, '<span id=\"appVersion\">'+v+'</span>'));
           "
+          node -e "
+            const fs=require('fs');
+            const v=process.env.V;
+            const p='js/app/ui/06-modals.js';
+            const s=fs.readFileSync(p,'utf8');
+            const out=s.replace(/const DATA_VER = '[^']*'/, \"const DATA_VER = '\"+v+\"'\");
+            if(out===s) throw new Error('DATA_VER не найден');
+            fs.writeFileSync(p, out);
+          "
           echo "Версия приложения: $V"
 
       - name: Собрать веб-файлы в dist

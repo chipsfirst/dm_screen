@@ -1,4 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { ruPlural } from '../core/02-rules.js';
 /* Справочник мастера: выдвижная панель, поиск и избранное. */
 (function(){
   const panel = document.getElementById('rulesPanel');
@@ -33,13 +34,6 @@ import { ShiraStore } from '../core/00-storage.js';
   function saveFavs(){
     try { ShiraStore.setText(favKey, JSON.stringify(Array.from(favs))); } catch(e) {}
   }
-  function plural(n){
-    const n10 = n % 10, n100 = n % 100;
-    if(n10 === 1 && n100 !== 11) return n + ' статья';
-    if(n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return n + ' статьи';
-    return n + ' статей';
-  }
-
   function filtered(){
     let list = data;
     if(cat === 'fav') list = list.filter(r => favs.has(r.id));
@@ -64,7 +58,7 @@ import { ShiraStore } from '../core/00-storage.js';
       const count = c.id === 'all' ? data.length
         : c.id === 'fav' ? favs.size
         : data.filter(r => r.cat === c.id).length;
-      return `<button type="button" class="ref-cat${active}" data-ref-cat="${c.id}" aria-pressed="${c.id === cat}">${escapeHtml(c.label)}<span class="ref-cat-count">${count}</span></button>`;
+      return `<button type="button" class="ref-cat${active}" data-ref-cat="${escapeHtml(c.id)}" aria-pressed="${c.id === cat}">${escapeHtml(c.label)}<span class="ref-cat-count">${count}</span></button>`;
     }).join('');
   }
 
@@ -105,7 +99,7 @@ import { ShiraStore } from '../core/00-storage.js';
 
   function renderList(){
     const list = filtered();
-    if(countEl) countEl.textContent = list.length === data.length ? plural(data.length) : `${list.length} из ${data.length}`;
+    if(countEl) countEl.textContent = list.length === data.length ? `${data.length} ${ruPlural(data.length, 'статья', 'статьи', 'статей')}` : `${list.length} из ${data.length}`;
     if(!list.length){
       listEl.innerHTML = `<div class="ref-empty">Ничего не найдено. Попробуйте «укрытие», «концентрация» или «воин».</div>`;
       return;

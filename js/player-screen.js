@@ -652,6 +652,7 @@
   }
   /* Локальный тик таймера, пока идёт обратный отсчёт */
   setInterval(() => {
+    if(document.hidden) return;
     if(lastSnap && lastSnap.slide === 'timer' && lastSnap.timer && lastSnap.timer.running && lastSnap.timer.mode === 'down'){
       const d = timerDisplay(lastSnap.timer);
       if(timerText) timerText.textContent = d.text;
@@ -659,5 +660,6 @@
     }
   }, 250);
   load();
-  setInterval(load, 1000);
+  setInterval(() => { if(!document.hidden) load(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });
 })();

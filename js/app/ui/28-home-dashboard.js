@@ -33,6 +33,94 @@ import { ShiraStore } from '../core/00-storage.js';
     if(el) el.textContent = text;
   }
   const STATUS_ICONS = { session:'sessions', pc:'character', map:'map', battle:'battle' };
+  function plain(html){
+    try{
+      const d = document.createElement('div');
+      d.innerHTML = html || '';
+      return (d.textContent || '').replace(/\s+/g, ' ').trim();
+    }catch(e){
+      return String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+  function sessionStats(s){
+    let done = 0, total = 0;
+    try{
+      if(typeof sessionTaskStats === 'function'){
+        const st = sessionTaskStats(s);
+        done = st.done; total = st.total;
+      }
+    }catch(e){}
+    if(!total && s && s.html){
+      total = (String(s.html).match(/class="[^"]*org-task/g) || []).length;
+      done = (String(s.html).match(/<input[^>]*checked/g) || []).length;
+    }
+    return { done, total };
+  }
+  function renderContinue(ss){
+    const s0 = ss[0];
+    const sub = document.getElementById('dashSub');
+    const prog = document.getElementById('dashProgress');
+    const progFill = document.getElementById('dashProgressFill');
+    const noteBox = document.getElementById('dashLastNote');
+    const noteText = document.getElementById('dashLastNoteText');
+    const btn = document.getElementById('dashOpenBtn');
+    if(!s0){
+      if(sub) sub.textContent = '';
+      if(prog) prog.hidden = true;
+      if(noteBox) noteBox.hidden = true;
+      if(btn) btn.textContent = 'Завести сессию';
+      return;
+    }
+    const parts = [];
+    let dateTxt = '', statusTxt = '';
+    try{ if(typeof sessionDate === 'function') dateTxt = sessionDate(s0); }catch(e){}
+    try{ if(typeof sessionStatusLabel === 'function' && typeof sessionStatusOf === 'function') statusTxt = sessionStatusLabel(sessionStatusOf(s0)); }catch(e){}
+    const st = sessionStats(s0);
+    if(dateTxt) parts.push(dateTxt);
+    if(statusTxt) parts.push('статус: ' + statusTxt);
+    if(st.total) parts.push('шаги: ' + st.done + ' из ' + st.total);
+    if(sub) sub.textContent = parts.join(' · ');
+    if(prog){
+      prog.hidden = !st.total;
+      if(progFill) progFill.style.width = st.total ? Math.round(st.done / st.total * 100) + '%' : '0%';
+    }
+    const txt = plain(s0.html);
+    if(noteBox && noteText){
+      noteText.textContent = txt ? (txt.length > 170 ? txt.slice(0, 170) + '…' : txt) : '';
+      noteBox.hidden = !txt;
+    }
+    if(btn) btn.textContent = 'Открыть сессию';
+  }
+  function blockKindLabel(b){
+    const map = { pc:'Персонаж', mob:'Монстр', note:'Заметка', rule:'Правило', img:'Файл' };
+    if(typeof TYPE_LABEL !== 'undefined' && TYPE_LABEL && TYPE_LABEL[b.type]) return TYPE_LABEL[b.type];
+    return map[b.type] || 'Карточка';
+  }
+  function renderRecent(){
+    const el = document.getElementById('homeRecent');
+    if(!el) return;
+    const arr = (typeof blocks !== 'undefined' && Array.isArray(blocks)) ? blocks : [];
+    const last = arr.slice(-3).reverse();
+    if(!last.length){
+      el.innerHTML = '<p class="pult-recent-empty">Карточек пока нет. Создайте героя или заметку.</p>';
+      return;
+    }
+    el.innerHTML = last.map(b => {
+      const kind = (b.type === 'pc' || b.type === 'mob' || b.type === 'note') ? b.type : 'other';
+      return `<button type="button" class="pult-recent-item" data-recent-id="${escapeHtml(String(b.id))}"><span class="pult-dot pult-dot-${kind}"></span><span class="pult-recent-copy"><b>${escapeHtml(b.title || 'Без названия')}</b><small>${escapeHtml(blockKindLabel(b))}</small></span></button>`;
+    }).join('');
+  }
+  function openBlockById(id){
+    showTab('chars');
+    setTimeout(()=>{
+      const safe = String(id).replace(/"/g, '\\"');
+      const el = document.querySelector('#canvas [data-id="' + safe + '"]');
+      if(!el) return;
+      el.scrollIntoView({ block:'center', behavior:'smooth' });
+      const titleEl = el.querySelector('.block-title');
+      if(titleEl) titleEl.click();
+    }, 90);
+  }
   function render(){
     const ss = sessionsCount();
     const pcList = pcs();
@@ -67,7 +155,9 @@ import { ShiraStore } from '../core/00-storage.js';
         { kind:'battle', kicker:'Бой', value: bp.length ? bp.length + ' участников' : 'Не начат', meta: bp.length ? 'открыть' : 'собрать' }
       ].map(r => `<button type="button" class="pult-status-item" data-kind="${r.kind}" data-dash-open="${r.kind}" title="${escapeHtml(r.value)}"><span class="psi-ico">${typeof gi === 'function' ? gi(STATUS_ICONS[r.kind]) : ''}</span><span class="psi-kicker">${r.kicker}</span><b>${escapeHtml(r.value)}</b><small>${r.meta}</small></button>`).join('');
     }
-    if(title) title.textContent = empty ? 'Начать кампанию' : 'За столом';
+    if(title) title.textContent = empty ? 'Начать кампанию' : (ss[0] && ss[0].title ? ss[0].title : 'За столом');
+    renderContinue(ss);
+    renderRecent();
     dash.dataset.ready = '1';
   }
   function openPcById(id){
@@ -106,6 +196,11 @@ import { ShiraStore } from '../core/00-storage.js';
       if(!mapLabel() && typeof addFullScreenMap === 'function') addFullScreenMap();
     } else if(kind === 'battle'){
       showTab('battle');
+    } else if(kind === 'dice'){
+      const dt = document.getElementById('diceTrayToggle');
+      if(dt) dt.click();
+    } else if(kind === 'charsAll'){
+      showTab('chars');
     } else if(kind === 'mob' || kind === 'rules' || kind === 'gen' || kind === 'library' || kind === 'content'){
       const command = kind === 'mob' ? 'bestiary' : kind;
       if(window.ShiraCommands) window.ShiraCommands.run(command);
@@ -135,6 +230,8 @@ import { ShiraStore } from '../core/00-storage.js';
     if(printAct){ e.preventDefault(); openPrint(printAct.dataset.printAct); return; }
     const pult = e.target.closest('[data-pult]');
     if(pult){ e.preventDefault(); open(pult.dataset.pult); return; }
+    const rec = e.target.closest('[data-recent-id]');
+    if(rec){ openBlockById(rec.dataset.recentId); return; }
     const row = e.target.closest('[data-dash-open]');
     if(row){ open(row.dataset.dashOpen); }
   });

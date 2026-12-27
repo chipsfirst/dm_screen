@@ -2,7 +2,6 @@ import { ShiraStore } from './00-storage.js';
 import { normalizeBlockList, markSchemaVersion } from './04-schema.js';
 
 /* ════════════ Mодель данных ════════════ */
-const TYPES = { pc:'pc', rule:'rule', note:'note' };
 const TYPE_LABEL = { pc:'ПК', mob:'Монстр', rule:'Правила', note:'Заметка', img:'Файл' };
 
 /* Иконки: game-icons.net (Lorc, Delapouite), CC BY 3.0 */
@@ -37,29 +36,48 @@ let mediaDBPromise = null;
 function openMediaDB(){
   if(mediaDBPromise) return mediaDBPromise;
   mediaDBPromise = new Promise((resolve)=>{
+    let done = false;
+    const finish = (db)=>{
+      if(done) return;
+      done = true;
+      resolve(db);
+    };
     try{
       const req = indexedDB.open(MEDIA_DB, 1);
       req.onupgradeneeded = ()=>{ const db=req.result; if(!db.objectStoreNames.contains(MEDIA_STORE)) db.createObjectStore(MEDIA_STORE); };
-      req.onsuccess = ()=> resolve(req.result);
-      req.onerror = ()=> resolve(null);
-    }catch(e){ resolve(null); }
+      req.onsuccess = ()=> finish(req.result);
+      req.onerror = ()=> finish(null);
+      req.onblocked = ()=> finish(null);
+    }catch(e){ finish(null); }
   });
   return mediaDBPromise;
 }
-function idbPut(key, val){
-  openMediaDB().then(db=>{ if(!db) return; try{ const tx=db.transaction(MEDIA_STORE,'readwrite'); tx.objectStore(MEDIA_STORE).put(val, key); }catch(e){} });
+function runMediaWrite(op){
+  return openMediaDB().then(db => new Promise(resolve => {
+    if(!db){ resolve(false); return; }
+    try{
+      const tx = db.transaction(MEDIA_STORE, 'readwrite');
+      op(tx.objectStore(MEDIA_STORE));
+      tx.oncomplete = ()=> resolve(true);
+      tx.onerror = ()=> resolve(false);
+      tx.onabort = ()=> resolve(false);
+    }catch(e){ resolve(false); }
+  }));
 }
-function idbDel(key){
-  openMediaDB().then(db=>{ if(!db) return; try{ const tx=db.transaction(MEDIA_STORE,'readwrite'); tx.objectStore(MEDIA_STORE).delete(key); }catch(e){} });
-}
+function idbPut(key, val){ return runMediaWrite(store => store.put(val, key)); }
+function idbDel(key){ return runMediaWrite(store => store.delete(key)); }
 function idbGet(key){
   return openMediaDB().then(db=> new Promise(resolve=>{
     if(!db){ resolve(null); return; }
     try{
       const tx=db.transaction(MEDIA_STORE,'readonly');
       const req=tx.objectStore(MEDIA_STORE).get(key);
-      req.onsuccess=()=>resolve(req.result||null);
-      req.onerror=()=>resolve(null);
+      let done = false;
+      const finish = (value)=>{ if(done) return; done = true; resolve(value); };
+      req.onsuccess=()=>finish(req.result||null);
+      req.onerror=()=>finish(null);
+      tx.onerror=()=>finish(null);
+      tx.onabort=()=>finish(null);
     }catch(e){ resolve(null); }
   }));
 }
@@ -70,8 +88,12 @@ function loadAllMedia(){
       const tx=db.transaction(MEDIA_STORE,'readonly');
       const store=tx.objectStore(MEDIA_STORE);
       const req=store.openCursor();
-      req.onsuccess=(e)=>{ const cur=e.target.result; if(cur){ mediaCache[cur.key]=cur.value; cur.continue(); } else resolve(); };
-      req.onerror=()=>resolve();
+      let done = false;
+      const finish = ()=>{ if(done) return; done = true; resolve(); };
+      req.onsuccess=(e)=>{ const cur=e.target.result; if(cur){ mediaCache[cur.key]=cur.value; cur.continue(); } else finish(); };
+      req.onerror=()=>finish();
+      tx.onerror=()=>finish();
+      tx.onabort=()=>finish();
     }catch(e){ resolve(); }
   }));
 }
@@ -225,7 +247,7 @@ function debounce(fn, ms){
   };
 }
 function persistBlocks(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(blocks)); }catch(e){ console.warn('Не удалось сохранить блоки:', e); }
+  try{ if(!ShiraStore.setJson(STORE_KEY, blocks)) console.warn('Не удалось сохранить блоки: хранилище недоступно или переполнено'); }catch(e){ console.warn('Не удалось сохранить блоки:', e); }
 }
 const persistBlocksDebounced = debounce(persistBlocks, 250);
 function save(){
@@ -350,15 +372,13 @@ function pushUndo(label){
       stack.shift();
       payload=JSON.stringify(stack);
     }
-    try{
-      localStorage.setItem(UNDO_KEY, payload);
-    }catch(e){
+    if(!ShiraStore.setText(UNDO_KEY, payload)){
       // квота всё равно кончилась — режем кольцо вдвое и пробуем ещё
       while(stack.length>1){
         stack.splice(0, Math.ceil(stack.length/2));
-        try{ localStorage.setItem(UNDO_KEY, JSON.stringify(stack)); return; }catch(err){}
+        if(ShiraStore.setText(UNDO_KEY, JSON.stringify(stack))) return;
       }
-      try{ localStorage.removeItem(UNDO_KEY); }catch(err){}
+      ShiraStore.remove(UNDO_KEY);
       console.warn('Undo не помещается в localStorage — кольцо очищено');
     }
   }catch(e){ console.warn('Не удалось записать undo:', e); }
@@ -371,7 +391,7 @@ function undoLast(){
     const b=JSON.parse(snap.blocks);  if(Array.isArray(b)) blocks=b;
     const s=JSON.parse(snap.sessions);if(Array.isArray(s)) sessions=s;
   }catch(e){}
-  try{ localStorage.setItem(UNDO_KEY, JSON.stringify(stack)); }catch(e){}
+  try{ ShiraStore.setText(UNDO_KEY, JSON.stringify(stack)); }catch(e){}
   // сохраняем свёрнутость только для существующих блоков (не сворачиваем всё подряд)
   collapsed = new Set([...collapsed].filter(id=>blocks.some(b=>b.id===id)));
   activeParentId=null;
@@ -497,7 +517,7 @@ function autoBackupSig(data){
 }
 function loadAutoBackups(){
   try{
-    const arr = JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY) || '[]');
+    const arr = ShiraStore.json(AUTO_BACKUP_KEY, []);
     if(!Array.isArray(arr)) return [];
     return arr.filter(x => x && typeof x === 'object' && x.id && x.data && typeof x.data === 'object').slice(0, AUTO_BACKUP_MAX);
   }catch(e){ return []; }
@@ -526,14 +546,12 @@ function autoBackupMake(reason, force){
     while(list.length > AUTO_BACKUP_MAX) list.pop();
     let stored = false;
     for(let tries = 0; tries < AUTO_BACKUP_MAX + 1; tries++){
-      try{
-        localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list));
+      if(ShiraStore.setJson(AUTO_BACKUP_KEY, list)){
         stored = true;
         break;
-      }catch(e){
-        if(list.length > 1) list.pop();
-        else { try{ localStorage.removeItem(AUTO_BACKUP_KEY); }catch(_){} break; }
       }
+      if(list.length > 1) list.pop();
+      else { ShiraStore.remove(AUTO_BACKUP_KEY); break; }
     }
     return { saved: stored, rec: stored ? rec : null };
   }catch(e){
@@ -550,7 +568,7 @@ function scheduleAutoBackup(){
 }
 function autoBackupRemove(id){
   const list = loadAutoBackups().filter(x => String(x.id) !== String(id));
-  try{ localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list)); }catch(e){}
+  try{ ShiraStore.setJson(AUTO_BACKUP_KEY, list); }catch(e){}
   return list;
 }
 function applyAutoBackupData(data){
@@ -664,4 +682,4 @@ Object.assign(window, {
   TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, defaultResRest, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, undoLast, findBlock, sanitizeBlocks, seed
 });
 
-export { readBlocks, makeBlock, sanitizeRes, defaultResRest, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };
+export { readBlocks, makeBlock, sanitizeRes, defaultResRest, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, gi, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };
