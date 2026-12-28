@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve('dist');
 const PORT = 8766;
-const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music'];
+const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music', 'master'];
 const WIDTHS = [390, 768, 1440];
 
 const MIME = {

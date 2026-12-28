@@ -98,7 +98,7 @@ function renderMobPresets(){
       const modal = document.getElementById('mobPresetModal');
       closeModal(modal);
       const key = btn.dataset.preset;
-      if(key === 'blank'){ addBlock('mob'); return; }
+      if(key === 'blank'){ if(typeof window.openMonsterBuilder === 'function') window.openMonsterBuilder(); else addBlock('mob'); return; }
       addPresetBlock(MOB_PRESETS[+key]);
     });
   });

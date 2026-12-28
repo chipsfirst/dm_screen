@@ -261,7 +261,7 @@ import { GenImprov } from './14-generators-improv.js';
         '<select data-st="band">'+['0-4','5-10','11-16','17+'].map(b=>'<option value="'+b+'"'+(b===st.band?' selected':'')+'>'+b+'</option>').join('')+'</select>'+
         '<label>Что</label><select data-st="mode">'+
         [['hoard','Клад'],['individual','Индивидуальная добыча'],['trinket','Безделушка']].map(([v,t])=>'<option value="'+v+'"'+(v===st.mode?' selected':'')+'>'+t+'</option>').join('')+
-        '</select><button class="btn" data-gen-roll="treasure">Сгенерировать</button></div><div id="genOut" class="gen-out">Нажмите «Сгенерировать».</div>';
+        '</select><button class="btn" data-gen-roll="treasure">Сгенерировать</button></div><div id="genOut" class="gen-out"><div class="gen-hint">Нажмите «Сгенерировать».</div></div>';
     } else if(tab === 'injury'){
       body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="injury">Бросить d20</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'crit'){
@@ -276,7 +276,7 @@ import { GenImprov } from './14-generators-improv.js';
       body.innerHTML = '<div class="gen-row"><label>Культура</label><select data-st="nameCulture">'+
         Object.keys(tables).map(k=>'<option value="'+k+'"'+(k===st.nameCulture?' selected':'')+'>'+esc(tables[k].label)+'</option>').join('')+
         '</select><button class="btn" data-gen-roll="names">10 имён</button></div>'+
-        '<div id="genOut" class="gen-out">Выберите культуру и нажмите «10 имён».</div>';
+        '<div id="genOut" class="gen-out"><div class="gen-hint">Выберите культуру и нажмите «10 имён».</div></div>';
     } else if(tab === 'hook'){
       body.innerHTML = '<div class="gen-row"><button class="btn" data-gen-roll="hook">Сгенерировать зацепку</button></div><div id="genOut" class="gen-out"></div>';
     } else if(tab === 'loot'){
@@ -347,9 +347,21 @@ import { GenImprov } from './14-generators-improv.js';
     pushHistory(kind, lastText);
     return r.o;
   }
+  function revealActiveTab(){
+    const wrap = modal.querySelector('.gen-tabs');
+    const active = tabs.find(b => b.dataset.gen === tab);
+    if(!wrap || !active || active.hidden || !wrap.clientWidth) return;
+    const wr = wrap.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    if(!ar.width) return;
+    const pad = 14;
+    if(ar.left < wr.left + pad) wrap.scrollLeft += ar.left - wr.left - pad;
+    else if(ar.right > wr.right - pad) wrap.scrollLeft += ar.right - wr.right + pad;
+  }
   function setTab(next){
     tab = next;
     try{ const s = store(); if(s) s.setText(TAB_KEY, tab); }catch(e){}
+    requestAnimationFrame(revealActiveTab);
   }
 
   modal.addEventListener('click', e=>{
@@ -419,6 +431,7 @@ import { GenImprov } from './14-generators-improv.js';
     render();
     if(tab === 'battle') ensureBestiary().then(()=>{ if(tab==='battle') fillHabitats(); }).catch(()=>{});
     openModal(modal, anchor || document.activeElement);
+    requestAnimationFrame(revealActiveTab);
   }
   function quick(kind){
     const k = TAB_ALIAS[kind] || kind;

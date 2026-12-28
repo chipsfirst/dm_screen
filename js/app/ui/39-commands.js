@@ -45,6 +45,7 @@ import { ShiraHtml } from '../core/00-html.js';
       { title:'Карта', hint:'вкладка', kw:'map карта бой токены', run:()=>goTab('map') },
       { title:'Бой', hint:'вкладка', kw:'battle бой инициатива трекер', run:()=>goTab('battle') },
       { title:'Музыка', hint:'вкладка', kw:'music музыка плеер треки', run:()=>goTab('music') },
+      { title:'Мастеру: статьи и советы', hint:'вкладка', kw:'master мастеру статьи советы osr нри блог', run:()=>goTab('master') },
       { title:'Библиотека и инструменты', hint:'окно', kw:'tools инструменты библиотека книги генераторы печать данные', run:()=>{ if(typeof window.openTools === 'function') window.openTools(); } },
       { title:'Инвентарь партии', hint:'инструмент', kw:'inventory инвентарь предметы настройка заряды золото', run:()=>{ if(typeof window.openInventory === 'function') window.openInventory(); } },
       { title:'Сцены карты', hint:'инструмент', kw:'scenes сцены карта токены расстановка', run:()=>{ if(typeof window.openScenes === 'function') window.openScenes(); } },

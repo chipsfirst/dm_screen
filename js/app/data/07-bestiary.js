@@ -38,15 +38,15 @@ function refreshBestAll(){
 }
 function ensureBestiary(){
   if(window.BESTIARY && window.BESTIARY.length){
-    return ensureWow().then(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); }).catch(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); });
+    return ensureWow().then(()=>{ mergeWowBestiary(); mergeCustomBestiary(); refreshBestAll(); syncHomeBestiaryCount(); }).catch(()=>{ mergeWowBestiary(); mergeCustomBestiary(); refreshBestAll(); syncHomeBestiaryCount(); });
   }
   if(bestiaryLoadingPromise) return bestiaryLoadingPromise;
   bestiaryLoadingPromise = new Promise((resolve, reject)=>{
     const s=document.createElement('script');
     s.src='js/data/bestiary-data.js?v='+DATA_VER;
     s.onload=()=>{
-      ensureWow().then(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); resolve(); })
-               .catch(()=>{ mergeWowBestiary(); refreshBestAll(); syncHomeBestiaryCount(); resolve(); });
+      ensureWow().then(()=>{ mergeWowBestiary(); mergeCustomBestiary(); refreshBestAll(); syncHomeBestiaryCount(); resolve(); })
+               .catch(()=>{ mergeWowBestiary(); mergeCustomBestiary(); refreshBestAll(); syncHomeBestiaryCount(); resolve(); });
     };
     s.onerror=()=>{ bestiaryLoadingPromise=null; reject(new Error('не удалось загрузить bestiary-data.js')); };
     document.head.appendChild(s);

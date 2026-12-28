@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = 8821;
-const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music'];
+const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music', 'master'];
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -72,7 +72,7 @@ try {
   }
   await page.waitForTimeout(200);
   assert(errors.length === 0, `Ошибки страницы в ESM-режиме:\n${errors.join('\n')}`);
-  console.log('OK: исходные ESM-модули загружаются, все 6 вкладок переключаются');
+  console.log(`OK: исходные ESM-модули загружаются, все ${TABS.length} вкладок переключаются`);
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));

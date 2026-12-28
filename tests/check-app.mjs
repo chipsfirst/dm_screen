@@ -97,6 +97,7 @@ const APP_PARTS = [
   'js/app/ui/26-encounter-setup.js',
   'js/app/ui/26-encounter.js',
   'js/app/ui/27-character.js',
+  'js/app/ui/27-mob-builder.js',
   'js/app/ui/28-home-dashboard.js',
   'js/app/ui/29-table-mode.js',
   'js/app/media/30-ambience.js',
@@ -126,6 +127,7 @@ const APP_PARTS = [
   'js/app/ui/45-scenes.js',
   'js/app/ui/46-knowledge.js',
   'js/app/ui/47-after-battle.js',
+  'js/app/ui/48-master-articles.js',
   'js/app/99-boot.js',
 ];
 const files = [
@@ -260,6 +262,7 @@ const CORE_MODULES = [
   'js/app/ui/26-encounter-setup.js',
   'js/app/ui/26-encounter.js',
   'js/app/ui/27-character.js',
+  'js/app/ui/27-mob-builder.js',
   'js/app/ui/28-home-dashboard.js',
   'js/app/ui/29-table-mode.js',
   'js/app/ui/31-handouts.js',
@@ -269,6 +272,7 @@ const CORE_MODULES = [
   'js/app/ui/45-scenes.js',
   'js/app/ui/46-knowledge.js',
   'js/app/ui/47-after-battle.js',
+  'js/app/ui/48-master-articles.js',
   'js/app/ui/35-content-import.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',
@@ -446,6 +450,7 @@ if (/<script[^>]+wow-data\.js/.test(html)) fail('wow-data.js снова подк
 const packSrc = fs.readFileSync(path.join(root, 'packaging/pack_web.sh'), 'utf8');
 if (!packSrc.includes('js/data')) fail('pack_web.sh не копирует js/data — данные не попадут в сборку');
 if (!fs.existsSync(path.join(root, 'js/data/wow-data.js'))) fail('нет js/data/wow-data.js — ленивая загрузка сломается');
+if (!fs.existsSync(path.join(root, 'js/data/master-articles-data.js'))) fail('нет js/data/master-articles-data.js — раздел «Мастеру» не загрузится');
 console.log('OK: wow-data.js не грузится на старте и копируется в сборку');
 
 /* ── Модалки: у каждой должна быть текстовая метка для скринридера ── */

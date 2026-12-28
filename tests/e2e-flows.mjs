@@ -502,6 +502,56 @@ try{
 
   {
     const { context, page } = await fresh();
+    await clickTab(page, 'master');
+    await page.waitForSelector('#view-master:not([hidden])');
+    await page.waitForSelector('#maList .ma-card', { timeout: 15000 });
+    const counts = await page.evaluate(() => ({
+      cards: document.querySelectorAll('#maList .ma-card').length,
+      countText: document.getElementById('maCount').textContent
+    }));
+    assert(counts.cards === 61, `раздел «Мастеру»: статей ${counts.cards} (${counts.countText})`);
+    await page.fill('#maSearch', 'Баровия заново');
+    await page.waitForTimeout(150);
+    assert(await page.locator('#maList .ma-card').count() >= 1, 'поиск по статьям не сработал');
+    await page.locator('#maList .ma-card').first().click();
+    await page.waitForSelector('#maReader:not([hidden])');
+    const title = await page.locator('#maReader .ma-title').innerText();
+    assert(/Баровия/.test(title), `статья не открылась: ${title}`);
+    const before = await page.evaluate(() => blocks.length);
+    await page.locator('#maReader [data-ma-add]').first().click();
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => blocks.length) === before + 1, 'статья не добавилась на ширму');
+    const authorOptions = await page.locator('#maAuthor option').count();
+    assert(authorOptions > 2, `фильтр по автору не заполнен: ${authorOptions}`);
+    await page.fill('#maSearch', '');
+    await page.locator('[data-ma-tab="articles"]').click();
+    await page.waitForTimeout(100);
+    await page.locator('#maUnread').check();
+    await page.waitForTimeout(120);
+    assert(await page.locator('#maList .ma-card').count() === 60, 'фильтр «Непрочитанные» не сработал');
+    assert(await page.locator('#maList .ma-card.is-read').count() === 0, 'прочитанная статья осталась в непрочитанных');
+    await page.locator('#maUnread').uncheck();
+    await page.locator('#maAuthor').selectOption({ index: 1 });
+    await page.waitForTimeout(120);
+    const byAuthor = await page.locator('#maList .ma-card').count();
+    assert(byAuthor > 0 && byAuthor < 61, `фильтр по автору не сработал: ${byAuthor}`);
+    await page.locator('#maAuthor').selectOption('');
+    await page.locator('#maSort').selectOption('short');
+    await page.waitForTimeout(120);
+    const firstMeta = await page.locator('#maList .ma-card .ma-card-meta').first().innerText();
+    assert(/≈ (?:[1-9]|10) мин/.test(firstMeta), `сортировка «Сначала короткие» не сработала: ${firstMeta}`);
+    await page.locator('#maSort').selectOption('default');
+    await page.locator('[data-ma-tab="tips"]').click();
+    await page.waitForTimeout(150);
+    const tips = await page.locator('#maList .ma-tip').count();
+    assert(tips >= 15, `советов в разделе: ${tips}`);
+    assert(await page.locator('#tab-master').getAttribute('aria-selected') === 'true', 'вкладка «Мастеру» не активна');
+    console.log('OK: вкладка «Мастеру» — статьи, поиск, фильтры, чтение, советы и добавление на ширму');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
     await clickTab(page, 'map');
     await page.waitForTimeout(300);
     const made = await page.evaluate(() => {
@@ -959,6 +1009,123 @@ try{
     await page.waitForTimeout(250);
     await page.evaluate(() => document.getElementById('createMobTop').click());
     await page.waitForSelector('#mobPresetModal:not([hidden])');
+    await page.locator('#mobBuilderOpen').click();
+    await page.waitForSelector('#mobBuilderModal:not([hidden])');
+    await page.fill('#mbName', 'Гоблин-вожак');
+    await page.fill('#mbType', 'Средний гуманоид (гоблиноид), нейтрально-злой');
+    await page.selectOption('#mbCr', '2');
+    await page.fill('#mbAc', '15 (кожаный доспех, щит)');
+    await page.fill('#mbHpDice', '4d8 + 4');
+    await page.click('#mbHpCalc');
+    await page.fill('#mbAbDex', '14');
+    await page.check('#mbSaveDex');
+    await page.click('[data-add-act="Действия"]');
+    const actRow = page.locator('#mbActs .mb-act-row').first();
+    await actRow.locator('[data-mb-field="name"]').fill('Коготь');
+    await actRow.locator('[data-mb-field="text"]').fill('Бросок атаки +4, досягаемость 5 фт. Попадание: 7 (1d6 + 4) рубящего урона.');
+    await page.waitForTimeout(150);
+    const preview = await page.locator('#mbPreview').innerText();
+    assert(preview.includes('Гоблин-вожак') && preview.includes('Коготь') && /Лов\s+\+4/.test(preview), 'предпросмотр билдера не обновился');
+    const before = await page.evaluate(() => blocks.length);
+    await page.locator('#mbSave').click();
+    await page.waitForTimeout(450);
+    const created = await page.evaluate(() => {
+      const b = blocks[blocks.length - 1];
+      const custom = JSON.parse(localStorage.getItem('shirma_custom_bestiary_v1') || '[]');
+      return { len: blocks.length, title: b && b.title, cr: b && b.mdata && b.mdata.cr, hp: b && b.mdata && b.mdata.hp, sav: b && b.mdata && b.mdata.sav, acts: b && b.mdata && b.mdata.acts ? b.mdata.acts.length : 0, custom: custom.length };
+    });
+    assert(created.len === before + 1 && created.title === 'Гоблин-вожак', 'монстр из билдера не создался');
+    assert(created.cr === '2' && created.hp === '22 (4d8 + 4)' && created.acts === 1, `поля билдера не сохранились: ${JSON.stringify(created)}`);
+    assert(/Лов\s+\+4/.test(created.sav || '') && created.custom >= 1, 'спасбросок или бестиарий не сохранились');
+    await page.evaluate(() => {
+      const b = blocks[blocks.length - 1];
+      const el = document.querySelector(`.block[data-id="${b.id}"] .block-title`);
+      if(el) el.click();
+    });
+    await page.waitForTimeout(300);
+    await page.locator('.card-drawer .sheet-actions [data-action="edit-mob"]').click();
+    await page.waitForSelector('#mobBuilderModal:not([hidden])');
+    assert(await page.inputValue('#mbName') === 'Гоблин-вожак', 'конструктор не открыл монстра для правки');
+    await page.fill('#mbName', 'Гоблин-вожак (элита)');
+    await page.locator('#mbSave').click();
+    await page.waitForTimeout(400);
+    const edited = await page.evaluate((before) => ({ len: blocks.length, title: blocks[blocks.length - 1].title }), before);
+    assert(edited.len === before + 1 && edited.title === 'Гоблин-вожак (элита)', 'правка монстра в конструкторе не сохранилась');
+    console.log('OK: конструктор монстров — предпросмотр, создание и правка');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(250);
+    await page.evaluate(() => document.getElementById('createMobTop').click());
+    await page.waitForSelector('#mobPresetModal:not([hidden])');
+    await page.locator('#mobBuilderOpen').click();
+    await page.waitForSelector('#mobBuilderModal:not([hidden])');
+    const catalog = await page.evaluate(() => ({
+      traits: document.querySelectorAll('#mbTraitPick option').length,
+      leg: document.querySelectorAll('#mbLegPick option').length,
+      aura: document.querySelectorAll('#mbAuraPick option').length
+    }));
+    assert(catalog.traits >= 10 && catalog.leg >= 8 && catalog.aura >= 6, `справочники конструктора пусты: ${JSON.stringify(catalog)}`);
+    await page.selectOption('#mbTraitPick', '1');
+    await page.waitForTimeout(120);
+    const afterTrait = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('#mbActs .mb-act-row')];
+      const last = rows[rows.length - 1];
+      return { n: rows.length, tag: last && last.querySelector('[data-mb-field="tag"]').value, name: last && last.querySelector('[data-mb-field="name"]').value };
+    });
+    assert(afterTrait.n === 1 && afterTrait.tag === 'Черты' && afterTrait.name, `черта из списка не добавилась: ${JSON.stringify(afterTrait)}`);
+    await page.selectOption('#mbLegPick', '2');
+    await page.selectOption('#mbAuraPick', '1');
+    await page.waitForTimeout(150);
+    const afterCatalog = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('#mbActs .mb-act-row')];
+      const info = rows.map(r => ({
+        tag: r.querySelector('[data-mb-field="tag"]').value,
+        name: r.querySelector('[data-mb-field="name"]').value
+      }));
+      return { n: rows.length, info, dmgOpts: document.querySelectorAll('#mbActs .mb-act-row [data-mb-field="dmgType"] option').length };
+    });
+    assert(afterCatalog.n === 3, `списки черт/легендарных/аур не добавили приёмы: ${JSON.stringify(afterCatalog)}`);
+    assert(afterCatalog.info[1].tag === 'Легендарные', `категория легендарного действия неверна: ${JSON.stringify(afterCatalog.info[1])}`);
+    assert(/Аура/.test(afterCatalog.info[2].name), `аура из списка не добавилась: ${JSON.stringify(afterCatalog.info[2])}`);
+    assert(afterCatalog.dmgOpts >= 13, `в списке типов урона мало вариантов: ${afterCatalog.dmgOpts}`);
+    await page.click('[data-add-act="Действия"]');
+    const dmgRow = page.locator('#mbActs .mb-act-row').last();
+    await dmgRow.locator('[data-mb-field="name"]').fill('Клинок');
+    await dmgRow.locator('[data-mb-field="dice"]').fill('2d6 + 3');
+    await dmgRow.locator('[data-mb-field="dmgType"]').selectOption('fire');
+    await dmgRow.locator('[data-mb-dmg-apply]').click();
+    await page.waitForTimeout(150);
+    const actText = await dmgRow.locator('[data-mb-field="text"]').inputValue();
+    assert(/Попадание:\s*10\s*\(2d6 \+ 3\)\s*огненного урона\./.test(actText), `урон разного типа не вставился: ${actText}`);
+    await page.selectOption('#mbCr', '5');
+    await page.locator('#mbRandom').click();
+    await page.waitForTimeout(250);
+    const gen = await page.evaluate(() => ({
+      name: document.getElementById('mbName').value,
+      type: document.getElementById('mbType').value,
+      ac: document.getElementById('mbAc').value,
+      hp: document.getElementById('mbHp').value,
+      hpDice: document.getElementById('mbHpDice').value,
+      cr: document.getElementById('mbCr').value,
+      acts: document.querySelectorAll('#mbActs .mb-act-row').length,
+      preview: document.getElementById('mbPreview').innerText
+    }));
+    assert(gen.name && gen.type && gen.ac && Number(gen.hp) > 0 && /\d+d\d+/.test(gen.hpDice), `генератор случайного монстра не заполнил поля: ${JSON.stringify(gen)}`);
+    assert(gen.cr === '5' && gen.acts >= 2 && gen.preview.includes(gen.name), `генератор случайного монстра не обновил CR, приёмы или предпросмотр: ${JSON.stringify({cr:gen.cr, acts:gen.acts, name:gen.name})}`);
+    console.log('OK: конструктор монстров — списки черт/легендарных/аур/урона и генератор случайных монстров');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(250);
+    await page.evaluate(() => document.getElementById('createMobTop').click());
+    await page.waitForSelector('#mobPresetModal:not([hidden])');
     await page.locator('#mobPresetList .preset-card').first().click();
     await page.waitForTimeout(450);
     const mobId = await page.evaluate(() => blocks[blocks.length - 1].id);
@@ -1354,7 +1521,7 @@ try{
     page.on('pageerror', e => fileErrs.push(e.message));
     await page.goto('file://' + path.resolve(ROOT, 'index.html'), { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1200);
-    assert(await page.locator('.tabbar [role="tab"]').count() === 6, 'по file:// не отрисовались вкладки');
+    assert(await page.locator('.tabbar [role="tab"]').count() === 7, 'по file:// не отрисовались вкладки');
     assert(await page.evaluate(() => Array.isArray(blocks) && blocks.length > 0), 'по file:// приложение не загрузило данные');
     await clickTab(page, 'battle');
     await page.waitForTimeout(200);

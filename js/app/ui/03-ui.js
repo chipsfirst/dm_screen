@@ -16,6 +16,7 @@ function handleBlockAction(t){
   if(act.dataset.action==='battle'){ addBlockToBattle(findBlock(act.dataset.battleId)); return true; }
   if(act.dataset.action==='map'){ addBlockToMap(findBlock(act.dataset.mapId)); return true; }
   if(act.dataset.action==='tpl'){ saveBlockAsTemplate(findBlock(act.dataset.tplId)); return true; }
+  if(act.dataset.action==='edit-mob'){ const b=findBlock(act.dataset.mobId); if(b && typeof window.openMonsterBuilder==='function') window.openMonsterBuilder({ block:b }); return true; }
   if(act.dataset.action==='print'){ openPrintCard(findBlock(act.dataset.printId)); return true; }
   return false;
 }

@@ -29,8 +29,18 @@ edit('src-tauri/tauri.conf.json', s => {
   try{ return JSON.parse(s).version === raw; }catch(e){ return false; }
 });
 
-edit('index.html', s => s.replace(/(<span id="appVersion">)[^<]*(<\/span>)/, '$1' + raw + '$2'), s => s.includes('<span id="appVersion">' + raw + '</span>'));
+edit('index.html', s => s
+  .replace(/(<span id="appVersion">)[^<]*(<\/span>)/, '$1' + raw + '$2')
+  .replace(/(\?v=)[^"'&\s>]+/g, '$1' + raw), s => {
+  if(!s.includes('<span id="appVersion">' + raw + '</span>')) return false;
+  const versions = [...s.matchAll(/[?&]v=([^"'&\s>]+)/g)].map(m => m[1]);
+  return versions.length > 0 && versions.every(v => v === raw);
+});
 
 edit('js/app/ui/06-modals.js', s => s.replace(/(const DATA_VER\s*=\s*')[^']*(')/, '$1' + raw + '$2'), s => s.includes("const DATA_VER = '" + raw + "'"));
+
+edit('src-tauri/Cargo.toml', s => s.replace(/(^\[package\][\s\S]*?\nversion\s*=\s*")[^"]*(")/m, '$1' + raw + '$2'), s => new RegExp('^\\[package\\][\\s\\S]*?\\nversion\\s*=\\s*"' + raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'm').test(s));
+
+edit('src-tauri/Cargo.lock', s => s.replace(/(\[\[package\]\]\nname = "shirma-master"\nversion = ")[^"]*(")/, '$1' + raw + '$2'), s => s.includes('name = "shirma-master"\nversion = "' + raw + '"'));
 
 console.log('Версия приложения: ' + raw);

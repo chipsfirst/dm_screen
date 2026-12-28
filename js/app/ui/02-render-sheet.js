@@ -2,7 +2,7 @@ import { ShiraStore } from '../core/00-storage.js';
 import { modOf, signed } from '../core/02-rules.js';
 import { hpMaxOf, hpCurOf } from './02-render-hp.js';
 import { splitAct, highlightAct, ACT_TAG_ORDER } from './02-render-statblock.js';
-import { escapeHtml, autoTextareaStyle, firstVal, propInputKey, propInline, sheetTextHtml } from './02-render-fields.js';
+import { escapeHtml, autoTextareaStyle, firstVal, propInputKey, propKeyOf, propInline, sheetTextHtml } from './02-render-fields.js';
 /* ═══ Листы персонажа и монстра: разметка полей, чипы, ресурсы, атаки ═══ */
 const ABIL_NAMES=['Сила','Ловкость','Телосложение','Интеллект','Мудрость','Харизма'];
 const SAVE_ALIASES={ 'сила':0,'сил':0,'стр':0,'ловкость':1,'лов':1,'телосложение':2,'тел':2,'интеллект':3,'инт':3,'мудрость':4,'муд':4,'харизма':5,'хар':5 };
@@ -248,18 +248,22 @@ function sheetAtkHtml(b){
 }
 function pcSheetRead(b){
   const known=new Set(['Класс','Раса','Предыстория','HP','ХП','Броня КК','КД','AC','Инициат','Инициатива','Init','БМ','Бонус мастерства']);
-  const meta = `<div class="sheet-meta">
-    <span class="sv-prop"><span class="sv-lbl">Класс</span>${propInline(b,['Класс'],'sv-meta-in','Класс')}</span>
-    <span class="sv-dot">·</span>
-    <span class="sv-prop"><span class="sv-lbl">Раса</span>${propInline(b,['Раса','Вид'],'sv-meta-in','Раса')}</span>
-    <span class="sv-dot">·</span>
-    <span class="sv-prop"><span class="sv-lbl">Предыстория</span>${propInline(b,['Предыстория','Бэкграунд'],'sv-meta-in','Предыстория')}</span>
-  </div>`;
+  const props=b.props||{};
+  const metaFields=[['Класс',['Класс']],['Раса',['Раса','Вид']],['Предыстория',['Предыстория','Бэкграунд']]].map(([label,cands])=>{
+    const key=propKeyOf(b,cands);
+    const val=String(props[key]==null?'':props[key]).trim();
+    const width=Math.max(3,Math.min(16,val.length+1));
+    return `<span class="sv-prop"><span class="sv-lbl">${label}</span>${propInputKey(b,key,'sv-meta-in'+(val?'':' sv-meta-empty'),label,`width:${width}ch`,val?'':'—')}</span>`;
+  });
+  const meta = `<div class="sheet-meta">${metaFields.join('')}</div>`;
+  const bmStorageKey=Object.prototype.hasOwnProperty.call(props,'Бонус мастерства') && !Object.prototype.hasOwnProperty.call(props,'БМ') ? 'Бонус мастерства' : 'БМ';
+  const bmVal=firstVal(props['БМ'],props['Бонус мастерства']) || signed(pcProfBonus(b));
+  const bmInput=`<input class="sv-in v sv-vital-in" type="text" data-prop-key="${escapeHtml(bmStorageKey)}" data-prop-id="${b.id}" value="${escapeHtml(bmVal)}" aria-label="Бонус мастерства" title="Бонус мастерства" spellcheck="false">`;
   return `${meta}
     <div class="sheet-vitals">
       ${sheetVital('КД', propInline(b,['Броня КК','КД','AC'],'sv-vital-in','КД'))}
       ${sheetVital('Инициатива', propInline(b,['Инициат','Инициатива','Init'],'sv-vital-in','Инициатива'))}
-      ${sheetVital('БМ', propInline(b,['БМ','Бонус мастерства'],'sv-vital-in','Бонус мастерства'))}
+      ${sheetVital('БМ', bmInput)}
       ${sheetHpBlockHtml(b)}
     </div>
     ${sheetStatsHtml(b)}
@@ -351,10 +355,14 @@ function sheetActionsHtml(b){
   const rollAll = b.type==='pc'
     ? `<button type="button" class="sa-btn" data-action="rollAll" data-roll-id="${b.id}" title="Бросить d20 по всем характеристикам">🎲 Все</button>`
     : '';
+  const editMob = b.type==='mob'
+    ? `<button type="button" class="sa-btn" data-action="edit-mob" data-mob-id="${b.id}" title="Открыть монстра в конструкторе">${gi('monsters')} Редактировать</button>`
+    : '';
   return `<div class="sheet-actions">
     <button type="button" class="sa-btn primary" data-action="battle" data-battle-id="${b.id}" title="Добавить в бой">${gi('battle')} В бой</button>
     <button type="button" class="sa-btn" data-action="map" data-map-id="${b.id}" title="Поставить на карту">${gi('map')} На карту</button>
     ${rollAll}
+    ${editMob}
     <details class="sa-more">
       <summary title="Ещё">⋯</summary>
       <div class="sa-menu">

@@ -19,10 +19,10 @@ function propKeyOf(b, cands){
   for(const k of cands){ if(Object.prototype.hasOwnProperty.call(p,k)) return k; }
   return cands[0]||'';
 }
-function propInputKey(b, key, cls, label){
+function propInputKey(b, key, cls, label, style, placeholder){
   const p=b.props||{};
   const val=p[key];
-  return `<input class="sv-in v ${cls||''}" type="text" data-prop-key="${escapeHtml(key)}" data-prop-id="${b.id}" value="${escapeHtml(String(val==null?'':val))}" aria-label="${escapeHtml(label||key)}" title="${escapeHtml(label||key)}" spellcheck="false">`;
+  return `<input class="sv-in v ${cls||''}" type="text" data-prop-key="${escapeHtml(key)}" data-prop-id="${b.id}" value="${escapeHtml(String(val==null?'':val))}" aria-label="${escapeHtml(label||key)}" title="${escapeHtml(label||key)}" spellcheck="false"${style?` style="${escapeHtml(style)}"`:''}${placeholder?` placeholder="${escapeHtml(placeholder)}"`:''}>`;
 }
 function propInline(b, cands, cls, label){
   return propInputKey(b, propKeyOf(b, cands), cls, label);

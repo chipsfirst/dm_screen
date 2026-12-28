@@ -66,6 +66,7 @@
           <button class="tab" data-tab="map" id="tab-map" role="tab" aria-selected="false" aria-controls="view-map" tabindex="-1" title="Карта (Alt+4)" aria-label="Карта"><span class="gi" data-gi="map"></span><span class="tab-label">Карта</span></button>
           <button class="tab" data-tab="battle" id="tab-battle" role="tab" aria-selected="false" aria-controls="view-battle" tabindex="-1" title="Бой (Alt+5)" aria-label="Бой"><span class="gi" data-gi="battle"></span><span class="tab-label">Бой</span></button>
           <button class="tab" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+6)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
+          <button class="tab" data-tab="master" id="tab-master" role="tab" aria-selected="false" aria-controls="view-master" tabindex="-1" title="Мастеру (Alt+7)" aria-label="Мастеру"><span class="gi" data-gi="book"></span><span class="tab-label">Мастеру</span></button>
         </div>
       </div>
       <div class="main-head">
@@ -214,6 +215,15 @@
             <ol class="qs-list" id="qsList"></ol>
             <p class="qs-done" id="qsDone" hidden>Всё готово: можно вести игру.</p>
           </details>
+
+          <section class="home-quote home-quote-line" id="homeQuote" aria-live="polite">
+            <span class="hq-mark" aria-hidden="true">“</span>
+            <div class="hq-body">
+              <span class="hq-kicker" id="hqKicker">Совет мастера</span>
+              <p id="hqText">Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
+            </div>
+            <button type="button" id="hqNext" title="Другой совет">Ещё <span aria-hidden="true">⟳</span></button>
+          </section>
         </div>
 
         <aside class="pult-side">
@@ -232,15 +242,6 @@
               <button type="button" class="home-btn" data-pult="gen">Генераторы</button>
               <button type="button" class="home-btn" data-print-act="hub">Печать</button>
             </div>
-          </section>
-
-          <section class="home-quote home-quote-line" id="homeQuote" aria-live="polite">
-            <span class="hq-mark" aria-hidden="true">“</span>
-            <div class="hq-body">
-              <span class="hq-kicker" id="hqKicker">Совет мастера</span>
-              <p id="hqText">Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
-            </div>
-            <button type="button" id="hqNext" title="Другой совет">Ещё <span aria-hidden="true">⟳</span></button>
           </section>
         </aside>
       </div>
@@ -291,6 +292,7 @@
             <div class="menu-panel" id="canvasMorePanel">
               <button id="addMobTop"><span class="gi" data-gi="book"></span> Из бестиария</button>
               <button id="createMobTop"><span class="gi" data-gi="monsters"></span> Свой монстр</button>
+              <button id="mobBuilderTop" title="Полноценный конструктор монстров: характеристики, CR, приёмы и живой статблок"><span class="gi" data-gi="monsters"></span> Конструктор монстров</button>
               <button id="btnImportJsonTop" title="Импорт персонажа или монстра из JSON"><span class="gi" data-gi="import"></span> Из JSON</button>
               <button id="tplOpenTop" title="Шаблоны карточек: сохранить заготовку и создать по ней новую"><span class="gi" data-gi="note"></span> Шаблоны</button>
             </div>
@@ -843,11 +845,47 @@
         <button class="mn-btn mn-stop" id="mnStop" type="button" title="Остановить и скрыть" aria-label="Остановить">✕</button>
       </div>
     </div>
+    <div class="tabview" id="view-master" role="tabpanel" aria-labelledby="tab-master" hidden>
+      <header class="screen-head">
+        <span class="screen-head-ico" aria-hidden="true"><span class="gi" data-gi="book"></span></span>
+        <div class="screen-head-copy"><h1>Мастеру</h1><p class="screen-sub">Статьи и советы для Мастера с сайта osr.agapov-one.workers.dev</p></div>
+        <span class="ma-count" id="maCount"></span>
+      </header>
+      <div class="ma-bar">
+        <div class="ma-tabs" role="tablist" aria-label="Разделы Мастеру">
+          <button type="button" role="tab" class="ma-tab on" data-ma-tab="articles" aria-selected="true">Статьи</button>
+          <button type="button" role="tab" class="ma-tab" data-ma-tab="tips" aria-selected="false">Советы</button>
+        </div>
+        <input id="maSearch" type="search" placeholder="Поиск по статьям и советам…" aria-label="Поиск по статьям и советам" autocomplete="off">
+        <div class="ma-filters" id="maFilters">
+          <select id="maAuthor" aria-label="Автор"><option value="">Все авторы</option></select>
+          <select id="maTime" aria-label="Время чтения">
+            <option value="">Любое время</option>
+            <option value="short">До 10 минут</option>
+            <option value="mid">11–20 минут</option>
+            <option value="long">Больше 20 минут</option>
+          </select>
+          <select id="maSort" aria-label="Сортировка">
+            <option value="default">По порядку</option>
+            <option value="new">Сначала новые</option>
+            <option value="short">Сначала короткие</option>
+            <option value="long">Сначала длинные</option>
+            <option value="title">По алфавиту</option>
+          </select>
+          <label class="ma-filter-check"><input type="checkbox" id="maUnread"><span>Непрочитанные</span></label>
+        </div>
+      </div>
+      <div class="ma-body" id="maBody">
+        <div class="ma-list" id="maList"></div>
+        <div class="ma-reader" id="maReader" hidden></div>
+      </div>
+      <div class="ma-foot"><span id="maReadInfo"></span><span class="hint">Источник: <a href="https://osr.agapov-one.workers.dev" target="_blank" rel="noopener noreferrer">osr.agapov-one.workers.dev</a></span></div>
+    </div>
         <footer class="app-footer">
           <span class="af-title">Ширма мастера</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
           <span class="af-right">
-            <span class="af-hint af-ver"><span id="appVersion">1.13.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver"><span id="appVersion">1.14.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </span>
@@ -1484,7 +1522,104 @@
       <button class="modal-close" id="mobPresetClose">✕</button>
     </div>
     <p class="preset-lead">Готовая заготовка: КД, ХП, характеристики и приёмы. После добавления правьте числа и текст прямо в карточке.</p>
+    <div class="preset-builder-bar">
+      <button type="button" id="mobBuilderOpen" class="btn-primary">Открыть конструктор монстра</button>
+      <span class="hint">Собрать монстра с нуля или настроить существующего</span>
+    </div>
     <div class="preset-grid" id="mobPresetList"></div>
+  </div>
+</div>
+
+<!-- Полноценный конструктор монстров -->
+<div class="modal" id="mobBuilderModal" hidden>
+  <div class="modal-box mob-builder-box">
+    <div class="modal-head">
+      <strong><span class="gi" data-gi="monsters"></span> <span id="mobBuilderTitle">Конструктор монстров</span></strong>
+      <button class="modal-close" id="mobBuilderClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="mb-body" id="mbBody">
+      <div class="mb-form">
+        <section class="mb-section">
+          <h3>Основное</h3>
+          <div class="mb-grid mb-grid-2">
+            <label class="mb-field mb-span"><span>Название</span><input id="mbName" type="text" maxlength="80" placeholder="Например, Гоблин-вожак" autocomplete="off"></label>
+            <label class="mb-field mb-span"><span>Тип, размер и мировоззрение</span><input id="mbType" type="text" maxlength="160" placeholder="Средний гуманоид (гоблиноид), нейтрально-злой" autocomplete="off"></label>
+            <label class="mb-field"><span>Опасность (CR)</span><select id="mbCr"></select></label>
+            <div class="mb-field"><span>Опыт и бонус мастерства</span><div class="mb-cr-info" id="mbCrInfo">CR 0 · 10 XP · БМ +2</div></div>
+          </div>
+        </section>
+
+        <section class="mb-section">
+          <h3>Защита и движение</h3>
+          <div class="mb-grid mb-grid-2">
+            <label class="mb-field"><span>КД</span><input id="mbAc" type="text" maxlength="80" placeholder="15 (кожаный доспех, щит)" autocomplete="off"></label>
+            <label class="mb-field"><span>Скорость</span><input id="mbSp" type="text" maxlength="80" placeholder="30 фт, лазание 30 фт" autocomplete="off"></label>
+            <label class="mb-field"><span>Хиты (среднее)</span><input id="mbHp" type="number" min="1" max="9999" placeholder="22"></label>
+            <label class="mb-field"><span>Кости хитов</span>
+              <div class="mb-inline"><input id="mbHpDice" type="text" maxlength="60" placeholder="4d8 + 4" autocomplete="off"><button type="button" id="mbHpCalc" title="Посчитать среднее по костям и модификатору">Среднее</button></div>
+            </label>
+            <label class="mb-field mb-span"><span>Инициатива</span><input id="mbInit" type="text" maxlength="40" placeholder="+1 (11)" autocomplete="off"><small class="hint">Рассчитывается по Ловкости; можно вписать своё значение.</small></label>
+          </div>
+        </section>
+
+        <section class="mb-section">
+          <h3>Характеристики и спасброски</h3>
+          <div class="mb-ab-grid">
+            <div class="mb-ab"><div class="mb-ab-head"><span>Сила</span><b id="mbModStr">+0</b></div><input id="mbAbStr" data-ab="Str" type="number" min="1" max="30" value="10" aria-label="Сила"><label class="mb-save-row"><input type="checkbox" id="mbSaveStr"> спас <b id="mbSaveValStr">+0</b></label></div>
+            <div class="mb-ab"><div class="mb-ab-head"><span>Ловкость</span><b id="mbModDex">+0</b></div><input id="mbAbDex" data-ab="Dex" type="number" min="1" max="30" value="10" aria-label="Ловкость"><label class="mb-save-row"><input type="checkbox" id="mbSaveDex"> спас <b id="mbSaveValDex">+0</b></label></div>
+            <div class="mb-ab"><div class="mb-ab-head"><span>Телосложение</span><b id="mbModCon">+0</b></div><input id="mbAbCon" data-ab="Con" type="number" min="1" max="30" value="10" aria-label="Телосложение"><label class="mb-save-row"><input type="checkbox" id="mbSaveCon"> спас <b id="mbSaveValCon">+0</b></label></div>
+            <div class="mb-ab"><div class="mb-ab-head"><span>Интеллект</span><b id="mbModInt">+0</b></div><input id="mbAbInt" data-ab="Int" type="number" min="1" max="30" value="10" aria-label="Интеллект"><label class="mb-save-row"><input type="checkbox" id="mbSaveInt"> спас <b id="mbSaveValInt">+0</b></label></div>
+            <div class="mb-ab"><div class="mb-ab-head"><span>Мудрость</span><b id="mbModWis">+0</b></div><input id="mbAbWis" data-ab="Wis" type="number" min="1" max="30" value="10" aria-label="Мудрость"><label class="mb-save-row"><input type="checkbox" id="mbSaveWis"> спас <b id="mbSaveValWis">+0</b></label></div>
+            <div class="mb-ab"><div class="mb-ab-head"><span>Харизма</span><b id="mbModCha">+0</b></div><input id="mbAbCha" data-ab="Cha" type="number" min="1" max="30" value="10" aria-label="Харизма"><label class="mb-save-row"><input type="checkbox" id="mbSaveCha"> спас <b id="mbSaveValCha">+0</b></label></div>
+          </div>
+        </section>
+
+        <section class="mb-section">
+          <h3>Навыки, чувства и защита</h3>
+          <div class="mb-grid mb-grid-2">
+            <label class="mb-field"><span>Навыки</span><input id="mbSkill" type="text" maxlength="240" placeholder="Скрытность +6, Внимательность +4" autocomplete="off"></label>
+            <label class="mb-field"><span>Чувства</span><input id="mbSenses" type="text" maxlength="200" placeholder="Тёмное зрение 60 фт, пассивная Внимательность 12" autocomplete="off"></label>
+            <label class="mb-field"><span>Языки</span><input id="mbLangs" type="text" maxlength="200" placeholder="Общий, гоблинский" autocomplete="off"></label>
+            <label class="mb-field"><span>Защита и иммунитеты</span><input id="mbImm" type="text" maxlength="240" placeholder="Сопротивление яду; иммунитет к «отравлен»" autocomplete="off"></label>
+          </div>
+        </section>
+
+        <section class="mb-section">
+          <h3>Черты и действия</h3>
+          <div class="mb-catalog">
+            <label class="mb-field"><span>Черта из справочника</span><select id="mbTraitPick" data-mb-catalog="trait" aria-label="Выбрать черту из справочника"></select></label>
+            <label class="mb-field"><span>Легендарное действие</span><select id="mbLegPick" data-mb-catalog="leg" aria-label="Выбрать легендарное действие"></select></label>
+            <label class="mb-field"><span>Аура</span><select id="mbAuraPick" data-mb-catalog="aura" aria-label="Выбрать ауру"></select></label>
+          </div>
+          <div class="mb-add-acts">
+            <button type="button" data-add-act="Черты">＋ Черта</button>
+            <button type="button" data-add-act="Действия">＋ Действие</button>
+            <button type="button" data-add-act="Бонус">＋ Бонусное</button>
+            <button type="button" data-add-act="Реакция">＋ Реакция</button>
+            <button type="button" data-add-act="Легендарные">＋ Легендарное</button>
+            <button type="button" data-add-act="Логово">＋ Логово</button>
+          </div>
+          <div class="mb-acts" id="mbActs"></div>
+        </section>
+
+        <section class="mb-section">
+          <h3>Заметки мастера</h3>
+          <label class="mb-field"><span>Описание, тактика или зацепка</span><textarea id="mbNotes" rows="3" maxlength="3000" placeholder="Как монстр ведёт себя в бою, чем полезен, что скрывает…"></textarea></label>
+        </section>
+      </div>
+
+      <aside class="mb-side">
+        <div class="mb-preview-head"><span>Предпросмотр статблока</span><span class="hint">Обновляется на лету</span></div>
+        <div class="mb-preview sheet" id="mbPreview"></div>
+      </aside>
+    </div>
+    <div class="mb-actions">
+      <label class="mb-check"><input type="checkbox" id="mbToBestiary" checked> В мой бестиарий</label>
+      <button type="button" id="mbRandom" title="Сгенерировать случайного монстра для выбранной опасности (CR)">🎲 Случайный монстр</button>
+      <button type="button" class="btn-primary" id="mbSave">Создать карточку</button>
+      <button type="button" id="mbCancel">Отмена</button>
+      <span class="hint">Монстр появится на «Ширме» и будет доступен в бою и на карте.</span>
+    </div>
   </div>
 </div>
 
@@ -1926,7 +2061,6 @@
         <div class="char-multi-list" id="charMultiList"></div>
         <div class="char-row-2">
           <button type="button" id="charMultiAdd" class="char-mini-btn">＋ Добавить класс</button>
-          <span class="hint">Дополнительный класс добавляет свои умения и подкласс; спасброски и навыки остаются от основного класса.</span>
         </div>
       </div>
       <div class="char-grid char-grid-3 char-extra-row">
@@ -2015,27 +2149,27 @@
   </div>
 </div>
 
-<script src="js/data/shop-data.js?v=1.13.0"></script>
-<script src="js/data/shop-catalog-data.js?v=1.13.0"></script>
-<script src="js/data/app-data.js?v=1.13.0"></script>
-<script src="js/data/rules-data.js?v=1.13.0"></script>
-<script src="js/data/class-progress-data.js?v=1.13.0"></script>
-<script src="js/data/books-data.js?v=1.13.0"></script>
-<script src="js/data/srd-data.js?v=1.13.0"></script>
-<script src="js/data/srd-chars-data.js?v=1.13.0"></script>
-<script src="js/data/conditions-data.js?v=1.13.0"></script>
-<script src="js/data/content-packs.js?v=1.13.0"></script>
-<script src="js/data/content-packs-extra.js?v=1.13.0"></script>
-<script src="js/data/content-packs-more.js?v=1.13.0"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.13.0"></script>
-<script src="js/data/feats-data.js?v=1.13.0"></script>
-<script src="js/data/class-levels-ru.js?v=1.13.0"></script>
-<script src="js/data/subclasses-ru.js?v=1.13.0"></script>
-<script src="js/data/xphb-chars-data.js?v=1.13.0"></script>
-<script src="js/data/artificer-ru.js?v=1.13.0"></script>
-<script src="js/data/adventure-cast.js?v=1.13.0"></script>
-<script src="js/data/tiles-data.js?v=1.13.0"></script>
-<script src="js/icons.js?v=1.13.0"></script>
+<script src="js/data/shop-data.js?v=1.14.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.14.0"></script>
+<script src="js/data/app-data.js?v=1.14.0"></script>
+<script src="js/data/rules-data.js?v=1.14.0"></script>
+<script src="js/data/class-progress-data.js?v=1.14.0"></script>
+<script src="js/data/books-data.js?v=1.14.0"></script>
+<script src="js/data/srd-data.js?v=1.14.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.14.0"></script>
+<script src="js/data/conditions-data.js?v=1.14.0"></script>
+<script src="js/data/content-packs.js?v=1.14.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.14.0"></script>
+<script src="js/data/content-packs-more.js?v=1.14.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.14.0"></script>
+<script src="js/data/feats-data.js?v=1.14.0"></script>
+<script src="js/data/class-levels-ru.js?v=1.14.0"></script>
+<script src="js/data/subclasses-ru.js?v=1.14.0"></script>
+<script src="js/data/xphb-chars-data.js?v=1.14.0"></script>
+<script src="js/data/artificer-ru.js?v=1.14.0"></script>
+<script src="js/data/adventure-cast.js?v=1.14.0"></script>
+<script src="js/data/tiles-data.js?v=1.14.0"></script>
+<script src="js/icons.js?v=1.14.0"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
 <script type="module" src="js/app/core/01-state-data.js"></script>
@@ -2128,6 +2262,7 @@
 <script type="module" src="js/app/ui/26-encounter-setup.js"></script>
 <script type="module" src="js/app/ui/26-encounter.js"></script>
 <script type="module" src="js/app/ui/27-character.js"></script>
+<script type="module" src="js/app/ui/27-mob-builder.js"></script>
 <script type="module" src="js/app/ui/28-home-dashboard.js"></script>
 <script type="module" src="js/app/ui/29-table-mode.js"></script>
 <script type="module" src="js/app/media/30-ambience.js"></script>
@@ -2156,6 +2291,7 @@
 <script type="module" src="js/app/ui/45-scenes.js"></script>
 <script type="module" src="js/app/ui/46-knowledge.js"></script>
 <script type="module" src="js/app/ui/47-after-battle.js"></script>
+<script type="module" src="js/app/ui/48-master-articles.js"></script>
 <script type="module" src="js/app/99-boot.js"></script>
 </body>
 </html>

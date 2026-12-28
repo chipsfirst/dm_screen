@@ -168,6 +168,8 @@ function showTab(name){
   } else if(name==='music'){
     if(window.ShiraMusic) window.ShiraMusic.ensure();
     if(typeof musicRenderAll === 'function') musicRenderAll();
+  } else if(name==='master'){
+    if(window.ShiraMaster) window.ShiraMaster.show();
   }
   if(activeView) activeView.setAttribute('aria-labelledby', 'tab-'+name);
   save();
