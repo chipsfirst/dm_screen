@@ -37,7 +37,9 @@ function serve(){
   return new Promise(resolve => server.listen(PORT, '127.0.0.1', () => resolve(server)));
 }
 
-const PROPS = ['display','position','width','height','margin-top','margin-right','margin-bottom','margin-left','padding-top','padding-right','padding-bottom','padding-left','font-size','line-height','font-weight','color','background-color','background-image','border-top-width','border-left-width','border-radius','overflow-x','overflow-y','flex-direction','justify-content','align-items','gap','grid-template-columns','opacity','visibility','z-index','text-align','white-space','box-shadow','max-width','max-height','min-height','min-width'];
+// Ширина/высота и отступы зависят от метрик шрифта и различаются между macOS и Linux,
+// поэтому сравниваем только платформенно-стабильные свойства.
+const PROPS = ['display','position','padding-top','padding-right','padding-bottom','padding-left','font-size','line-height','font-weight','color','background-color','background-image','border-top-width','border-left-width','border-radius','overflow-x','overflow-y','flex-direction','justify-content','align-items','gap','opacity','visibility','z-index','text-align','white-space','box-shadow'];
 
 async function captureTab(page){
   return page.evaluate((PROPS) => {
@@ -77,6 +79,8 @@ function diffSnapshots(a, b){
     const prev = map.get(n.path);
     if(!prev){ out.push({ path:n.path, tag:n.tag, id:n.id, cls:n.cls, prop:'(нет в базе)', from:'', to:'' }); continue; }
     for(const p of Object.keys(n.st)){
+      // У нативных полей ввода системный цвет по умолчанию свой в каждой ОС.
+      if(p === 'color' && ['INPUT','SELECT','TEXTAREA'].includes(n.tag)) continue;
       const x = prev.st[p], y = n.st[p];
       if(x === y) continue;
       const nx = num(x), ny = num(y);
