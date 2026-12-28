@@ -11,6 +11,7 @@ if(!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(raw)){
   process.exit(1);
 }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rawRe = raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function edit(rel, fn, check){
   const p = path.join(root, rel);
@@ -39,8 +40,8 @@ edit('index.html', s => s
 
 edit('js/app/ui/06-modals.js', s => s.replace(/(const DATA_VER\s*=\s*')[^']*(')/, '$1' + raw + '$2'), s => s.includes("const DATA_VER = '" + raw + "'"));
 
-edit('src-tauri/Cargo.toml', s => s.replace(/(^\[package\][\s\S]*?\nversion\s*=\s*")[^"]*(")/m, '$1' + raw + '$2'), s => new RegExp('^\\[package\\][\\s\\S]*?\\nversion\\s*=\\s*"' + raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'm').test(s));
+edit('src-tauri/Cargo.toml', s => s.replace(/(^\[package\][\s\S]*?\r?\nversion\s*=\s*")[^"]*(")/m, '$1' + raw + '$2'), s => new RegExp('^\\[package\\][\\s\\S]*?\\r?\\nversion\\s*=\\s*"' + rawRe + '"', 'm').test(s));
 
-edit('src-tauri/Cargo.lock', s => s.replace(/(\[\[package\]\]\nname = "shirma-master"\nversion = ")[^"]*(")/, '$1' + raw + '$2'), s => s.includes('name = "shirma-master"\nversion = "' + raw + '"'));
+edit('src-tauri/Cargo.lock', s => s.replace(/(\[\[package\]\]\r?\nname = "shirma-master"\r?\nversion = ")[^"]*(")/, '$1' + raw + '$2'), s => new RegExp('\\[\\[package\\]\\]\\r?\\nname = "shirma-master"\\r?\\nversion = "' + rawRe + '"').test(s));
 
 console.log('Версия приложения: ' + raw);
