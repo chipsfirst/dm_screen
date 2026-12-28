@@ -124,8 +124,7 @@ try{
     console.log(`OK: базовый снимок ${FILE} (${result.length} состояний)`);
   } else if(MODE === '--check'){
     const base = readBaseline(FILE);
-    const cssDir = process.env.CSS_BACKUP || '/tmp/shirma-css-backup';
-    const origCss = ['style.css','features.css'].map(f => fs.readFileSync(path.join(cssDir, f), 'utf8')).join('\n');
+    const origCss = ['style.css','features.css'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
     const baseMap = new Map(base.map(x => [x.width + '|' + x.tab, x.nodes]));
     let total = 0;
     const samples = [];
