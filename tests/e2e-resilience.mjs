@@ -82,6 +82,54 @@ try{
   });
   console.log('OK: битые паки не ломают менеджер');
 
+  await withStorage({ name:'пустой список блоков', storage:{ 'shirma_blocks_v1':'[]' } }, async page => {
+    await page.locator('.tabbar [data-tab="chars"]').click();
+    await page.waitForTimeout(250);
+    assert(await page.locator('#canvas .block').count() === 0, 'пустой список карточек снова засеян демо-данными');
+  });
+  console.log('OK: пустой список карточек сохраняется после перезагрузки');
+
+  await withStorage({ name:'сброс сессии при закрытии', storage:{} }, async page => {
+    await page.locator('.tabbar [data-tab="sessions"]').click();
+    await page.waitForTimeout(350);
+    await page.evaluate(() => {
+      const ed = document.getElementById('sessionEditor');
+      ed.innerHTML = '<p>Правка перед закрытием окна</p>';
+      ed.dispatchEvent(new Event('input', { bubbles:true }));
+      window.dispatchEvent(new Event('beforeunload'));
+    });
+    const saved = await page.evaluate(() => localStorage.getItem('shirma_sessions_v1') || '');
+    assert(saved.includes('Правка перед закрытием окна'), 'правка сессии не записана при закрытии окна');
+  });
+  console.log('OK: правка сессии сбрасывается при закрытии окна');
+
+  {
+    const context = await browser.newContext({ viewport:{ width:1280, height:900 } });
+    const page = await context.newPage();
+    page.on('pageerror', e => errors.push(`сессии из IndexedDB: ${e.message}`));
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
+    await page.waitForSelector('.tabbar [role="tab"]');
+    const now = Date.now();
+    await page.evaluate(async (now) => {
+      const sess = [{ id:'sidb1', title:'Сессия из IndexedDB', html:'<p>Текст из копии</p>', links:[], updated:now, status:'play', mode:'prep', date:'2026-01-01', tags:[], participants:[], versions:[], folds:[] }];
+      localStorage.removeItem('shirma_sessions_v1');
+      localStorage.setItem('shirma_tab_last_v1', 'sessions');
+      await window.idbPut('sess_backup_v1', JSON.stringify(sess));
+    }, now);
+    await page.reload({ waitUntil:'domcontentloaded' });
+    await page.waitForSelector('.tabbar [role="tab"]');
+    await page.waitForTimeout(700);
+    const listText = await page.locator('#sessionsList').innerText();
+    assert(listText.includes('Сессия из IndexedDB'), `сессии не восстановились из IndexedDB: ${listText}`);
+    const stored = await page.evaluate(async () => {
+      const raw = await window.idbGet('sess_backup_v1');
+      try{ return JSON.parse(raw).map(s => s.title); }catch(e){ return []; }
+    });
+    assert(stored.includes('Сессия из IndexedDB'), `копия сессий в IndexedDB перезаписана: ${stored}`);
+    await context.close();
+    console.log('OK: сессии из IndexedDB восстанавливаются до создания новой');
+  }
+
   assert(errors.length === 0, `Ошибки страницы:\n${errors.join('\n')}`);
   console.log('OK: устойчивость к битым данным пройдена');
 } finally {

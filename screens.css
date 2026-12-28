@@ -410,8 +410,6 @@ body.map-present .map-canvas{height:100vh}
 .dice-tray-toggle .gi{width:24px; height:24px}
 .dice-tray-toggle > span:last-child{font-size:9px; letter-spacing:.08em; text-transform:uppercase; font-weight:700}
 .dice-tray-toggle:hover{filter:brightness(1.07)}
-/* На карте зум не должен прятаться под треем */
-.map-zoomctl{right:88px}
 
 /* Верхняя панель: ровная сетка и более выразительный шрифт кнопок */
 .topbar .tab,
@@ -754,7 +752,8 @@ body.table-mode footer{display:none!important}
 .amb-actions{margin-left:auto; display:flex; gap:6px}
 .amb-actions button{font-size:12px; padding:4px 10px; min-height:0}
 .amb-presets{display:flex; flex-wrap:wrap; gap:4px}
-.amb-presets button{font-size:11.5px; padding:3px 8px; min-height:0; background:transparent}
+.amb-presets button{font-size:11.5px; padding:3px 8px; min-height:0; background:transparent; color:var(--text); border-color:var(--line); box-shadow:none}
+.amb-presets button:hover{background:var(--panel2); border-color:var(--card-edge-hi); box-shadow:none; filter:none}
 .amb-grid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px}
 .amb-ch{display:flex; flex-direction:column; gap:3px; padding:6px 8px; border:1px solid var(--line); border-radius:7px; background:var(--panel2)}
 .amb-ch span{font-size:11.5px; color:var(--text)}

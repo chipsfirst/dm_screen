@@ -1,6 +1,7 @@
 /* Экран игроков: слайды «Бой», «Карта», «Хендаут», «Таймер». */
 (function(){
   const KEY = 'shirma_player_screen_v1';
+  const ENEMY_HP_KEY = 'shirma_player_enemy_hp';
   const placeEl = document.getElementById('psPlace');
   const sessionEl = document.getElementById('psSession');
   const roundEl = document.getElementById('psRound');
@@ -20,14 +21,15 @@
   const timerBox = document.getElementById('psTimerBox');
   const timerLabel = document.getElementById('psTimerLabel');
   const timerText = document.getElementById('psTimerText');
-  const showEnemyCb = document.getElementById('psShowEnemyHp');
   const hudEl = document.getElementById('psHud');
   const SLIDE_LABEL = { battle:'Бой', map:'Карта', handout:'Хендаут', timer:'Таймер' };
+  /* Окно игроков открывается отдельной страницей без модулей приложения,
+     поэтому доступ к localStorage держим в одном месте и не роняем экран при отказе. */
+  function storeGet(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
   let last = '';
   let lastSnap = null;
   let showEnemyHp = false;
-  try{ showEnemyHp = localStorage.getItem('shirma_player_enemy_hp') === '1'; }catch(e){}
-  if(showEnemyCb) showEnemyCb.checked = showEnemyHp;
+  showEnemyHp = storeGet(ENEMY_HP_KEY) === '1';
 
   function esc(v){
     return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -441,7 +443,7 @@
       if(k.kind !== 'marker') tok.style.fontSize = Math.max(9, Math.min(22, px * 0.42)) + 'px';
       if(k.kind !== 'marker') tok.textContent = initials(k.label);
       if(k.kind === 'pc' || k.kind === 'mob'){
-        if(k.hpMax && k.hp != null){
+        if(k.hpMax && k.hp != null && !(k.kind === 'mob' && !showEnemyHp)){
           const bar = document.createElement('div');
           bar.className = 'ps-tok-hp';
           const fill = document.createElement('i');
@@ -619,12 +621,15 @@
     }, 120);
   });
   function load(){
+    const enemy = storeGet(ENEMY_HP_KEY) === '1';
+    if(enemy !== showEnemyHp){ showEnemyHp = enemy; last = ''; }
     try{
-      const raw = localStorage.getItem(KEY);
+      const raw = storeGet(KEY);
       if(raw) render(JSON.parse(raw));
     }catch(e){}
   }
   window.addEventListener('storage', e => {
+    if(e.key === ENEMY_HP_KEY){ load(); return; }
     if(e.key !== KEY || !e.newValue) return;
     try{ render(JSON.parse(e.newValue)); }catch(err){}
   });
@@ -641,14 +646,6 @@
         try{ render(typeof e.payload === 'string' ? JSON.parse(e.payload) : e.payload); }catch(err){}
       }).catch(()=>{});
     }catch(e){}
-  }
-  if(showEnemyCb){
-    showEnemyCb.addEventListener('change', () => {
-      showEnemyHp = !!showEnemyCb.checked;
-      try{ localStorage.setItem('shirma_player_enemy_hp', showEnemyHp ? '1' : '0'); }catch(e){}
-      last = '';
-      if(lastSnap) render(lastSnap); else load();
-    });
   }
   /* Локальный тик таймера, пока идёт обратный отсчёт */
   setInterval(() => {

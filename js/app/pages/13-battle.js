@@ -38,6 +38,7 @@ function restoreBattleSnap(snap){
   }catch(e){ return false; }
 }
 function saveBattle(){
+  try{ syncBattleParticipantsToSources(); }catch(e){}
   try{ ShiraStore.setText(STORE_BATTLE, JSON.stringify(battleParts)); }catch(e){}
   if(battleUndoBusy) return;
   const now = battleSnapNow();
@@ -344,6 +345,7 @@ function battleParticipantFromBlock(b){
   const rec = makeBattleParticipant({
     srcId: b.id, name: b.title || 'Участник', side,
     ac, hp, hpMax: hp, init, initMod: init,
+    sp: side === 'opp' ? (info.sp || md.sp || '') : (pr['Скорость'] || ''),
     xp: side === 'opp' ? xpForCr(info.cr) : 0,
     cr,
     atk: side === 'opp' ? (b.attack != null ? b.attack : '') : '',
@@ -359,6 +361,59 @@ function battleParticipantFromBlock(b){
     rec.sav = info.sav || '';
   }
   return rec;
+}
+/* Синхронизация участника боя с карточкой на ширме и токеном на карте */
+function syncBattleParticipantToSource(p){
+  if(!p || !p.srcId) return false;
+  let b = null;
+  try{ if(typeof findBlock === 'function') b = findBlock(p.srcId); }catch(e){ b = null; }
+  let changed = false;
+  if(b){
+    const pr = b.props || (b.props = {});
+    const max = (+p.hpMax > 0) ? Math.round(+p.hpMax) : 0;
+    if(max > 0 && Number(hpMaxOf(b)) !== max){
+      if(b.type === 'mob' && pr['ХП'] == null && pr['HP'] != null) pr['HP'] = String(max);
+      else pr['ХП'] = String(max);
+      changed = true;
+    }
+    const cur = (p.hp === '' || p.hp == null) ? null : Math.max(0, Math.round(+p.hp));
+    if(cur !== null && max > 0){
+      const dmg = Math.max(0, max - Math.min(max, cur));
+      if(Math.round(+b.dmg || 0) !== dmg){ b.dmg = dmg; changed = true; }
+    }
+    if(p.ac !== '' && p.ac != null){
+      const key = b.type === 'mob' ? 'КД' : 'Броня КК';
+      if(String(pr[key] == null ? '' : pr[key]) !== String(p.ac)){ pr[key] = String(p.ac); changed = true; }
+    }
+    if(changed && typeof save === 'function') save();
+  }
+  let tokenChanged = false;
+  try{
+    if(Array.isArray(maps)){
+      maps.forEach(m => {
+        (m.markers || []).forEach(k => {
+          if(!k || (k.kind !== 'pc' && k.kind !== 'mob')) return;
+          const linked = (p.srcId && k.blockId === p.srcId) || (k.battleId && k.battleId === p.id);
+          if(!linked) return;
+          const max = (+p.hpMax > 0) ? Math.round(+p.hpMax) : null;
+          const cur = (p.hp === '' || p.hp == null) ? null : Math.max(0, Math.round(+p.hp));
+          if(max !== null && k.hpMax !== max){ k.hpMax = max; tokenChanged = true; }
+          if(cur !== null && k.hp !== cur){ k.hp = cur; tokenChanged = true; }
+        });
+      });
+    }
+  }catch(e){}
+  if(tokenChanged){
+    try{ if(typeof saveMap === 'function') saveMap(); }catch(e){}
+    try{ if(typeof currentTab !== 'undefined' && currentTab === 'map' && typeof renderMap === 'function') renderMap(); }catch(e){}
+  }
+  return changed || tokenChanged;
+}
+function syncBattleParticipantsToSources(){
+  let any = false;
+  if(!Array.isArray(battleParts)) return false;
+  battleParts.forEach(p => { if(syncBattleParticipantToSource(p)) any = true; });
+  return any;
 }
 const SAVE_AB = { сил:0, str:0, лов:1, dex:1, тел:2, con:2, инт:3, int:3, мдр:4, муд:4, wis:4, хар:5, cha:5 };
 const SAVE_LABEL = ['Сил','Лов','Тел','Инт','Мдр','Хар'];
@@ -457,8 +512,8 @@ function checkConcentration(p, dmg){
   renderBattle();
 }
 Object.assign(window, {
-  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOfLabel, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, battleUndoTurn, publishPlayerScreen, openPlayerScreen,
+  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, syncBattleParticipantToSource, syncBattleParticipantsToSources, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOfLabel, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, battleUndoTurn, publishPlayerScreen, openPlayerScreen,
   battleLairUse, battleLairSet, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters, renderBattleLair, loadBattleLair
 });
 
-export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOfLabel, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };
+export { publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOfLabel, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, syncBattleParticipantToSource, syncBattleParticipantsToSources, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };

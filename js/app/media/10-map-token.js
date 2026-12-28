@@ -135,6 +135,7 @@ function addTokensFromBattle(parts){
       x:pt.x, y:pt.y, label,
       kind: p && p.side==='char' ? 'pc' : 'mob',
       blockId: blockId || null,
+      battleId: p && p.id ? String(p.id) : '',
       hp: p && p.hp !== '' ? p.hp : null,
       hpMax: p && p.hpMax ? p.hpMax : null,
       ac: p && p.ac !== '' ? String(p.ac) : '',

@@ -64,6 +64,17 @@ function applySessionFolds(){
     }
   });
 }
+function hydrateSessionImages(root){
+  if(!root) return;
+  root.querySelectorAll('img[data-mkey]').forEach(img => {
+    const k = img.getAttribute('data-mkey');
+    if(!k || img.getAttribute('src')) return;
+    if(typeof mediaCache !== 'undefined' && mediaCache[k]){ img.setAttribute('src', mediaCache[k]); return; }
+    if(typeof mediaEnsure === 'function'){
+      mediaEnsure(k).then(src => { if(src) img.setAttribute('src', src); });
+    }
+  });
+}
 function ensureTaskDeleteButtons(ed){
   if(!ed) return;
   ed.querySelectorAll('.org-task').forEach(task => {
@@ -83,4 +94,4 @@ function ensureTaskDeleteButtons(ed){
 }
 
 
-export { stripSessionHtml, hydrateSessionHtml, wrapLooseSessionText, isSessionHeading, applySessionFolds, ensureTaskDeleteButtons };
+export { stripSessionHtml, hydrateSessionHtml, hydrateSessionImages, wrapLooseSessionText, isSessionHeading, applySessionFolds, ensureTaskDeleteButtons };

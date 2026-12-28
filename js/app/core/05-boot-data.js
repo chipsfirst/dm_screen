@@ -20,7 +20,7 @@
   }
 
   function migrateMedia(deps){
-    return deps.loadAllMedia().then(() => {
+    return Promise.resolve().then(() => {
       let migrated = false;
       (deps.blocks || []).forEach(b => {
         if(b.data && (b.kind === 'image' || b.kind === 'doc') && !b.dataKey){

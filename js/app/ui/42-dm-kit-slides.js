@@ -55,6 +55,9 @@ function mapSnapshotForPlayers(){
   let m = null;
   try{ m = (typeof curMap === 'function') ? curMap() : null; }catch(e){}
   if(!m) return null;
+  if(m.bgKey && !(window.mediaCache && window.mediaCache[m.bgKey]) && typeof window.mediaEnsure === 'function'){
+    window.mediaEnsure(m.bgKey).then(v => { if(v && typeof window.publishPlayerScreen === 'function') window.publishPlayerScreen(); });
+  }
   const rawBg = (m.bgKey && window.mediaCache && window.mediaCache[m.bgKey]) || m.bg || '';
   let bg = typeof rawBg === 'string' ? rawBg : '';
   if(bg.length > 1200000 && /^data:image\//i.test(bg)){
@@ -133,6 +136,7 @@ function ensureSlideModal(){
     <div class="modal-head"><strong>Экран игроков</strong><button type="button" class="modal-close" data-pss-close="1" aria-label="Закрыть">✕</button></div>
     <div class="pss-body">
       <div class="pss-lead">Что показывать игрокам</div>
+      <label class="pss-opt"><input type="checkbox" id="pssShowEnemyHp"> Показывать ХП противников на экране игроков</label>
       <div class="pss-slides" role="group" aria-label="Слайд">
         ${Object.keys(SLIDE_LABEL).map(k => `<button type="button" data-pss-slide="${k}"><b>${SLIDE_LABEL[k]}</b><small>${SLIDE_DESC[k]}</small></button>`).join('')}
       </div>
@@ -156,6 +160,8 @@ function ensureSlideModal(){
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    const enemyCb = m.querySelector('#pssShowEnemyHp');
+    if(enemyCb) enemyCb.checked = ShiraStore.text('shirma_player_enemy_hp', '0') === '1';
     const box = m.querySelector('#pssHandoutBox');
     if(box) box.hidden = st.slide !== 'handout';
     const hint = m.querySelector('#pssHint');
@@ -215,6 +221,11 @@ function ensureSlideModal(){
   });
   m.addEventListener('change', e => {
     const sel = e.target;
+    if(sel && sel.id === 'pssShowEnemyHp'){
+      ShiraStore.setText('shirma_player_enemy_hp', sel.checked ? '1' : '0');
+      try{ if(typeof window.publishPlayerScreen === 'function') window.publishPlayerScreen(); }catch(err){}
+      return;
+    }
     if(!sel || sel.id !== 'pssHandoutFrom') return;
     const b = Array.isArray(blocks) ? blocks.find(x => x && x.id === sel.value) : null;
     if(!b) return;

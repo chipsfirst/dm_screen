@@ -303,6 +303,15 @@ try{
       ['mapbg_m1', 'media_d1', 'media_i1'], ['media_i1', 'media_d1', 'mapbg_m1'], 1, 1
     ]);
 
+    const prevBlocksRaw = localStorage.getItem('shirma_blocks_v1');
+    localStorage.setItem('shirma_blocks_v1', '[]');
+    const savedEmpty = readBlocks();
+    localStorage.setItem('shirma_blocks_v1', '[{"type":"note","title":"Проба"}]');
+    const savedOne = readBlocks();
+    if(prevBlocksRaw == null) localStorage.removeItem('shirma_blocks_v1'); else localStorage.setItem('shirma_blocks_v1', prevBlocksRaw);
+    eq('readBlocks: пустой сохранённый список', [savedEmpty.ok, savedEmpty.blocks.length], [true, 0]);
+    eq('readBlocks: один сохранённый блок', [savedOne.ok, savedOne.blocks.length], [true, 1]);
+
     return out;
   }));
 

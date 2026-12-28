@@ -244,11 +244,16 @@ if(document.readyState === 'loading'){
   const box = document.getElementById('diceTray');
   const btn = document.getElementById('diceTrayToggle');
   const panel = document.getElementById('diceTrayPanel');
+  const topBtn = document.getElementById('btnDiceTop');
   if(!box || !btn || !panel) return;
+  function syncTop(){
+    if(topBtn) topBtn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+  }
   function close(){
     panel.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
     box.classList.remove('open');
+    syncTop();
   }
   btn.addEventListener('click', e=>{
     e.stopPropagation();
@@ -256,6 +261,11 @@ if(document.readyState === 'loading'){
     panel.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     box.classList.toggle('open', open);
+    syncTop();
+  });
+  if(topBtn) topBtn.addEventListener('click', e=>{
+    e.stopPropagation();
+    btn.click();
   });
   document.addEventListener('click', e=>{
     if(panel.hidden) return;
@@ -290,6 +300,25 @@ if(document.readyState === 'loading'){
     panel.hidden = true;
     if(toggle) toggle.setAttribute('aria-expanded','false');
     const box=document.getElementById('diceTray'); if(box) box.classList.remove('open');
+    const topBtn=document.getElementById('btnDiceTop'); if(topBtn) topBtn.setAttribute('aria-expanded','false');
   });
   sync();
+})();
+
+/* ════════════ Мобильные инструменты в меню ☰ ════════════ */
+(function mobileMenuTools(){
+  const pairs = [
+    ['menuHistoryBtn', 'rollHistBtn'],
+    ['menuTimerBtn', 'btnGameTimer'],
+    ['menuThemeBtn', 'btnTheme'],
+    ['menuFullscreenBtn', 'btnFullscreen']
+  ];
+  pairs.forEach(([menuId, targetId])=>{
+    const menuBtn = document.getElementById(menuId);
+    if(!menuBtn) return;
+    menuBtn.addEventListener('click', ()=>{
+      const target = document.getElementById(targetId);
+      if(target) setTimeout(()=> target.click(), 0);
+    });
+  });
 })();

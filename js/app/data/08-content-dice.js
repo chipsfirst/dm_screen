@@ -95,7 +95,8 @@ function doRoll(die,count,modLabel,opts){
   }
 }
 function doOneD20(){ return 1+Math.floor(Math.random()*20); }
-document.getElementById('btnExport').addEventListener('click', ()=>{
+document.getElementById('btnExport').addEventListener('click', async ()=>{
+  if(typeof loadAllMedia === 'function'){ try{ await loadAllMedia(); }catch(e){} }
   const payload = buildBackupPayload();
   const stamp = new Date().toISOString().slice(0,10);
   saveFile('shirma-backup-'+stamp+'.json', JSON.stringify(payload,null,2), 'application/json');

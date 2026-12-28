@@ -1,5 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
-import { debounce, safeParseRaw } from '../core/01-state.js';
+import { safeParseRaw, idbGet } from '../core/01-state.js';
 import { normalizeSessions, markSchemaVersion } from '../core/04-schema.js';
 import { stripSessionHtml } from './12-sessions-html.js';
 import { callSessionHook } from './12-sessions-hooks.js';
@@ -9,9 +9,6 @@ const STORE_SESSIONS = KEYS.sessions;
 /* sessions живёт в 01-state-data.js. */
 /* activeSessionId живёт в 01-state-data.js. */
 /* sessionsInited живёт в 01-state-data.js. */
-
-
-
 
 function loadSessions(){
   const data = safeParseRaw(ShiraStore.text(STORE_SESSIONS), 'shirma_sessions');
@@ -24,15 +21,23 @@ function loadSessions(){
 }
 /* Резервная копия сессий в IndexedDB (не ограничена квотой localStorage) */
 const SESS_IDB_KEY = 'sess_backup_v1';
-function sessionsFromIdb(){
-  const raw = mediaCache[SESS_IDB_KEY];
+function parseSessionsBackup(raw){
   if(raw==null) return null;
   try{
     const arr = JSON.parse(typeof raw==='string' ? raw : String(raw));
     return (Array.isArray(arr) && arr.length) ? arr : null;
   }catch(e){ return null; }
 }
-const persistSessions = debounce(()=>{
+async function sessionsFromIdb(){
+  let raw = null;
+  try{ raw = await idbGet(SESS_IDB_KEY); }catch(e){ raw = null; }
+  const arr = parseSessionsBackup(raw);
+  if(!arr) return null;
+  return (typeof normalizeSessions === 'function') ? normalizeSessions(arr) : arr;
+}
+let persistTimer = null;
+function persistSessionsNow(){
+  if(persistTimer){ clearTimeout(persistTimer); persistTimer = null; }
   try{
     const out=sessions.map(s=>({...s, html:stripSessionHtml(s.html)}));
     const str=JSON.stringify(out);
@@ -40,7 +45,14 @@ const persistSessions = debounce(()=>{
     idbPut(SESS_IDB_KEY, str); // всегда дублируем в IndexedDB
     if(document.getElementById('sessionsList')) callSessionHook('renderList');
   }catch(e){ console.warn('Не удалось сохранить сессии:', e); }
-}, 300);
+}
+function persistSessions(){
+  if(persistTimer) clearTimeout(persistTimer);
+  persistTimer = setTimeout(()=>{ persistTimer = null; persistSessionsNow(); }, 300);
+}
+window.addEventListener('beforeunload', ()=>{ if(persistTimer) persistSessionsNow(); });
+window.addEventListener('pagehide', ()=>{ if(persistTimer) persistSessionsNow(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && persistTimer) persistSessionsNow(); });
 function sessionSavedLabel(ts){
   const d=ts ? new Date(ts) : new Date();
   if(Number.isNaN(+d)) return 'Сохранено';
@@ -61,19 +73,25 @@ function scheduleSaveSessions(){
   }
 }
 function findSession(id){ return sessions.find(s=>s.id===id); }
+let sessionsInitPromise = null;
 function ensureSessions(){
-  if(!sessionsInited){
-    sessionsInited = true;
-    if(!loadSessions()){
-      const backup = sessionsFromIdb();         // localStorage пуст/не влез — пробуем IndexedDB
-      if(backup){ sessions=backup; toast('Сессии восстановлены из резервной копии'); }
+  if(sessionsInited){
+    callSessionHook('renderList');
+    return Promise.resolve();
+  }
+  if(sessionsInitPromise) return sessionsInitPromise;
+  sessionsInitPromise = (async ()=>{
+    let loaded = loadSessions();
+    if(!loaded){
+      const backup = await sessionsFromIdb(); // localStorage пуст/не влез — пробуем IndexedDB
+      if(backup){ sessions=backup; loaded = true; toast('Сессии восстановлены из резервной копии'); }
     }
     callSessionHook('bindControls');
+    sessionsInited = true;
     if(!sessions.length){ callSessionHook('newSession', true); }
     else { callSessionHook('renderList'); callSessionHook('selectSession', sessions[0].id); }
-  } else {
-    callSessionHook('renderList');
-  }
+  })().finally(()=>{ sessionsInitPromise = null; });
+  return sessionsInitPromise;
 }
 
-export { STORE_SESSIONS, loadSessions, SESS_IDB_KEY, sessionsFromIdb, persistSessions, sessionSavedLabel, scheduleSaveSessions, findSession, ensureSessions };
+export { STORE_SESSIONS, loadSessions, SESS_IDB_KEY, sessionsFromIdb, persistSessions, persistSessionsNow, sessionSavedLabel, scheduleSaveSessions, findSession, ensureSessions };

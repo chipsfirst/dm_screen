@@ -68,9 +68,10 @@ import { ShiraStore } from '../core/00-storage.js';
       if(sub) sub.textContent = '';
       if(prog) prog.hidden = true;
       if(noteBox) noteBox.hidden = true;
-      if(btn) btn.textContent = 'Завести сессию';
+      if(btn) btn.hidden = true;
       return;
     }
+    if(btn) btn.hidden = false;
     const parts = [];
     let dateTxt = '', statusTxt = '';
     try{ if(typeof sessionDate === 'function') dateTxt = sessionDate(s0); }catch(e){}
@@ -141,6 +142,8 @@ import { ShiraStore } from '../core/00-storage.js';
     setMeta('ppScreenMeta', 'карточек: ' + allCards);
     setMeta('homePrintMeta', '8 наборов');
     setMeta('coverContinue', ss.length ? 'Продолжить кампанию' : 'Создать кампанию');
+    const nsBtn = document.getElementById('coverNewSession');
+    if(nsBtn) nsBtn.hidden = !ss.length;
     const start = document.getElementById('pultStart');
     const title = document.getElementById('dashTitle');
     const box = document.getElementById('dashLast');

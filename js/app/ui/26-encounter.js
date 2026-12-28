@@ -31,7 +31,7 @@ import { EncounterSetup } from './26-encounter-setup.js';
     getPartyLevel: partyLevel,
     isPartyAnOpen: () => partyAnOpen
   });
-  const { renderPartyAnalysis } = encounterParty;
+  const { partyFromBattle, renderPartyAnalysis } = encounterParty;
 
   function matchesCr(cr){
     const v = crNumber(cr);
@@ -146,7 +146,8 @@ import { EncounterSetup } from './26-encounter-setup.js';
     }
   }
   function open(){
-    fillParty(renderPartyAnalysis);
+    const pcs = partyFromBattle();
+    fillParty(renderPartyAnalysis, pcs);
     renderPartyAnalysis();
     selected = new Map();
     search.value = '';

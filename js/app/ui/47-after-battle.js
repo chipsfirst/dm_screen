@@ -47,6 +47,7 @@ import { ShiraHtml } from '../core/00-html.js';
   }
   function open(){
     if(!parts().length){ toast('В бою никого нет'); return; }
+    if(typeof syncBattleParticipantsToSources === 'function') syncBattleParticipantsToSources();
     render();
     if(typeof openModal === 'function') openModal(modal, document.activeElement);
     else modal.hidden = false;

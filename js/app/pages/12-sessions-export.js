@@ -66,22 +66,29 @@ document.addEventListener('click', e=>{
   if(!/^https?:\/\//i.test(href)) return;
   if(openExternalLink(a.href)) e.preventDefault();
 });
+function withSessionMedia(fn){
+  if(typeof loadAllMedia === 'function'){ loadAllMedia().then(fn).catch(fn); return; }
+  fn();
+}
 function exportSessionMd(){
-  const s=findSession(activeSessionId); if(!s){ uiAlert('Нет активной сессии'); return; }
-  let md='# '+(s.title||'Сессия')+'\n\n'+htmlToMarkdown(hydrateSessionHtml(s.html||''));
-  const linked=(s.links||[]).map(id=> (typeof findBlock==='function'? findBlock(id):null)).filter(Boolean);
-  if(linked.length) md += '\n\n## Связанные карточки\n'+linked.map(b=>'- '+(b.title||'Карточка')).join('\n');
-  downloadFile(safeFileName(s.title)+'.md', md, 'text/markdown;charset=utf-8');
+  withSessionMedia(()=>{
+    const s=findSession(activeSessionId); if(!s){ uiAlert('Нет активной сессии'); return; }
+    let md='# '+(s.title||'Сессия')+'\n\n'+htmlToMarkdown(hydrateSessionHtml(s.html||''));
+    const linked=(s.links||[]).map(id=> (typeof findBlock==='function'? findBlock(id):null)).filter(Boolean);
+    if(linked.length) md += '\n\n## Связанные карточки\n'+linked.map(b=>'- '+(b.title||'Карточка')).join('\n');
+    downloadFile(safeFileName(s.title)+'.md', md, 'text/markdown;charset=utf-8');
+  });
 }
 function exportSessionPdf(){
-  const s=findSession(activeSessionId); if(!s){ uiAlert('Нет активной сессии'); return; }
-  const rawBody=hydrateSessionHtml(s.html||'');
-  const bodyHtml=(typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(rawBody) : rawBody;
-  const linked=(s.links||[]).map(id=> (typeof findBlock==='function'? findBlock(id):null)).filter(Boolean);
-  const linkedHtml = linked.length
-    ? `<h2>Связанные карточки</h2><ul>${linked.map(b=>'<li>'+escapeHtml(b.title||'Карточка')+'</li>').join('')}</ul>`
-    : '';
-  const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${escapeHtml(s.title||'Сессия')}</title>
+  withSessionMedia(()=>{
+    const s=findSession(activeSessionId); if(!s){ uiAlert('Нет активной сессии'); return; }
+    const rawBody=hydrateSessionHtml(s.html||'');
+    const bodyHtml=(typeof sanitizeSessionHtml === 'function') ? sanitizeSessionHtml(rawBody) : rawBody;
+    const linked=(s.links||[]).map(id=> (typeof findBlock==='function'? findBlock(id):null)).filter(Boolean);
+    const linkedHtml = linked.length
+      ? `<h2>Связанные карточки</h2><ul>${linked.map(b=>'<li>'+escapeHtml(b.title||'Карточка')+'</li>').join('')}</ul>`
+      : '';
+    const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${escapeHtml(s.title||'Сессия')}</title>
     <style>
       body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;max-width:800px;margin:24px auto;padding:0 20px;line-height:1.6;font-size:14px}
       h1{font-size:24px;margin:0 0 14px}h2{font-size:19px}h3{font-size:16px}
@@ -90,21 +97,22 @@ function exportSessionPdf(){
       code{background:#f4f4f4;padding:1px 4px;border-radius:3px}
       a{color:#1155cc} img{max-width:100%}
     </style></head><body><h1>${escapeHtml(s.title||'Сессия')}</h1>${bodyHtml}${linkedHtml}</body></html>`;
-  if(window.__TAURI__ && window.__TAURI__.dialog){
-    saveFile(safeFileName(s.title||'Сессия')+'.html', html, 'text/html;charset=utf-8');
-    toast('Файл сохранён — откройте его в браузере и напечатайте в PDF');
-    return;
-  }
-  const frame=document.createElement('iframe');
-  frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-  document.body.appendChild(frame);
-  const doc=frame.contentWindow.document;
-  doc.open(); doc.write(html); doc.close();
-  setTimeout(()=>{
-    try{ frame.contentWindow.focus(); frame.contentWindow.print(); }
-    catch(e){ uiAlert('Не удалось открыть печать: '+e.message); }
-    setTimeout(()=>frame.remove(), 1500);
-  }, 400);
+    if(window.__TAURI__ && window.__TAURI__.dialog){
+      saveFile(safeFileName(s.title||'Сессия')+'.html', html, 'text/html;charset=utf-8');
+      toast('Файл сохранён — откройте его в браузере и напечатайте в PDF');
+      return;
+    }
+    const frame=document.createElement('iframe');
+    frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const doc=frame.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(()=>{
+      try{ frame.contentWindow.focus(); frame.contentWindow.print(); }
+      catch(e){ uiAlert('Не удалось открыть печать: '+e.message); }
+      setTimeout(()=>frame.remove(), 1500);
+    }, 400);
+  });
 }
 
 

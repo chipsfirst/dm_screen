@@ -1,4 +1,4 @@
-/* Создание карт из файла, ссылки и буфера обмена. */
+/* Создание карт из файла и буфера обмена. */
 import { defaultScreenMap, saveMap, requestRender, MAP_MAX_BYTES, MAP_ALLOWED } from './10-map-state.js';
 import { normMap } from './10-map-model.js';
 /* ── меню «Добавить карту» ── */
@@ -8,14 +8,12 @@ function openMapAddMenu(btn){
     const el=document.createElement('div');
     el.id='mapAddMenu'; el.className='map-add-menu'; el.hidden=true;
     el.innerHTML='<button type="button" data-act="file">С компьютера</button>'
-      +'<button type="button" data-act="url">По ссылке</button>'
       +'<button type="button" data-act="blank">Пустая карта (квадраты)</button>';
     el.addEventListener('click', e=>{
       const b=e.target.closest('button'); if(!b) return;
       const act=b.dataset.act;
       el.hidden=true;
       if(act==='file') document.getElementById('mapFileInput')?.click();
-      else if(act==='url') mapAddFromUrl();
       else if(act==='blank') addFullScreenMap();
     });
     document.body.appendChild(el);
@@ -105,8 +103,6 @@ function renderMapTabs(){
   if(addTab) addTab.addEventListener('click', ()=> openMapAddMenu(addTab));
   const fullBtn=document.getElementById('mapFull');
   if(fullBtn && !fullBtn.dataset.bound){ fullBtn.dataset.bound='1'; fullBtn.addEventListener('click', addFullScreenMap); }
-  const urlBtn=document.getElementById('mapFromUrl');
-  if(urlBtn && !urlBtn.dataset.bound){ urlBtn.dataset.bound='1'; urlBtn.addEventListener('click', mapAddFromUrl); }
   if(!window.__mapPasteBound){
     window.__mapPasteBound = true;
     document.addEventListener('paste', e=>{
@@ -123,7 +119,7 @@ function mapAddFromFile(file){
   reader.onload=()=> createMapFromDataUrl(reader.result, file.name);
   reader.readAsDataURL(file);
 }
-/* Создаёт карту из dataURL (файл, URL или буфер обмена) */
+/* Создаёт карту из dataURL (файл или буфер обмена) */
 function createMapFromDataUrl(data, name){
   if(!data) return;
   const key='mapbg_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -138,37 +134,6 @@ function createMapFromDataUrl(data, name){
   saveMap(); requestRender();
   toast('Карта «'+m.name+'» добавлена');
 }
-/* Карта по ссылке: только внешний http(s), без локальной сети */
-function safeRemoteImageUrl(raw){
-  try{
-    const u = new URL(String(raw || '').trim());
-    if(!/^https?:$/.test(u.protocol)) return null;
-    const host = u.hostname.toLowerCase();
-    if(host === 'localhost' || host.endsWith('.local') || host === '::1' || host === '[::1]') return null;
-    if(/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host)) return null;
-    if(/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return null;
-    return u.href;
-  }catch(e){ return null; }
-}
-async function mapAddFromUrl(){
-  const raw = await uiPrompt('Ссылка на изображение карты (https://…):','');
-  if(!raw) return;
-  const url = safeRemoteImageUrl(raw);
-  if(!url){ toast('Нужна внешняя http(s)-ссылка, не локальный адрес'); return; }
-  try{
-    toast('Загружаю карту…');
-    const res = await fetch(url, { mode:'cors' });
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    const blob = await res.blob();
-    if(!/^image\//.test(blob.type)) throw new Error('это не изображение');
-    if(blob.size > MAP_MAX_BYTES) throw new Error('файл больше 8 МБ');
-    const fr = new FileReader();
-    fr.onload = ()=> createMapFromDataUrl(fr.result, url.split('/').pop() || 'Карта по ссылке');
-    fr.readAsDataURL(blob);
-  }catch(err){
-    toast('Не удалось загрузить: '+(err && err.message ? err.message : 'ошибка сети'));
-  }
-}
 /* Карта из буфера обмена (Ctrl+V на вкладке «Карта») */
 function mapAddFromClipboard(e){
   const items = e.clipboardData && e.clipboardData.items; if(!items) return false;
@@ -180,4 +145,4 @@ function mapAddFromClipboard(e){
   return false;
 }
 
-export { addFullScreenMap, renderMapTabs, mapAddFromFile, createMapFromDataUrl, safeRemoteImageUrl, mapAddFromClipboard, openMapAddMenu };
+export { addFullScreenMap, renderMapTabs, mapAddFromFile, createMapFromDataUrl, mapAddFromClipboard, openMapAddMenu };

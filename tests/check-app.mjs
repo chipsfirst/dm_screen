@@ -5,9 +5,11 @@ import path from 'node:path';
 const root = path.resolve(new URL('..', import.meta.url).pathname);
 /* Части приложения подключаются в этом порядке в index.html — здесь тот же порядок. */
 const APP_PARTS = [
+  'js/app/ui/00-modals-markup.js',
   'js/app/core/00-storage.js',
   'js/app/core/00-html.js',
   'js/app/core/01-state-data.js',
+  'js/app/core/01-backup.js',
   'js/app/core/01-state.js',
   'js/app/core/02-rules.js',
   'js/app/core/03-battle-model.js',
@@ -96,7 +98,9 @@ const APP_PARTS = [
   'js/app/ui/26-encounter-party.js',
   'js/app/ui/26-encounter-setup.js',
   'js/app/ui/26-encounter.js',
+  'js/app/ui/27-character-loader.js',
   'js/app/ui/27-character.js',
+  'js/app/ui/27-mob-builder-loader.js',
   'js/app/ui/27-mob-builder.js',
   'js/app/ui/28-home-dashboard.js',
   'js/app/ui/29-table-mode.js',
@@ -154,6 +158,7 @@ const files = [
 ];
 
 const CORE_MODULES = [
+  'js/app/ui/00-modals-markup.js',
   'js/app/pages/12-sessions-list-ui.js',
   'js/app/pages/12-sessions-rail.js',
   'js/app/pages/12-sessions-storage.js',
@@ -236,6 +241,7 @@ const CORE_MODULES = [
   'js/app/core/00-storage.js',
   'js/app/core/00-html.js',
   'js/app/core/01-state-data.js',
+  'js/app/core/01-backup.js',
   'js/app/core/02-rules.js',
   'js/app/core/03-battle-model.js',
   'js/app/core/04-schema.js',
@@ -261,8 +267,8 @@ const CORE_MODULES = [
   'js/app/ui/26-encounter-party.js',
   'js/app/ui/26-encounter-setup.js',
   'js/app/ui/26-encounter.js',
-  'js/app/ui/27-character.js',
-  'js/app/ui/27-mob-builder.js',
+  'js/app/ui/27-character-loader.js',
+  'js/app/ui/27-mob-builder-loader.js',
   'js/app/ui/28-home-dashboard.js',
   'js/app/ui/29-table-mode.js',
   'js/app/ui/31-handouts.js',
@@ -469,7 +475,7 @@ console.log(`OK: у всех модалок есть метка (${modalStarts.l
 
 /* ── getElementById: новые опечатки в id не должны проходить незамеченными ── */
 const declaredIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-const dynamicIds = new Set([...appSrc.matchAll(/id=\\?["']([A-Za-z][\w-]*)\\?["']/g)].map((m) => m[1]));
+const dynamicIds = new Set([...appSrc.matchAll(/(?:\bid=|\.id\s*=)\s*\\?["']([A-Za-z][\w-]*)\\?["']/g)].map((m) => m[1]));
 const legacyIds = new Set([
   'btnRollShort', 'btnSound', 'btnTimer', 'crumbsRoot', 'mapAddMarker', 'mapDup', 'mapGrid',
   'mapGridStep', 'mapLock', 'mapPen', 'mapPenClear', 'mapPlaceHint', 'markerColor', 'markerCtl',

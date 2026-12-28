@@ -15,6 +15,7 @@ import { ShiraHtml } from '../core/00-html.js';
   const sortEl = $('maSort');
   const unreadEl = $('maUnread');
   const readInfoEl = $('maReadInfo');
+  const resetEl = $('maResetFilters');
   const READ_KEY = 'shirma_master_read_v1';
   const MONTHS = {
     'января': 0, 'февраля': 1, 'марта': 2, 'апреля': 3, 'мая': 4, 'июня': 5,
@@ -48,7 +49,8 @@ import { ShiraHtml } from '../core/00-html.js';
     if(loading) return loading;
     loading = new Promise((resolve, reject)=>{
       const s = document.createElement('script');
-      s.src = 'js/data/master-articles-data.js?v=' + (window.DATA_VER || '1.14.0');
+      const ver = window.DATA_VER || (document.getElementById('appVersion')?.textContent || '').trim();
+      s.src = 'js/data/master-articles-data.js' + (ver ? '?v=' + ver : '');
       s.onload = ()=>{
         if(window.MASTER_ARTICLES) resolve(window.MASTER_ARTICLES);
         else { loading = null; reject(new Error('данные не загрузились')); }
@@ -221,16 +223,50 @@ import { ShiraHtml } from '../core/00-html.js';
     view.classList.toggle('ma-tips', tab === 'tips');
   }
 
+  function activeFilterCount(){
+    return (authorFilter ? 1 : 0) + (timeFilter ? 1 : 0) + (sortMode !== 'default' ? 1 : 0) + (unreadOnly ? 1 : 0);
+  }
+  function syncFilterUi(){
+    if(!resetEl) return;
+    const n = activeFilterCount();
+    resetEl.hidden = n === 0;
+    resetEl.textContent = n ? 'Сбросить (' + n + ')' : 'Сбросить';
+  }
+  let progressRaf = 0;
+  function updateProgress(){
+    progressRaf = 0;
+    if(readerEl.hidden) return;
+    const scroller = (window.matchMedia && window.matchMedia('(max-width:800px)').matches) ? bodyEl : readerEl;
+    if(!scroller) return;
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / max)) : 0;
+    readerEl.style.setProperty('--ma-progress', p.toFixed(3));
+  }
+  function scheduleProgress(){
+    if(typeof requestAnimationFrame !== 'function'){ updateProgress(); return; }
+    if(!progressRaf) progressRaf = requestAnimationFrame(updateProgress);
+  }
+
   function render(){
     syncTabs();
+    syncFilterUi();
     renderReadInfo();
     if(!data){
-      if(listEl) listEl.innerHTML = '<div class="ma-empty">Загрузка статей…</div>';
-      if(countEl) countEl.textContent = '';
+      if(listEl){
+        listEl.setAttribute('aria-busy', 'true');
+        listEl.innerHTML = Array.from({ length: 6 }, () =>
+          '<div class="ma-skel" aria-hidden="true">' +
+            '<span class="ma-skel-line t"></span><span class="ma-skel-line"></span><span class="ma-skel-line s"></span>' +
+          '</div>'
+        ).join('');
+      }
+      if(countEl) countEl.textContent = 'Загрузка…';
       return;
     }
+    if(listEl) listEl.removeAttribute('aria-busy');
     renderList();
     renderReader();
+    scheduleProgress();
   }
 
   function openArticle(id){
@@ -240,7 +276,11 @@ import { ShiraHtml } from '../core/00-html.js';
     markRead(id);
     render();
     if(bodyEl) bodyEl.scrollTop = 0;
-    if(readerEl) readerEl.scrollTop = 0;
+    if(readerEl){
+      readerEl.scrollTop = 0;
+      readerEl.style.setProperty('--ma-progress', '0');
+    }
+    scheduleProgress();
   }
 
   function addToScreen(kind, id){
@@ -309,6 +349,21 @@ import { ShiraHtml } from '../core/00-html.js';
   timeEl?.addEventListener('change', e => { timeFilter = e.target.value || ''; selectedId = null; render(); });
   sortEl?.addEventListener('change', e => { sortMode = e.target.value || 'default'; selectedId = null; render(); });
   unreadEl?.addEventListener('change', e => { unreadOnly = e.target.checked; selectedId = null; render(); });
+  resetEl?.addEventListener('click', () => {
+    authorFilter = '';
+    timeFilter = '';
+    sortMode = 'default';
+    unreadOnly = false;
+    if(authorEl) authorEl.value = '';
+    if(timeEl) timeEl.value = '';
+    if(sortEl) sortEl.value = 'default';
+    if(unreadEl) unreadEl.checked = false;
+    selectedId = null;
+    render();
+  });
+  readerEl?.addEventListener('scroll', scheduleProgress, { passive: true });
+  bodyEl?.addEventListener('scroll', scheduleProgress, { passive: true });
+  window.addEventListener('resize', scheduleProgress);
 
   function show(){
     render();

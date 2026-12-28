@@ -1,5 +1,6 @@
 import { ShiraStore } from './00-storage.js';
 import { normalizeBlockList, markSchemaVersion } from './04-schema.js';
+import { autoBackupSig, autoBackupWhen, readBackupList, writeBackupList } from './01-backup.js';
 
 /* ════════════ Mодель данных ════════════ */
 const TYPE_LABEL = { pc:'ПК', mob:'Монстр', rule:'Правила', note:'Заметка', img:'Файл' };
@@ -90,7 +91,7 @@ function loadAllMedia(){
       const req=store.openCursor();
       let done = false;
       const finish = ()=>{ if(done) return; done = true; resolve(); };
-      req.onsuccess=(e)=>{ const cur=e.target.result; if(cur){ mediaCache[cur.key]=cur.value; cur.continue(); } else finish(); };
+      req.onsuccess=(e)=>{ const cur=e.target.result; if(cur){ if(cur.key !== 'sess_backup_v1') mediaCache[cur.key]=cur.value; cur.continue(); } else finish(); };
       req.onerror=()=>finish();
       tx.onerror=()=>finish();
       tx.onabort=()=>finish();
@@ -98,6 +99,23 @@ function loadAllMedia(){
   }));
 }
 function mediaFor(b){ return (b.dataKey && mediaCache[b.dataKey]) || b.data || ''; }
+/* Ленивая догрузка медиа: при старте в память попадает только то, что реально показано. */
+const mediaMiss = new Set();
+const mediaPending = new Map();
+function mediaEnsure(key){
+  if(!key) return Promise.resolve('');
+  if(Object.prototype.hasOwnProperty.call(mediaCache, key)) return Promise.resolve(mediaCache[key]);
+  if(mediaMiss.has(key)) return Promise.resolve('');
+  if(mediaPending.has(key)) return mediaPending.get(key);
+  const p = idbGet(key).then(v => {
+    mediaPending.delete(key);
+    if(v != null && v !== ''){ mediaCache[key] = v; return v; }
+    mediaMiss.add(key);
+    return '';
+  }).catch(()=>{ mediaPending.delete(key); mediaMiss.add(key); return ''; });
+  mediaPending.set(key, p);
+  return p;
+}
 /* Защита от подставляемых извне значений: пропускаем только валидные URL/dataURL */
 function safeMediaSrc(s){
   s=String(s||'');
@@ -141,10 +159,11 @@ function safeParseRaw(raw, label){
 }
 function readBlocks(){
   const raw = ShiraStore.text(STORE_KEY);
+  if(raw == null || raw === '') return { ok:false, blocks:[] };
   const data = safeParseRaw(raw, 'shirma_blocks');
-  if(Array.isArray(data) && data.length){
+  if(Array.isArray(data)){
     const normalized = (typeof normalizeBlockList === 'function') ? normalizeBlockList(data) : data;
-    return { ok:true, blocks: normalized.length ? normalized : data };
+    return { ok:true, blocks: normalized };
   }
   return { ok:false, blocks:[] };
 }
@@ -191,6 +210,16 @@ function prepareCanvasForAdd(){
   }
 }
 function uniq(){ return 'b'+Math.random().toString(36).slice(2,9); }
+function toastStack(){
+  let s = document.getElementById('toastStack');
+  if(!s){
+    s = document.createElement('div');
+    s.id = 'toastStack';
+    s.className = 'toast-stack';
+    document.body.appendChild(s);
+  }
+  return s;
+}
 function toast(msg, opts){
   const o = opts || {};
   const t=document.createElement('div');
@@ -214,7 +243,9 @@ function toast(msg, opts){
     t.appendChild(act);
     life = 6000;
   }
-  document.body.appendChild(t);
+  const stack = toastStack();
+  stack.appendChild(t);
+  while(stack.children.length > 3) stack.removeChild(stack.firstElementChild);
   setTimeout(()=>t.classList.add('show'), 10);
   hideTimer = setTimeout(hide, life);
 }
@@ -246,19 +277,94 @@ function debounce(fn, ms){
     t = setTimeout(()=>fn.apply(this, args), ms);
   };
 }
+let blocksDirty = false;
+let storageAlertShown = false;
+function ensureStorageAlert(){
+  let el = document.getElementById('storageAlert');
+  if(el) return el;
+  if(!document.body) return null;
+  el = document.createElement('div');
+  el.id = 'storageAlert';
+  el.className = 'storage-alert';
+  el.setAttribute('role', 'alert');
+  el.hidden = true;
+  el.innerHTML = '<span class="sa-text"></span><button type="button" class="sa-close" aria-label="Скрыть">✕</button>';
+  el.querySelector('.sa-close').addEventListener('click', ()=>{ el.hidden = true; });
+  document.body.appendChild(el);
+  return el;
+}
+function showStorageAlert(msg){
+  const el = ensureStorageAlert();
+  if(!el) return;
+  const txt = el.querySelector('.sa-text');
+  if(txt) txt.textContent = msg;
+  el.hidden = false;
+  storageAlertShown = true;
+}
+function clearStorageAlert(){
+  if(!storageAlertShown) return;
+  const el = document.getElementById('storageAlert');
+  if(el) el.hidden = true;
+  storageAlertShown = false;
+}
 function persistBlocks(){
-  try{ if(!ShiraStore.setJson(STORE_KEY, blocks)) console.warn('Не удалось сохранить блоки: хранилище недоступно или переполнено'); }catch(e){ console.warn('Не удалось сохранить блоки:', e); }
+  let ok = false;
+  try{ ok = !!ShiraStore.setJson(STORE_KEY, blocks); }catch(e){ ok = false; }
+  if(!ok){
+    console.warn('Не удалось сохранить блоки: хранилище недоступно или переполнено');
+    showStorageAlert('Не удалось сохранить карточки: хранилище заполнено или недоступно. Сделайте резервную копию и освободите место.');
+    return false;
+  }
+  blocksDirty = false;
+  clearStorageAlert();
+  return true;
 }
 const persistBlocksDebounced = debounce(persistBlocks, 250);
 function save(){
   const fc=document.getElementById('footerCount'); if(fc) fc.textContent=String(blocks.length);
+  blocksDirty = true;
   persistBlocksDebounced();
   scheduleDirSave();
   scheduleAutoBackup();
   try{ if(typeof CustomEvent==='function') document.dispatchEvent(new CustomEvent('shirma:data-changed')); }catch(e){}
 }
-window.addEventListener('beforeunload', ()=>{ persistBlocks(); if(saveDirHandle) { try{ writeBackupToDir(); }catch(e){} } });
-window.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') persistBlocks(); });
+window.addEventListener('beforeunload', ()=>{
+  if(!blocksDirty) return;
+  persistBlocks();
+  if(saveDirHandle){ try{ writeBackupToDir(); }catch(e){} }
+});
+window.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && blocksDirty) persistBlocks(); });
+
+/* Второе окно: не затираем чужие правки и предупреждаем о параллельной работе */
+const TAB_ID = 'tab' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let otherWindowWarnedAt = 0;
+function warnOtherWindow(msg){
+  const now = Date.now();
+  if(now - otherWindowWarnedAt < 15000) return;
+  otherWindowWarnedAt = now;
+  try{ if(typeof toast === 'function') toast(msg); }catch(e){}
+}
+(function bindMultiWindowGuard(){
+  window.addEventListener('storage', e => {
+    if(!e || e.key !== STORE_KEY || !e.newValue) return;
+    if(blocksDirty) warnOtherWindow('Данные изменились в другом окне. Ваши правки ещё не сохранены — сохраните их или обновите страницу.');
+  });
+  try{
+    if(typeof BroadcastChannel !== 'function') return;
+    const ch = new BroadcastChannel('shirma-windows');
+    ch.onmessage = ev => {
+      const m = ev && ev.data;
+      if(!m || m.id === TAB_ID) return;
+      if(m.type === 'hello'){
+        try{ ch.postMessage({ type:'here', id:TAB_ID }); }catch(e){}
+        warnOtherWindow('Ширма уже открыта в другом окне. Не редактируйте одни и те же данные одновременно.');
+      } else if(m.type === 'here'){
+        warnOtherWindow('Ширма уже открыта в другом окне. Не редактируйте одни и те же данные одновременно.');
+      }
+    };
+    ch.postMessage({ type:'hello', id:TAB_ID });
+  }catch(e){}
+})();
 
 /* ═══ Сохранение в папку на диске (File System Access API) ═══ */
 const SAVE_DIR_KEY = '__shirma_dir';
@@ -266,20 +372,37 @@ let saveDirHandle = null;
 let dirSaveTimer = null;
 const supportsDirPick = typeof window!=='undefined' && typeof window.showDirectoryPicker==='function';
 
+function readStoreJson(key, fallback){
+  try{ const v = JSON.parse(ShiraStore.text(key)||'null'); return v == null ? fallback : v; }catch(e){ return fallback; }
+}
+/* Один список полей кампании: из него собирается экспорт и восстанавливается автокопия. */
+/** @type {Array<{field:string, key:string, fallback:any, read?:()=>any, normalize?:(v:any)=>any}>} */
+const BACKUP_FIELDS = [
+  { field:'sessions', key:'shirma_sessions_v1', fallback:null, normalize: v => (typeof normalizeSessions === 'function' ? normalizeSessions(v) : v) },
+  { field:'map', key:'shirma_map_v1', fallback:null },
+  { field:'battle', key:'shirma_battle_v1', fallback:null },
+  { field:'battleLog', key:'shirma_battle_log_v1', fallback:null, normalize: v => Array.isArray(v) ? v.slice(0, 200) : undefined },
+  { field:'battleTurn', key:'shirma_battle_turn_v1', fallback:null, normalize: v => (v && typeof v === 'object') ? v : undefined },
+  { field:'ambience', key:'shirma_ambience_v1', fallback:null },
+  { field:'inventory', key:'shirma_party_inventory_v1', fallback:null },
+  { field:'scenes', key:'shirma_map_scenes_v1', fallback:[] },
+  { field:'calendar', key:'shirma_campaign_calendar_v1', fallback:null },
+  { field:'kbRevealed', key:'shirma_kb_revealed_v1', fallback:{} },
+  { field:'templates', key:'shirma_templates_v1', fallback:[], read: () => (typeof blockTemplates !== 'undefined' ? blockTemplates : readStoreJson('shirma_templates_v1', [])), normalize: v => Array.isArray(v) ? v.slice(0, 60) : undefined },
+  { field:'sessionTemplates', key:'shirma_session_templates_v1', fallback:[], normalize: v => Array.isArray(v) ? v.slice(0, 20) : undefined },
+  { field:'contentPacks', key:'shirma_content_packs_v1', fallback:[], normalize: v => Array.isArray(v) ? v : undefined }
+];
+function backupFieldsData(){
+  const out = {};
+  BACKUP_FIELDS.forEach(f => { out[f.field] = typeof f.read === 'function' ? f.read() : readStoreJson(f.key, f.fallback); });
+  return out;
+}
 function buildBackupPayload(){
   const media={};
   const collect=k=>{ if(k && mediaCache[k]) media[k]=mediaCache[k]; };
   (typeof blocks!=='undefined'?blocks:[]).forEach(b=> collect(b.dataKey));
   (typeof maps!=='undefined'?maps:[]).forEach(m=>{ collect(m.bgKey); (m.markers||[]).forEach(k=> collect(k.imgKey)); });
-  let sessions=null, map=null, battle=null, battleLogData=null;
-  try{ sessions = JSON.parse(ShiraStore.text('shirma_sessions_v1')||'null'); }catch(e){}
-  try{ map = JSON.parse(ShiraStore.text('shirma_map_v1')||'null'); }catch(e){}
-  try{ battle = JSON.parse(ShiraStore.text('shirma_battle_v1')||'null'); }catch(e){}
-  try{ battleLogData = JSON.parse(ShiraStore.text('shirma_battle_log_v1')||'null'); }catch(e){}
-  let turn = null;
-  try{ turn = JSON.parse(ShiraStore.text('shirma_battle_turn_v1')||'null'); }catch(e){}
-  const readJson = (key, fallback) => { try{ const v = JSON.parse(ShiraStore.text(key)||'null'); return v == null ? fallback : v; }catch(e){ return fallback; } };
-  return { version:5, schema:(typeof SHIRA_SCHEMA_VERSION!=='undefined'?SHIRA_SCHEMA_VERSION:1), exported:Date.now(), blocks, media, sessions, map, battle, battleLog: battleLogData, battleTurn: turn, music: (typeof musicMetaSnapshot === 'function' ? musicMetaSnapshot() : null), ambience: readJson('shirma_ambience_v1', null), templates: (typeof blockTemplates!=='undefined' ? blockTemplates : []), sessionTemplates: readJson('shirma_session_templates_v1', []), contentPacks: readJson('shirma_content_packs_v1', []), inventory: readJson('shirma_party_inventory_v1', null), scenes: readJson('shirma_map_scenes_v1', []), calendar: readJson('shirma_campaign_calendar_v1', null), kbRevealed: readJson('shirma_kb_revealed_v1', {}) };
+  return { version:5, schema:(typeof SHIRA_SCHEMA_VERSION!=='undefined'?SHIRA_SCHEMA_VERSION:1), exported:Date.now(), blocks, media, music: (typeof musicMetaSnapshot === 'function' ? musicMetaSnapshot() : null), ...backupFieldsData() };
 }
 function scheduleDirSave(){
   if(!saveDirHandle) return;
@@ -298,6 +421,7 @@ async function writeBackupToDir(){
     }
     const fh = await saveDirHandle.getFileHandle('shirma-backup.json', {create:true});
     const w = await fh.createWritable();
+    try{ await loadAllMedia(); }catch(e){}
     await w.write(JSON.stringify(buildBackupPayload(), null, 2));
     await w.close();
     updateSaveDirStatus();
@@ -387,19 +511,24 @@ function undoLast(){
   const stack=undoStack();
   const snap=stack.pop();
   if(!snap){ toast('Нечего отменять'); return; }
+  let restoredSessions = false;
   try{
     const b=JSON.parse(snap.blocks);  if(Array.isArray(b)) blocks=b;
-    const s=JSON.parse(snap.sessions);if(Array.isArray(s)) sessions=s;
+    const s=JSON.parse(snap.sessions);
+    // если сессии ещё не загружены из хранилища, пустой снимок не должен затирать их копию
+    if(Array.isArray(s) && (sessionsInited || sessions.length || s.length)){ sessions=s; restoredSessions = true; }
   }catch(e){}
   try{ ShiraStore.setText(UNDO_KEY, JSON.stringify(stack)); }catch(e){}
   // сохраняем свёрнутость только для существующих блоков (не сворачиваем всё подряд)
   collapsed = new Set([...collapsed].filter(id=>blocks.some(b=>b.id===id)));
   activeParentId=null;
-  // восстановленные сессии нужно записать, иначе откат потеряется после перезагрузки
-  try{ persistSessions(); }catch(e){}
-  // переоткрыть сессии из восстановленного состояния
-  sessionsInited=true; activeSessionId=(sessions.length? sessions[0].id : null);
-  if(currentTab==='sessions'){ renderSessionsList(); if(activeSessionId) selectSession(activeSessionId); }
+  if(restoredSessions){
+    // восстановленные сессии нужно записать, иначе откат потеряется после перезагрузки
+    try{ persistSessions(); }catch(e){}
+    // переоткрыть сессии из восстановленного состояния
+    sessionsInited=true; activeSessionId=(sessions.length? sessions[0].id : null);
+    if(currentTab==='sessions'){ renderSessionsList(); if(activeSessionId) selectSession(activeSessionId); }
+  }
   showTab('chars');
   save(); render();
   toast('Отменено: '+(snap.label||'последнее изменение'));
@@ -509,12 +638,55 @@ function seed(){
   save(); render();
 }
 
-/* ═══ Авторезервные копии (локально, последние 5) ═══ */
+/* ═══ Авторезервные копии (IndexedDB, последние 5; localStorage — только для миграции) ═══ */
 const AUTO_BACKUP_KEY = 'shirma_autobackups_v1';
 const AUTO_BACKUP_MAX = 5;
 const AUTO_BACKUP_INTERVAL = 5 * 60 * 1000;
 let autoBackupTimer = null;
 let autoBackupModalEl = null;
+let autoBackupCache = null;
+let autoBackupHydratePromise = null;
+let autoBackupWriteChain = Promise.resolve(true);
+let autoBackupWriter = writeBackupList;
+function normalizeAutoBackups(list){
+  if(!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.filter(x => {
+    if(!x || typeof x !== 'object' || !x.id || !x.data || typeof x.data !== 'object') return false;
+    const id = String(x.id);
+    if(seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  }).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)).slice(0, AUTO_BACKUP_MAX);
+}
+function legacyAutoBackups(){
+  try{ return normalizeAutoBackups(ShiraStore.json(AUTO_BACKUP_KEY, [])); }catch(e){ return []; }
+}
+function scheduleBackupWrite(){
+  const snapshot = autoBackupCache ? autoBackupCache.slice() : [];
+  autoBackupWriteChain = autoBackupWriteChain
+    .then(()=> Promise.resolve().then(()=> autoBackupWriter(snapshot)).catch(()=> false))
+    .catch(()=> false);
+  return autoBackupWriteChain;
+}
+function ensureAutoBackupsHydrated(){
+  if(autoBackupHydratePromise) return autoBackupHydratePromise;
+  const legacy = legacyAutoBackups();
+  autoBackupHydratePromise = readBackupList().then(stored => {
+    const merged = normalizeAutoBackups((autoBackupCache || []).concat(legacy, Array.isArray(stored) ? stored : []));
+    autoBackupCache = merged;
+    if(legacy.length){
+      return scheduleBackupWrite().then(ok => {
+        if(ok){ try{ ShiraStore.remove(AUTO_BACKUP_KEY); }catch(e){} }
+        return merged;
+      });
+    }
+    if((!Array.isArray(stored) || !stored.length) && merged.length) scheduleBackupWrite();
+    if(autoBackupModalEl && !autoBackupModalEl.hidden) renderAutoBackupList();
+    return merged;
+  }).catch(()=> autoBackupCache || []);
+  return autoBackupHydratePromise;
+}
 function abEsc(v){
   if(typeof escapeHtml === 'function') return escapeHtml(v);
   return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -524,22 +696,15 @@ function autoBackupData(){
   const data = Object.assign({}, p);
   delete data.exported;
   delete data.media;
-  return data;
-}
-function autoBackupSig(data){
-  try{
-    const s = JSON.stringify(data);
-    let h = 5381;
-    for(let i = 0; i < s.length; i += 7) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-    return s.length + ':' + h;
-  }catch(e){ return '0:0'; }
+  // снимок: иначе копия в памяти хранит живые ссылки на blocks/сессии и меняется следом за ними
+  try{ return JSON.parse(JSON.stringify(data)); }catch(e){ return data; }
 }
 function loadAutoBackups(){
-  try{
-    const arr = ShiraStore.json(AUTO_BACKUP_KEY, []);
-    if(!Array.isArray(arr)) return [];
-    return arr.filter(x => x && typeof x === 'object' && x.id && x.data && typeof x.data === 'object').slice(0, AUTO_BACKUP_MAX);
-  }catch(e){ return []; }
+  if(!Array.isArray(autoBackupCache)){
+    autoBackupCache = legacyAutoBackups();
+    ensureAutoBackupsHydrated();
+  }
+  return autoBackupCache;
 }
 function autoBackupMake(reason, force){
   try{
@@ -561,20 +726,20 @@ function autoBackupMake(reason, force){
       sessions: Array.isArray(data.sessions) ? data.sessions.length : 0,
       data
     };
+    const prevList = list.slice();
     list.unshift(rec);
     while(list.length > AUTO_BACKUP_MAX) list.pop();
-    let stored = false;
-    for(let tries = 0; tries < AUTO_BACKUP_MAX + 1; tries++){
-      if(ShiraStore.setJson(AUTO_BACKUP_KEY, list)){
-        stored = true;
-        break;
+    autoBackupCache = list;
+    const promise = scheduleBackupWrite().then(ok => {
+      if(!ok){
+        autoBackupCache = prevList;
+        if(autoBackupModalEl && !autoBackupModalEl.hidden) renderAutoBackupList();
       }
-      if(list.length > 1) list.pop();
-      else { ShiraStore.remove(AUTO_BACKUP_KEY); break; }
-    }
-    return { saved: stored, rec: stored ? rec : null };
+      return ok;
+    });
+    return { saved: true, rec, promise };
   }catch(e){
-    return { saved: false, reason: 'error' };
+    return { saved: false, reason: 'error', promise: Promise.resolve(false) };
   }
 }
 function scheduleAutoBackup(){
@@ -586,36 +751,38 @@ function scheduleAutoBackup(){
   }, 15000);
 }
 function autoBackupRemove(id){
-  const list = loadAutoBackups().filter(x => String(x.id) !== String(id));
-  try{ ShiraStore.setJson(AUTO_BACKUP_KEY, list); }catch(e){}
-  return list;
+  autoBackupCache = loadAutoBackups().filter(x => String(x.id) !== String(id));
+  scheduleBackupWrite();
+  return autoBackupCache;
 }
 function applyAutoBackupData(data){
   if(!data || typeof data !== 'object') return false;
   const arr = sanitizeBlocks(Array.isArray(data.blocks) ? data.blocks : []);
   if(!arr.length && !data.sessions) return false;
+  const entries = [[STORE_KEY, arr]];
+  BACKUP_FIELDS.forEach(f => {
+    if(data[f.field] === undefined) return;
+    try{
+      const v = typeof f.normalize === 'function' ? f.normalize(data[f.field]) : data[f.field];
+      if(v !== undefined) entries.push([f.key, v]);
+    }catch(e){}
+  });
+  const prev = entries.map(([key]) => [key, ShiraStore.has(key) ? ShiraStore.text(key) : null]);
+  let ok = true;
+  for(const [key, value] of entries){
+    if(!ShiraStore.setJson(key, value)){ ok = false; break; }
+  }
+  if(!ok){
+    for(const [key, raw] of prev){
+      if(raw == null) ShiraStore.remove(key);
+      else ShiraStore.setText(key, raw);
+    }
+    toast('Не удалось восстановить копию: хранилище переполнено или недоступно');
+    return false;
+  }
+  try{ if(data.music && typeof musicMetaRestore === 'function') musicMetaRestore(data.music); }catch(e){}
   pushUndo('восстановление из автокопии');
   blocks = arr; collapsed = new Set(); activeParentId = null; save(); render();
-  const setKey = (key, value, normalize) => {
-    try{
-      const v = normalize ? normalize(value) : value;
-      if(v !== undefined) ShiraStore.setText(key, JSON.stringify(v));
-    }catch(e){}
-  };
-  if(data.sessions !== undefined) setKey('shirma_sessions_v1', data.sessions, (typeof normalizeSessions === 'function') ? normalizeSessions : null);
-  if(data.map !== undefined) setKey('shirma_map_v1', data.map);
-  if(data.battle !== undefined) setKey('shirma_battle_v1', data.battle);
-  if(Array.isArray(data.battleLog)) setKey('shirma_battle_log_v1', data.battleLog.slice(0, 200));
-  if(data.battleTurn && typeof data.battleTurn === 'object') setKey('shirma_battle_turn_v1', data.battleTurn);
-  if(data.ambience !== undefined) setKey('shirma_ambience_v1', data.ambience);
-  if(data.inventory !== undefined) setKey('shirma_party_inventory_v1', data.inventory);
-  if(data.scenes !== undefined) setKey('shirma_map_scenes_v1', data.scenes);
-  if(data.calendar !== undefined) setKey('shirma_campaign_calendar_v1', data.calendar);
-  if(data.kbRevealed !== undefined) setKey('shirma_kb_revealed_v1', data.kbRevealed);
-  if(Array.isArray(data.templates)) setKey('shirma_templates_v1', data.templates.slice(0, 60));
-  if(Array.isArray(data.sessionTemplates)) setKey('shirma_session_templates_v1', data.sessionTemplates.slice(0, 20));
-  if(Array.isArray(data.contentPacks)) setKey('shirma_content_packs_v1', data.contentPacks);
-  try{ if(data.music && typeof musicMetaRestore === 'function') musicMetaRestore(data.music); }catch(e){}
   setTimeout(()=>location.reload(), 500);
   return true;
 }
@@ -624,11 +791,6 @@ function autoBackupRestore(id){
   const rec = list.find(x => String(x.id) === String(id));
   if(!rec) return false;
   return applyAutoBackupData(rec.data);
-}
-function autoBackupWhen(ts){
-  const d = new Date(ts || Date.now());
-  const two = n => String(n).padStart(2, '0');
-  return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
 }
 function ensureAutoBackupModal(){
   if(autoBackupModalEl) return autoBackupModalEl;
@@ -644,7 +806,14 @@ function ensureAutoBackupModal(){
     const t = e.target;
     if(!t || !t.closest) return;
     const mk = t.closest('[data-ab-make]');
-    if(mk){ const r = autoBackupMake('manual', true); if(r.saved){ toast('Копия сохранена'); } else { toast('Не удалось сохранить копию — хранилище занято'); } renderAutoBackupList(); return; }
+    if(mk){
+      const r = autoBackupMake('manual', true);
+      Promise.resolve(r && r.promise).then(ok => {
+        toast(ok ? 'Копия сохранена' : 'Не удалось сохранить копию — хранилище недоступно');
+        renderAutoBackupList();
+      });
+      return;
+    }
     const del = t.closest('[data-ab-del]');
     if(del){ autoBackupRemove(del.dataset.abDel); renderAutoBackupList(); return; }
     const rs = t.closest('[data-ab-restore]');
@@ -675,10 +844,12 @@ function renderAutoBackupList(){
 function openAutoBackups(){
   const m = ensureAutoBackupModal();
   renderAutoBackupList();
+  ensureAutoBackupsHydrated().then(()=>{ if(!m.hidden) renderAutoBackupList(); });
   if(typeof openModal === 'function') openModal(m, document.getElementById('btnAutoBackups'));
   else m.hidden = false;
 }
 (function bindAutoBackupUi(){
+  ensureAutoBackupsHydrated();
   const btn = document.getElementById('btnAutoBackups');
   if(btn) btn.addEventListener('click', openAutoBackups);
   if(typeof setTimeout === 'function'){
@@ -690,15 +861,22 @@ function openAutoBackups(){
 })();
 window.ShiraAutoBackup = {
   key: AUTO_BACKUP_KEY,
+  sig: autoBackupSig,
+  ready: () => ensureAutoBackupsHydrated(),
   list: () => loadAutoBackups().map(x => ({ id:x.id, ts:x.ts, reason:x.reason, blocks:x.blocks, sessions:x.sessions })),
-  makeNow: (reason) => { const r = autoBackupMake(reason || 'manual', true); return { saved:r.saved, id:r.rec ? r.rec.id : '' }; },
+  makeNow: (reason) => {
+    const r = autoBackupMake(reason || 'manual', true);
+    return { saved:r.saved, id:r.rec ? r.rec.id : '', promise:r.promise || Promise.resolve(false) };
+  },
   restore: autoBackupRestore,
   remove: autoBackupRemove,
-  open: openAutoBackups
+  open: openAutoBackups,
+  _setWriter: (fn) => { const prev = autoBackupWriter; autoBackupWriter = (typeof fn === 'function') ? fn : writeBackupList; return prev; },
+  _flush: () => scheduleBackupWrite()
 };
 
 Object.assign(window, {
-  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbDel, loadAllMedia, mediaFor, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, defaultResRest, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, undoLast, findBlock, sanitizeBlocks, seed
+  TYPE_LABEL, gi, hydrateIcons, ITEMS_FOR_9, KEYS, mediaCache, idbPut, idbGet, idbDel, loadAllMedia, mediaFor, mediaEnsure, safeMediaSrc, pointerDrag, safeParseRaw, readBlocks, load, makeBlock, sanitizeRes, defaultResRest, freeCascadePos, prepareCanvasForAdd, uniq, toast, debounce, persistBlocks, save, buildBackupPayload, pushUndo, undoLast, findBlock, sanitizeBlocks, seed
 });
 
-export { readBlocks, makeBlock, sanitizeRes, defaultResRest, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons, gi, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };
+export { readBlocks, makeBlock, sanitizeRes, defaultResRest, persistBlocks, mediaCache, idbPut, idbGet, loadAllMedia, mediaEnsure, hydrateIcons, gi, toast, save, findBlock, pushUndo, undoLast, debounce, safeParseRaw, freeCascadePos, prepareCanvasForAdd, sanitizeBlocks };

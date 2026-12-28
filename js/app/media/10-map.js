@@ -160,6 +160,9 @@ function renderMap(){
   const lbl=document.getElementById('mapZoomLabel'); if(lbl) lbl.textContent=Math.round(z*100)+'%';
 
   const bgSrc = (m.bgKey && mediaCache[m.bgKey]) || m.bg;
+  if(!bgSrc && m.bgKey && typeof mediaEnsure === 'function'){
+    mediaEnsure(m.bgKey).then(v => { if(v) renderMap(); });
+  }
   if(bgSrc){
     mc.classList.add('has-bg');
     const img=document.createElement('img');

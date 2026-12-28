@@ -395,7 +395,6 @@ declare var polyCentroid: any;
 
 declare var renderMapTabs: any;
 
-declare var safeRemoteImageUrl: any;
 
 declare var setDrawSel: any;
 
@@ -418,7 +417,6 @@ declare var tokenToBlock: any;
 declare var updateTokenPanel: any;
 
 declare var wallPaths: any;
-declare function mapAddFromUrl(...args: any[]): any;
 declare var MAP_DUNGEON_LIB: any;
 
 declare var MAP_ROOM_LIB: any;
@@ -593,6 +591,10 @@ declare function battleNextTurn(...args: any[]): any;
 declare function battleParticipantFromBlock(...args: any[]): any;
 
 declare function battleParticipantFromMonster(...args: any[]): any;
+
+declare function syncBattleParticipantToSource(...args: any[]): any;
+
+declare function syncBattleParticipantsToSources(...args: any[]): any;
 
 declare var battlePicked: Set<any>;
 
@@ -866,6 +868,8 @@ declare function makeBlock(...args: any[]): any;
 declare var mediaCache: any;
 
 declare function mediaFor(...args: any[]): any;
+
+declare function mediaEnsure(...args: any[]): any;
 
 declare function mergeBooksRules(...args: any[]): any;
 

@@ -86,9 +86,13 @@ function buildSessionSheet(playerSafe){
   return sheet;
 }
 function openPrintSession(playerSafe){
-  const sheet = buildSessionSheet(!!playerSafe);
-  if(!sheet){ toast('Нет активной сессии'); return; }
-  openPrintSheets([sheet], playerSafe ? 'Печать: конспект для игроков' : 'Печать: конспект сессии');
+  const go = () => {
+    const sheet = buildSessionSheet(!!playerSafe);
+    if(!sheet){ toast('Нет активной сессии'); return; }
+    openPrintSheets([sheet], playerSafe ? 'Печать: конспект для игроков' : 'Печать: конспект сессии');
+  };
+  if(typeof loadAllMedia === 'function'){ loadAllMedia().then(go).catch(go); return; }
+  go();
 }
 function buildBattleSheet(){
   if(!battleStatBid) return null;

@@ -183,6 +183,9 @@ function bodyHtml(b){
   let inner='';
   if(b.type==='img'){
     const src = safeMediaSrc(mediaFor(b));
+    if(!src && b.dataKey && typeof mediaEnsure === 'function'){
+      mediaEnsure(b.dataKey).then(v => { if(v && typeof render === 'function') render(); });
+    }
     if(src && b.kind==='image'){
       inner += `<div class="block-img-prev"><img src="${escapeHtml(src)}" alt="${escapeHtml(b.fileName||'')}"></div>`;
     } else if(src && b.kind==='doc'){

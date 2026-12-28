@@ -38,6 +38,11 @@ edit('index.html', s => s
   return versions.length > 0 && versions.every(v => v === raw);
 });
 
+edit('player.html', s => s.replace(/(\?v=)[^"'&\s>]+/g, '$1' + raw), s => {
+  const versions = [...s.matchAll(/[?&]v=([^"'&\s>]+)/g)].map(m => m[1]);
+  return versions.length > 0 && versions.every(v => v === raw);
+});
+
 edit('js/app/ui/06-modals.js', s => s.replace(/(const DATA_VER\s*=\s*')[^']*(')/, '$1' + raw + '$2'), s => s.includes("const DATA_VER = '" + raw + "'"));
 
 edit('src-tauri/Cargo.toml', s => s.replace(/(^\[package\][\s\S]*?\r?\nversion\s*=\s*")[^"]*(")/m, '$1' + raw + '$2'), s => new RegExp('^\\[package\\][\\s\\S]*?\\r?\\nversion\\s*=\\s*"' + rawRe + '"', 'm').test(s));

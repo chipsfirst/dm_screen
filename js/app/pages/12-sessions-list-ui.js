@@ -3,7 +3,7 @@ import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js'
 import { updateSessionMeta, sessionQuery, updateSessionStats, applySavedFolds, updateStatusBtn, updateSessionTagOptions } from './12-sessions-list.js';
 import { localIsoDate, sessionDate, sessionStatusOf, sessionStatusLabel, sessionMonthLabel, sessionPlain, sessionTaskStats, sessionTags } from './12-sessions-model.js';
 import { sessionSavedLabel, scheduleSaveSessions, findSession, ensureSessions, persistSessions } from './12-sessions-storage.js';
-import { hydrateSessionHtml, ensureTaskDeleteButtons } from './12-sessions-html.js';
+import { hydrateSessionHtml, hydrateSessionImages, ensureTaskDeleteButtons } from './12-sessions-html.js';
 import { renderSessionRail } from './12-sessions-rail.js';
 import { callSessionHook } from './12-sessions-hooks.js';
 function renderSessionsList(){
@@ -59,7 +59,7 @@ function selectSession(id){
   const titleEl=document.getElementById('sessionTitle');
   const ed=document.getElementById('sessionEditor');
   if(titleEl) titleEl.value = s.title||'';
-  if(ed){ ed.innerHTML = hydrateSessionHtml(s.html||''); applySavedFolds(s); ensureTaskDeleteButtons(ed); }
+  if(ed){ ed.innerHTML = hydrateSessionHtml(s.html||''); applySavedFolds(s); ensureTaskDeleteButtons(ed); hydrateSessionImages(ed); }
   const sv=document.getElementById('sessionSaved');
   if(sv) sv.textContent = s.updated ? sessionSavedLabel(s.updated) : '';
   renderSessionsList();
@@ -72,10 +72,8 @@ function selectSession(id){
   if(typeof renderSessionRail==='function') renderSessionRail();
 }
 function openSessionById(id){
-  if(!findSession(id)) return;
   showTab('sessions');
-  ensureSessions();
-  selectSession(id);
+  ensureSessions().then(()=> selectSession(id));
 }
 function newSession(silent, opts){
   const o=opts||{};
@@ -90,7 +88,7 @@ function newSession(silent, opts){
   const titleEl=document.getElementById('sessionTitle');
   const ed=document.getElementById('sessionEditor');
   if(titleEl) titleEl.value=s.title;
-  if(ed){ ed.innerHTML=s.html||''; applySavedFolds(s); ensureTaskDeleteButtons(ed); }
+  if(ed){ ed.innerHTML=s.html||''; applySavedFolds(s); ensureTaskDeleteButtons(ed); hydrateSessionImages(ed); }
   const sv=document.getElementById('sessionSaved'); if(sv) sv.textContent=sessionSavedLabel(now);
   renderSessionsList();
   if(typeof renderSessionLinks==='function') callSessionHook('renderLinks', );

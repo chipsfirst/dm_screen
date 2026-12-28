@@ -28,6 +28,9 @@ jobs:
       - name: Unit-тесты хранилища
         run: node tests/unit-storage.mjs
 
+      - name: Тест версии (LF/CRLF)
+        run: node tests/unit-set-version.mjs
+
       - name: Загрузка приложения (node)
         run: node tests/check-app.mjs
 
@@ -68,6 +71,9 @@ jobs:
 
       - name: Визуальный smoke
         run: node tests/visual-smoke.mjs
+
+      - name: Регрессия стилей
+        run: npm run style:check
 
       - name: E2E-сценарии
         run: node tests/e2e-flows.mjs

@@ -1497,10 +1497,13 @@ try{
     assert(/Раунд 2/.test(psText) && psText.includes('Сейчас ходит') && psText.includes('Ария'), 'экран игроков не показал раунд и текущий ход');
     assert(psText.includes('Лес') && psText.includes('5 урона'), 'экран игроков не показал местность или журнал');
     assert(!/7 \/ 7/.test(psText), 'экран игроков по умолчанию показывает точные ХП противников');
-    await ps.locator('#psShowEnemyHp').check();
-    await ps.waitForTimeout(250);
+    await page.locator('#battlePlayerScreen').click();
+    await page.waitForSelector('.pss-box');
+    await page.locator('#pssShowEnemyHp').check();
+    await ps.waitForTimeout(350);
     assert(/7 \/ 7/.test(await ps.locator('body').innerText()), 'переключатель «показывать ХП противников» не работает');
-    await ps.locator('#psShowEnemyHp').uncheck();
+    await page.locator('#pssShowEnemyHp').uncheck();
+    await page.waitForTimeout(250);
     await page.evaluate(() => {
       const a = battleParts.find(p => p.name === 'Ария');
       a.hp = 12;
@@ -1651,6 +1654,28 @@ try{
     await page.waitForTimeout(1400);
     const restoredTitle = await page.evaluate(() => { const b = blocks.find(x => x.title === window.__abPrev) || blocks[0]; return blocks.some(x => x.title === b.title) ? b.title : ''; });
     assert(restoredTitle === prevTitle, `восстановление из автокопии не вернуло данные: ${restoredTitle} !== ${prevTitle}`);
+    const backupTests = await page.evaluate(async () => {
+      await window.ShiraAutoBackup.ready();
+      const sigDiff = window.ShiraAutoBackup.sig({ x: 'a' }) !== window.ShiraAutoBackup.sig({ x: 'b' });
+      const before = window.ShiraAutoBackup.list();
+      const prevWriter = window.ShiraAutoBackup._setWriter(() => Promise.resolve(false));
+      const quota = window.ShiraAutoBackup.makeNow('manual');
+      const quotaOk = await quota.promise;
+      window.ShiraAutoBackup._setWriter(prevWriter);
+      const after = window.ShiraAutoBackup.list();
+      const kept = after.length === before.length && after.every((x, i) => x.id === before[i].id);
+      const orig = window.ShiraStore.setJson;
+      window.ShiraStore.setJson = (k, v) => k === 'shirma_blocks_v1' ? false : orig.call(window.ShiraStore, k, v);
+      const restoreOk = window.ShiraAutoBackup.restore(before[0].id);
+      window.ShiraStore.setJson = orig;
+      window.__restoreMarker = 1;
+      return { sigDiff, before: before.length, quotaSaved: quotaOk, kept, restoreOk };
+    });
+    assert(backupTests.sigDiff, 'сигнатура автокопии не замечает изменение символа');
+    assert(backupTests.before >= 1 && backupTests.quotaSaved === false && backupTests.kept, 'неудачная автокопия удалила старые копии');
+    assert(backupTests.restoreOk === false, 'восстановление сообщило об успехе без записи');
+    await page.waitForTimeout(700);
+    assert(await page.evaluate(() => window.__restoreMarker === 1), 'неудачное восстановление перезагрузило страницу');
     console.log('OK: палитра команд и авторезервные копии');
     await context.close();
   }

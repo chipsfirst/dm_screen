@@ -1,12 +1,24 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve('dist');
 const PORT = 8811;
 const MODE = process.argv[2];
-const FILE = process.argv[3] || 'test-results/style-baseline.json';
+const FILE = process.argv[3] || 'tests/style-baseline.json.gz';
+function readBaseline(file){
+  const raw = fs.readFileSync(file);
+  const text = file.endsWith('.gz') ? zlib.gunzipSync(raw).toString('utf8') : raw.toString('utf8');
+  return JSON.parse(text);
+}
+function writeBaseline(file, data){
+  fs.mkdirSync(path.dirname(file), { recursive:true });
+  const text = JSON.stringify(data);
+  if(file.endsWith('.gz')) fs.writeFileSync(file, zlib.gzipSync(text));
+  else fs.writeFileSync(file, text);
+}
 const WIDTHS = [390, 768, 1440];
 const TABS = ['home', 'sessions', 'chars', 'map', 'battle', 'music', 'master'];
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2' };
@@ -108,11 +120,10 @@ try{
       await page.close();
       console.log(`record ${width}px`);
     }
-    fs.mkdirSync(path.dirname(FILE), { recursive:true });
-    fs.writeFileSync(FILE, JSON.stringify(result));
+    writeBaseline(FILE, result);
     console.log(`OK: базовый снимок ${FILE} (${result.length} состояний)`);
   } else if(MODE === '--check'){
-    const base = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    const base = readBaseline(FILE);
     const cssDir = process.env.CSS_BACKUP || '/tmp/shirma-css-backup';
     const origCss = ['style.css','features.css'].map(f => fs.readFileSync(path.join(cssDir, f), 'utf8')).join('\n');
     const baseMap = new Map(base.map(x => [x.width + '|' + x.tab, x.nodes]));

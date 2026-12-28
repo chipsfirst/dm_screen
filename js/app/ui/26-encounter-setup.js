@@ -29,11 +29,16 @@ const EncounterSetup = {
       const el = document.getElementById('encBudget');
       if(el) el.textContent = `Бюджет: ${budget()} XP · редакция ${edition()}`;
     }
-    function fillParty(renderPartyAnalysis){
+    function fillParty(renderPartyAnalysis, partyPcs){
       const lvl = document.getElementById('encLevel');
       const size = document.getElementById('encSize');
       if(lvl && !lvl.options.length) lvl.innerHTML = ShiraHtml.html`${Array.from({length:20},(_,i)=>ShiraHtml.html`<option value="${i+1}"${i+1===5?' selected':''}>${i+1}</option>`)}`;
       if(size && !size.options.length) size.innerHTML = ShiraHtml.html`${Array.from({length:8},(_,i)=>ShiraHtml.html`<option value="${i+1}"${i+1===4?' selected':''}>${i+1}</option>`)}`;
+      if(Array.isArray(partyPcs) && partyPcs.length){
+        const avg = Math.round(partyPcs.reduce((sum, pc) => sum + Math.max(1, Math.min(20, +pc.level || 5)), 0) / partyPcs.length);
+        if(lvl) lvl.value = String(Math.max(1, Math.min(20, avg)));
+        if(size) size.value = String(Math.max(1, Math.min(8, partyPcs.length)));
+      }
       const edSel = document.getElementById('encEdition');
       if(edSel && !edSel.dataset.init){
         edSel.dataset.init = '1';

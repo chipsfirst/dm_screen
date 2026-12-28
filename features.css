@@ -760,6 +760,7 @@ body.table-mode .bt-palette{font-size:14px}
 .pss-slides button.active small{color:var(--on-accent, var(--sel-text))}
 .pss-slides button.active small{opacity:.86}
 .pss-hint{min-height:20px; font-size:12px; line-height:1.4}
+.pss-opt{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text); cursor:pointer; user-select:none}
 .pss-foot{margin-top:0; padding:12px 16px 14px; border-top:1px solid var(--line)}
 .pss-handout{padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel2)}
 @media (max-width:560px){
@@ -1488,6 +1489,12 @@ html[data-theme="light"] .menu-panel#menuPanel .menu-themes button.active{
 .map-layout{gap:10px; padding:10px 16px 0}
 .map-rail{border:1px solid var(--line); border-radius:16px; background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
 .map-layout.rail-collapsed .map-rail{border-color:transparent}
+/* Одна карта — колонка не пустует: подсказка про добавление сцен */
+.map-rail:has(> .map-tab[data-mid]):not(:has(> .map-tab[data-mid] + .map-tab[data-mid]))::after{
+  content:"Пока одна карта. Добавьте ещё через ＋ — все сцены появятся здесь списком.";
+  margin-top:4px; padding:8px 6px; border:1px dashed var(--line); border-radius:10px;
+  font-size:11.5px; line-height:1.35; color:var(--muted); text-align:center;
+}
 .map-canvas{border:1px solid var(--line); border-radius:16px}
 body.map-present .screen-head{display:none}
 body.map-present .map-layout{padding:0; gap:0}
@@ -1558,6 +1565,7 @@ body.map-present .map-canvas{border:0; border-radius:0}
   color:rgba(255,255,255,.86); font-weight:500;
 }
 .home-hero-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 2px}
+.home-cover .home-hero-actions > button[hidden]{display:none}
 .home-cover .home-hero-actions > button{
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
   height:38px; min-height:38px; padding:0 14px!important;
@@ -1577,11 +1585,6 @@ body.map-present .map-canvas{border:0; border-radius:0}
 }
 .home-btn:hover{border-color:var(--accent2); color:var(--text); background:var(--panel)}
 .home-btn .gi{width:15px; height:15px; color:var(--muted)}
-.home-badges{display:flex; gap:6px; flex-wrap:wrap; margin-left:auto}
-.home-badges span{
-  font-size:11px; line-height:1.2; padding:6px 10px; border-radius:999px;
-  border:1px solid var(--line); background:var(--panel); color:var(--muted); white-space:nowrap;
-}
 .home-cover .home-dashboard{
   padding:13px 14px; border-radius:18px; border:1px solid var(--line); background:var(--panel);
   box-shadow:0 1px 2px rgba(18,20,24,.05); overflow:visible;
@@ -1629,9 +1632,6 @@ body.map-present .map-canvas{border:0; border-radius:0}
 .home-quote-line .hq-kicker{font-size:9.5px; letter-spacing:.09em}
 .home-quote-line button{align-self:center; border-radius:8px}
 
-@media (max-width:900px){
-  .home-badges{display:none}
-}
 @media (max-width:760px){
   .home-wrap, .home-cover{padding:10px 12px 6px}
   .home-cover .cover-hero{min-height:200px}
@@ -1662,7 +1662,8 @@ body.map-present .map-canvas{border:0; border-radius:0}
 @media (max-width:440px){
   .home-cover .cover-hero{min-height:180px}
   .home-cover .cover-copy{min-height:180px; padding:16px 14px}
-  .home-cover .dash-last{grid-template-columns:1fr}
+  .home-cover .dash-last{grid-template-columns:1fr 1fr; gap:6px}
+  .home-cover .pult-status-item{min-height:64px; padding:8px 10px}
   .home-cover .cover-kicker{font-size:9px; padding:3px 8px}
 }
 
@@ -2594,9 +2595,7 @@ html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient
 .home-cover .dash-last-note[hidden]{display:none}
 .home-cover .dash-last-note .note-label{display:block; font-size:9.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin-bottom:2px}
 .home-cover .dash-last-note p{margin:0; font-size:12.5px; line-height:1.45; color:var(--text)}
-.home-cover .pult-quick-card,.home-cover .pult-recent-card{padding:13px 14px; border-radius:18px; border:1px solid var(--line); background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
-.home-cover .pult-quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px}
-.home-cover .pult-quick-grid .home-btn{display:inline-flex; align-items:center; justify-content:center; text-align:center; height:36px; min-height:36px; padding:0 10px; font-size:12.5px; line-height:1; width:100%}
+.home-cover .pult-recent-card{padding:13px 14px; border-radius:18px; border:1px solid var(--line); background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
 .home-cover .pult-recent-card .home-dash-head{align-items:center; margin-bottom:6px}
 .home-cover .pult-link{border:0; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer; padding:2px 6px; border-radius:6px}
 .home-cover .pult-link:hover{color:var(--heading); background:var(--panel2)}
@@ -2613,10 +2612,8 @@ html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient
 .home-cover .pult-recent-empty{margin:2px 0; font-size:12px; color:var(--muted); line-height:1.45}
 @media (max-width:900px){
   .home-cover .pult-grid{grid-template-columns:1fr}
-  .home-cover .pult-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:520px){
-  .home-cover .pult-quick-grid{grid-template-columns:1fr 1fr}
   .home-cover .home-dash-head h2{white-space:normal}
   .home-cover .home-dashboard .home-dash-head{flex-wrap:wrap}
   .home-cover .dash-open-btn{width:100%}
@@ -2859,7 +2856,6 @@ html[data-theme="light"] .home-cover .dash-progress i{background:linear-gradient
 .home-cover .cover-copy{min-height:200px; padding:20px 26px}
 .home-cover .cover-hero h1{font-size:clamp(30px, 3.4vw, 44px)}
 .home-cover .pult-grid{gap:10px}
-.home-cover .pult-quick-card,
 .home-cover .pult-recent-card{border-radius:var(--panel-radius); border:var(--panel-border); box-shadow:var(--panel-shadow)}
 .home-cover .home-dashboard,
 .home-cover .home-quickstart{border-radius:var(--panel-radius); border:var(--panel-border); box-shadow:var(--panel-shadow)}
@@ -2948,7 +2944,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .blocks .block:hover{border-color:var(--card-edge-hi); box-shadow:0 4px 16px rgba(18,20,24,.07)}
 .home-cover .pult-recent-copy b{font-size:13px}
 .home-cover .pult-recent-copy small{font-size:11px}
-.home-cover .pult-quick-grid .home-btn{font-size:12.5px}
 
 @media (prefers-reduced-motion: reduce){
   .blocks .block, .home-btn, .view-toolbar button, .map-toolbar button, .battle-toolbar button, .music-toolbar button{transition:none!important}
@@ -3055,8 +3050,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   body:has(#view-music:not([hidden])) .dice-tray{opacity:0; visibility:hidden; pointer-events:none}
 }
 @media (max-width:899px){
-  .toast{bottom:116px}
-  body.has-table-hud .toast{bottom:172px}
+  .toast-stack{bottom:116px}
+  body.has-table-hud .toast-stack{bottom:172px}
 }
 @media (max-width:700px){
   #view-battle .battle-toolbar #battleNextTurn{order:-1}
@@ -3209,9 +3204,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #view-master[hidden]{display:none}
 #view-master .screen-head{padding-left:0; padding-right:0}
 .ma-count{margin-left:auto; font-size:11.5px; font-weight:600; color:var(--muted); white-space:nowrap}
-.ma-bar{position:sticky; top:0; z-index:4; display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05); flex:0 0 auto}
+.ma-bar{position:sticky; top:0; z-index:4; display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; padding:10px 14px; border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05); flex:0 0 auto}
 .ma-tabs{display:flex; gap:6px}
-.ma-tab{height:32px; min-height:32px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer}
+.ma-tab{height:32px; min-height:32px; padding:0 12px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--panel2); color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer}
 .ma-tab.on{background:var(--sel); border-color:var(--card-edge-hi); color:var(--sel-text)}
 .ma-bar input[type="search"]{flex:1 1 220px; min-width:0; height:34px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); font-size:13px; outline:none}
 .ma-bar input:focus,.ma-filters select:focus{border-color:var(--accent)}
@@ -3220,7 +3215,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ma-filters select{height:34px; max-width:170px; padding:0 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); font-size:12px; outline:none}
 .ma-filter-check{display:inline-flex; align-items:center; gap:5px; height:34px; font-size:12px; color:var(--muted); white-space:nowrap; cursor:pointer}
 .ma-filter-check input{width:14px; height:14px; margin:0; accent-color:var(--accent); cursor:pointer}
-.ma-body{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); overflow:hidden; border:1px solid var(--line); border-radius:16px; background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
+.ma-body{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--panel); box-shadow:0 1px 2px rgba(18,20,24,.05)}
 .ma-body:not(.ma-reading){grid-template-columns:minmax(0,1fr)}
 .ma-body:not(.ma-reading) .ma-list{border-right:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); align-content:start; gap:8px}
 .ma-list{overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; border-right:1px solid var(--line); min-height:0}
@@ -3229,8 +3224,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ma-card.on{border-color:var(--accent); background:var(--sel)}
 .ma-card.is-read{border-color:color-mix(in srgb, var(--accent2) 28%, var(--line))}
 .ma-card-title{font-size:13.5px; font-weight:650; color:var(--heading); line-height:1.3}
-.ma-card-desc{font-size:11.5px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-.ma-card-meta{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:2px; font-size:10.5px; color:var(--muted)}
+.ma-card-desc{font-size:12px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.ma-card-meta{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:2px; font-size:11px; color:var(--muted)}
 .ma-read-tag{font-size:10.5px; font-weight:650; color:var(--accent2); white-space:nowrap}
 .ma-empty{padding:22px 12px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.5; grid-column:1 / -1}
 .ma-reader{overflow:auto; padding:0 18px 22px; min-height:0; background:var(--panel)}
@@ -3283,7 +3278,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .ma-tip-src{align-self:flex-start; padding:3px 8px !important; font-size:11px !important; border-radius:6px}
 .ma-reader-actions{display:flex; gap:8px; margin-top:16px; padding-top:10px; border-top:1px solid var(--line)}
 .ma-reader-actions button{height:30px; min-height:30px; padding:0 10px; font-size:12px}
-.ma-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 4px; font-size:11.5px; color:var(--muted); flex:0 0 auto}
+.ma-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 4px; font-size:12px; color:var(--muted); flex:0 0 auto}
 .ma-foot .hint a{color:var(--muted); text-decoration:none}
 .ma-foot .hint a:hover{color:var(--accent2); text-decoration:underline}
 @media (max-width:800px){
@@ -3292,9 +3287,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .ma-count{font-size:10.5px}
   .ma-bar{padding:8px 10px; border-radius:12px; gap:7px}
   .ma-bar input[type="search"]{flex:1 1 100%; height:36px}
-  .ma-filters{display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%}
-  .ma-filters select{max-width:none; width:100%; height:32px; font-size:11.5px; min-width:0}
-  .ma-filter-check{height:32px; font-size:11.5px}
+  .ma-filters{display:flex; flex-wrap:nowrap; gap:6px; width:100%; overflow-x:auto; padding-bottom:2px; scrollbar-width:thin; -webkit-overflow-scrolling:touch}
+  .ma-filters select{max-width:none; width:auto; flex:0 0 auto; height:32px; font-size:11.5px; min-width:0}
+  .ma-filter-check{height:32px; font-size:11.5px; flex:0 0 auto}
   .ma-body{display:block; overflow:auto; border-radius:12px}
   .ma-body:not(.ma-reading) .ma-list{display:flex; flex-direction:column}
   .ma-list{overflow:visible; border-right:0; border-bottom:1px solid var(--line)}
@@ -3304,4 +3299,49 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .ma-body:not(.ma-reading) .ma-reader[hidden]{display:none}
   .ma-foot .hint{display:none}
   .ma-foot{justify-content:flex-start}
+}
+
+/* Короткая подпись «Карточки» на узких экранах */
+.tabbar.dock .tl-short{display:none}
+@media (max-width:480px){
+  .topbar .tabbar.dock .tl-full{display:none}
+  .topbar .tabbar.dock .tl-short{display:inline}
+}
+
+/* Запас снизу, чтобы плавающая кнопка «Кости» не закрывала последние элементы */
+@media (max-width:700px){
+  .home-wrap{padding-bottom:84px}
+  .session-editor{padding-bottom:84px}
+  #view-master .ma-body{padding-bottom:76px}
+}
+
+/* ═══ Улучшения: мобильная шапка, сброс фильтров, skeleton и прогресс чтения ═══ */
+.ma-reset{height:32px; min-height:32px; padding:0 10px; border:1px solid var(--line); border-radius:var(--radius-sm); background:transparent; color:var(--muted); font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap}
+.ma-reset:hover{color:var(--text); border-color:var(--card-edge-hi)}
+.ma-reader-head::after{content:''; position:absolute; left:0; bottom:-1px; height:2px; width:calc(var(--ma-progress, 0) * 100%); background:var(--accent2); border-radius:2px; pointer-events:none}
+.ma-skel{display:flex; flex-direction:column; pointer-events:none; gap:7px; min-height:88px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel2)}
+.ma-skel-line{display:block; height:9px; border-radius:6px; background:linear-gradient(90deg,var(--panel2) 20%, color-mix(in srgb, var(--panel2) 55%, var(--line)) 50%, var(--panel2) 80%); background-size:200% 100%; animation:maSkel 1.25s linear infinite}
+.ma-skel-line.t{height:13px; width:72%}
+.ma-skel-line.s{width:52%}
+@keyframes maSkel{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.ma-skel-line{animation:none}}
+.ma-filters::-webkit-scrollbar{height:4px}
+.ma-filters::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
+#btnDiceTop{display:none}
+.topbar #rollHistBtn, .topbar #btnGameTimer, .topbar .theme-picker, .topbar #btnFullscreen{display:none}
+.menu-mobile-tools{display:grid; grid-template-columns:1fr 1fr; gap:4px; grid-column:1 / -1; width:100%; margin-top:4px; padding-top:4px; border-top:1px solid var(--line)}
+.menu-panel#menuPanel .menu-quick .menu-mobile-tools button{min-height:30px; font-size:11.5px; padding:4px 6px}
+@media (max-width:700px){
+  #btnDiceTop{display:inline-flex; align-items:center; justify-content:center; min-width:32px; width:32px; height:32px; min-height:32px; padding:0; border:1px solid transparent; border-radius:var(--radius-sm); background:transparent; color:var(--muted); box-shadow:none; filter:none}
+  #btnDiceTop .gi{width:18px; height:18px; color:currentColor; fill:currentColor}
+  #btnDiceTop:hover, #btnDiceTop[aria-expanded="true"]{background:var(--panel2); color:var(--text)}
+  .topbar #rollHistBtn, .topbar #btnGameTimer, .topbar #btnTheme, .topbar #btnFullscreen{display:none}
+  .topbar .main-head .menu-panel{position:fixed; top:56px; right:10px; left:auto}
+  .dice-tray-toggle{display:none}
+  .menu-mobile-tools{display:grid; grid-template-columns:1fr 1fr; gap:4px; grid-column:1 / -1; width:100%; margin-top:4px; padding-top:4px; border-top:1px solid var(--line)}
+  .menu-panel#menuPanel .menu-quick .menu-mobile-tools button{min-height:30px; font-size:11.5px; padding:4px 6px}
+  .editor-title-row{gap:4px}
+}
+@media (max-width:480px){
+  #view-master .ma-filters{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
 }

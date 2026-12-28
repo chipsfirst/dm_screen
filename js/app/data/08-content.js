@@ -1,7 +1,7 @@
 import { ShiraHtml } from '../core/00-html.js';
 import { save, makeBlock } from '../core/01-state.js';
 const esc = (s) => ShiraHtml.esc(s);
-function render(){ if(typeof window.render === 'function') window.render(); }
+function renderBlocks(){ if(typeof window.render === 'function') window.render(); }
 function renderLib(){
   const q = normalizeLib(libSearch.value);
   const kind = libKind.value;
@@ -100,7 +100,7 @@ function addSpellBlock(s){
   if(s.desc) txt += `\n\n—————\n${s.desc}`;
   b.text = txt;
   blocks.push(b);
-  save(); render();
+  save(); renderBlocks();
 }
 function addItemBlock(it){
   let txt = `Тип: ${it.t}`;
@@ -115,7 +115,7 @@ function addRuleBlock(r){
   const b=makeBlock('rule', r.title);
   b.text = r.text||'';
   blocks.push(b);
-  save(); render();
+  save(); renderBlocks();
 }
 function addFeatBlock(f){
   if(!f) return;
@@ -158,7 +158,7 @@ function showTab(name){
   Object.values(tabs).forEach(view => { view.hidden = true; });
   if(activeView) activeView.hidden = false;
   if(name==='chars'){
-    render();
+    renderBlocks();
   } else if(name==='sessions'){
     ensureSessions();
   } else if(name==='map'){

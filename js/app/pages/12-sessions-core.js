@@ -24,12 +24,17 @@ async function saveFile(name, content, mime){
     ? content
     : new Blob([content], { type: mime || 'application/octet-stream' });
   const T = window.__TAURI__;
-  if(T && T.dialog && T.core && typeof T.core.invoke === 'function'){
+  if(T && T.core && typeof T.core.invoke === 'function'){
     try{
-      const path = await T.dialog.save({ defaultPath: name });
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ''));
+        fr.onerror = () => reject(fr.error || new Error('не удалось прочитать файл'));
+        fr.readAsDataURL(blob);
+      });
+      const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+      const path = await T.core.invoke('save_file_dialog', { defaultName: name, contentsB64: b64 });
       if(!path) return false;
-      const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));
-      await T.core.invoke('save_file', { path, contents: bytes });
       toast('Сохранено: ' + path);
       return true;
     }catch(e){

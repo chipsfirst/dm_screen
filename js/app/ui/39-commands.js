@@ -69,7 +69,7 @@ import { ShiraHtml } from '../core/00-html.js';
       { title:'Новая сессия', hint:'сессии', kw:'session new новая сессия конспект', run:()=>{ goTab('sessions'); setTimeout(()=>clickId('sessionNew'), 30); } },
       { title:'Добавить персонажа', hint:'ширма', kw:'pc character персонаж герой новый', run:()=>{ goTab('chars'); setTimeout(()=>clickId('addPcTop'), 30); } },
       { title:'Авторезервные копии', hint:'данные', kw:'backup автокопии резервные копии восстановить', run:()=>{ if(window.ShiraAutoBackup && typeof window.ShiraAutoBackup.open === 'function') window.ShiraAutoBackup.open(); } },
-      { title:'Сделать автокопию сейчас', hint:'данные', kw:'backup snapshot автокопия сохранить сейчас', run:()=>{ if(window.ShiraAutoBackup){ const r = window.ShiraAutoBackup.makeNow('manual'); if(typeof toast === 'function') toast(r && r.saved ? 'Автокопия сохранена' : 'Не удалось сохранить автокопию'); } } },
+      { title:'Сделать автокопию сейчас', hint:'данные', kw:'backup snapshot автокопия сохранить сейчас', run:()=>{ if(window.ShiraAutoBackup){ const r = window.ShiraAutoBackup.makeNow('manual'); Promise.resolve(r && r.promise).then(ok => { if(typeof toast === 'function') toast(ok ? 'Автокопия сохранена' : 'Не удалось сохранить автокопию'); }); } } },
       { title:'Экспорт всех данных', hint:'данные', kw:'export скачать json файл резервная копия', run:()=>clickId('btnExport') },
       { title:'Импорт резервной копии', hint:'данные', kw:'import импорт восстановить файл', run:()=>clickId('btnImport') },
       { title:'Проверка данных', hint:'данные', kw:'data check проверка связи ссылки', run:()=>clickId('btnDataCheck') },

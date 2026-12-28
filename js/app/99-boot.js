@@ -1,6 +1,6 @@
 import { loadBlocks, migrateMedia } from './core/05-boot-data.js';
 import { markSchemaVersion } from './core/04-schema.js';
-import { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, loadAllMedia, hydrateIcons } from './core/01-state.js';
+import { readBlocks, makeBlock, sanitizeRes, persistBlocks, mediaCache, idbPut, hydrateIcons } from './core/01-state.js';
 import { render } from './ui/02-render.js';
 import { initCanvasEvents } from './ui/03-ui.js';
 import { ensureBgProp } from './data/08-content-srd.js';
@@ -22,7 +22,7 @@ import { ShiraStore } from './core/00-storage.js';
 
   function applyMedia(){
     return migrateMedia({
-      blocks, maps, mediaCache, idbPut, loadAllMedia, persistBlocks, saveMap
+      blocks, maps, mediaCache, idbPut, persistBlocks, saveMap
     });
   }
 
