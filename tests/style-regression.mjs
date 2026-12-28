@@ -195,6 +195,16 @@ try{
       console.log(`ВСЕГО ОТЛИЧИЙ: ${total}`);
       const uniq = [...allKeys.values()].sort((a,b) => b.states.size - a.states.size);
       for(const r of uniq) console.log(`  ${r.key} | ${[...r.props].join(',')} | ${r.states.size} сост.`);
+      const maxDelta = new Map();
+      for(const c of samples){
+        if(!/^-?[\d.]+px$/.test(c.from) || !/^-?[\d.]+px$/.test(c.to)) continue;
+        const d = Math.abs(parseFloat(c.from) - parseFloat(c.to));
+        const cur = maxDelta.get(c.prop);
+        if(!cur || d > cur.max) maxDelta.set(c.prop, { max:d, from:c.from, to:c.to, at:`${c.width}/${c.tab} ${c.path}` });
+      }
+      for(const [prop, s] of maxDelta) console.log(`  MAX ${prop}: ${s.max}px (${s.from} -> ${s.to}) ${s.at}`);
+      console.log('Примеры отличий:');
+      for(const c of samples.slice(0, 30)) console.log(`  [${c.width}/${c.tab}] ${c.path} ${c.tag}${c.id?'#'+c.id:''}${c.cls?'.'+c.cls.split(/\s+/).join('.'):''} ${c.prop}: "${c.from}" -> "${c.to}"`);
       fs.mkdirSync('test-results', { recursive:true });
       fs.writeFileSync('test-results/style-diff.json', JSON.stringify(samples, null, 1));
       fs.writeFileSync('test-results/restore.json', JSON.stringify([...restore.keys()], null, 1));
