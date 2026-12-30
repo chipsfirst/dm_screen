@@ -28,7 +28,7 @@ try{
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
-  await page.waitForSelector('.tabbar [role="tab"]');
+  await page.waitForSelector('#canvas .block', { state:'attached' });
   await page.evaluate(() => window.ShiraMusic.ensure());
   for(let i=0;i<50;i++){
     if(await page.evaluate(() => typeof window.musicFmtTime === 'function')) break;

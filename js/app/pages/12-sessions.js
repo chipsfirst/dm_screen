@@ -1,8 +1,7 @@
 import { mediaCache } from '../core/01-state.js';
-import { uiPrompt } from '../ui/06-modals.js';
-import { insertHtmlAtCaret, saveFile, updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
+import { insertHtmlAtCaret, saveFile, updateSessionEmpty } from './12-sessions-core.js';
 import { renderSessionsList, selectSession, newSession, openSessionById } from './12-sessions-list-ui.js';
-import { sessionParticipants, applySessionMode, saveSessionFolds } from './12-sessions-list.js';
+import { saveSessionFolds } from './12-sessions-list.js';
 import { bindSessionControls } from './12-sessions-controls.js';
 import { pushSessionVersion } from './12-sessions-history.js';
 import { renderSessionLinks } from '../ui/17-sessions-ext.js';
@@ -24,56 +23,9 @@ setSessionHooks({
   renderLinks: renderSessionLinks
 });
 
-function selRange(){
-  const s=window.getSelection();
-  return (s && s.rangeCount)? s.getRangeAt(0) : null;
-}
-/* проверка, что выделение (или его граница) внутри блока tag */
-function isInBlock(tag){
-  const r=selRange(); if(!r) return false;
-  let n=r.commonAncestorContainer;
-  if(n.nodeType===3) n=n.parentNode;
-  while(n && n!==document.body){
-    if(n.nodeType===1 && String(n.nodeName).toLowerCase()===tag) return true;
-    n=n.parentNode;
-  }
-  return false;
-}
 function bindSessionToolbar(){
-  const bar=document.getElementById('sessionToolbar');
   const ed=document.getElementById('sessionEditor');
-  if(!bar || !ed) return;
-  // mousedown с preventDefault — чтобы не терять выделение в редакторе
-  bar.addEventListener('mousedown', e=>{ if(e.target.closest('button')) e.preventDefault(); });
-  bar.querySelectorAll('[data-cmd]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      ed.focus();
-      try{ document.execCommand(btn.dataset.cmd, false, null); }catch(e){}
-      afterEdit();
-    });
-  });
-  bar.querySelectorAll('[data-block]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      ed.focus();
-      const tag=btn.dataset.block;
-      if(tag==='blockquote'){
-        // переключатель: внутри цитаты — вернуть обычный текст, иначе сделать цитатой
-        const inside=isInBlock('blockquote');
-        try{ document.execCommand('formatBlock', false, inside ? 'p' : 'blockquote'); }catch(e){}
-      } else {
-        try{ document.execCommand('formatBlock', false, tag); }catch(e){}
-      }
-      afterEdit();
-    });
-  });
-  bar.querySelectorAll('[data-link]').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      ed.focus();
-      const url=await uiPrompt('Адрес ссылки (URL):','https://'); if(!url) return;
-      try{ document.execCommand('createLink', false, url); }catch(e){}
-      afterEdit();
-    });
-  });
+  if(!ed) return;
   // вставка форматированного текста проходит через санитайзер
   ed.addEventListener('paste', e=>{
     const cd=e.clipboardData; if(!cd) return;
@@ -93,7 +45,6 @@ function bindSessionToolbar(){
   function afterEdit(){
     const s=findSession(activeSessionId); if(s){ s.html=ed.innerHTML.replace(/\u200b/g,''); s.updated=Date.now(); scheduleSaveSessions(); }
     updateSessionEmpty();
-    updateHistoryButtons();
   }
 }
 
@@ -173,7 +124,7 @@ function insertImageIntoSession(file){
 
 Object.assign(window, {
   openSessionById, loadSessions, persistSessions, ensureSessions, renderSessionsList, selectSession, saveFile, findSession, pushSessionVersion,
-  htmlToMarkdown, safeFileName, downloadFile, openExternalLink, sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, sessionModeOf, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate, stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds, headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading, sessionSavedLabel, sessionParticipants, applySessionMode, saveSessionFolds
+  htmlToMarkdown, safeFileName, downloadFile, openExternalLink, sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, sessionModeOf, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate, stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds, headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading, sessionSavedLabel, saveSessionFolds
 });
 
 export {};

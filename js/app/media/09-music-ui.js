@@ -5,27 +5,42 @@ function musicRenderNow(){
   const box = document.getElementById('musicNow');
   if(!box) return;
   const tr = music.currentId ? musicTrack(music.currentId) : null;
-  if(!tr){
-    if(!box.hidden) box.hidden = true;
-    return;
-  }
   box.hidden = false;
   const title = document.getElementById('mnTitle');
-  if(title) title.textContent = tr.title + (tr.artist ? ' — ' + tr.artist : '');
-  const dur = (musicAudio && isFinite(musicAudio.duration) && musicAudio.duration > 0) ? musicAudio.duration : (+tr.dur || 0);
-  const cur = (musicAudio && isFinite(musicAudio.currentTime)) ? musicAudio.currentTime : 0;
+  const sub = document.getElementById('mnSub');
+  const art = document.getElementById('mnArt');
+  const listEl = document.getElementById('mnList');
   const curEl = document.getElementById('mnCur');
   const durEl = document.getElementById('mnDur');
+  const play = document.getElementById('mnPlay');
+  const seek = document.getElementById('mnSeek');
+  if(listEl) listEl.textContent = musicListName(music.currentList);
+  if(!tr){
+    box.classList.add('is-empty');
+    if(title) title.textContent = 'Ничего не играет';
+    if(sub) sub.textContent = 'Выберите трек из очереди ниже';
+    if(art) art.textContent = '♪';
+    if(curEl) curEl.textContent = '0:00';
+    if(durEl) durEl.textContent = '0:00';
+    if(play){ const html = gi('play'); if(play.innerHTML !== html) play.innerHTML = html; play.title = 'Играть'; play.setAttribute('aria-label', 'Играть'); }
+    if(seek){ seek.disabled = true; seek.style.setProperty('--p', '0%'); if(document.activeElement !== seek && !musicState.mnSeeking) seek.value = 0; }
+    return;
+  }
+  box.classList.remove('is-empty');
+  if(title) title.textContent = tr.title;
+  if(sub) sub.textContent = [tr.artist || 'Ширма мастера', musicListName(music.currentList)].filter(Boolean).join(' · ');
+  if(art) art.textContent = (Array.from(String(tr.title || '♪').trim())[0] || '♪').toUpperCase();
+  const dur = (musicAudio && isFinite(musicAudio.duration) && musicAudio.duration > 0) ? musicAudio.duration : (+tr.dur || 0);
+  const cur = (musicAudio && isFinite(musicAudio.currentTime)) ? musicAudio.currentTime : 0;
   if(curEl) curEl.textContent = musicFmtTime(cur);
   if(durEl) durEl.textContent = dur ? musicFmtTime(dur) : '—';
-  const play = document.getElementById('mnPlay');
   if(play){
     const playing = !!(musicAudio && !musicAudio.paused);
     const html = playing ? gi('pause') : gi('play');
     if(play.innerHTML !== html) play.innerHTML = html;
     play.title = playing ? 'Пауза' : 'Играть';
+    play.setAttribute('aria-label', playing ? 'Пауза' : 'Играть');
   }
-  const seek = document.getElementById('mnSeek');
   if(seek){
     seek.disabled = !dur;
     const pct = dur ? Math.min(100, Math.max(0, cur / dur * 100)) : 0;

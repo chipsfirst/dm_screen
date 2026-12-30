@@ -1,0 +1,687 @@
+/* ═══ «Афиша кампании»: выбранное направление главной и оболочки ═══ */
+/* Тёмная стеклянная оболочка (шапка + рельса) и кинематографичная главная. */
+
+/* Тёмные токены локально: «Афиша» не должна зависеть от светлой темы оформления */
+.topbar,
+.home-wrap.afisha-home{
+  --bg:#0b0e14; --panel:#121720; --panel2:#1b2230;
+  --line:rgba(255,255,255,.14); --card-edge:rgba(255,255,255,.16); --card-edge-hi:rgba(242,193,78,.45);
+  --text:#f6f2e8; --muted:rgba(255,255,255,.62); --heading:#fff8e8;
+  --accent:#f2c14e; --accent2:#f2c14e; --accent3:#eab93c;
+  --sel:#f2c14e; --sel2:#eab93c; --sel-text:#261c08; --on-accent:#261c08;
+  --ok:#7bd88f; --danger:#e57c73;
+  --btn-bg:rgba(255,255,255,.055); --btn-text:#f6f2e8; --btn-border:rgba(255,255,255,.12);
+  --card-shadow:none; --modal-shadow:0 18px 46px rgba(0,0,0,.42);
+}
+
+/* ── Верхняя панель ── */
+.topbar{
+  position:relative; z-index:40;
+  display:flex; align-items:center; gap:12px;
+  height:64px; min-height:64px; padding:10px 22px;
+  background:rgba(11,14,20,.88);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  color:#f6f2e8;
+}
+.topbar-left{display:flex; align-items:center; gap:9px; flex:0 0 auto; min-width:0; width:auto; overflow:visible; order:1;}
+.topbar .site-logo{width:34px; height:34px; filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));}
+.topbar .brand-name{
+  font-family:var(--font-head); font-size:15.5px; font-weight:700; letter-spacing:0;
+  color:#fff8e8; white-space:nowrap;
+}
+.topbar #btnLibraryTop{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:34px; height:34px; min-width:34px; min-height:34px; padding:0;
+  border:1px solid rgba(255,255,255,.14); border-radius:10px;
+  background:rgba(13,17,24,.5); color:rgba(255,255,255,.82); box-shadow:none;
+}
+.topbar #btnLibraryTop:hover,.topbar #btnLibraryTop:focus-visible{
+  background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.22);
+}
+.topbar #btnLibraryTop .gi{width:19px; height:19px; color:currentColor; fill:currentColor;}
+
+.topbar .topbar-search{
+  order:2; flex:1 1 220px; max-width:330px; min-width:130px; height:36px;
+  margin-left:4px; padding:0 10px; gap:8px;
+  border:1px solid rgba(255,255,255,.14); border-radius:10px;
+  background:rgba(13,17,24,.5); color:rgba(255,255,255,.62);
+  font:500 12px/1 var(--font-ui); text-align:left;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+.topbar .topbar-search:hover{
+  border-color:rgba(242,193,78,.45); color:#fff; background:rgba(255,255,255,.08);
+}
+.topbar .topbar-search .gi{width:15px; height:15px; color:rgba(255,255,255,.6);}
+.topbar .topbar-search kbd{
+  background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.16); color:rgba(255,255,255,.62);
+}
+
+.topbar .afisha-mode{
+  order:3; margin-left:auto; flex:0 0 auto;
+  display:flex; align-items:center; gap:2px; padding:4px;
+  border:1px solid rgba(255,255,255,.14); border-radius:999px;
+  background:rgba(13,17,24,.58);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+}
+.topbar .afisha-mode button{
+  height:30px; min-height:30px; padding:0 14px; border:0; border-radius:999px;
+  background:transparent!important; color:rgba(255,255,255,.6)!important; box-shadow:none!important;
+  font-family:var(--font-ui); font-size:12px; font-weight:600; line-height:1; white-space:nowrap;
+  transition:background .15s ease, color .15s ease;
+}
+.topbar .afisha-mode button:hover{color:#fff!important; background:rgba(255,255,255,.07)!important;}
+.topbar .afisha-mode button.on{
+  background:rgba(255,255,255,.16)!important; color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+
+.topbar .main-head{
+  order:4; display:flex; align-items:center; justify-content:flex-end;
+  margin-left:8px; padding:0; border:0; flex:0 0 auto; min-width:0;
+}
+.topbar .main-head .actions{display:flex; align-items:center; gap:4px; flex-wrap:nowrap; padding-left:0; border-left:0;}
+.topbar .main-head .actions button,
+.topbar #btnGameTimer,.topbar #rollHistBtn,.topbar #btnTheme,.topbar #btnFullscreen,.topbar #btnMenu{
+  height:34px; min-height:34px; min-width:34px; padding:0 9px;
+  border:1px solid transparent; border-radius:10px; background:transparent;
+  color:rgba(255,255,255,.72); box-shadow:none; filter:none;
+  font-family:var(--font-ui); font-size:12.5px; font-weight:600;
+}
+.topbar .main-head .actions button:hover,
+.topbar #btnGameTimer:hover,.topbar #rollHistBtn:hover,.topbar #btnTheme:hover,
+.topbar #btnFullscreen:hover,.topbar #btnMenu:hover,
+.topbar #btnGameTimer[aria-expanded="true"],.topbar #rollHistBtn[aria-expanded="true"],
+.topbar #btnMenu[aria-expanded="true"]{
+  background:rgba(255,255,255,.10); color:#fff; border-color:rgba(255,255,255,.14); filter:none;
+}
+.topbar #btnTheme{width:34px; padding:0;}
+.topbar #btnMenu{font-size:16px; padding:0 10px;}
+.topbar .musicbar{
+  display:flex; align-items:center; gap:7px;
+  height:36px; max-width:200px; min-width:0; flex:0 1 auto;
+  padding:0 10px 0 4px; margin:0 4px 0 0;
+  border:1px solid rgba(255,255,255,.14); border-radius:999px;
+  background:rgba(13,17,24,.5); box-shadow:none;
+}
+.topbar .musicbar #mbPlay{
+  width:26px; height:26px; min-width:26px; min-height:26px; padding:0;
+  border:0; border-radius:50%; background:linear-gradient(180deg,#ffe28a,#eab93c);
+  color:#261c08; box-shadow:none;
+}
+.topbar .musicbar .mb-title-text{color:#f4f1e8;}
+.topbar .musicbar.is-empty .mb-title-text{color:rgba(255,255,255,.55);}
+.topbar .musicbar .mb-title:hover{color:#fff;}
+
+/* ── Боковая рельса на десктопе ── */
+@media (min-width:900px){
+  :root{--side-nav-w:92px;}
+  body.nav-collapsed{--side-nav-w:72px;}
+  .main{padding-left:var(--side-nav-w);}
+  .dice-tray{left:calc((var(--side-nav-w) - 62px) / 2); right:auto; bottom:14px; align-items:flex-start;}
+  .topbar .tabbar.dock{
+    position:fixed; left:0; top:0; right:auto; bottom:0; transform:none; z-index:60;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px;
+    width:var(--side-nav-w); max-width:none; height:100vh; height:100dvh;
+    margin:0; padding:16px 8px 18px;
+    flex-wrap:nowrap; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+    background:rgba(12,16,23,.56);
+    border:0; border-right:1px solid rgba(255,255,255,.13); border-radius:0;
+    box-shadow:18px 0 46px rgba(0,0,0,.16);
+    -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25);
+    -webkit-mask-image:none; mask-image:none;
+  }
+  .topbar .tabbar.dock .side-nav-head{display:none!important;}
+  .topbar .tabbar.dock .tab-group-label{display:none!important;}
+  .topbar .tabbar.dock .tab-group{
+    display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; min-width:0;
+  }
+  .topbar .tabbar.dock .tab-group + .tab-group{
+    margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.12); width:calc(100% - 8px);
+  }
+  .topbar .tabbar.dock .tab,
+  html[data-theme] .topbar .tabbar.dock .tab{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    width:100%; min-width:0; height:58px; min-height:58px; padding:6px 2px; margin:0;
+    border:1px solid transparent; border-radius:15px; background:transparent;
+    color:rgba(255,255,255,.62); box-shadow:none; filter:none;
+    font-family:var(--font-ui); font-size:9px; font-weight:600; line-height:1.05; letter-spacing:.01em;
+    text-align:center; white-space:normal; cursor:pointer;
+    transition:background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .topbar .tabbar.dock .tab .gi{width:21px; height:21px; color:currentColor; flex:none;}
+  .topbar .tabbar.dock .tab .tab-label{
+    display:inline-block; font-size:9px; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; line-height:1.1;
+  }
+  .topbar .tabbar.dock .tab:hover,
+  html[data-theme] .topbar .tabbar.dock .tab:hover{
+    background:rgba(255,255,255,.07); color:#fff; border-color:transparent; box-shadow:none; filter:none;
+  }
+  .topbar .tabbar.dock .tab.active,
+  html[data-theme] .topbar .tabbar.dock .tab.active{
+    background:rgba(242,193,78,.15); color:#ffe39a; border-color:transparent;
+    box-shadow:inset 0 0 0 1px rgba(242,193,78,.26); filter:none; font-weight:700;
+  }
+  .topbar .tabbar.dock .tab.active .gi{color:#ffe39a;}
+}
+
+/* ── Кнопка «Ещё» и её меню (скрытые в режиме «Подготовка» разделы) ── */
+.topbar .tab-more-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  min-width:56px; height:58px; min-height:0; padding:6px 4px; border:1px solid transparent;
+  border-radius:15px; background:transparent!important; color:rgba(255,255,255,.62)!important;
+  box-shadow:none!important;
+  font-family:var(--font-ui); font-size:9px; font-weight:600; line-height:1.05;
+  flex:0 0 auto; cursor:pointer;
+}
+.topbar .tab-more-btn .tab-more-dots{font-size:20px; line-height:1; letter-spacing:2px; transform:translateY(-1px);}
+.topbar .tab-more-btn:hover{background:rgba(255,255,255,.07)!important; color:#fff!important;}
+.topbar .tab-more-btn.on{background:rgba(242,193,78,.15)!important; color:#ffe39a!important; box-shadow:inset 0 0 0 1px rgba(242,193,78,.26)!important;}
+.topbar .tab-more-btn[hidden]{display:none!important;}
+body[data-mode="all"] #tabMoreBtn,
+body[data-mode="all"] .tab-more-btn{display:none!important;}
+body[data-mode="prep"] .tabbar [data-tab="battle"],
+body[data-mode="prep"] .tabbar [data-tab="music"]{display:none!important;}
+
+.tab-more-menu{
+  position:fixed; z-index:1300; width:210px; max-width:calc(100vw - 20px);
+  padding:6px; border:1px solid rgba(255,255,255,.16); border-radius:14px;
+  background:rgba(15,19,26,.94); color:#f4f1e8;
+  box-shadow:0 18px 46px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25);
+  display:flex; flex-direction:column; gap:2px;
+  font-family:var(--font-ui);
+}
+.tab-more-menu[hidden]{display:none!important;}
+.tab-more-menu button{
+  display:flex; align-items:center; gap:9px; width:100%; height:36px; min-height:36px;
+  padding:0 10px; border:0; border-radius:9px; background:transparent; color:#f4f1e8;
+  font:600 12.5px/1 var(--font-ui); text-align:left; white-space:nowrap;
+}
+.tab-more-menu button:hover{background:rgba(255,255,255,.09);}
+.tab-more-menu button .gi{width:17px; height:17px; color:#f2c14e;}
+
+/* ── Мобильный док ── */
+@media (max-width:899px){
+  .topbar .tabbar.dock{
+    background:rgba(13,17,24,.76)!important;
+    border:1px solid rgba(255,255,255,.14)!important;
+    box-shadow:0 14px 36px rgba(0,0,0,.36)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.3)!important; backdrop-filter:blur(18px) saturate(1.3)!important;
+    border-radius:18px!important;
+  }
+  .topbar .tabbar.dock .tab,
+  html[data-theme] .topbar .tabbar.dock .tab{
+    color:rgba(255,255,255,.62)!important;
+    background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+  }
+  .topbar .tabbar.dock .tab .gi{color:currentColor;}
+  .topbar .tabbar.dock .tab.active,
+  html[data-theme] .topbar .tabbar.dock .tab.active{
+    background:rgba(242,193,78,.15)!important; color:#ffe39a!important;
+    box-shadow:inset 0 0 0 1px rgba(242,193,78,.26)!important;
+  }
+  .topbar .tabbar.dock .tab.active .gi{color:#ffe39a!important;}
+  .tab-more-btn{
+    flex:1 1 0; min-width:0; height:48px; padding:4px 2px; font-size:9px; color:rgba(255,255,255,.62);
+    flex-direction:column; gap:2px;
+  }
+  .tab-more-btn .tab-more-dots{font-size:18px;}
+}
+
+/* ── Адаптив шапки ── */
+@media (max-width:1300px) and (min-width:900px){
+  .topbar .topbar-search{flex-basis:190px; max-width:210px;}
+  .topbar .brand-name{font-size:14px;}
+  .afisha-mode button{padding:0 10px; font-size:11px;}
+  .topbar .musicbar{max-width:150px;}
+}
+@media (max-width:1150px) and (min-width:900px){
+  .topbar .topbar-search{
+    flex:0 0 38px; width:38px; min-width:38px; max-width:38px; padding:0; justify-content:center;
+  }
+  .topbar .topbar-search-text,.topbar .topbar-search kbd{display:none;}
+  .topbar{padding:10px 16px; gap:9px;}
+}
+@media (max-width:899px){
+  .topbar{padding:8px 12px; gap:7px 8px; height:auto; min-height:56px; flex-wrap:wrap;}
+  .topbar .brand-name{display:none;}
+  .topbar-left{order:1;}
+  .topbar .topbar-search{
+    order:2; flex:0 0 34px; width:34px; min-width:34px; max-width:34px; height:34px;
+    padding:0; justify-content:center; margin-left:0;
+  }
+  .topbar .topbar-search-text,.topbar .topbar-search kbd{display:none;}
+  .afisha-mode{order:3; margin-left:auto; padding:3px;}
+  .afisha-mode button{height:28px; min-height:28px; padding:0 9px; font-size:10.5px;}
+  .topbar .main-head{order:4; margin-left:8px; flex:0 1 auto;}
+  .topbar .musicbar{max-width:140px;}
+  .topbar .main-head .actions{gap:2px;}
+  .topbar #btnGameTimer,.topbar #rollHistBtn,.topbar #btnTheme,.topbar #btnFullscreen,.topbar #btnMenu{
+    width:34px; min-width:34px; height:34px; min-height:34px; padding:0;
+  }
+  .topbar .main-head .actions #btnDiceTop{width:34px; min-width:34px; padding:0;}
+}
+@media (max-width:560px){
+  .topbar{padding:7px 10px; gap:6px;}
+  .topbar .main-head{margin-left:0;}
+  .topbar .musicbar{display:none;}
+  .afisha-mode button{padding:0 8px; font-size:10px;}
+}
+
+/* ── Главная «Афиша кампании» ── */
+#view-home{background:#0b0e14; overflow:hidden;}
+.home-wrap.afisha-home{
+  position:relative; display:block;
+  width:100%; max-width:none; height:100%; min-height:0;
+  margin:0; padding:0; gap:0;
+  overflow-y:auto; overflow-x:hidden;
+  background:#0b0e14; color:#f6f2e8;
+  scrollbar-color:rgba(255,255,255,.25) transparent;
+}
+.home-wrap.afisha-home [hidden]{display:none!important;}
+.afisha-backdrop{position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;}
+.afisha-backdrop .cover-art{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center; opacity:1;
+}
+.afisha-backdrop .cover-shade{
+  position:absolute; inset:0; z-index:1;
+  background:
+    linear-gradient(90deg, rgba(7,9,14,.92) 0%, rgba(7,9,14,.68) 38%, rgba(7,9,14,.34) 68%, rgba(7,9,14,.74) 100%),
+    linear-gradient(0deg, rgba(7,9,14,.92) 0%, rgba(7,9,14,0) 48%),
+    radial-gradient(700px 320px at 82% 8%, rgba(242,193,78,.15), transparent 66%);
+}
+.afisha-grid{
+  position:relative; z-index:2;
+  display:grid; grid-template-columns:minmax(0,1fr) 336px; gap:30px; align-items:center;
+  width:100%; max-width:1400px; min-height:100%;
+  margin:0 auto; padding:28px 36px 92px 40px;
+}
+.home-cover.afisha-home .cover-hero{
+  position:relative; display:block; min-height:0; padding:0; overflow:visible;
+  border:0; border-radius:0; background:none; box-shadow:none;
+}
+.home-cover.afisha-home .cover-hero::before{display:none;}
+.home-cover.afisha-home .cover-copy{
+  position:relative; z-index:2; display:block; min-height:0; max-width:780px; padding:0;
+}
+.home-cover.afisha-home .cover-kicker{
+  display:inline-flex; align-items:center; gap:9px; align-self:auto; max-width:100%;
+  margin:0 0 14px; padding:0; border:0; border-radius:0; background:none; backdrop-filter:none;
+  color:#f2c14e; font-size:11px; font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+  text-shadow:0 2px 12px rgba(0,0,0,.5);
+}
+.home-cover.afisha-home .cover-kicker::before{content:''; width:28px; height:1px; background:#f2c14e; opacity:.8; flex:0 0 auto;}
+.home-cover.afisha-home .cover-hero h1{
+  margin:0 0 12px; max-width:780px;
+  font-family:var(--font-head); font-size:clamp(56px,6.2vw,86px); line-height:.98;
+  letter-spacing:-.025em; font-weight:700; color:#fff8e8;
+  text-shadow:0 6px 34px rgba(0,0,0,.5);
+}
+.home-cover.afisha-home .cover-lead{
+  margin:0 0 22px; max-width:560px; font-size:14px; line-height:1.46;
+  color:rgba(255,255,255,.78); font-weight:400; text-shadow:0 2px 12px rgba(0,0,0,.45);
+}
+.home-cover.afisha-home .home-hero-actions{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:0; padding:0;
+}
+.home-cover.afisha-home .home-hero-actions > button{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  height:50px; min-height:50px; padding:0 19px!important;
+  border-radius:13px; border:1px solid rgba(255,255,255,.22);
+  background:rgba(15,19,26,.52); color:#fff;
+  font-family:var(--font-ui); font-size:13.5px!important; font-weight:600; line-height:1; white-space:nowrap;
+  -webkit-backdrop-filter:blur(16px) saturate(1.25); backdrop-filter:blur(16px) saturate(1.25);
+  box-shadow:0 8px 22px rgba(0,0,0,.2);
+}
+.home-cover.afisha-home .home-hero-actions > button:hover{background:rgba(255,255,255,.14);}
+.home-cover.afisha-home .home-hero-actions .cover-primary{
+  height:50px; min-height:50px; padding:0 21px!important;
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(180deg,#ffe28a 0%,#eab93c 100%)!important;
+  color:#261c08!important; font-size:14px!important; font-weight:700;
+  box-shadow:0 12px 28px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.home-cover.afisha-home .home-hero-actions .cover-primary:hover{filter:brightness(1.04); transform:translateY(-1px);}
+.home-cover.afisha-home .home-hero-actions #coverContinue{
+  background:linear-gradient(180deg,#ffe28a 0%,#eab93c 100%)!important;
+  color:#261c08!important; border-color:rgba(255,255,255,.35);
+  box-shadow:0 12px 28px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.55)!important;
+}
+
+/* Правая стеклянная колонка */
+.home-cover.afisha-home .afisha-side{
+  display:flex; flex-direction:column; gap:10px; align-self:center; min-width:0; width:100%;
+}
+.home-cover.afisha-home .afisha-glass,
+.home-cover.afisha-home .home-dashboard,
+.home-cover.afisha-home .home-quickstart-line,
+.home-cover.afisha-home .home-quote-line,
+.home-cover.afisha-home .pult-recent-card{
+  padding:13px 14px; margin:0;
+  border:1px solid rgba(255,255,255,.14); border-radius:18px;
+  background:rgba(13,17,24,.62); color:#f6f2e8;
+  box-shadow:0 16px 40px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3);
+}
+
+/* Быстрый вход */
+.afisha-cap{
+  display:block; margin:0 0 10px; font-size:9.5px; font-weight:700;
+  letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.58);
+}
+.home-cover.afisha-home .afisha-quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.home-cover.afisha-home .afisha-quick-grid button{
+  display:flex; flex-direction:column; align-items:flex-start; gap:5px;
+  min-height:70px; padding:9px 10px; border:1px solid rgba(255,255,255,.1); border-radius:12px;
+  background:rgba(255,255,255,.055)!important; color:#f6f2e8!important; text-align:left;
+  box-shadow:none!important;
+  transition:background .15s ease, border-color .15s ease, transform .16s ease;
+}
+.home-cover.afisha-home .afisha-quick-grid button:hover{background:rgba(255,255,255,.11)!important; border-color:rgba(242,193,78,.38); transform:translateY(-1px);}
+.home-cover.afisha-home .afisha-quick-grid .gi{width:19px; height:19px; color:#f2c14e;}
+.home-cover.afisha-home .afisha-quick-grid b{display:block; font-size:11.5px; font-weight:600; line-height:1.1; color:#f6f2e8;}
+.home-cover.afisha-home .afisha-quick-grid small{display:block; margin-top:-2px; font-size:9.5px; color:rgba(255,255,255,.54); line-height:1.2;}
+
+/* Продолжить / дашборд */
+.home-cover.afisha-home .afisha-side .home-dashboard{
+  padding:13px 14px!important;
+  border:1px solid rgba(255,255,255,.14)!important; border-radius:18px!important;
+  background:rgba(13,17,24,.72)!important; box-shadow:0 16px 40px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.3)!important; backdrop-filter:blur(18px) saturate(1.3)!important;
+}
+.home-cover.afisha-home .afisha-side .home-dash-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+.home-cover.afisha-home .afisha-side .dash-kicker{
+  display:block; margin:0 0 5px; font-size:9.5px; font-weight:700; letter-spacing:.16em;
+  text-transform:uppercase; color:#f2c14e;
+}
+.home-cover.afisha-home .afisha-side #dashTitle{
+  margin:0 0 4px; font-family:var(--font-head); font-size:20px; line-height:1.15;
+  font-weight:700; color:#fff8e8; letter-spacing:-.01em;
+}
+.home-cover.afisha-home .afisha-side .dash-sub{margin:0; font-size:10.5px; line-height:1.35; color:rgba(255,255,255,.58);}
+.home-cover.afisha-home .afisha-side .dash-progress{height:4px; margin-top:8px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden;}
+.home-cover.afisha-home .afisha-side .dash-progress i{display:block; height:100%; background:linear-gradient(90deg,#7bd88f,#f2c14e);}
+.home-cover.afisha-home .afisha-side .dash-open-btn,.home-cover.afisha-home .afisha-side #dashOpenBtn{
+  flex:0 0 auto; height:32px; min-height:32px; padding:0 11px; border-radius:9px;
+  border:1px solid rgba(242,193,78,.4); background:rgba(242,193,78,.14);
+  color:#ffe39a; font-size:10.5px; font-weight:600; white-space:nowrap; box-shadow:none;
+}
+.home-cover.afisha-home .afisha-side .dash-last{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:10px;}
+.home-cover.afisha-home .afisha-side .pult-status-item{
+  display:grid; grid-template-columns:20px minmax(0,1fr); grid-template-rows:auto auto auto;
+  column-gap:6px; align-items:center; min-height:0; height:auto; padding:7px 8px;
+  border:1px solid rgba(255,255,255,.1); border-radius:10px;
+  background:rgba(255,255,255,.055); color:#f6f2e8; text-align:left;
+}
+.home-cover.afisha-home .afisha-side .pult-status-item:hover{background:rgba(255,255,255,.1); border-color:rgba(242,193,78,.35);}
+.home-cover.afisha-home .afisha-side .psi-ico{grid-row:1 / span 3; display:flex; align-items:center; justify-content:center; color:#f2c14e;}
+.home-cover.afisha-home .afisha-side .psi-ico .gi{width:16px; height:16px;}
+.home-cover.afisha-home .afisha-side .psi-kicker{font-size:7.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.5); line-height:1.2;}
+.home-cover.afisha-home .afisha-side .pult-status-item b{font-size:10.5px; font-weight:600; color:#fff8e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25;}
+.home-cover.afisha-home .afisha-side .pult-status-item small{font-size:8.5px; color:rgba(255,255,255,.48); line-height:1.2;}
+.home-cover.afisha-home .afisha-side .dash-last-note{margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.1);}
+.home-cover.afisha-home .afisha-side .note-label{font-size:8.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.5);}
+.home-cover.afisha-home .afisha-side .dash-last-note p{margin:4px 0 0; font-size:10.5px; line-height:1.4; color:rgba(255,255,255,.72);}
+.home-cover.afisha-home .afisha-side .pult-start p{margin:0 0 8px; font-size:11px; color:rgba(255,255,255,.65);}
+.home-cover.afisha-home .afisha-side .pult-start-actions{display:flex; gap:6px; flex-wrap:wrap;}
+.home-cover.afisha-home .afisha-side .pult-start-actions button{
+  height:30px; min-height:30px; padding:0 10px; border-radius:8px;
+  border:1px solid rgba(242,193,78,.38); background:rgba(242,193,78,.14); color:#ffe39a;
+  font-size:10.5px; font-weight:600;
+}
+
+/* Чек-лист подготовки */
+.home-cover.afisha-home .afisha-side #homeQuickStart{padding:13px 14px;}
+.home-cover.afisha-home .afisha-side #homeQuickStart summary{
+  list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+  cursor:pointer; font-family:var(--font-head); font-size:13px; font-weight:600; color:#fff8e8;
+}
+.home-cover.afisha-home .afisha-side #homeQuickStart summary::-webkit-details-marker{display:none;}
+.home-cover.afisha-home .afisha-side #homeQuickStart summary::before{display:none!important;}
+.home-cover.afisha-home .afisha-side #homeQuickStart summary::after{content:'▾'; margin-left:auto; font-size:10px; color:rgba(255,255,255,.55); transition:transform .15s ease;}
+.home-cover.afisha-home .afisha-side #homeQuickStart[open] summary::after{transform:rotate(180deg);}
+.home-cover.afisha-home .afisha-side .qs-ring{width:36px; height:36px; margin-left:6px;}
+.home-cover.afisha-home .afisha-side .qs-ring::before{inset:4px; background:#11151c;}
+.home-cover.afisha-home .afisha-side .qs-ring b{font-size:10.5px; color:#ffe39a;}
+.home-cover.afisha-home .afisha-side .qs-lead{flex:1 0 100%; margin:0!important; font-family:var(--font-ui); font-size:9.5px!important; font-weight:400; color:rgba(255,255,255,.52)!important; line-height:1.3;}
+.home-cover.afisha-home .afisha-side .qs-list{display:flex; flex-direction:column; gap:0; margin:8px 0 0; padding:0; grid-template-columns:none;}
+.home-cover.afisha-home .afisha-side .qs-step{
+  display:flex; flex-direction:row; align-items:center; gap:8px;
+  padding:6px 0; margin:0!important;
+  border:0; border-top:1px solid rgba(255,255,255,.1); border-radius:0;
+  background:transparent; transform:none; box-shadow:none;
+}
+.home-cover.afisha-home .afisha-side .qs-step:first-child{border-top:0;}
+.home-cover.afisha-home .afisha-side .qs-step:hover{transform:none; border-color:rgba(255,255,255,.1);}
+.home-cover.afisha-home .afisha-side .qs-step.current{box-shadow:none;}
+.home-cover.afisha-home .afisha-side .qs-check{
+  width:20px; height:20px; flex:0 0 20px; font-size:9px;
+  border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.06); color:rgba(255,255,255,.62);
+}
+.home-cover.afisha-home .afisha-side .qs-step.done .qs-check{background:rgba(123,216,143,.18); color:#8ee4a1; border-color:#579c6b;}
+.home-cover.afisha-home .afisha-side .qs-step.current .qs-check{border-color:#f2c14e; color:#ffe39a; background:rgba(242,193,78,.14);}
+.home-cover.afisha-home .afisha-side .qs-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.25;}
+.home-cover.afisha-home .afisha-side .qs-body b{font-size:11.5px; color:#f6f2e8; font-weight:600;}
+.home-cover.afisha-home .afisha-side .qs-body small{font-size:9.5px; color:rgba(255,255,255,.5); display:block; max-height:1.3em; overflow:hidden; line-height:1.3;}
+.home-cover.afisha-home .afisha-side .qs-step.done .qs-body b{color:rgba(255,255,255,.55);}
+.home-cover.afisha-home .afisha-side .qs-act{
+  width:auto; margin-top:0; flex:0 0 auto;
+  height:24px; min-height:24px; padding:0 8px!important; border-radius:7px!important;
+  border:1px solid rgba(255,255,255,.14)!important; background:rgba(255,255,255,.06)!important;
+  color:rgba(255,255,255,.72)!important; font-size:9.5px!important; box-shadow:none!important;
+}
+.home-cover.afisha-home .afisha-side .qs-step.current .qs-act{
+  background:linear-gradient(180deg,#ffe28a,#eab93c)!important; color:#261c08!important; border-color:transparent!important;
+}
+.home-cover.afisha-home .afisha-side .qs-done{margin:6px 0 0!important; font-size:10px!important; color:#8ee4a1!important;}
+
+/* Совет */
+.home-cover.afisha-home .afisha-side #homeQuote{
+  display:grid; grid-template-columns:26px minmax(0,1fr); column-gap:8px; align-items:start;
+  padding:13px 14px;
+}
+.home-cover.afisha-home .afisha-side #homeQuote .hq-mark{
+  grid-row:1 / span 2; margin:0; padding:0; font-family:var(--font-head);
+  font-size:34px; line-height:.8; color:#f2c14e; opacity:.7;
+}
+.home-cover.afisha-home .afisha-side .hq-body{min-width:0;}
+.home-cover.afisha-home .afisha-side .hq-kicker{
+  display:block; margin:0 0 5px; font-size:9px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:#f2c14e;
+}
+.home-cover.afisha-home .afisha-side #hqText{
+  margin:0; font-family:var(--font-head); font-size:13px; line-height:1.45;
+  color:rgba(255,255,255,.88);
+}
+.home-cover.afisha-home .afisha-side #hqNext{
+  grid-column:2; justify-self:start; margin-top:7px; padding:0;
+  height:auto; min-height:0; border:0; background:transparent; box-shadow:none;
+  color:#ffe39a; font-size:10px; font-weight:600;
+}
+.home-cover.afisha-home .afisha-side #hqNext:hover{color:#fff;}
+
+/* Последние карточки */
+.home-cover.afisha-home .afisha-side .pult-recent-card{padding:13px 14px;}
+.home-cover.afisha-home .afisha-side .pult-recent-card .home-dash-head{margin-bottom:4px; align-items:center;}
+.home-cover.afisha-home .afisha-side .pult-recent-card .dash-kicker{margin:0;}
+.home-cover.afisha-home .afisha-side .pult-link{
+  padding:0; border:0; background:transparent; color:#ffe39a; font-size:10px; font-weight:600;
+}
+.home-cover.afisha-home .afisha-side .pult-recent-list{display:flex; flex-direction:column;}
+.home-cover.afisha-home .afisha-side .pult-recent-item{
+  display:flex; align-items:center; gap:8px; width:100%; padding:6px 0;
+  border:0; border-top:1px solid rgba(255,255,255,.1); background:transparent;
+  color:#f6f2e8; text-align:left;
+}
+.home-cover.afisha-home .afisha-side .pult-recent-item:first-child{border-top:0;}
+.home-cover.afisha-home .afisha-side .pult-dot{width:7px; height:7px; flex:0 0 auto; border-radius:50%; background:#7bd88f;}
+.home-cover.afisha-home .afisha-side .pult-dot-mob{background:#e57c73;}
+.home-cover.afisha-home .afisha-side .pult-dot-note{background:#f2c14e;}
+.home-cover.afisha-home .afisha-side .pult-dot-other{background:#9aa6b5;}
+.home-cover.afisha-home .afisha-side .pult-recent-copy{min-width:0; flex:1;}
+.home-cover.afisha-home .afisha-side .pult-recent-copy b{display:block; font-size:11.5px; font-weight:600; color:#f6f2e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.home-cover.afisha-home .afisha-side .pult-recent-copy small{display:block; margin-top:1px; font-size:9.5px; color:rgba(255,255,255,.5);}
+.home-cover.afisha-home .afisha-side .pult-recent-empty{margin:4px 0 0; font-size:10.5px; line-height:1.4; color:rgba(255,255,255,.55);}
+
+/* Адаптив главной */
+@media (max-width:1100px) and (min-width:900px){
+  .afisha-grid{grid-template-columns:minmax(0,1fr) 300px; gap:22px; padding:24px 24px 90px 28px;}
+  .home-cover.afisha-home .cover-hero h1{font-size:56px;}
+  .home-cover.afisha-home .afisha-quick-grid button{min-height:62px; padding:8px;}
+}
+@media (max-width:899px){
+  .afisha-grid{grid-template-columns:1fr; gap:18px; padding:20px 16px 112px; align-items:start;}
+  .home-cover.afisha-home .cover-hero h1{font-size:clamp(40px,8.5vw,56px);}
+  .home-cover.afisha-home .cover-lead{font-size:13px; margin-bottom:18px;}
+  .home-cover.afisha-home .home-hero-actions > button{height:46px; min-height:46px; padding:0 14px!important; font-size:12.5px!important;}
+  .home-cover.afisha-home .afisha-side{gap:10px;}
+  .afisha-grid{padding-bottom:120px;}
+}
+@media (max-width:560px){
+  .afisha-grid{padding:16px 12px 118px; gap:14px;}
+  .home-cover.afisha-home .cover-kicker{font-size:9.5px; letter-spacing:.11em;}
+  .home-cover.afisha-home .cover-hero h1{font-size:38px;}
+  .home-cover.afisha-home .home-hero-actions{flex-direction:column; align-items:stretch;}
+  .home-cover.afisha-home .home-hero-actions > button{width:100%;}
+  .home-cover.afisha-home .afisha-glass,
+  .home-cover.afisha-home .home-quickstart-line,
+  .home-cover.afisha-home .home-quote-line,
+  .home-cover.afisha-home .pult-recent-card{padding:12px; border-radius:16px;}
+}
+
+/* Планшет и мобильный: шапка не должна ломаться от новых элементов */
+@media (max-width:899px){
+  .topbar{height:auto!important;}
+}
+
+/* Уважаем уменьшение движения */
+@media (prefers-reduced-motion: reduce){
+  .topbar .afisha-mode button,.home-cover.afisha-home .afisha-quick-grid button,.home-cover.afisha-home .home-hero-actions > button{transition:none!important;}
+}
+
+/* ── Компактная «Афиша» на десктопе: вся главная помещается по высоте экрана ── */
+@media (min-width:900px){
+  .home-wrap.afisha-home .afisha-grid{
+    grid-template-columns:minmax(0,1fr) 336px; gap:20px;
+    align-items:center; padding:16px 28px;
+  }
+  .home-cover.afisha-home .afisha-side{gap:7px;}
+
+  .home-cover.afisha-home .afisha-side .afisha-quick{padding:9px 12px!important;}
+  .home-cover.afisha-home .afisha-side .afisha-cap{margin:0 0 5px; font-size:8.5px; line-height:1.1;}
+  .home-cover.afisha-home .afisha-side .afisha-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;}
+  .home-cover.afisha-home .afisha-side .afisha-quick-grid button{
+    min-height:0; height:52px; padding:6px 4px; align-items:center; justify-content:center;
+    gap:3px; text-align:center; border-radius:9px;
+  }
+  .home-cover.afisha-home .afisha-side .afisha-quick-grid .gi{width:16px; height:16px;}
+  .home-cover.afisha-home .afisha-side .afisha-quick-grid b{font-size:9px; font-weight:600; line-height:1.1; white-space:nowrap;}
+  .home-cover.afisha-home .afisha-side .afisha-quick-grid small{display:none;}
+
+  .home-cover.afisha-home .afisha-side .home-dashboard{padding:9px 12px!important; border-radius:14px!important;}
+  .home-cover.afisha-home .afisha-side .home-dash-head{gap:8px; align-items:center; margin-bottom:6px;}
+  .home-cover.afisha-home .afisha-side .dash-kicker{margin:0 0 1px; font-size:8px; line-height:1.1;}
+  .home-cover.afisha-home .afisha-side #dashTitle{font-size:16px; line-height:1.12; margin:0;}
+  .home-cover.afisha-home .afisha-side .dash-sub{font-size:8.5px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:190px;}
+  .home-cover.afisha-home .afisha-side .dash-open-btn,
+  .home-cover.afisha-home .afisha-side #dashOpenBtn{height:26px; min-height:26px; padding:0 8px; font-size:9px; border-radius:7px;}
+  .home-cover.afisha-home .afisha-side .dash-last{grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:6px;}
+  .home-cover.afisha-home .afisha-side .pult-status-item{
+    display:flex; flex-direction:column; align-items:flex-start; gap:1px;
+    padding:5px 6px; min-height:0; height:auto; border-radius:8px;
+    grid-template-columns:none; grid-template-rows:none;
+  }
+  .home-cover.afisha-home .afisha-side .psi-ico{grid-row:auto; width:14px; height:14px;}
+  .home-cover.afisha-home .afisha-side .psi-ico .gi{width:14px; height:14px;}
+  .home-cover.afisha-home .afisha-side .psi-kicker{margin-top:2px; font-size:6.5px; line-height:1.1; letter-spacing:.08em;}
+  .home-cover.afisha-home .afisha-side .pult-status-item b{font-size:9px; line-height:1.15; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .home-cover.afisha-home .afisha-side .pult-status-item small{display:none;}
+  .home-cover.afisha-home .afisha-side .dash-last-note{margin-top:5px; padding-top:5px;}
+  .home-cover.afisha-home .afisha-side .dash-last-note p{font-size:9px; line-height:1.25;}
+
+  .home-cover.afisha-home .afisha-side #homeQuickStart{padding:8px 12px!important; border-radius:14px!important;}
+  .home-cover.afisha-home .afisha-side #homeQuickStart summary{gap:4px 6px; padding:0; font-size:11.5px; line-height:1.15;}
+  .home-cover.afisha-home .afisha-side #homeQuickStart summary::after{font-size:9px;}
+  .home-cover.afisha-home .afisha-side .qs-ring{width:28px; height:28px; margin-left:0;}
+  .home-cover.afisha-home .afisha-side .qs-ring::before{inset:3px;}
+  .home-cover.afisha-home .afisha-side .qs-ring b{font-size:9px;}
+  .home-cover.afisha-home .afisha-side .qs-lead{display:none!important;}
+  .home-cover.afisha-home .afisha-side .qs-list{margin:4px 0 0;}
+  .home-cover.afisha-home .afisha-side .qs-step{padding:3px 0; gap:6px;}
+  .home-cover.afisha-home .afisha-side .qs-check{width:16px; height:16px; flex-basis:16px; font-size:8px;}
+  .home-cover.afisha-home .afisha-side .qs-body{line-height:1.15;}
+  .home-cover.afisha-home .afisha-side .qs-body b{font-size:10px; line-height:1.15;}
+  .home-cover.afisha-home .afisha-side .qs-body small{font-size:8px; line-height:1.15; max-height:1.15em; margin-top:0!important;}
+  .home-cover.afisha-home .afisha-side .qs-act{height:20px; min-height:20px; padding:0 6px!important; font-size:8.5px!important; border-radius:6px!important;}
+  .home-cover.afisha-home .afisha-side .qs-done{margin:4px 0 0!important; font-size:9px!important;}
+
+  .home-cover.afisha-home .afisha-side #homeQuote{
+    position:relative; grid-template-columns:18px minmax(0,1fr); column-gap:6px;
+    padding:8px 12px!important; border-radius:14px!important;
+  }
+  .home-cover.afisha-home .afisha-side #homeQuote .hq-mark{font-size:24px; line-height:.75; margin-top:1px; opacity:.65;}
+  .home-cover.afisha-home .afisha-side .hq-kicker{font-size:7.5px; line-height:1.1; margin:0 0 2px; padding-right:64px; letter-spacing:.12em;}
+  .home-cover.afisha-home .afisha-side #hqText{
+    margin:0!important; font-size:10.5px!important; line-height:1.35!important;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .home-cover.afisha-home .afisha-side #hqNext{
+    position:absolute; top:7px; right:10px; grid-column:auto; justify-self:auto;
+    margin:0; padding:0!important; height:auto!important; min-height:0!important; font-size:8px!important; line-height:1.2!important;
+    background:transparent!important; border:0!important; box-shadow:none!important;
+  }
+
+  .home-cover.afisha-home .afisha-side .pult-recent-card{padding:8px 12px!important; border-radius:14px!important;}
+  .home-cover.afisha-home .afisha-side .pult-recent-card .home-dash-head{margin:0 0 3px;}
+  .home-cover.afisha-home .afisha-side .pult-recent-card .dash-kicker{font-size:7.5px; margin:0;}
+  .home-cover.afisha-home .afisha-side .pult-link{font-size:8.5px;}
+  .home-cover.afisha-home .afisha-side .pult-recent-item{padding:2px 0; gap:6px; min-height:0; font-size:10px; line-height:1.15;}
+  .home-cover.afisha-home .afisha-side .pult-dot{width:5px; height:5px;}
+  .home-cover.afisha-home .afisha-side .pult-recent-copy{display:flex; flex-direction:row; align-items:baseline; gap:6px; min-width:0; flex:1;}
+  .home-cover.afisha-home .afisha-side .pult-recent-copy b{font-size:10px; line-height:1.15; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .home-cover.afisha-home .afisha-side .pult-recent-copy small{margin-top:0; font-size:8px; line-height:1.15; flex:0 0 auto; color:rgba(255,255,255,.45);}
+  .home-cover.afisha-home .afisha-side .pult-recent-empty{margin:2px 0 0; font-size:9px; line-height:1.25;}
+}
+@media (min-width:900px) and (max-width:1100px){
+  .home-wrap.afisha-home .afisha-grid{grid-template-columns:minmax(0,1fr) 300px; gap:18px; padding:14px 22px;}
+}
+
+/* ── Главная: справа только 4 карточки быстрого входа и совет мастера ── */
+.home-cover.afisha-home .afisha-side .home-dashboard,
+.home-cover.afisha-home .afisha-side #homeQuickStart,
+.home-cover.afisha-home .afisha-side .pult-recent-card{display:none!important;}
+
+.home-cover.afisha-home .afisha-side .afisha-quick{padding:14px 16px!important; border-radius:18px!important;}
+.home-cover.afisha-home .afisha-side .afisha-cap{margin:0 0 10px; font-size:10px; line-height:1.2; letter-spacing:.16em;}
+.home-cover.afisha-home .afisha-side .afisha-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.home-cover.afisha-home .afisha-side .afisha-quick-grid button{
+  min-height:86px; height:auto; padding:12px 13px; align-items:flex-start; justify-content:center;
+  gap:5px; text-align:left; border-radius:14px;
+}
+.home-cover.afisha-home .afisha-side .afisha-quick-grid .gi{width:22px; height:22px;}
+.home-cover.afisha-home .afisha-side .afisha-quick-grid b{font-size:13px; line-height:1.15; white-space:nowrap;}
+.home-cover.afisha-home .afisha-side .afisha-quick-grid small{display:block; margin-top:0; font-size:10.5px; line-height:1.25; color:rgba(255,255,255,.58);}
+
+.home-cover.afisha-home .afisha-side #homeQuote{
+  position:relative; grid-template-columns:28px minmax(0,1fr); column-gap:8px;
+  padding:14px 16px!important; border-radius:18px!important;
+}
+.home-cover.afisha-home .afisha-side #homeQuote .hq-mark{font-size:36px; line-height:.78; margin-top:2px; opacity:.7;}
+.home-cover.afisha-home .afisha-side .hq-kicker{font-size:9px; line-height:1.2; margin:0 0 4px; padding-right:82px; letter-spacing:.14em;}
+.home-cover.afisha-home .afisha-side #hqText{
+  font-size:13px!important; line-height:1.45!important;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
+.home-cover.afisha-home .afisha-side #hqNext{
+  position:absolute; top:12px; right:14px; margin:0; padding:0!important; height:auto!important; min-height:0!important;
+  font-size:10px!important; line-height:1.2!important; background:transparent!important; border:0!important; box-shadow:none!important;
+}
+@media (min-width:900px){
+  .home-wrap.afisha-home .afisha-grid{grid-template-columns:minmax(0,1fr) 360px; gap:24px; padding:20px 30px;}
+  .home-cover.afisha-home .afisha-side{gap:12px;}
+}
+@media (min-width:900px) and (max-width:1100px){
+  .home-wrap.afisha-home .afisha-grid{grid-template-columns:minmax(0,1fr) 320px; gap:20px; padding:16px 24px;}
+}

@@ -132,6 +132,7 @@ const APP_PARTS = [
   'js/app/ui/46-knowledge.js',
   'js/app/ui/47-after-battle.js',
   'js/app/ui/48-master-articles.js',
+  'js/app/ui/49-afisha.js',
   'js/app/99-boot.js',
 ];
 const files = [
@@ -279,6 +280,7 @@ const CORE_MODULES = [
   'js/app/ui/46-knowledge.js',
   'js/app/ui/47-after-battle.js',
   'js/app/ui/48-master-articles.js',
+  'js/app/ui/49-afisha.js',
   'js/app/ui/35-content-import.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',

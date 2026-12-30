@@ -163,6 +163,12 @@ function initCanvasEvents(){
       if(handleBlockAction(t)) return;
     }
     if(typeof freeLayout !== 'undefined' && freeLayout && (e.shiftKey || e.metaKey || e.ctrlKey)) return;
+    const quickBattle = t.closest('[data-quick-battle]');
+    if(quickBattle){ addBlockToBattle(findBlock(quickBattle.dataset.quickBattle)); return; }
+    const quickMap = t.closest('[data-quick-map]');
+    if(quickMap){ addBlockToMap(findBlock(quickMap.dataset.quickMap)); return; }
+    const quickOpen = t.closest('[data-card-open]');
+    if(quickOpen){ const blockEl = t.closest('.block'); if(blockEl) openCardDrawer(blockEl.dataset.id); return; }
     // на свободном холсте клик по карточке выделяет её, панель открывается двойным кликом
     const freeCard = typeof freeLayout !== 'undefined' && freeLayout && t.closest('.canvas-free-wrap') && !window.matchMedia('(pointer:coarse)').matches;
     // клик по заголовку или шапке блока открывает карточку в панели
@@ -381,8 +387,10 @@ function initCanvasEvents(){
 
   canvas.addEventListener('mousedown', e=>{
     const t = e.target;
-    // переименование не должно начинать drag
-    if(t.closest('.block-title') || t.closest('[data-res-name]')){ e.stopPropagation(); return; }
+    // переименование не должно начинать drag; на свободном холсте за заголовок-записку можно тащить
+    if(t.closest('.block-title') || t.closest('[data-res-name]')){
+      if(!(typeof freeLayout !== 'undefined' && freeLayout && t.closest('.block-title'))){ e.stopPropagation(); return; }
+    }
     if(t.closest('select,input,textarea,a,button')) return;
     const handle = t.closest('[data-resize]');
     if(handle){ startBlockResize(e, handle); return; }

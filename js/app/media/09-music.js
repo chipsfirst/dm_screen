@@ -191,6 +191,10 @@ function musicInit(){
 
   const mnPlay = document.getElementById('mnPlay');
   if(mnPlay) mnPlay.addEventListener('click', ()=> musicToggle());
+  const mnPrev = document.getElementById('mnPrev');
+  if(mnPrev) mnPrev.addEventListener('click', musicPrev);
+  const mnNext = document.getElementById('mnNext');
+  if(mnNext) mnNext.addEventListener('click', ()=> musicNext(false));
   const mnStop = document.getElementById('mnStop');
   if(mnStop) mnStop.addEventListener('click', ()=>{
     musicStop();

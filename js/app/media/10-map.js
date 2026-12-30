@@ -4,7 +4,7 @@ import { mapCellPx, tokenInitials, snapPoint, mapFitScale, clampMapScroll, fitCa
 import { renderMapTabs } from './10-map-files.js';
 import { drawZones, fitFog, drawFog, bindFog } from './10-map-fog.js';
 import { normMap } from './10-map-model.js';
-import { openMarkerNote, showMapNoteTip, hideMapNoteTip } from './10-map-picker.js';
+import { openMarkerNote, showMapNoteTip, hideMapNoteTip, renameMap } from './10-map-picker.js';
 import { MAP_COND_COLORS, MAP_COND_ICONS, updateTokenPanel, percent, curToken, syncBlockToTokens } from './10-map-token.js';
 import { addFullScreenMap } from './10-map-files.js';
 import { bindDraw } from './10-map-ui.js';
@@ -129,6 +129,10 @@ function renderMap(){
   titleEl.textContent=m.name;
   titleEl.addEventListener('click', e=>{ e.stopPropagation(); renameMap(m.id); });
   wrapper.appendChild(titleEl);
+  const sceneName=document.getElementById('mapSceneName');
+  if(sceneName) sceneName.textContent = m.name || 'Карта';
+  const sceneSub=document.getElementById('mapSceneSub');
+  if(sceneSub) sceneSub.textContent = (m.shape==='square'?'Квадратная сетка':'Гексовая сетка') + (mapGridOn ? '' : ' · сетка выключена');
   // линейка (маршрут)
   if(mapRulerOn && Array.isArray(rulerPts) && rulerPts.length){
     const NS='http://www.w3.org/2000/svg';
@@ -421,6 +425,14 @@ function syncMapControls(){
   const fs=document.getElementById('mapFogSoft'); if(fs) fs.checked = !!m.fogSoft;
   const ft=document.getElementById('mapFeet'); if(ft) ft.value = String(Math.round(m.feetPerCell||5));
   const zt=document.getElementById('mapZoneType'); if(zt) zt.value = mapZoneType;
+}
+
+{
+  const titleBtn=document.getElementById('mhTitleBtn');
+  if(titleBtn && !titleBtn.dataset.bound){
+    titleBtn.dataset.bound='1';
+    titleBtn.addEventListener('click', ()=>{ const m=curMap(); if(m) renameMap(m.id); });
+  }
 }
 
 Object.assign(window, {

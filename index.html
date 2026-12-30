@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="screens.css">
 <link rel="stylesheet" href="layout.css">
 <link rel="stylesheet" href="features.css">
+<link rel="stylesheet" href="afisha.css">
 </head>
 <body>
 <div class="app">
@@ -44,6 +45,12 @@
 
       </div>
 
+      <div class="afisha-mode" id="modeSwitch" role="tablist" aria-label="Режим работы">
+        <button type="button" role="tab" data-mode="prep" aria-selected="true" class="on">Подготовка</button>
+        <button type="button" role="tab" data-mode="table" aria-selected="false">За столом</button>
+        <button type="button" role="tab" data-mode="all" aria-selected="false">Всё</button>
+      </div>
+
       <button id="topSearchTrigger" class="topbar-search" type="button" title="Поиск по библиотеке и командам (Ctrl+K)" aria-label="Поиск по библиотеке и командам">
         <span class="gi" data-gi="search"></span>
         <span class="topbar-search-text">Найти заклинание, монстра, правило, сессию…</span>
@@ -68,7 +75,9 @@
           <button class="tab" data-tab="music" id="tab-music" role="tab" aria-selected="false" aria-controls="view-music" tabindex="-1" title="Музыка (Alt+6)" aria-label="Музыка"><span class="gi" data-gi="music"></span><span class="tab-label">Музыка</span></button>
           <button class="tab" data-tab="master" id="tab-master" role="tab" aria-selected="false" aria-controls="view-master" tabindex="-1" title="Мастеру (Alt+7)" aria-label="Мастеру"><span class="gi" data-gi="book"></span><span class="tab-label">Мастеру</span></button>
         </div>
+        <button type="button" id="tabMoreBtn" class="tab-more-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="tabMoreMenu" title="Ещё разделы" aria-label="Ещё разделы"><span class="tab-more-dots" aria-hidden="true">⋯</span><span class="tab-label">Ещё</span></button>
       </div>
+      <div id="tabMoreMenu" class="tab-more-menu" role="menu" aria-label="Ещё разделы" hidden></div>
       <div class="main-head">
         <div class="actions">
         <div class="musicbar" id="musicBar" aria-label="Музыкальный плеер">
@@ -172,74 +181,82 @@
       </div>
     </div>
     <div class="tabview" id="view-home" role="tabpanel" aria-labelledby="tab-home">
-      <div class="home-wrap home-cover">
-      <section class="cover-hero" aria-labelledby="homeTitle">
-        <img class="cover-art" src="assets/home-hero.jpg" alt="" loading="lazy" decoding="async">
-        <div class="cover-shade" aria-hidden="true"></div>
-        <div class="cover-copy">
-          <div class="cover-kicker">D&amp;D 5.5 (2024) · офлайн · данные остаются у вас</div>
-          <h1 id="homeTitle">Ширма мастера</h1>
-          <p class="cover-lead">Персонажи, бестиарий, сессии, карта и бой — в одном окне. Без поиска по книгам за столом.</p>
+      <div class="home-wrap home-cover afisha-home">
+        <div class="afisha-backdrop" aria-hidden="true">
+          <img class="cover-art" src="assets/home-hero.jpg" alt="" loading="lazy" decoding="async">
+          <div class="cover-shade"></div>
         </div>
-      </section>
-
-      <div class="home-hero-actions">
-        <button id="coverContinue" data-pult="session" type="button" class="cover-primary">Продолжить кампанию</button>
-        <button id="coverNewSession" data-pult="newsession" type="button" class="home-btn">Новая сессия</button>
-        <button id="coverTools" type="button" class="home-btn" title="Книги, генераторы, печать и данные"><span class="gi" data-gi="book"></span> Библиотека и инструменты</button>
-      </div>
-
-      <div class="pult-grid">
-        <div class="pult-main">
-          <section class="home-card home-dashboard" id="homeDashboard" hidden aria-labelledby="dashTitle">
-            <div class="home-dash-head">
-              <div class="pult-continue-copy">
-                <span class="dash-kicker">Продолжить</span>
-                <h2 id="dashTitle">За столом</h2>
-                <p class="dash-sub" id="dashSub"></p>
-                <div class="dash-progress" id="dashProgress" hidden aria-hidden="true"><i id="dashProgressFill"></i></div>
-              </div>
-              <button type="button" class="home-btn dash-open-btn" data-dash-open="session" id="dashOpenBtn">Открыть сессию</button>
-            </div>
-            <div class="dash-last-note" id="dashLastNote" hidden>
-              <span class="note-label">Последняя заметка</span>
-              <p id="dashLastNoteText"></p>
-            </div>
-            <div class="dash-last" id="dashLast"></div>
-            <div class="pult-start" id="pultStart" hidden>
-              <p>Пока пусто. Начните с героя или сессии — остальное появится здесь.</p>
-              <div class="pult-start-actions">
-                <button type="button" data-pult="newpc">Создать героя</button>
-                <button type="button" data-pult="map">Поставить карту</button>
+        <div class="afisha-grid">
+          <section class="cover-hero" aria-labelledby="homeTitle">
+            <div class="cover-copy">
+              <div class="cover-kicker">D&amp;D 5.5 (2024) · офлайн · данные остаются у вас</div>
+              <h1 id="homeTitle">Ширма мастера</h1>
+              <p class="cover-lead">Персонажи, бестиарий, сессии, карта и бой — в одном окне. Без поиска по книгам за столом.</p>
+              <div class="home-hero-actions">
+                <button id="coverContinue" data-pult="session" type="button" class="cover-primary">Продолжить кампанию</button>
+                <button id="coverNewSession" data-pult="newsession" type="button" class="home-btn">Новая сессия</button>
+                <button id="coverTools" type="button" class="home-btn" title="Книги, генераторы, печать и данные"><span class="gi" data-gi="book"></span> Библиотека и инструменты</button>
               </div>
             </div>
           </section>
 
-          <details class="home-quickstart-line" id="homeQuickStart">
-            <summary id="qsTitle">Подготовка к игре <span class="qs-ring" id="qsRing" aria-hidden="true"><b id="qsRingVal">0/5</b></span><span class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться.</span></summary>
-            <ol class="qs-list" id="qsList"></ol>
-            <p class="qs-done" id="qsDone" hidden>Всё готово: можно вести игру.</p>
-          </details>
+          <aside class="afisha-side">
+            <section class="afisha-glass afisha-quick" aria-label="Быстрый вход">
+              <span class="afisha-cap">Быстрый вход</span>
+              <div class="afisha-quick-grid">
+                <button type="button" data-pult="newpc"><span class="gi" data-gi="person"></span><b>Персонаж</b><small>Создать героя</small></button>
+                <button type="button" data-pult="mob"><span class="gi" data-gi="monsters"></span><b>Монстр</b><small>Бестиарий</small></button>
+                <button type="button" data-pult="map"><span class="gi" data-gi="map"></span><b>Карта</b><small>Сцена боя</small></button>
+                <button type="button" data-pult="battle"><span class="gi" data-gi="battle"></span><b>Бой</b><small>Инициатива</small></button>
+              </div>
+            </section>
 
-          <section class="home-quote home-quote-line" id="homeQuote" aria-live="polite">
-            <span class="hq-mark" aria-hidden="true">“</span>
-            <div class="hq-body">
-              <span class="hq-kicker" id="hqKicker">Совет мастера</span>
-              <p id="hqText">Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
-            </div>
-            <button type="button" id="hqNext" title="Другой совет">Ещё <span aria-hidden="true">⟳</span></button>
-          </section>
+            <section class="home-card home-dashboard afisha-glass" id="homeDashboard" hidden aria-labelledby="dashTitle">
+              <div class="home-dash-head">
+                <div class="pult-continue-copy">
+                  <span class="dash-kicker">Продолжить</span>
+                  <h2 id="dashTitle">За столом</h2>
+                  <p class="dash-sub" id="dashSub"></p>
+                  <div class="dash-progress" id="dashProgress" hidden aria-hidden="true"><i id="dashProgressFill"></i></div>
+                </div>
+                <button type="button" class="home-btn dash-open-btn" data-dash-open="session" id="dashOpenBtn">Открыть сессию</button>
+              </div>
+              <div class="dash-last-note" id="dashLastNote" hidden>
+                <span class="note-label">Последняя заметка</span>
+                <p id="dashLastNoteText"></p>
+              </div>
+              <div class="dash-last" id="dashLast"></div>
+              <div class="pult-start" id="pultStart" hidden>
+                <p>Пока пусто. Начните с героя или сессии — остальное появится здесь.</p>
+                <div class="pult-start-actions">
+                  <button type="button" data-pult="newpc">Создать героя</button>
+                  <button type="button" data-pult="map">Поставить карту</button>
+                </div>
+              </div>
+            </section>
+
+            <details class="home-quickstart-line afisha-glass" id="homeQuickStart" open>
+              <summary id="qsTitle">Подготовка к игре <span class="qs-ring" id="qsRing" aria-hidden="true"><b id="qsRingVal">0/5</b></span><span class="qs-lead" id="qsLead">Пять шагов, чтобы освоиться.</span></summary>
+              <ol class="qs-list" id="qsList"></ol>
+              <p class="qs-done" id="qsDone" hidden>Всё готово: можно вести игру.</p>
+            </details>
+
+            <section class="home-quote home-quote-line afisha-glass" id="homeQuote" aria-live="polite">
+              <span class="hq-mark" aria-hidden="true">“</span>
+              <div class="hq-body">
+                <span class="hq-kicker" id="hqKicker">Совет мастера</span>
+                <p id="hqText">Готовьте одну сцену, а не весь сюжет: игроки всё равно пойдут в другую сторону.</p>
+              </div>
+              <button type="button" id="hqNext" title="Другой совет">Ещё <span aria-hidden="true">⟳</span></button>
+            </section>
+
+            <section class="home-card pult-recent-card afisha-glass">
+              <div class="home-dash-head"><div><span class="dash-kicker">Последние карточки</span></div><button type="button" class="pult-link" data-pult="charsAll">Все</button></div>
+              <div class="pult-recent-list" id="homeRecent"></div>
+            </section>
+          </aside>
         </div>
-
-        <aside class="pult-side">
-          <section class="home-card pult-recent-card">
-            <div class="home-dash-head"><div><span class="dash-kicker">Последние карточки</span></div><button type="button" class="pult-link" data-pult="charsAll">Все</button></div>
-            <div class="pult-recent-list" id="homeRecent"></div>
-          </section>
-
-        </aside>
       </div>
-    </div>
     </div>
     <div class="tabview" id="view-chars" role="tabpanel" aria-labelledby="tab-chars" hidden>
       <header class="screen-head">
@@ -327,132 +344,34 @@
       </div>
     </div>
     <div class="tabview" id="view-sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden>
-      <header class="screen-head">
-        <span class="screen-head-ico" aria-hidden="true"><span class="gi" data-gi="sessions"></span></span>
-        <div class="screen-head-copy"><h1>Сессии</h1><p class="screen-sub">Планы, сцены, итоги и заметки по кампании</p></div>
-      </header>
       <div class="sessions-wrap">
         <aside class="sessions-list">
           <div class="sessions-list-head">
-            <button id="sessionNew" title="Новая сессия" class="btn-primary">＋ Сессия</button>
-            <button id="sessionTplBtn" title="Шаблоны сессий">Шаблоны</button>
-          </div>
-          <input id="sessionSearch" class="sessions-search" type="search" placeholder="Поиск по сессиям…" aria-label="Поиск по сессиям" autocomplete="off">
-          <div class="sessions-filters">
-            <div class="sf-status" role="group" aria-label="Статус сессий">
-              <button type="button" data-sfilter="all" aria-pressed="true">Все</button>
-              <button type="button" data-sfilter="plan" aria-pressed="false">План</button>
-              <button type="button" data-sfilter="play" aria-pressed="false">Идут</button>
-              <button type="button" data-sfilter="done" aria-pressed="false">Проведены</button>
-            </div>
-            <select id="sessionTagFilter" aria-label="Фильтр по тегу"><option value="">Все теги</option></select>
-            <button type="button" id="sessionSortBtn" title="Порядок сессий">Сначала новые</button>
+            <input id="sessionSearch" class="sessions-search" type="search" placeholder="Поиск…" aria-label="Поиск по сессиям" autocomplete="off">
+            <button id="sessionNew" title="Новая сессия" aria-label="Новая сессия" class="btn-primary">＋</button>
           </div>
           <div id="sessionsList" class="sessions-list-items"></div>
         </aside>
         <div class="sessions-editor">
-          <div class="editor-toolbar" id="sessionToolbar">
-            <button data-block="h1" title="Заголовок 1 · Alt+Enter">H1</button>
-            <button data-block="h2" title="Заголовок 2 · Alt+Enter">H2</button>
-            <button data-block="h3" title="Заголовок 3 · Alt+Enter">H3</button>
-            <button id="sessionTaskBtn" type="button" title="Шаг-чекбокс (Alt+Shift+Enter)">☐ Шаг</button>
-            <button id="sessionCmdBtn" type="button" title="Команды редактора (Ctrl+/)">⌘ Команды</button>
-            <span class="acts-sep"></span>
-            <button data-cmd="insertUnorderedList" title="Маркированный список">•</button>
-            <button id="sessionCardLink" type="button" title="Вставить ссылку на карточку ([[название]])" aria-label="Вставить ссылку на карточку">[[ ]]</button>
-            <span class="menu-wrap outline-wrap">
-              <button id="sessionOutlineBtn" type="button" aria-expanded="false" title="Структура сессии: заголовки и переходы">Структура ▾</button>
-              <div class="menu-panel" id="sessionOutlinePanel"></div>
-            </span>
-            <span class="menu-wrap">
-              <button id="sessionMoreBtn" type="button" aria-expanded="false" title="Дополнительное форматирование">Ещё ▾</button>
-              <div class="menu-panel" id="sessionMorePanel">
-                <span class="menu-caption">История</span>
-                <button id="sessionUndoBtn" data-cmd="undo" title="Отменить (Ctrl+Z)">Отменить</button>
-                <button id="sessionRedoBtn" data-cmd="redo" title="Повторить (Ctrl+Shift+Z)">Повторить</button>
-                <span class="menu-caption">Начертание</span>
-                <button data-cmd="bold" title="Жирный (Ctrl+B)"><b>Жирный</b></button>
-                <button data-cmd="italic" title="Курсив (Ctrl+I)"><i>Курсив</i></button>
-                <span class="menu-caption">Абзац</span>
-                <button data-block="p" title="Обычный текст">Обычный текст</button>
-                <button data-cmd="insertOrderedList" title="Нумерованный список">Нумерованный список</button>
-                <span class="menu-caption">Выделение</span>
-                <button data-cmd="underline" title="Подчёркнутый"><u>Подчёркнутый</u></button>
-                <button data-cmd="strikeThrough" title="Зачёркнутый"><s>Зачёркнутый</s></button>
-                <span class="menu-caption">Блоки</span>
-                <button data-block="blockquote" title="Цитата">Цитата</button>
-                <button data-block="pre" title="Блок кода">Код</button>
-                <button type="button" data-session-tpl="split" title="Две колонки: что знают игроки и что знает только мастер">Игроки / Мастер</button>
-                <span class="menu-caption">Вставить</span>
-                <button type="button" data-session-tpl="scene">Сцена</button>
-                <button type="button" data-session-tpl="npc">НПС</button>
-                <button type="button" data-session-tpl="treasure">Сокровище</button>
-                <button type="button" data-session-tpl="summary">Итоги</button>
-                <span class="menu-caption">Структура</span>
-                <button data-org-fold="all" title="Свернуть все разделы">Свернуть все разделы</button>
-                <button data-org-fold="none" title="Развернуть все разделы">Развернуть все</button>
-                <span class="menu-caption">Оформление</span>
-                <button data-cmd="removeFormat" title="Убрать стили">Очистить формат</button>
-              </div>
-            </span>
-          </div>
           <div class="editor-title-row">
             <button id="sessionsListToggle" class="sess-list-toggle" title="Список сессий" aria-label="Показать или скрыть список сессий" aria-expanded="true">☰</button>
             <input id="sessionTitle" class="session-title-input" placeholder="Название сессии" aria-label="Название сессии">
             <span class="hint" id="sessionSaved" role="status" aria-live="polite"></span>
-            <span class="hint" id="sessionStats"></span>
-            <button id="sessionMetaToggle" type="button" title="Параметры сессии" aria-label="Показать или скрыть параметры сессии" aria-expanded="true">▤</button>
-            <button id="sessionRailBtn" type="button" title="Панель сессии" aria-label="Показать или скрыть панель сессии" aria-expanded="true">▥</button>
-            <button id="sessionFormatBtn" type="button" title="Форматирование" aria-label="Форматирование" aria-expanded="false">Aa</button>
-            <button id="sessionFindBtn" type="button" title="Найти в сессии (Ctrl+F)" aria-label="Найти в сессии">⌕</button>
             <span class="menu-wrap">
               <button id="sessionActionsBtn" type="button" aria-expanded="false" title="Действия с сессией" aria-label="Действия с сессией">⋯</button>
               <div class="menu-panel" id="sessionActionsPanel">
-                <button id="sessionExportMd" title="Экспорт в Markdown">⬇ Markdown</button>
-                <button id="sessionExportTxt" title="Экспорт простым текстом">⬇ Текст</button>
-                <button id="sessionExportPdf" title="Экспорт в PDF (печать)">PDF</button>
-                <button id="sessionRead" title="Только чтение без панелей">Только чтение</button>
-                <button id="sessionStatusBtn" title="Отметить сессию проведённой или запланированной">Статус: запланирована</button>
-                <button id="sessionFocus" type="button" title="Режим фокуса (Alt+F)" aria-pressed="false">Режим фокуса</button>
-                <button id="sessionLinksMenuBtn" type="button" title="Связать карточки с сессией">Связать карточки</button>
-                <button id="sessionHistoryBtn" type="button" title="История версий">История версий</button>
-                <button id="sessionRestore" hidden title="Вернуть содержимое на момент завершения сессии">↺ Вернуть снимок</button>
-                <button id="sessionDup" title="Создать копию сессии">Дублировать</button>
-                <button id="sessionCarry" title="Начать следующую сессию: итоги, незакрытые шаги и невскрытые секреты">Следующая сессия</button>
-                <button id="sessionRecapBtn" type="button" title="Собрать короткий пересказ прошлой сессии для игроков и вставить в текущую">Рекап для игроков</button>
+                <button id="sessionFindBtn" type="button" title="Найти в сессии (Ctrl+F)">⌕ Найти в сессии</button>
+                <button id="sessionExportMd" title="Скачать сессию в Markdown">⬇ Скачать .md</button>
                 <button id="sessionDelete" class="menu-danger" title="Удалить сессию">Удалить сессию</button>
               </div>
             </span>
-          </div>
-          <div class="session-meta" id="sessionMeta">
-            <label class="sm-date" title="Дата сессии"><input type="date" id="sessionDate" aria-label="Дата сессии"></label>
-            <div class="sm-status" role="group" aria-label="Статус сессии">
-              <button type="button" data-sstatus="plan" aria-pressed="false">План</button>
-              <button type="button" data-sstatus="play" aria-pressed="false">Идёт</button>
-              <button type="button" data-sstatus="done" aria-pressed="false">Проведена</button>
-            </div>
-            <div class="sm-modes" role="group" aria-label="Режим работы">
-              <button type="button" data-smode="prep" aria-pressed="true">Подготовка</button>
-              <button type="button" data-smode="play" aria-pressed="false">Игра</button>
-              <button type="button" data-smode="recap" aria-pressed="false">Итоги</button>
-            </div>
-            <div class="sm-participants" id="sessionParticipants"></div>
-            <div class="sm-tags" id="sessionMetaTags"></div>
           </div>
           <div class="session-links" id="sessionLinks"></div>
           <div class="session-canvas">
             <div id="sessionEditor" class="session-editor" contenteditable="true" spellcheck="false" aria-label="Текст сессии"></div>
             <div class="session-empty" id="sessionEmpty" hidden>
               <div class="se-card">
-                <span class="se-kicker">Новая сессия</span>
-                <p>С чего начнём? Выберите заготовку, нажмите <kbd>/</kbd> для команд или просто пишите.</p>
-                <div class="se-templates">
-                  <button type="button" data-empty-tpl="scene">Сцена</button>
-                  <button type="button" data-empty-tpl="npc">НПС</button>
-                  <button type="button" data-empty-tpl="treasure">Сокровище</button>
-                  <button type="button" data-empty-tpl="summary">Итоги</button>
-                </div>
-                <button type="button" class="se-start" id="seStart">Писать с чистого листа</button>
+                <p>Просто начните писать. <kbd>/</kbd> — команды, <kbd>Alt</kbd>+<kbd>Enter</kbd> — заголовок.</p>
               </div>
             </div>
             <div class="session-pop" id="slashMenu" role="listbox" aria-label="Команды редактора" hidden></div>
@@ -471,148 +390,174 @@
             </div>
           </div>
           <div class="session-mobilebar" id="sessionMobileBar" hidden>
-            <button type="button" data-mb="bold" title="Жирный">B</button>
-            <button type="button" data-mb="italic" title="Курсив">I</button>
-            <button type="button" data-mb="h2" title="Заголовок">H2</button>
-            <button type="button" data-mb="task" title="Шаг">☐</button>
-            <button type="button" data-mb="commands" title="Команды">⌘</button>
+            <button type="button" data-mb="task" title="Шаг">☐ Шаг</button>
+            <button type="button" data-mb="commands" title="Команды">⌘ Команды</button>
             <button type="button" data-mb="undo" title="Отменить">↶</button>
           </div>
         </div>
-        <aside class="session-rail" id="sessionRail" aria-label="Панель сессии">
-          <div class="sr-head"><b>Панель сессии</b><button type="button" id="sessionRailClose" title="Скрыть панель" aria-label="Скрыть панель">✕</button></div>
-          <div class="sr-body" id="sessionRailBody"></div>
-        </aside>
       </div>
     </div>
     <div class="tabview" id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
-      <header class="screen-head">
-        <span class="screen-head-ico" aria-hidden="true"><span class="gi" data-gi="map"></span></span>
-        <div class="screen-head-copy"><h1>Карта</h1><p class="screen-sub">Рисование, комнаты, токены и показ игрокам</p></div>
-      </header>
-      <div class="map-toolbar">
-        <button id="mapRailToggle" class="map-rail-toggle" title="Список карт" aria-label="Показать или скрыть список карт" aria-expanded="true">☰</button>
-        <div class="map-mode" id="mapMode" role="group" aria-label="Режим карты">
-          <button type="button" data-map-mode="prep" class="active" title="Подготовка: рисование, ассеты, генератор">Подготовка</button>
-          <button type="button" data-map-mode="play" title="Игра: только токены, туман и линейка">Игра</button>
+      <div class="map-holster">
+        <div class="mh-title">
+          <span class="mh-title-ico" aria-hidden="true"><span class="gi" data-gi="map"></span></span>
+          <div class="mh-title-txt">
+            <button type="button" class="mh-title-btn" id="mhTitleBtn" title="Переименовать карту"><span id="mapSceneName">Карта</span></button>
+            <span class="mh-sub" id="mapSceneSub">Подготовка</span>
+          </div>
         </div>
-        <button id="mapAdd" title="Добавить новую карту"><span class="gi" data-gi="map"></span> Добавить карту</button>
-      <div class="map-menu-bar" id="mapMenus" aria-label="Инструменты карты">
-        <div class="map-menu">
-          <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="pen"></span> Рисование <span class="mm-caret">▾</span></button>
-          <div class="menu-panel"><div class="ms-row" id="msDraw"></div></div>
+        <div class="mh-top">
+          <div class="mh-capsule" role="toolbar" aria-label="Инструменты карты">
+            <button type="button" class="mh-btn" id="mhMapsBtn" aria-expanded="false" aria-haspopup="true"><span class="gi" data-gi="map"></span> Карта <span class="mh-caret">▾</span></button>
+            <span class="mh-div" aria-hidden="true"></span>
+            <button type="button" class="mh-btn" id="mapAddToken" title="Поставить персонажа или монстра на карту"><span class="gi" data-gi="character"></span> Токены</button>
+            <button type="button" class="mh-btn" id="mapAddMarker" title="Поставить метку с подписью на карту"><span class="gi" data-gi="note"></span> Метка</button>
+            <span class="mh-div" aria-hidden="true"></span>
+            <button type="button" class="mh-btn mh-btn-ic" id="mapGrid" title="Показать или скрыть сетку" aria-label="Показать или скрыть сетку"><span class="gi" data-gi="hex"></span></button>
+            <button type="button" class="mh-btn" id="mhMoreBtn" aria-expanded="false" aria-haspopup="true"><span class="gi" data-gi="more"></span> Ещё <span class="mh-caret">▾</span></button>
+          </div>
+          <div class="mh-pop mh-pop-maps" id="mhMapsPop" hidden>
+            <div class="mh-pop-head">Карта</div>
+            <button type="button" id="mapAdd" title="Добавить новую карту"><span class="gi" data-gi="map"></span> Добавить карту</button>
+            <aside class="map-rail" id="mapTabs" aria-label="Список карт"></aside>
+          </div>
+          <div class="mh-pop mh-pop-more" id="mhMorePop" hidden>
+            <div class="mh-more-top">
+              <div class="map-mode" id="mapMode" role="group" aria-label="Режим карты">
+                <button type="button" data-map-mode="prep" class="active" title="Подготовка: рисование, ассеты, генератор">Подготовка</button>
+                <button type="button" data-map-mode="play" title="Игра: только токены, туман и линейка">Игра</button>
+              </div>
+              <div class="mh-more-acts">
+                <button type="button" id="mapUndo" title="Отменить действие на карте (Ctrl+Z)" disabled>↶</button>
+                <button type="button" id="mapRedo" title="Повторить действие (Ctrl+Shift+Z)" disabled>↷</button>
+              </div>
+            </div>
+            <div class="mh-actions">
+              <button type="button" class="mh-act" id="mapPresent" title="Показать карту на всё окно: скрыть интерфейс и скрытые токены">Показ карты</button>
+              <button type="button" class="mh-act" id="mhRulerBtn" title="Измерить расстояние: два клика по карте"><span class="gi" data-gi="ruler"></span> Линейка</button>
+              <button type="button" class="mh-act" id="mhFogHideBtn" title="Закрыть туманом всю карту">Скрыть всё</button>
+              <button type="button" class="mh-act" id="mhFogShowBtn" title="Убрать туман со всей карты">Открыть всё</button>
+              <button type="button" class="mh-act" id="mhExportBtn" title="Сохранить карту в JSON-файл"><span class="gi" data-gi="export"></span> Сохранить</button>
+              <button type="button" class="mh-act" id="mhImportBtn" title="Загрузить карту из JSON-файла"><span class="gi" data-gi="import"></span> Загрузить</button>
+            </div>
+            <label class="mh-tool-row"><span>Рисование</span>
+              <select id="mhToolSel" title="Инструмент рисования" aria-label="Инструмент рисования">
+                <option value="none">Выключено</option>
+                <option value="select">Выбор и правка</option>
+                <option value="pen">Перо</option>
+                <option value="room">Комната</option>
+                <option value="oval">Зал</option>
+                <option value="corridor">Коридор</option>
+                <option value="poly">Полигон</option>
+              </select>
+            </label>
+            <div class="mh-src" hidden>
+            <div class="map-menu-bar" id="mapMenus" aria-label="Инструменты карты">
+              <div class="map-menu">
+                <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="pen"></span> Рисование <span class="mm-caret">▾</span></button>
+                <div class="menu-panel"><div class="ms-row" id="msDraw"></div></div>
+              </div>
+              <div class="map-menu">
+                <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="book"></span> Наполнить <span class="mm-caret">▾</span></button>
+                <div class="menu-panel"><div class="ms-row" id="msCreate"></div></div>
+              </div>
+              <div class="map-menu">
+                <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="hex"></span> Сетка <span class="mm-caret">▾</span></button>
+                <div class="menu-panel"><div class="ms-row" id="msView"></div></div>
+              </div>
+              <div class="map-menu">
+                <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="effects"></span> Сцена <span class="mm-caret">▾</span></button>
+                <div class="menu-panel"><div class="ms-row" id="msZones"></div></div>
+              </div>
+              <div class="map-menu">
+                <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="folder"></span> Ещё <span class="mm-caret">▾</span></button>
+                <div class="menu-panel"><div class="ms-row" id="msMore"></div></div>
+              </div>
+            </div>
+              <button id="mapRoomsLib" title="Готовые комнаты и подземелья"><span class="gi" data-gi="book"></span> Комнаты</button>
+              <button id="mapAssets" title="Ассеты, цифры и токены классов"><span class="gi" data-gi="folder"></span> Ассеты</button>
+              <button id="mapGen" title="Сгенерировать случайное подземелье"><span class="gi" data-gi="dice"></span> Подземелье</button>
+              <select id="mapDrawTool" title="Рисование на карте">
+                <option value="none">Инструмент: выключен</option>
+                <option value="select">Выбор и правка</option>
+                <option value="pen">Перо</option>
+                <option value="room">Комната</option>
+                <option value="oval">Зал</option>
+                <option value="corridor">Коридор</option>
+                <option value="poly">Полигон</option>
+              </select>
+              <button id="mapRuler" title="Измерить расстояние: два клика по карте"><span class="gi" data-gi="ruler"></span> Линейка</button>
+              <button id="mapSnapShapes" title="Примагнитить нарисованное к сетке"><span class="gi" data-gi="magnet"></span> Привязать</button>
+              <span class="hint" id="mapDrawHint">Как рисовать: выберите инструмент и протяните по карте — комната появится со стенами. Полигон: клики по вершинам, двойной клик — замкнуть. Ассеты ставятся в центр карты, затем их можно двигать.</span>
+              <span class="hint" id="mapTypeHint">изображение, до 8 МБ · PNG/JPG/WebP</span>
+              <button id="mapFull" title="Растянуть карту на всё доступное пространство"><span class="gi" data-gi="expand"></span> На экран</button>
+              <select id="mapShape" title="Форма клетки">
+                <option value="hex">Сетка: гексы</option>
+                <option value="square">Сетка: квадраты</option>
+              </select>
+              <label class="map-chk"><input type="checkbox" id="mapSnap"> Привязка к сетке</label>
+              <label class="map-chk"><input type="checkbox" id="mapMono"> Чёрно-белая карта</label>
+              <label class="map-chk">Клетка, px: <input type="number" id="mapCellPx" min="12" max="160" step="1" value="34"></label>
+              <label class="map-chk">Клетка: <input type="number" id="mapFeet" min="1" max="60" step="1" value="5"> футов</label>
+              <label class="map-chk">Сетка X: <input type="number" id="mapGridOffX" min="-240" max="240" step="1" value="0"></label>
+              <label class="map-chk">Сетка Y: <input type="number" id="mapGridOffY" min="-240" max="240" step="1" value="0"></label>
+              <button id="mapCalibrate" title="Подогнать сетку под карту по двум точкам известного расстояния">Калибровать сетку</button>
+              <select id="mapZoneType" title="Шаблон зоны (AoE)">
+                <option value="none">Зоны: нет</option>
+                <option value="circle">Зоны: круг</option>
+                <option value="cone">Зоны: конус</option>
+                <option value="line">Зоны: линия</option>
+                <option value="cube">Зоны: куб</option>
+                <option value="difficult">Зоны: трудная местность</option>
+                <option value="cover">Зоны: укрытие</option>
+              </select>
+              <button id="mapZoneAdd" title="Добавить зону в центр видимой карты"><span class="gi" data-gi="effects"></span> Добавить зону</button>
+              <button id="mapZoneClear" title="Убрать все зоны с карты"><span class="gi" data-gi="effects"></span> Убрать зоны</button>
+              <select id="mapFogMode" title="Туман войны">
+                <option value="off">Туман войны: выключен</option>
+                <option value="hide">Туман войны: закрыть</option>
+                <option value="reveal">Туман войны: открыть</option>
+              </select>
+              <label class="map-chk"><input type="checkbox" id="mapFogSoft"> Мягкий край</label>
+              <button id="mapFogHideAll" title="Закрыть туманом всю карту">Скрыть всё</button>
+              <button id="mapFogShowAll" title="Убрать туман со всей карты">Открыть всё</button>
+              <button id="mapFogRoom" title="Кликните по нарисованной комнате, чтобы открыть её">Открыть комнату</button>
+              <button id="mapDrawClear" title="Очистить рисунок на карте"><span class="gi" data-gi="trash"></span> Очистить</button>
+              <button id="mapExport" title="Сохранить карту в JSON-файл"><span class="gi" data-gi="export"></span> Сохранить</button>
+              <button id="mapImport" title="Загрузить карту из JSON-файла"><span class="gi" data-gi="import"></span> Загрузить</button>
+              <input type="file" id="mapImportInput" accept=".json,application/json" class="hidden" aria-label="Импорт карты">
+            </div>
+          </div>
         </div>
-        <div class="map-menu">
-          <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="character"></span> Объекты <span class="mm-caret">▾</span></button>
-          <div class="menu-panel"><div class="ms-row" id="msObj"></div></div>
+        <div class="map-layout">
+          <div class="map-canvas" id="mapCanvas"></div>
         </div>
-        <div class="map-menu">
-          <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="book"></span> Наполнить <span class="mm-caret">▾</span></button>
-          <div class="menu-panel"><div class="ms-row" id="msCreate"></div></div>
+        <div class="mh-status" aria-live="polite">
+          <span class="hint mh-default">Перетаскивайте токены · нажмите на название карты, чтобы переименовать</span>
+          <span class="hint" id="mapPlaceHint" hidden>Кликните по карте, чтобы поставить метку</span>
+          <span class="hint" id="mapRulerLabel" hidden></span>
         </div>
-        <div class="map-menu">
-          <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="hex"></span> Сетка <span class="mm-caret">▾</span></button>
-          <div class="menu-panel"><div class="ms-row" id="msView"></div></div>
+        <button id="mapPresentExit" hidden>Выйти из режима игрока</button>
+        <div class="map-zoomctl" aria-label="Масштаб карты">
+          <button id="mapZoomIn" title="Приблизить" aria-label="Приблизить">+</button>
+          <span class="mz-label" id="mapZoomLabel">100%</span>
+          <button id="mapZoomOut" title="Отдалить" aria-label="Отдалить">−</button>
+          <button id="mapZoomReset" title="Вписать карту в экран" aria-label="Вписать карту в экран">⤢</button>
         </div>
-        <div class="map-menu">
-          <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="effects"></span> Сцена <span class="mm-caret">▾</span></button>
-          <div class="menu-panel"><div class="ms-row" id="msZones"></div></div>
+        <div class="map-play-bar" id="mapPlayBar" hidden aria-label="Быстрые действия в игре">
+          <button type="button" data-play-act="token"><span class="gi" data-gi="character"></span> Персонаж</button>
+          <button type="button" data-play-act="marker"><span class="gi" data-gi="note"></span> Метка</button>
+          <button type="button" data-play-act="ruler"><span class="gi" data-gi="ruler"></span> Линейка</button>
+          <span class="mps-sep" aria-hidden="true"></span>
+          <button type="button" data-play-act="fog-hide">Скрыть всё</button>
+          <button type="button" data-play-act="fog-show">Открыть всё</button>
+          <button type="button" data-play-act="fog-room">Открыть комнату</button>
+          <span class="mps-sep" aria-hidden="true"></span>
+          <button type="button" data-play-act="improv"><span class="gi" data-gi="dice"></span> Генератор</button>
+          <button type="button" data-play-act="player">Экран игроков</button>
+          <button type="button" data-play-act="present">Показ карты</button>
         </div>
-        <div class="map-menu">
-          <button class="map-menu-btn" aria-expanded="false"><span class="gi" data-gi="folder"></span> Ещё <span class="mm-caret">▾</span></button>
-          <div class="menu-panel"><div class="ms-row" id="msMore"></div></div>
-        </div>
-      </div>
-      <div class="map-play-bar" id="mapPlayBar" hidden aria-label="Быстрые действия в игре">
-        <button type="button" data-play-act="token"><span class="gi" data-gi="character"></span> Персонаж</button>
-        <button type="button" data-play-act="marker"><span class="gi" data-gi="note"></span> Метка</button>
-        <button type="button" data-play-act="ruler"><span class="gi" data-gi="ruler"></span> Линейка</button>
-        <span class="mps-sep" aria-hidden="true"></span>
-        <button type="button" data-play-act="fog-hide">Скрыть всё</button>
-        <button type="button" data-play-act="fog-show">Открыть всё</button>
-        <button type="button" data-play-act="fog-room">Открыть комнату</button>
-        <span class="mps-sep" aria-hidden="true"></span>
-        <button type="button" data-play-act="improv"><span class="gi" data-gi="dice"></span> Генератор</button>
-        <button type="button" data-play-act="player">Экран игроков</button>
-        <button type="button" data-play-act="present">Показ карты</button>
-      </div>
-        <button id="mapToolsBtn" title="Показать или скрыть панель инструментов" aria-expanded="true">⚙ Инструменты</button>
-        <button id="mapAddToken" title="Поставить персонажа или монстра на карту"><span class="gi" data-gi="character"></span> Персонаж</button>
-        <button id="mapAddMarker" title="Поставить метку с подписью на карту"><span class="gi" data-gi="note"></span> Метка</button>
-        <span class="hint" id="mapPlaceHint" hidden>Кликните по карте, чтобы поставить метку</span>
-        <button id="mapRoomsLib" title="Готовые комнаты и подземелья"><span class="gi" data-gi="book"></span> Комнаты</button>
-        <button id="mapAssets" title="Ассеты, цифры и токены классов"><span class="gi" data-gi="folder"></span> Ассеты</button>
-        <button id="mapGen" title="Сгенерировать случайное подземелье"><span class="gi" data-gi="dice"></span> Подземелье</button>
-        <select id="mapDrawTool" title="Рисование на карте">
-          <option value="none">Инструмент: выключен</option>
-          <option value="select">Выбор и правка</option>
-          <option value="pen">Перо</option>
-          <option value="room">Комната</option>
-          <option value="oval">Зал</option>
-          <option value="corridor">Коридор</option>
-          <option value="poly">Полигон</option>
-        </select>
-        <button id="mapRuler" title="Измерить расстояние: два клика по карте"><span class="gi" data-gi="ruler"></span> Линейка</button>
-        <button id="mapSnapShapes" title="Примагнитить нарисованное к сетке"><span class="gi" data-gi="magnet"></span> Привязать</button>
-        <span class="hint" id="mapRulerLabel" hidden></span>
-        <span class="hint" id="mapDrawHint">Как рисовать: выберите инструмент и протяните по карте — комната появится со стенами. Полигон: клики по вершинам, двойной клик — замкнуть. Ассеты ставятся в центр карты, затем их можно двигать.</span>
-        <button id="mapPresent" title="Показать карту на всё окно: скрыть интерфейс и скрытые токены">Показ карты</button>
-        <button id="mapUndo" title="Отменить действие на карте (Ctrl+Z)" disabled>↶</button>
-        <button id="mapRedo" title="Повторить действие (Ctrl+Shift+Z)" disabled>↷</button>
-        <button id="mapMoreBtn" title="Дополнительные настройки" aria-expanded="false">⚙ Дополнительно</button>
         <input type="file" id="mapFileInput" accept="image/*" class="hidden" aria-label="Загрузка карты">
-        <div class="map-adv" id="mapAdvanced" hidden>
-          <button id="mapFull" title="Растянуть карту на всё доступное пространство"><span class="gi" data-gi="expand"></span> На экран</button>
-          <select id="mapShape" title="Форма клетки">
-            <option value="hex">Сетка: гексы</option>
-            <option value="square">Сетка: квадраты</option>
-          </select>
-          <label class="map-chk"><input type="checkbox" id="mapSnap"> Привязка к сетке</label>
-          <label class="map-chk"><input type="checkbox" id="mapMono"> Чёрно-белая карта</label>
-          <label class="map-chk">Клетка, px: <input type="number" id="mapCellPx" min="12" max="160" step="1" value="34"></label>
-          <label class="map-chk">Клетка: <input type="number" id="mapFeet" min="1" max="60" step="1" value="5"> футов</label>
-          <label class="map-chk">Сетка X: <input type="number" id="mapGridOffX" min="-240" max="240" step="1" value="0"></label>
-          <label class="map-chk">Сетка Y: <input type="number" id="mapGridOffY" min="-240" max="240" step="1" value="0"></label>
-          <button id="mapCalibrate" title="Подогнать сетку под карту по двум точкам известного расстояния">Калибровать сетку</button>
-          <select id="mapZoneType" title="Шаблон зоны (AoE)">
-            <option value="none">Зоны: нет</option>
-            <option value="circle">Зоны: круг</option>
-            <option value="cone">Зоны: конус</option>
-            <option value="line">Зоны: линия</option>
-            <option value="cube">Зоны: куб</option>
-            <option value="difficult">Зоны: трудная местность</option>
-            <option value="cover">Зоны: укрытие</option>
-          </select>
-          <button id="mapZoneAdd" title="Добавить зону в центр видимой карты"><span class="gi" data-gi="effects"></span> Добавить зону</button>
-          <button id="mapZoneClear" title="Убрать все зоны с карты"><span class="gi" data-gi="effects"></span> Убрать зоны</button>
-          <select id="mapFogMode" title="Туман войны">
-            <option value="off">Туман войны: выключен</option>
-            <option value="hide">Туман войны: закрыть</option>
-            <option value="reveal">Туман войны: открыть</option>
-          </select>
-          <label class="map-chk"><input type="checkbox" id="mapFogSoft"> Мягкий край</label>
-          <button id="mapFogHideAll" title="Закрыть туманом всю карту">Скрыть всё</button>
-          <button id="mapFogShowAll" title="Убрать туман со всей карты">Открыть всё</button>
-          <button id="mapFogRoom" title="Кликните по нарисованной комнате, чтобы открыть её">Открыть комнату</button>
-          <button id="mapDrawClear" title="Очистить рисунок на карте"><span class="gi" data-gi="trash"></span> Очистить</button>
-          <button id="mapExport" title="Сохранить карту в JSON-файл"><span class="gi" data-gi="export"></span> Сохранить</button>
-          <button id="mapImport" title="Загрузить карту из JSON-файла"><span class="gi" data-gi="import"></span> Загрузить</button>
-          <input type="file" id="mapImportInput" accept=".json,application/json" class="hidden" aria-label="Импорт карты">
-          <span class="hint" id="mapTypeHint">изображение, до 8 МБ · PNG/JPG/WebP</span>
-        </div>
-      </div>
-      <div class="map-layout">
-        <aside class="map-rail" id="mapTabs" aria-label="Список карт"></aside>
-        <div class="map-canvas" id="mapCanvas"></div>
-      </div>
-      <button id="mapPresentExit" hidden>Выйти из режима игрока</button>
-
-      <div class="map-zoomctl" aria-label="Масштаб карты">
-        <button id="mapZoomIn" title="Приблизить" aria-label="Приблизить">+</button>
-        <span class="mz-label" id="mapZoomLabel">100%</span>
-        <button id="mapZoomOut" title="Отдалить" aria-label="Отдалить">−</button>
-        <button id="mapZoomReset" title="Вписать карту в экран" aria-label="Вписать карту в экран">⤢</button>
-      </div>
       <div class="map-panel" id="tokenPanel" hidden>
         <div class="mp-head"><strong id="tokenPanelTitle">Токен</strong><button class="mp-close" id="tokenClose" title="Закрыть">✕</button></div>
         <label>Имя<input type="text" id="tokenName" maxlength="40"></label>
@@ -652,6 +597,7 @@
         <span class="hint">Тяните за края и углы — размер; за кружок сверху — поворот; внутри — перемещение. Delete — удалить.</span>
       </div>
       <div class="map-note-tip" id="mapNoteTip" hidden></div>
+      </div>
     </div>
     <div class="modal" id="zoneModal" hidden>
       <div class="modal-box zone-modal">
@@ -709,6 +655,7 @@
           <span class="bt-round" id="battleRound" title="Текущий раунд">Раунд 1</span>
           <button id="battleLair" type="button" class="bt-lair" hidden title="Действия логова (инициатива 20)">Логово 0/3</button>
           <span class="bt-place" id="battlePlace" hidden></span>
+          <button id="battleInitBtn" type="button" title="Ввод и броски инициативы">Инициатива</button>
           <span class="arena-tb-spacer" aria-hidden="true"></span>
           <button id="battleAddOpp" title="Добавить противника"><span class="gi" data-gi="monsters"></span> Противник</button>
           <button id="battleAddChar" title="Добавить персонажей из партии"><span class="gi" data-gi="character"></span> Партия</button>
@@ -771,115 +718,116 @@
         <span class="screen-head-ico" aria-hidden="true"><span class="gi" data-gi="music"></span></span>
         <div class="screen-head-copy"><h1>Музыка</h1><p class="screen-sub">Плейлисты, сцены и атмосфера за столом</p></div>
       </header>
-      <div class="view-toolbar music-toolbar">
-        <button id="musicImport" title="Добавить аудиофайлы (mp3, ogg, wav, m4a, flac), до 200 МБ на файл"><span class="gi" data-gi="import"></span> Добавить треки</button>
-        <input type="file" id="musicFileInput" accept="audio/*,.mp3,.ogg,.oga,.wav,.m4a,.flac,.aac,.opus" multiple class="hidden" aria-label="Аудиофайлы">
-        <button id="musicNewList" title="Новый плейлист или сцена">＋ Плейлист</button>
-        <span class="acts-sep"></span>
-        <button id="musicPlayAll" title="Играть выбранный плейлист">▶ Играть</button>
-        <input id="musicSearch" class="music-search" type="search" placeholder="Поиск трека…" aria-label="Поиск по трекам">
-        <label class="music-vol-wrap" title="Громкость музыки">
-          <span class="music-vol-ico" aria-hidden="true">♪</span>
-          <span class="music-vol-lbl">Громкость</span>
-          <input type="range" id="mbVol" class="music-vol" min="0" max="100" step="1" value="80" aria-label="Громкость музыки">
-        </label>
-        <label class="music-chk" title="Перемешать треки"><input type="checkbox" id="musicShuffle"> случайно</label>
-        <select id="musicRepeat" title="Повтор после последнего трека">
-          <option value="off">Повтор: нет</option>
-          <option value="all">Повтор: список</option>
-          <option value="one">Повтор: трек</option>
-        </select>
-        <span class="hint music-hint" id="musicStorage">Локально, без интернета</span>
-      </div>
-      <div class="music-layout">
-        <aside class="music-side">
-          <div class="music-side-head">Плейлисты и сцены</div>
-          <div id="musicLists" class="music-lists"></div>
-          <div class="music-side-foot hint">Перетащите файлы в список — они добавятся в плейлист.</div>
-        </aside>
-        <section class="music-main">
-          <div class="music-main-head">
-            <h3 id="musicListTitle">Все треки</h3>
-            <span class="hint" id="musicListCount"></span>
-            <span class="music-main-actions">
-              <button id="musicAddFromLib" title="Добавить треки из библиотеки в плейлист">＋ Из библиотеки</button>
-              <button id="musicRename" title="Переименовать плейлист">✎ Имя</button>
-              <button id="musicDelete" class="del" title="Удалить плейлист"><span class="gi" data-gi="trash"></span></button>
-            </span>
+      <div class="music-player-wrap">
+        <div class="music-inner">
+          <div class="music-top">
+            <div id="musicLists" class="music-lists" role="tablist" aria-label="Плейлисты и сцены"></div>
+            <span class="music-top-sp"></span>
+            <input id="musicSearch" class="music-search" type="search" placeholder="Поиск трека…" aria-label="Поиск по трекам">
+            <button id="musicImport" type="button" title="Добавить аудиофайлы (mp3, ogg, wav, m4a, flac), до 200 МБ на файл"><span class="gi" data-gi="import"></span> Треки</button>
+            <input type="file" id="musicFileInput" accept="audio/*,.mp3,.ogg,.oga,.wav,.m4a,.flac,.aac,.opus" multiple class="hidden" aria-label="Аудиофайлы">
+            <button id="musicNewList" type="button" title="Новый плейлист или сцена">＋ Плейлист</button>
           </div>
-          <div id="musicTracks" class="music-tracks"></div>
-        </section>
-      </div>
-      <details class="ambience" id="ambiencePanel">
-        <summary class="amb-summary"><span>Атмосфера</span><span class="hint">дождь · ветер · огонь · таверна · пещера</span></summary>
-        <div class="amb-body">
-          <div class="amb-head">
-            <label class="amb-master">Общая громкость <input type="range" id="ambMaster" min="0" max="100" step="1" value="70"></label>
-            <span class="amb-actions">
-              <button type="button" id="ambStart">Включить</button>
-              <button type="button" id="ambStop" hidden>Стоп</button>
-            </span>
-          </div>
-          <div class="amb-presets" id="ambPresets">
-            <button type="button" data-amb-preset="tavern">Таверна</button>
-            <button type="button" data-amb-preset="rain">Дождь</button>
-            <button type="button" data-amb-preset="forest">Лес</button>
-            <button type="button" data-amb-preset="cave">Пещера</button>
-          </div>
-          <div class="amb-grid" id="ambGrid"></div>
+
+          <section class="music-now-card" id="musicNow" aria-label="Сейчас играет">
+            <div class="music-art" id="mnArt" aria-hidden="true">♪</div>
+            <div class="music-info">
+              <div class="music-kicker">Сейчас играет · <span id="mnList">Все треки</span></div>
+              <h2 class="music-title" id="mnTitle">Ничего не играет</h2>
+              <p class="music-by" id="mnSub">Выберите трек из очереди ниже</p>
+              <div class="music-seekrow">
+                <input class="music-rng" id="mnSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Позиция воспроизведения">
+                <div class="music-times"><span id="mnCur">0:00</span><span id="mnDur">0:00</span></div>
+              </div>
+              <div class="music-ctl">
+                <button type="button" class="music-cbtn" id="mnPrev" title="Предыдущий трек" aria-label="Предыдущий трек">|◀</button>
+                <button type="button" class="music-cbtn main" id="mnPlay" title="Играть/пауза" aria-label="Играть/пауза">▶</button>
+                <button type="button" class="music-cbtn" id="mnNext" title="Следующий трек" aria-label="Следующий трек">▶|</button>
+                <button type="button" class="music-cbtn music-cbtn-x" id="mnStop" title="Остановить" aria-label="Остановить">✕</button>
+                <label class="music-chk" title="Перемешать треки"><input type="checkbox" id="musicShuffle"> случайно</label>
+                <select id="musicRepeat" title="Повтор после последнего трека">
+                  <option value="off">Повтор: нет</option>
+                  <option value="all">Повтор: список</option>
+                  <option value="one">Повтор: трек</option>
+                </select>
+                <label class="music-vol-wrap" title="Громкость музыки">
+                  <span class="music-vol-ico" aria-hidden="true">♪</span>
+                  <input type="range" id="mbVol" class="music-vol" min="0" max="100" step="1" value="80" aria-label="Громкость музыки">
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="music-queue" aria-label="Очередь треков">
+            <div class="music-sec-h">
+              <span>Очередь · <b id="musicListTitle">Все треки</b></span>
+              <span class="music-sec-n" id="musicListCount"></span>
+              <span class="music-sec-sp"></span>
+              <span class="music-main-actions">
+                <button id="musicPlayAll" type="button" title="Играть выбранный плейлист">▶ Играть</button>
+                <button id="musicAddFromLib" type="button" title="Добавить треки из библиотеки в плейлист">＋ Из библиотеки</button>
+                <button id="musicRename" type="button" title="Переименовать плейлист">✎ Имя</button>
+                <button id="musicDelete" type="button" class="del" title="Удалить плейлист"><span class="gi" data-gi="trash"></span></button>
+              </span>
+            </div>
+            <div id="musicTracks" class="music-tracks"></div>
+          </section>
+
+          <section class="ambience" id="ambiencePanel" aria-label="Атмосфера">
+            <div class="amb-head">
+              <span class="amb-title">Атмосфера</span>
+              <button type="button" id="ambStart" class="amb-tog">♪ Включить</button>
+              <button type="button" id="ambStop" class="amb-tog on" hidden>■ Стоп</button>
+              <button type="button" id="ambMixBtn" class="amb-mix" aria-expanded="false" aria-controls="ambBody">Микшер ▾</button>
+              <span class="amb-sp"></span>
+              <div class="amb-presets" id="ambPresets">
+                <button type="button" data-amb-preset="tavern">Таверна</button>
+                <button type="button" data-amb-preset="rain">Дождь</button>
+                <button type="button" data-amb-preset="forest">Лес</button>
+                <button type="button" data-amb-preset="cave">Пещера</button>
+              </div>
+            </div>
+            <div class="amb-body" id="ambBody" hidden>
+              <label class="amb-master">Общая громкость <input type="range" id="ambMaster" min="0" max="100" step="1" value="70" aria-label="Общая громкость атмосферы"></label>
+              <div class="amb-grid" id="ambGrid"></div>
+            </div>
+          </section>
+          <span class="hint music-storage" id="musicStorage">Локально, без интернета</span>
         </div>
-      </details>
-      <div class="music-now" id="musicNow" hidden>
-        <button class="mn-btn" id="mnPlay" type="button" title="Играть/пауза" aria-label="Играть/пауза">▶</button>
-        <span class="mn-title" id="mnTitle">—</span>
-        <span class="mn-time" id="mnCur">0:00</span>
-        <input class="mn-seek" id="mnSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Позиция воспроизведения">
-        <span class="mn-time" id="mnDur">0:00</span>
-        <button class="mn-btn mn-stop" id="mnStop" type="button" title="Остановить и скрыть" aria-label="Остановить">✕</button>
       </div>
     </div>
     <div class="tabview" id="view-master" role="tabpanel" aria-labelledby="tab-master" hidden>
       <header class="screen-head">
         <span class="screen-head-ico" aria-hidden="true"><span class="gi" data-gi="book"></span></span>
-        <div class="screen-head-copy"><h1>Мастеру</h1><p class="screen-sub">Статьи и советы для Мастера с сайта osr.agapov-one.workers.dev</p></div>
+        <div class="screen-head-copy"><h1>Мастеру</h1><p class="screen-sub">Справочник ведущего: статьи, советы и правила</p></div>
         <span class="ma-count" id="maCount"></span>
       </header>
       <div class="ma-bar">
+        <label class="ma-search">
+          <span class="gi" data-gi="search" aria-hidden="true"></span>
+          <input id="maSearch" type="search" placeholder="Поиск по справочнику…" aria-label="Поиск по справочнику" autocomplete="off">
+        </label>
         <div class="ma-tabs" role="tablist" aria-label="Разделы Мастеру">
           <button type="button" role="tab" class="ma-tab on" data-ma-tab="articles" aria-selected="true">Статьи</button>
           <button type="button" role="tab" class="ma-tab" data-ma-tab="tips" aria-selected="false">Советы</button>
-          <button type="button" class="ma-reset" id="maResetFilters" hidden title="Сбросить фильтры и сортировку">Сбросить</button>
+          <button type="button" role="tab" class="ma-tab" data-ma-tab="rules" aria-selected="false">Правила</button>
         </div>
-        <input id="maSearch" type="search" placeholder="Поиск по статьям и советам…" aria-label="Поиск по статьям и советам" autocomplete="off">
-        <div class="ma-filters" id="maFilters">
-          <select id="maAuthor" aria-label="Автор"><option value="">Все авторы</option></select>
-          <select id="maTime" aria-label="Время чтения">
-            <option value="">Любое время</option>
-            <option value="short">До 10 минут</option>
-            <option value="mid">11–20 минут</option>
-            <option value="long">Больше 20 минут</option>
-          </select>
-          <select id="maSort" aria-label="Сортировка">
-            <option value="default">По порядку</option>
-            <option value="new">Сначала новые</option>
-            <option value="short">Сначала короткие</option>
-            <option value="long">Сначала длинные</option>
-            <option value="title">По алфавиту</option>
-          </select>
-          <label class="ma-filter-check"><input type="checkbox" id="maUnread"><span>Непрочитанные</span></label>
-        </div>
+        <button type="button" class="ma-reset" id="maResetFilters" hidden title="Сбросить фильтры">Сбросить</button>
       </div>
       <div class="ma-body" id="maBody">
-        <div class="ma-list" id="maList"></div>
-        <div class="ma-reader" id="maReader" hidden></div>
+        <div class="ma-side" id="maSide" aria-label="Фильтры и содержание"></div>
+        <div class="ma-main" id="maMain">
+          <div class="ma-list" id="maList"></div>
+          <div class="ma-reader" id="maReader" hidden></div>
+        </div>
       </div>
-      <div class="ma-foot"><span id="maReadInfo"></span><span class="hint">Источник: <a href="https://osr.agapov-one.workers.dev" target="_blank" rel="noopener noreferrer">osr.agapov-one.workers.dev</a></span></div>
+      <div class="ma-foot"><span id="maReadInfo"></span><span class="hint" id="maFootHint">Источник: <a href="https://osr.agapov-one.workers.dev" target="_blank" rel="noopener noreferrer">osr.agapov-one.workers.dev</a></span></div>
     </div>
         <footer class="app-footer">
           <span class="af-title">Ширма мастера</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
           <span class="af-right">
-            <span class="af-hint af-ver"><span id="appVersion">1.15.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver"><span id="appVersion">1.16.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </span>
@@ -1426,29 +1374,6 @@
   </div>
 </div>
 
-<!-- Справочник мастера -->
-<div class="modal ref-modal" id="rulesPanel" hidden aria-label="Справочник мастера">
-  <aside class="ref-panel">
-    <header class="ref-head">
-      <div class="ref-head-text">
-        <span class="ref-kicker">За столом</span>
-        <h2 id="refTitle">Справочник мастера</h2>
-      </div>
-      <button class="modal-close ref-close" id="refClose" type="button" aria-label="Закрыть справочник">✕</button>
-    </header>
-    <div class="ref-search-row">
-      <label class="ref-search">
-        <span class="gi ref-search-icon" data-gi="search" aria-hidden="true"></span>
-        <input id="refSearch" type="search" placeholder="Проверка, укрытие, класс…" autocomplete="off" aria-label="Поиск по справочнику">
-      </label>
-      <kbd class="ref-kbd">Alt+R</kbd>
-    </div>
-    <div class="ref-cats" id="refCats" role="group" aria-label="Категории справочника"></div>
-    <div class="ref-list" id="refList"></div>
-    <div class="ref-foot"><span id="refCount"></span><span class="ref-foot-hint">＋ — на ширму</span></div>
-  </aside>
-</div>
-
 <!-- Совет мастеру -->
 <div class="modal" id="tipsModal" hidden>
   <div class="modal-box">
@@ -1630,29 +1555,45 @@
   </div>
 </div>
 
+<div class="modal" id="battleInitModal" hidden>
+  <div class="modal-box battle-init-box">
+    <div class="modal-head">
+      <strong>Инициатива</strong>
+      <button class="modal-close" id="battleInitClose" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="bi-tools"><span class="hint">Введите число или бросьте d20 — очередь пересортируется сразу. Enter — к следующему.</span></div>
+    <div id="battleInitList" class="bi-list"></div>
+    <div class="bi-foot">
+      <button id="battleInitRollAll" type="button" class="btn sm" title="Перебросить инициативу всем; раунд начнётся с первого">Бросить всем</button>
+      <span class="bi-sp"></span>
+      <button id="battleInitDone" type="button" class="btn sm primary">Готово</button>
+    </div>
+  </div>
+</div>
+
 <div id="characterModalMount"></div>
 
-<script src="js/data/shop-data.js?v=1.15.0"></script>
-<script src="js/data/shop-catalog-data.js?v=1.15.0"></script>
-<script src="js/data/app-data.js?v=1.15.0"></script>
-<script src="js/data/rules-data.js?v=1.15.0"></script>
-<script src="js/data/class-progress-data.js?v=1.15.0"></script>
-<script src="js/data/books-data.js?v=1.15.0"></script>
-<script src="js/data/srd-data.js?v=1.15.0"></script>
-<script src="js/data/srd-chars-data.js?v=1.15.0"></script>
-<script src="js/data/conditions-data.js?v=1.15.0"></script>
-<script src="js/data/content-packs.js?v=1.15.0"></script>
-<script src="js/data/content-packs-extra.js?v=1.15.0"></script>
-<script src="js/data/content-packs-more.js?v=1.15.0"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.15.0"></script>
-<script src="js/data/feats-data.js?v=1.15.0"></script>
-<script src="js/data/class-levels-ru.js?v=1.15.0"></script>
-<script src="js/data/subclasses-ru.js?v=1.15.0"></script>
-<script src="js/data/xphb-chars-data.js?v=1.15.0"></script>
-<script src="js/data/artificer-ru.js?v=1.15.0"></script>
-<script src="js/data/adventure-cast.js?v=1.15.0"></script>
-<script src="js/data/tiles-data.js?v=1.15.0"></script>
-<script src="js/icons.js?v=1.15.0"></script>
+<script src="js/data/shop-data.js?v=1.16.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.16.0"></script>
+<script src="js/data/app-data.js?v=1.16.0"></script>
+<script src="js/data/rules-data.js?v=1.16.0"></script>
+<script src="js/data/class-progress-data.js?v=1.16.0"></script>
+<script src="js/data/books-data.js?v=1.16.0"></script>
+<script src="js/data/srd-data.js?v=1.16.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.16.0"></script>
+<script src="js/data/conditions-data.js?v=1.16.0"></script>
+<script src="js/data/content-packs.js?v=1.16.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.16.0"></script>
+<script src="js/data/content-packs-more.js?v=1.16.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.16.0"></script>
+<script src="js/data/feats-data.js?v=1.16.0"></script>
+<script src="js/data/class-levels-ru.js?v=1.16.0"></script>
+<script src="js/data/subclasses-ru.js?v=1.16.0"></script>
+<script src="js/data/xphb-chars-data.js?v=1.16.0"></script>
+<script src="js/data/artificer-ru.js?v=1.16.0"></script>
+<script src="js/data/adventure-cast.js?v=1.16.0"></script>
+<script src="js/data/tiles-data.js?v=1.16.0"></script>
+<script src="js/icons.js?v=1.16.0"></script>
 <script type="module" src="js/app/ui/00-modals-markup.js"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>
@@ -1777,6 +1718,7 @@
 <script type="module" src="js/app/ui/46-knowledge.js"></script>
 <script type="module" src="js/app/ui/47-after-battle.js"></script>
 <script type="module" src="js/app/ui/48-master-articles.js"></script>
+<script type="module" src="js/app/ui/49-afisha.js"></script>
 <script type="module" src="js/app/99-boot.js"></script>
 </body>
 </html>

@@ -78,7 +78,7 @@ function openSessionMobPicker(){
   if(list && !(window.BESTIARY && window.BESTIARY.length)) list.innerHTML='<div class="sr-empty">Загружаю бестиарий…</div>';
   renderSessionMobList();
   const modal=document.getElementById('sessionMobModal');
-  if(modal) openModal(modal, document.getElementById('sessionCmdBtn'));
+  if(modal) openModal(modal, document.activeElement);
   if(typeof ensureBestiary==='function' && !(window.BESTIARY && window.BESTIARY.length)){
     ensureBestiary().then(()=>renderSessionMobList()).catch(()=>renderSessionMobList());
   }

@@ -39,7 +39,7 @@ try{
     const page = await context.newPage();
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil:'domcontentloaded' });
-    await page.waitForSelector('.tabbar [role="tab"]');
+    await page.waitForSelector('#canvas .block', { state:'attached' });
     await page.evaluate(() => document.fonts && document.fonts.ready);
     return { context, page };
   }
@@ -111,11 +111,6 @@ try{
     await page.waitForTimeout(150);
     assert(await page.locator('#sessionEditor h1').evaluate(el => el.classList.contains('org-closed')), 'заголовок не свернулся по Tab');
     assert(await page.locator('#sessionEditor p').first().evaluate(el => el.classList.contains('org-hidden')), 'текст раздела не скрылся');
-    await page.locator('#sessionFormatBtn').click();
-    await page.locator('#sessionOutlineBtn').click();
-    await page.waitForTimeout(150);
-    assert(await page.locator('#sessionOutlinePanel button').count() >= 2, 'структура сессии не построилась');
-    await page.locator('#sessionOutlineBtn').click();
     await page.evaluate(() => {
       const ed = document.getElementById('sessionEditor');
       ed.innerHTML = '<p>Заголовок альт</p><p>Текст</p>';
@@ -130,8 +125,7 @@ try{
     await page.keyboard.press('Alt+Enter');
     await page.waitForTimeout(150);
     assert(await page.evaluate(() => !!document.querySelector('#sessionEditor h2')), 'Alt+Enter не сделал H2');
-    if(!(await page.locator('#sessionFormatBtn').getAttribute('aria-expanded') === 'true')) await page.locator('#sessionFormatBtn').click();
-    await page.locator('#sessionTaskBtn').click();
+    await page.keyboard.press('Alt+Shift+Enter');
     await page.waitForTimeout(150);
     assert(await page.locator('#sessionEditor .org-task').count() >= 1, 'шаг-чекбокс не добавился');
     const cb = page.locator('#sessionEditor .org-check').first();
@@ -148,8 +142,8 @@ try{
       await page.waitForTimeout(80);
     }
     assert(await page.locator('#sessionEditor .org-task').count() === 0, 'кнопка удаления не убрала шаги');
-    await page.locator('#sessionFormatBtn').click();
-    await page.locator('#sessionTaskBtn').click();
+    await page.locator('#sessionEditor').click();
+    await page.keyboard.press('Alt+Shift+Enter');
     await page.waitForTimeout(150);
     await page.locator('#sessionEditor .org-task-text').first().click();
     await page.keyboard.press('Home');
@@ -175,21 +169,11 @@ try{
     });
     await page.waitForTimeout(650);
     assert((await page.locator('#sessionsList').innerText()).includes('1/2'), 'нет прогресса шагов в списке');
-    await page.evaluate(() => document.getElementById('sessionStatusBtn').click());
-    await page.waitForTimeout(300);
-    assert(await page.locator('#sessionsList .si-status').count() >= 1, 'статус сессии не отобразился');
     await page.fill('#sessionSearch', 'орга');
     await page.waitForTimeout(200);
     assert(await page.locator('#sessionsList .session-item').count() === 1, 'поиск не отфильтровал');
     await page.fill('#sessionSearch', '');
     await page.waitForTimeout(200);
-    const beforeDup = await page.locator('#sessionsList .session-item').count();
-    await page.evaluate(() => document.getElementById('sessionDup').click());
-    await page.waitForTimeout(300);
-    assert(await page.locator('#sessionsList .session-item').count() === beforeDup + 1, 'дублирование не сработало');
-    await page.evaluate(() => document.getElementById('sessionCarry').click());
-    await page.waitForTimeout(400);
-    assert((await page.locator('#sessionsList').innerText()).includes('Следующая сессия'), 'перенос шагов не создал сессию');
     await page.evaluate(() => {
       const h = document.querySelector('#sessionEditor h1');
       const r = document.createRange(); r.selectNodeContents(h); r.collapse(false);
@@ -198,17 +182,7 @@ try{
     await page.keyboard.press('Shift+Enter');
     await page.waitForTimeout(200);
     assert(await page.evaluate(() => document.querySelector('#sessionEditor h1')?.getAttribute('data-todo') === 'TODO'), 'Shift+Enter не поставил TODO');
-    await page.evaluate(() => {
-      const ed = document.getElementById('sessionEditor');
-      ed.innerHTML += '<p>Встреча в #таверна</p>';
-      ed.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await page.waitForTimeout(500);
-    assert(await page.locator('#sessionsList .si-tag').count() >= 1, 'тег не появился в списке');
-    await page.evaluate(() => document.querySelector('[data-session-tpl="scene"]').click());
-    await page.waitForTimeout(200);
-    assert((await page.locator('#sessionEditor').innerText()).includes('Сцена'), 'шаблон сцены не вставился');
-    console.log('OK: сессии — прогресс, статус, поиск, дублирование, перенос, TODO, теги и шаблоны');
+    console.log('OK: сессии — прогресс, поиск и TODO');
     await context.close();
   }
 
@@ -219,8 +193,8 @@ try{
     await page.locator('#sessionNew').click();
     await page.waitForTimeout(300);
     assert(await page.locator('#sessionEmpty').isVisible(), 'пустое состояние не показалось');
-    await page.locator('#sessionFormatBtn').click();
-    await page.locator('#sessionTaskBtn').click();
+    await page.locator('#sessionEditor').click();
+    await page.keyboard.press('Alt+Shift+Enter');
     await page.waitForTimeout(250);
     assert(await page.locator('#sessionEditor .org-task').count() === 1, 'одиночный шаг не добавился');
     await page.locator('#sessionEditor .org-task-del').click();
@@ -246,10 +220,12 @@ try{
       ed.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await page.waitForTimeout(200);
-    await page.locator('[data-empty-tpl="npc"]').click();
-    await page.waitForTimeout(300);
-    assert(!(await page.locator('#sessionEmpty').isVisible()), 'пустое состояние не исчезло после шаблона');
-    assert((await page.locator('#sessionEditor').innerText()).includes('НПС'), 'шаблон НПС не вставился');
+    assert(await page.locator('#sessionEmpty').isVisible(), 'пустое состояние не вернулось');
+    await page.locator('#sessionEditor').click();
+    await page.keyboard.type('НПС');
+    await page.waitForTimeout(200);
+    assert(!(await page.locator('#sessionEmpty').isVisible()), 'пустое состояние не исчезло после ввода');
+    assert((await page.locator('#sessionEditor').innerText()).includes('НПС'), 'текст не набрался');
 
     await page.locator('#sessionEditor').fill('');
     await page.waitForTimeout(200);
@@ -297,18 +273,7 @@ try{
 
     await page.waitForTimeout(450);
     assert((await page.locator('#sessionSaved').innerText()).includes('Сохранено в'), 'нет времени сохранения');
-    assert(!(await page.locator('#sessionUndoBtn').isDisabled()), 'Undo не активировался после правок');
-
-    await page.evaluate(() => document.getElementById('sessionStatusBtn').click());
-    await page.waitForTimeout(250);
-    await page.locator('#sessionEditor').fill('Новый текст после завершения');
-    await page.waitForTimeout(200);
-    await page.evaluate(() => document.getElementById('sessionRestore').click());
-    await page.waitForSelector('#uiModal:not([hidden])');
-    await page.locator('#uiOk').click();
-    await page.waitForTimeout(300);
-    assert((await page.locator('#sessionEditor').innerText()).includes('Текст для выделения'), 'снимок версии не восстановился');
-    console.log('OK: сессии — пустое состояние, slash, подсказки, панель, фокус и снимок');
+    console.log('OK: сессии — пустое состояние, slash, подсказки, панель и фокус');
     await context.close();
   }
 
@@ -324,47 +289,8 @@ try{
       ed.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await page.waitForTimeout(500);
-    assert(await page.locator('#sessionMeta').isVisible(), 'шапка сессии не показалась');
-    assert((await page.locator('#sessionDate').inputValue()).length === 10, 'дата сессии не заполнена');
-    assert(await page.locator('#sessionRail').isVisible(), 'панель сессии не показалась');
-    const railText = await page.locator('#sessionRailBody').innerText();
-    assert(railText.includes('Первый акт') && railText.includes('Отыграть сцену'), 'панель не показывает структуру и шаги');
 
-    await page.locator('[data-sstatus="play"]').click();
-    await page.waitForTimeout(250);
-    assert(await page.locator('[data-sstatus="play"]').getAttribute('aria-pressed') === 'true', 'статус «идёт» не включился');
-    assert((await page.locator('#sessionsList').innerText()).includes('идёт'), 'статус не попал в список');
-    await page.locator('[data-sfilter="play"]').click();
-    await page.waitForTimeout(200);
-    assert(await page.locator('#sessionsList .session-item').count() === 1, 'фильтр «идут» не сработал');
-    await page.locator('[data-sfilter="done"]').click();
-    await page.waitForTimeout(200);
-    assert(await page.locator('#sessionsList .session-item').count() === 0, 'фильтр «проведены» не сработал');
-    await page.locator('[data-sfilter="all"]').click();
-
-    await page.evaluate(() => document.getElementById('sessionHistoryBtn').click());
-    await page.waitForTimeout(200);
-    assert(await page.locator('#sessionHistoryList .sh-row').count() >= 1, 'история версий пуста');
-    await page.locator('#sessionVersionSave').click();
-    await page.waitForTimeout(200);
-    await page.locator('#sessionHistoryClose').click();
-    await page.evaluate(() => {
-      const ed = document.getElementById('sessionEditor');
-      ed.innerHTML = '<h1>Первый акт</h1><p>Второй вариант текста</p>';
-      ed.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await page.waitForTimeout(400);
-    await page.evaluate(() => document.getElementById('sessionHistoryBtn').click());
-    await page.waitForTimeout(150);
-    await page.locator('#sessionVersionSave').click();
-    await page.waitForTimeout(150);
-    assert(await page.locator('#sessionHistoryList .sh-row').count() >= 2, 'новая версия не сохранилась');
-    await page.locator('#sessionHistoryList [data-version-restore]').last().click();
-    await page.waitForSelector('#uiModal:not([hidden])');
-    await page.locator('#uiOk').click();
-    await page.waitForTimeout(400);
-    assert((await page.locator('#sessionEditor').innerText()).includes('Сцена в таверне'), 'версия не восстановилась');
-
+    await page.locator('#sessionActionsBtn').click();
     await page.locator('#sessionFindBtn').click();
     await page.fill('#sessionFindInput', 'сцен');
     await page.waitForTimeout(200);
@@ -375,13 +301,8 @@ try{
     assert((await page.locator('#sessionEditor').innerText()).includes('место'), 'замена по документу не сработала');
     await page.locator('#sessionFindClose').click();
 
-    await page.locator('#sessionRailBtn').click();
-    await page.waitForTimeout(150);
-    assert(await page.evaluate(() => document.querySelector('.sessions-wrap').classList.contains('rail-collapsed')), 'панель не сворачивается');
-    await page.locator('#sessionRailBtn').click();
-
-    await page.locator('#sessionFormatBtn').click();
-    await page.locator('#sessionCmdBtn').click();
+    await page.locator('#sessionEditor').focus();
+    await page.keyboard.press('Control+/');
     await page.waitForTimeout(100);
     await page.locator('#slashMenu .sp-item', { hasText:'Статблок' }).click();
     await page.waitForTimeout(900);
@@ -390,8 +311,8 @@ try{
     await page.waitForTimeout(350);
     assert(await page.locator('#sessionEditor .sess-statblock').count() === 1, 'статблок не вставился');
 
-    await page.locator('#sessionFormatBtn').click();
-    await page.locator('#sessionCmdBtn').click();
+    await page.locator('#sessionEditor').focus();
+    await page.keyboard.press('Control+/');
     await page.waitForTimeout(100);
     await page.locator('#slashMenu .sp-item', { hasText:'Бросок' }).click();
     await page.waitForSelector('#uiModal:not([hidden])');
@@ -403,12 +324,7 @@ try{
     await page.waitForTimeout(200);
     assert((await page.locator('#sessionEditor .sess-dice').innerText()).includes('='), 'кубик не бросил');
 
-    await page.locator('[data-smode="play"]').click();
-    await page.waitForTimeout(200);
-    assert(await page.evaluate(() => document.querySelector('.sessions-wrap').classList.contains('mode-play')), 'режим игры не включился');
-    assert(!(await page.locator('.sessions-list').isVisible()), 'список не скрылся в режиме игры');
-    await page.locator('[data-smode="prep"]').click();
-    console.log('OK: сессии — шапка, фильтры, панель, история, поиск и блоки');
+    console.log('OK: сессии — поиск, статблок и кубик');
     await context.close();
   }
 
@@ -510,6 +426,7 @@ try{
       countText: document.getElementById('maCount').textContent
     }));
     assert(counts.cards === 61, `раздел «Мастеру»: статей ${counts.cards} (${counts.countText})`);
+    assert(/61/.test(counts.countText), `счётчик статей неверный: ${counts.countText}`);
     await page.fill('#maSearch', 'Баровия заново');
     await page.waitForTimeout(150);
     assert(await page.locator('#maList .ma-card').count() >= 1, 'поиск по статьям не сработал');
@@ -521,32 +438,64 @@ try{
     await page.locator('#maReader [data-ma-add]').first().click();
     await page.waitForTimeout(150);
     assert(await page.evaluate(() => blocks.length) === before + 1, 'статья не добавилась на ширму');
-    const authorOptions = await page.locator('#maAuthor option').count();
-    assert(authorOptions > 2, `фильтр по автору не заполнен: ${authorOptions}`);
+    await page.locator('#maSide [data-ma-back]').first().click();
     await page.fill('#maSearch', '');
-    await page.locator('[data-ma-tab="articles"]').click();
-    await page.waitForTimeout(100);
-    await page.locator('#maUnread').check();
+    await page.waitForTimeout(120);
+    const authorOptions = await page.locator('#maSide [data-ma-author]').count();
+    assert(authorOptions > 2, `фильтр по автору не заполнен: ${authorOptions}`);
+    await page.locator('[data-ma-unread]').click();
     await page.waitForTimeout(120);
     assert(await page.locator('#maList .ma-card').count() === 60, 'фильтр «Непрочитанные» не сработал');
     assert(await page.locator('#maList .ma-card.is-read').count() === 0, 'прочитанная статья осталась в непрочитанных');
-    await page.locator('#maUnread').uncheck();
-    await page.locator('#maAuthor').selectOption({ index: 1 });
+    await page.locator('[data-ma-unread]').click();
+    await page.locator('#maSide [data-ma-author]').nth(1).click();
     await page.waitForTimeout(120);
     const byAuthor = await page.locator('#maList .ma-card').count();
     assert(byAuthor > 0 && byAuthor < 61, `фильтр по автору не сработал: ${byAuthor}`);
-    await page.locator('#maAuthor').selectOption('');
-    await page.locator('#maSort').selectOption('short');
+    await page.locator('#maSide [data-ma-author=""]').click();
+    await page.locator('#maSide [data-ma-sort="short"]').click();
     await page.waitForTimeout(120);
     const firstMeta = await page.locator('#maList .ma-card .ma-card-meta').first().innerText();
     assert(/≈ (?:[1-9]|10) мин/.test(firstMeta), `сортировка «Сначала короткие» не сработала: ${firstMeta}`);
-    await page.locator('#maSort').selectOption('default');
+    await page.locator('#maSide [data-ma-sort="default"]').click();
     await page.locator('[data-ma-tab="tips"]').click();
     await page.waitForTimeout(150);
     const tips = await page.locator('#maList .ma-tip').count();
     assert(tips >= 15, `советов в разделе: ${tips}`);
     assert(await page.locator('#tab-master').getAttribute('aria-selected') === 'true', 'вкладка «Мастеру» не активна');
-    console.log('OK: вкладка «Мастеру» — статьи, поиск, фильтры, чтение, советы и добавление на ширму');
+    await page.locator('[data-ma-tab="rules"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#maList .ma-card[data-ma-ropen]').length === 73);
+    assert((await page.locator('#maCount').innerText()).includes('73'), 'раздел «Правила»: счётчик не 73');
+    assert(await page.locator('#maSide [data-ma-rcat]').count() === 9, 'раздел «Правила»: нет разделов');
+    await page.fill('#maSearch', 'укрытие');
+    await page.waitForTimeout(150);
+    const foundRules = await page.locator('#maList .ma-card[data-ma-ropen]').count();
+    assert(foundRules >= 1 && foundRules < 73, `поиск по правилам не сработал: ${foundRules}`);
+    await page.fill('#maSearch', '');
+    await page.locator('#maSide [data-ma-rcat="combat"]').click();
+    await page.waitForTimeout(150);
+    assert(await page.locator('#maList .ma-card[data-ma-ropen]').count() === 14, 'фильтр правил по разделу не сработал');
+    await page.locator('#maList .ma-card[data-ma-ropen]').first().click();
+    await page.waitForSelector('#maReader:not([hidden])');
+    assert(await page.locator('#maReader .ma-rule-body').innerText().then(t => t.length > 50), 'текст правила пуст');
+    const blocksBeforeRule = await page.evaluate(() => blocks.length);
+    await page.locator('#maReader [data-ma-radd]').first().click();
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => blocks.length) === blocksBeforeRule + 1, 'правило не добавилось на ширму');
+    await page.locator('#maReader [data-ma-rfav]').first().click();
+    await page.waitForTimeout(120);
+    assert(await page.locator('#maReader [data-ma-rfav]').first().getAttribute('aria-pressed') === 'true', 'правило не добавилось в избранное');
+    await page.locator('#maSide [data-ma-rback]').first().click();
+    await page.waitForSelector('#maList:not([hidden])');
+    await page.evaluate(() => { showTab('home'); window.openRulesPanel('checks'); });
+    await page.waitForSelector('#view-master:not([hidden])');
+    await page.waitForSelector('#maReader:not([hidden])');
+    assert((await page.locator('#maReader .ma-title').innerText()).trim() === 'Проверки и СЛ', 'openRulesPanel не открыл «Проверки и СЛ»');
+    await page.evaluate(() => showTab('home'));
+    await page.keyboard.press('Alt+r');
+    await page.waitForSelector('#view-master:not([hidden])');
+    assert(await page.locator('[data-ma-tab="rules"]').getAttribute('aria-selected') === 'true', 'Alt+R не открывает «Правила»');
+    console.log('OK: вкладка «Мастеру» — справочник: поиск, фильтры, чтение, советы, правила и добавление на ширму');
     await context.close();
   }
 
@@ -569,13 +518,22 @@ try{
 
   {
     const { context, page } = await fresh();
-    await page.evaluate(() => window.setTheme('light'));
-    await page.waitForTimeout(250);
+    await page.locator('#btnTheme').click();
+    await page.waitForSelector('#themeMenu.open');
+    await page.locator('#themeMenu [data-theme-pick="matrix"]').click();
+    await page.waitForTimeout(200);
+    const switched = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    assert(switched === 'matrix', `тема не переключилась через кнопку: ${switched}`);
+    await page.locator('#btnMenu').click();
+    await page.locator('#menuThemeBtn').click();
+    await page.waitForSelector('#themeMenu.open');
+    await page.locator('#themeMenu [data-theme-pick="light"]').click();
+    await page.waitForTimeout(200);
     await page.reload({ waitUntil:'domcontentloaded' });
     await page.waitForSelector('.tabbar [role="tab"]');
     const theme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     assert(theme === 'light', `тема не сохранилась: ${theme}`);
-    console.log('OK: тема сохраняется');
+    console.log('OK: переключатель тем работает через кнопку и меню, тема сохраняется');
     await context.close();
   }
 
@@ -876,21 +834,7 @@ try{
     await page.locator('.tabbar [data-tab="sessions"]').click();
     await page.waitForTimeout(500);
     assert((await page.locator('#sessionEditor').innerText()).includes('Уникальный текст 456'), 'текст сессии не сохранился после перезагрузки');
-    await page.evaluate(() => pushSessionVersion(findSession(activeSessionId), 'E2E снимок'));
-    await page.evaluate(() => {
-      const ed = document.getElementById('sessionEditor');
-      ed.innerHTML = '<p>Версия два</p>';
-      ed.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await page.waitForTimeout(700);
-    await page.evaluate(() => document.getElementById('sessionHistoryBtn').click());
-    await page.waitForSelector('#sessionHistoryModal:not([hidden])');
-    assert(await page.locator('[data-version-restore]').count() >= 1, 'история версий пуста');
-    await page.locator('[data-version-restore]').first().click();
-    await page.click('#uiOk');
-    await page.waitForTimeout(600);
-    assert((await page.locator('#sessionEditor').innerText()).includes('Уникальный текст 456'), 'версия не восстановилась');
-    console.log('OK: сессии — сохранение после перезагрузки и история версий');
+    console.log('OK: сессии — сохранение после перезагрузки');
     await context.close();
   }
 
@@ -1391,18 +1335,7 @@ try{
     await secretCb.click();
     await page.waitForTimeout(250);
     assert(await page.evaluate(() => document.querySelector('#sessionEditor details.sess-secret').getAttribute('data-revealed')) === '0', 'чекбокс секрета не снял отметку');
-    await page.evaluate(() => document.getElementById('sessionCarry').click());
-    await page.waitForTimeout(600);
-    const result = await page.evaluate(() => {
-      const s = sessions[0];
-      return { title: s.title, html: s.html, count: sessions.length };
-    });
-    assert(result.title === 'Следующая сессия', `не создана следующая сессия: ${result.title}`);
-    assert(result.html.includes('Итоги прошлой сессии'), 'в новой сессии нет блока итогов');
-    assert(result.html.includes('выполнено шагов — 1 из 2'), 'итоги посчитаны неверно');
-    assert(result.html.includes('Открытый шаг') && !result.html.includes('Закрытый шаг'), 'перенос шагов неверен');
-    assert(result.html.includes('Тайна-1') && !result.html.includes('Тайна-2'), 'перенос секретов неверен');
-    console.log('OK: секреты «вскрыто» и следующая сессия с итогами');
+    console.log('OK: секреты «вскрыто» отмечаются в тексте');
     await context.close();
   }
 

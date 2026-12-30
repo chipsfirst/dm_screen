@@ -1,5 +1,4 @@
 import { newSession } from '../pages/12-sessions-list-ui.js';
-import { updateSessionMeta } from '../pages/12-sessions-list.js';
 import { renderSessionRail } from '../pages/12-sessions-rail.js';
 import { scheduleSaveSessions, findSession, persistSessions } from '../pages/12-sessions-storage.js';
 import { ShiraStore } from '../core/00-storage.js';
@@ -216,7 +215,6 @@ function renderSessionLinks(){
   box.innerHTML = '<span class="cl-lbl">Карточки</span>' +
     items.map(b=>`<button type="button" class="cl-chip" data-sess-open-card="${b.id}" title="${escapeHtml((TYPE_LABEL[b.type]||'Карточка')+': '+(b.title||''))}">${escapeHtml(b.title||'(без названия)')}</button>`).join('') +
     '<button type="button" class="cl-add" data-sess-link-edit="1" title="Связать карточки с сессией">＋ Связь</button>';
-  if(typeof updateSessionMeta==='function') updateSessionMeta();
   if(typeof renderSessionRail==='function') renderSessionRail();
 }
 function sessCandidates(){
@@ -264,6 +262,12 @@ function openSessLinks(mode){
     : 'Отметьте карточки, связанные с сессией. Они появятся в панели «Карточки» и на самих карточках.';
   const search = document.getElementById('sessLinksSearch');
   if(search) search.value = '';
+  if(sessLinksMode === 'insert'){
+    const ed = document.getElementById('sessionEditor');
+    const sel = window.getSelection();
+    sessInsertRange = (ed && sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer))
+      ? sel.getRangeAt(0).cloneRange() : null;
+  } else sessInsertRange = null;
   renderSessLinksList();
   const m = document.getElementById('sessLinksModal');
   if(m) openModal(m, document.activeElement);
@@ -318,8 +322,6 @@ function toggleSessPick(id){
 (function initSessionsExtras(){
   const tplModal = document.getElementById('sessionTplModal');
   if(tplModal){
-    const openBtn = document.getElementById('sessionTplBtn');
-    if(openBtn) openBtn.addEventListener('click', openSessionTemplates);
     const closeBtn = document.getElementById('sessionTplClose');
     if(closeBtn) closeBtn.addEventListener('click', ()=> closeModal(tplModal));
     tplModal.addEventListener('click', e=>{ if(e.target === tplModal) closeModal(tplModal); });
@@ -374,16 +376,6 @@ function toggleSessPick(id){
     });
   }
 
-  const cardBtn = document.getElementById('sessionCardLink');
-  if(cardBtn){
-    cardBtn.addEventListener('mousedown', e=>{
-      e.preventDefault();
-      const sel = window.getSelection();
-      if(sel && sel.rangeCount) sessInsertRange = sel.getRangeAt(0).cloneRange();
-    });
-    cardBtn.addEventListener('click', ()=> openSessLinks('insert'));
-  }
-
   document.addEventListener('click', e=>{
     const a = e.target && e.target.closest ? e.target.closest('#sessionEditor a[data-card-open]') : null;
     if(!a) return;
@@ -402,7 +394,7 @@ function toggleSessPick(id){
 })();
 
 Object.assign(window, {
-  safeSourceHtml, renderSessionLinks, openSessLinks
+  safeSourceHtml, renderSessionLinks, openSessLinks, openSessionTemplates
 });
 
 export { safeSourceHtml, renderSessionLinks, openSessLinks };

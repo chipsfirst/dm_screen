@@ -14,6 +14,7 @@ FILES=(
   screens.css
   layout.css
   features.css
+  afisha.css
   manifest.json
   player.html
   js/player-screen.js

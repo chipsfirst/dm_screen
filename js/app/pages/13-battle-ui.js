@@ -1,6 +1,8 @@
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleSummary, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter } from './13-battle.js';
+import { battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleSummary, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter } from './13-battle.js';
 import { bindBattleKeyboard } from './13-battle-keys.js';
+import { battleSorted } from './13-battle-view.js';
+import { battleInitModifier } from '../core/03-battle-model.js';
 /* Модификатор Телосложения участника: из карточки-источника, если она есть */
 /* ХП на нуле → концентрация снимается без броска */
 function openBattleParty(){
@@ -126,6 +128,84 @@ function bindBattle(){
     if(target) target.click();
   });
   document.getElementById('battleRollInit')?.addEventListener('click', battleRollInit);
+  const initBtn = document.getElementById('battleInitBtn');
+  const initModal = document.getElementById('battleInitModal');
+  const initList = document.getElementById('battleInitList');
+  if(initBtn && initModal && initList){
+    const initModTxt = p => {
+      const im = battleInitModifier(p);
+      return (im >= 0 ? '+' : '−') + Math.abs(im);
+    };
+    const renderInitRows = () => {
+      const sorted = battleSorted();
+      if(!sorted.length){
+        initList.innerHTML = '<div class="lib-empty">В бою пока никого нет. Добавьте участников — и введите инициативу.</div>';
+        return;
+      }
+      initList.innerHTML = sorted.map(p => {
+        const m = initModTxt(p);
+        const initial = (Array.from(String(p.name || '?').trim())[0] || '?').toUpperCase();
+        return `<div class="bi-row${p.side === 'opp' ? ' opp' : ''}" data-bid="${p.id}">
+          <span class="bi-initial" aria-hidden="true">${escapeHtml(initial)}</span>
+          <span class="bi-who"><b>${escapeHtml(p.name)}</b><small>${p.side === 'char' ? 'ПК' : 'Противник'} · иниц. мод. ${escapeHtml(m)}</small></span>
+          <button type="button" class="bi-roll" data-bi-roll="${p.id}" title="Бросок d20 ${escapeHtml(m)}">d20 ${escapeHtml(m)}</button>
+          <input class="bi-in" data-bi-input="${p.id}" type="number" inputmode="numeric" value="${p.init}" aria-label="Инициатива: ${escapeHtml(p.name)}">
+        </div>`;
+      }).join('');
+    };
+    const syncInitInputs = () => {
+      initList.querySelectorAll('[data-bi-input]').forEach(inp => {
+        const p = battleParts.find(x => x.id === inp.dataset.biInput);
+        if(p) inp.value = p.init;
+      });
+    };
+    const openBattleInit = () => {
+      renderInitRows();
+      openModal(initModal, initBtn);
+      setTimeout(() => {
+        const first = initList.querySelector('[data-bi-input]');
+        if(first && !initModal.hidden){ try{ first.focus(); first.select(); }catch(e){} }
+      }, 70);
+    };
+    initBtn.addEventListener('click', openBattleInit);
+    document.getElementById('battleInitClose')?.addEventListener('click', () => closeModal(initModal));
+    document.getElementById('battleInitDone')?.addEventListener('click', () => closeModal(initModal));
+    document.getElementById('battleInitRollAll')?.addEventListener('click', () => {
+      battleRollInit();
+      syncInitInputs();
+    });
+    initList.addEventListener('click', e => {
+      const btn = e.target.closest ? e.target.closest('[data-bi-roll]') : null;
+      if(!btn) return;
+      const res = battleInitRollOne(btn.dataset.biRoll);
+      if(!res) return;
+      const inp = initList.querySelector('[data-bi-input="' + btn.dataset.biRoll + '"]');
+      if(inp) inp.value = res.total;
+      toast(`«${res.p.name}»: d20 ${res.roll} ${res.mod >= 0 ? '+' : ''}${res.mod} = ${res.total}`);
+    });
+    initList.addEventListener('input', e => {
+      const inp = e.target.closest ? e.target.closest('[data-bi-input]') : null;
+      if(!inp) return;
+      const p = battleParts.find(x => x.id === inp.dataset.biInput);
+      if(!p) return;
+      const v = numField(inp.value);
+      if(p.init !== v){
+        // пустой initMod трактуется как «модификатор = init»; фиксируем текущий, чтобы ручной ввод не стал модом при броске
+        if(p.initMod === '' || p.initMod == null) p.initMod = battleInitModifier(p);
+        p.init = v; saveBattle(); renderBattle();
+      }
+    });
+    initList.addEventListener('keydown', e => {
+      if(e.key !== 'Enter') return;
+      const inp = e.target.closest ? e.target.closest('[data-bi-input]') : null;
+      if(!inp) return;
+      e.preventDefault();
+      const inputs = Array.from(initList.querySelectorAll('[data-bi-input]'));
+      const next = inputs[inputs.indexOf(inp) + 1];
+      if(next){ next.focus(); next.select(); }
+      else inp.blur();
+    });
+  }
   document.getElementById('battleSummary')?.addEventListener('click', battleSummary);
   document.getElementById('battleToMap')?.addEventListener('click', battleToMap);
   document.getElementById('battleToSession')?.addEventListener('click', battleToSession);

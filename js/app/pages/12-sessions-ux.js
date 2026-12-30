@@ -1,17 +1,16 @@
 /* UX редактора сессии: горячие клавиши, вставка и панель. */
-import { updateSessionEmpty, updateHistoryButtons } from './12-sessions-core.js';
+import { updateSessionEmpty } from './12-sessions-core.js';
 import { insertSessionSecret, insertSessionLoot, insertSessionEncounter, insertSessionDice, openSessionMobPicker } from './12-sessions-blocks.js';
 import { ensureEditorCaret, deleteSessionTask, insertSessionTemplate } from './12-sessions-list.js';
 import { sessionTags } from './12-sessions-model.js';
 import { insertSessionTask } from './12-sessions-org.js';
 import { syncSessionEdit } from './12-sessions-rail.js';
-import { scheduleSaveSessions, findSession } from './12-sessions-storage.js';
 function bindSessionUX(){
   const ed=document.getElementById('sessionEditor');
   const canvas=document.querySelector('.session-canvas');
   if(!ed || !canvas || ed.dataset.uxBound) return;
   ed.dataset.uxBound='1';
-  ed.dataset.ph='Начните с заголовка или выберите шаблон…';
+  ed.dataset.ph='Начните писать…';
 
   const emptyBox=document.getElementById('sessionEmpty');
   const slashMenu=document.getElementById('slashMenu');
@@ -44,29 +43,14 @@ function bindSessionUX(){
   }
 
   /* ── пустое состояние ── */
-  emptyBox?.addEventListener('click', e=>{
-    const b=e.target.closest('[data-empty-tpl]');
-    if(b){
-      insertSessionTemplate(b.dataset.emptyTpl);
-      setTimeout(()=>{ updateSessionEmpty(); ed.focus(); }, 0);
-      return;
-    }
-    if(e.target.closest('#seStart') || e.target.classList.contains('se-card')) ed.focus();
-  });
+  emptyBox?.addEventListener('click', ()=> ed.focus());
 
   /* ── режим фокуса ── */
-  const focusBtn=document.getElementById('sessionFocus');
   function setFocus(on){
     if(!wrap) return;
     wrap.classList.toggle('focus-mode', !!on);
-    if(focusBtn){
-      focusBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      focusBtn.textContent = on ? 'Выйти из фокуса' : 'Режим фокуса';
-      focusBtn.title = on ? 'Выйти из режима фокуса (Esc)' : 'Режим фокуса (Alt+F)';
-    }
     if(on) ed.focus();
   }
-  focusBtn?.addEventListener('click', ()=> setFocus(!wrap.classList.contains('focus-mode')));
   document.addEventListener('keydown', e=>{
     if(e.key==='Escape' && wrap && wrap.classList.contains('focus-mode')){
       e.preventDefault(); setFocus(false);
@@ -76,19 +60,6 @@ function bindSessionUX(){
       if(!view || view.hidden) return;
       e.preventDefault(); setFocus(!wrap.classList.contains('focus-mode'));
     }
-  });
-
-  /* ── снимок версии ── */
-  document.getElementById('sessionRestore')?.addEventListener('click', async ()=>{
-    const s=findSession(activeSessionId);
-    if(!s || !s.snapshot) return;
-    if(!(await uiConfirm('Вернуть содержимое сессии на момент завершения? Текущий текст будет заменён.'))) return;
-    s.html=s.snapshot.html||'';
-    if(s.snapshot.title) s.title=s.snapshot.title;
-    s.updated=Date.now();
-    selectSession(s.id);
-    scheduleSaveSessions();
-    toast('Снимок восстановлен');
   });
 
   /* ── slash-команды ── */
@@ -109,7 +80,7 @@ function bindSessionUX(){
     { h:'Добыча', d:'Предметы, сумма и кому достанется', run:()=> insertSessionLoot() },
     { h:'Встреча', d:'Противники и шаг для инициативы', run:()=> insertSessionEncounter() },
     { h:'Бросок', d:'Кубик с формулой, например 2d6+3', run:()=> insertSessionDice() },
-    { h:'Ссылка на карточку', d:'Выбрать героя, монстра или заметку', run:()=> document.getElementById('sessionCardLink')?.click() },
+    { h:'Ссылка на карточку', d:'Выбрать героя, монстра или заметку', run:()=>{ if(typeof openSessLinks==='function') openSessLinks('insert'); } },
     { h:'Тег', d:'Добавить #тег для списка сессий', run:()=>{ try{ document.execCommand('insertText', false, '#'); }catch(e){} } },
     { h:'Удалить шаг', d:'Убрать шаг, в котором стоит курсор', run:()=>{
       const sel=window.getSelection();
@@ -143,10 +114,6 @@ function bindSessionUX(){
     item.run();
     syncSessionEdit();
   }
-  document.getElementById('sessionCmdBtn')?.addEventListener('click', ()=>{
-    ed.focus(); ensureEditorCaret(ed);
-    if(slash.open) closeSlash(); else openSlash();
-  });
   slashMenu?.addEventListener('mousedown', e=>{ if(e.target.closest('.sp-item')) e.preventDefault(); });
   slashMenu?.addEventListener('click', e=>{
     const b=e.target.closest('[data-slash-i]');
@@ -229,6 +196,31 @@ function bindSessionUX(){
   ed.addEventListener('keyup', e=>{ if(!['ArrowDown','ArrowUp','Enter','Tab','Escape'].includes(e.key)) scanSuggestions(); });
   ed.addEventListener('blur', ()=> setTimeout(()=>{ if(!suggestBox.matches(':hover')) hideSuggestions(); }, 120));
 
+  /* ── печатная машинка: щелчок клавиш и строка на месте каретки ── */
+  function typewriterScroll(){
+    const sel=window.getSelection();
+    if(!sel || !sel.rangeCount || !sel.isCollapsed) return;
+    if(!sel.anchorNode || !ed.contains(sel.anchorNode)) return;
+    const r=sel.getRangeAt(0);
+    let rect=r.getClientRects()[0];
+    if(!rect || (!rect.width && !rect.height)){
+      let n=r.startContainer; if(n && n.nodeType===3) n=n.parentNode;
+      const blk=n && n.closest ? n.closest('p,h1,h2,h3,div,li,blockquote,pre') : null;
+      rect=blk ? blk.getBoundingClientRect() : null;
+    }
+    if(!rect || !rect.height) return;
+    const er=ed.getBoundingClientRect();
+    if(er.height<=0) return;
+    // Короткую заметку не двигаем: машинка включается, только когда текст реально не помещается
+    if(ed.scrollHeight - ed.clientHeight < er.height*0.3) return;
+    const mid=rect.top + rect.height/2;
+    if(mid < er.top + er.height*0.18 || mid > er.top + er.height*0.66){
+      const delta=mid - (er.top + er.height*0.42);
+      if(Math.abs(delta) > 6) ed.scrollTop += delta;
+    }
+  }
+  ed.addEventListener('input', ()=>{ requestAnimationFrame(typewriterScroll); });
+
   /* ── плавающая панель форматирования ── */
   const floatDefs=[
     { c:'bold', t:'B', title:'Жирный (Ctrl+B)' },
@@ -288,7 +280,6 @@ function bindSessionUX(){
       const sel=window.getSelection();
       if(sel && sel.rangeCount && !sel.isCollapsed && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) showFloat();
       else hideFloat();
-      updateHistoryButtons();
     }, 60);
   });
   ed.addEventListener('mouseup', showFloat);

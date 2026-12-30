@@ -3,11 +3,10 @@ import { mapCellPx, snapPoint, mapFitScale, clampMapScroll } from './10-map-draw
 import { mapAddFromFile, openMapAddMenu } from './10-map-files.js';
 import { placeZoneAt, zonePointAt } from './10-map-fog.js';
 import { normProp, normMap } from './10-map-model.js';
-import { addMapMarker, markerLinkedBlock, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapClearDraw } from './10-map-picker.js';
+import { addMapMarker, placeMarkerAt, markerLinkedBlock, hideMapNoteTip, markerNoteAction, mapRulerToggle, mapClearDraw } from './10-map-picker.js';
 import {  } from './10-map-ui.js';
 import { mapZoom, updateMapPenBtn } from './10-map.js';
 import { mapDuplicate, mapSnapPNG } from './10-map-picker.js';
-import { ShiraStore } from '../core/00-storage.js';
 /* ── обработчики карты ── */
 { const fi=document.getElementById('mapFileInput');
   if(fi) fi.addEventListener('change', e=>{ const f=e.target.files && e.target.files[0]; if(f) mapAddFromFile(f); e.target.value=''; });
@@ -78,54 +77,6 @@ import { ShiraStore } from '../core/00-storage.js';
       const m=curMap(); if(!m) return;
       if(!(m.draw && m.draw.length)){ toast('На карте пока ничего не нарисовано'); return; }
       m.draw=[]; saveMap(); requestRender(); toast('Рисунок стёрт');
-    });
-  }
-  const moreBtn=document.getElementById('mapMoreBtn');
-  const adv=document.getElementById('mapAdvanced');
-  if(moreBtn && adv && !moreBtn.dataset.bound){
-    moreBtn.dataset.bound='1';
-    moreBtn.addEventListener('click', ()=>{
-      const open=adv.hidden;
-      adv.hidden=!open;
-      moreBtn.classList.toggle('active', open);
-      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
-  const railToggle=document.getElementById('mapRailToggle');
-  const mapLayout=document.querySelector('.map-layout');
-  if(railToggle && mapLayout && !railToggle.dataset.bound){
-    railToggle.dataset.bound='1';
-    const KEY='shirma_map_rail_collapsed';
-    const narrow=()=> !!(window.matchMedia && window.matchMedia('(max-width:820px)').matches);
-    const applyRail=(collapsed)=>{
-      mapLayout.classList.toggle('rail-collapsed', !!collapsed);
-      mapLayout.classList.toggle('rail-open', !collapsed);
-      railToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      // на узком экране панель — выдвижная: положение задаём явно
-      const rail=mapLayout.querySelector('.map-rail');
-      if(rail){
-        if(narrow()){
-          rail.style.left = collapsed ? '-105%' : '0';
-          rail.style.opacity = collapsed ? '0' : '1';
-          rail.style.pointerEvents = collapsed ? 'none' : 'auto';
-        } else {
-          rail.style.left=''; rail.style.opacity=''; rail.style.pointerEvents='';
-        }
-      }
-    };
-    let stored=null;
-    try{ stored=ShiraStore.text(KEY); }catch(e){}
-    applyRail(narrow() ? true : stored==='1');
-    railToggle.addEventListener('click', ()=>{
-      const collapsed=!mapLayout.classList.contains('rail-collapsed');
-      applyRail(collapsed);
-      try{ ShiraStore.setText(KEY, collapsed ? '1' : '0'); }catch(e){}
-      mapResizeTimer && clearTimeout(mapResizeTimer);
-    });
-    const tabsEl=document.getElementById('mapTabs');
-    if(tabsEl) tabsEl.addEventListener('click', e=>{
-      if(!e.target.closest('.map-tab')) return;
-      if(narrow()) applyRail(true);
     });
   }
   const zl=document.getElementById('mapZoomReset');
@@ -488,21 +439,16 @@ import { ShiraStore } from '../core/00-storage.js';
   const bar=document.getElementById('mapMenus');
   if(!bar) return;
   const gDraw=document.getElementById('msDraw');
-  const gObj=document.getElementById('msObj');
   const gCreate=document.getElementById('msCreate');
   const gView=document.getElementById('msView');
   const gZones=document.getElementById('msZones');
   const gMore=document.getElementById('msMore');
   function move(id,parent){ const el=document.getElementById(id); if(el&&parent) parent.appendChild(el); }
   ['mapDrawTool','mapRuler','mapSnapShapes','mapDrawHint'].forEach(id=>move(id,gDraw));
-  ['mapAddToken','mapAddMarker'].forEach(id=>move(id,gObj));
   ['mapGen','mapRoomsLib','mapAssets'].forEach(id=>move(id,gCreate));
   ['mapShape','mapCellPx','mapFeet','mapSnap','mapMono','mapFull'].forEach(id=>move(id,gView));
   ['mapZoneType','mapZoneAdd','mapZoneClear','mapFogMode','mapFogSoft','mapFogHideAll','mapFogShowAll','mapFogRoom'].forEach(id=>move(id,gZones));
-  ['mapDrawClear','mapExport','mapImport','mapImportInput','mapFileInput','mapRulerLabel','mapTypeHint'].forEach(id=>move(id,gMore));
-  const more=document.getElementById('mapMoreBtn'); if(more) more.style.display='none';
-  const adv=document.getElementById('mapAdvanced'); if(adv) adv.hidden=true;
-  const toolsBtn=document.getElementById('mapToolsBtn'); if(toolsBtn) toolsBtn.style.display='none';
+  ['mapDrawClear','mapExport','mapImport','mapImportInput','mapTypeHint'].forEach(id=>move(id,gMore));
   const segSync=[];
   function seg(selId,parent,opts){
     const sel=document.getElementById(selId);
@@ -592,6 +538,75 @@ import { ShiraStore } from '../core/00-storage.js';
   });
   document.addEventListener('click', e=>{ if(!bar.contains(/** @type {Node} */ (e.target))) closeAll(null); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(null); });
+})();
+
+
+/* ── «Холст»: капсула с поповерами «Карта» и «Ещё» ── */
+(function mapHolster(){
+  const view=document.getElementById('view-map');
+  if(!view) return;
+  const btns={ maps:document.getElementById('mhMapsBtn'), more:document.getElementById('mhMoreBtn') };
+  const pops={ maps:document.getElementById('mhMapsPop'), more:document.getElementById('mhMorePop') };
+  if(!btns.maps || !btns.more || !pops.maps || !pops.more) return;
+  function setOpen(key, open){
+    pops[key].hidden = !open;
+    btns[key].setAttribute('aria-expanded', open ? 'true' : 'false');
+    btns[key].classList.toggle('is-open', open);
+  }
+  function closeAll(){ setOpen('maps', false); setOpen('more', false); }
+  function toggle(key){
+    const willOpen = pops[key].hidden;
+    closeAll();
+    if(willOpen) setOpen(key, true);
+  }
+  btns.maps.addEventListener('click', ()=> toggle('maps'));
+  btns.more.addEventListener('click', ()=> toggle('more'));
+  document.addEventListener('pointerdown', e=>{
+    if(pops.maps.hidden && pops.more.hidden) return;
+    if(e.target && e.target.closest && e.target.closest('.mh-top')) return;
+    closeAll();
+  }, true);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAll(); });
+  view.addEventListener('click', e=>{
+    const t=e.target; if(!t || !t.closest) return;
+    if(t.closest('#mapTabs .map-tab[data-mid]')) { closeAll(); return; }
+    if(t.closest('[data-map-mode], #mapPresent, #mapFull')) { closeAll(); return; }
+  });
+  document.addEventListener('click', e=>{
+    if(e.target && e.target.closest && e.target.closest('#mapAddMenu button')) closeAll();
+  });
+  const statusEl=view.querySelector('.mh-status');
+  const hintEls=[document.getElementById('mapPlaceHint'), document.getElementById('mapRulerLabel')].filter(Boolean);
+  if(statusEl && hintEls.length && typeof MutationObserver!=='undefined'){
+    const syncHints=()=>statusEl.classList.toggle('has-hint', hintEls.some(el=>!el.hidden));
+    hintEls.forEach(el=>new MutationObserver(syncHints).observe(el, { attributes:true, attributeFilter:['hidden'] }));
+    syncHints();
+  }
+  const mhTool=document.getElementById('mhToolSel');
+  const mapDrawToolEl=document.getElementById('mapDrawTool');
+  if(mhTool && mapDrawToolEl){
+    mhTool.value = mapDrawToolEl.value || 'none';
+    mhTool.addEventListener('change', ()=>{
+      mapDrawToolEl.value = mhTool.value;
+      mapDrawToolEl.dispatchEvent(new Event('change', { bubbles:true }));
+    });
+    mapDrawToolEl.addEventListener('change', ()=>{ mhTool.value = mapDrawToolEl.value || 'none'; });
+  }
+  function proxyClick(proxyId, targetId){
+    const p=document.getElementById(proxyId), t=document.getElementById(targetId);
+    if(!p || !t) return;
+    p.addEventListener('click', ()=> t.click());
+    if(typeof MutationObserver!=='undefined'){
+      new MutationObserver(()=>p.classList.toggle('active', t.classList.contains('active')))
+        .observe(t, { attributes:true, attributeFilter:['class'] });
+    }
+    p.classList.toggle('active', t.classList.contains('active'));
+  }
+  proxyClick('mhRulerBtn','mapRuler');
+  proxyClick('mhFogHideBtn','mapFogHideAll');
+  proxyClick('mhFogShowBtn','mapFogShowAll');
+  proxyClick('mhExportBtn','mapExport');
+  proxyClick('mhImportBtn','mapImport');
 })();
 
 

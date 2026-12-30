@@ -32,7 +32,7 @@ function renderSessionHistory(){
 function openSessionHistory(){
   renderSessionHistory();
   const modal=document.getElementById('sessionHistoryModal');
-  if(modal) openModal(modal, document.getElementById('sessionHistoryBtn'));
+  if(modal) openModal(modal, document.activeElement);
 }
 async function restoreSessionVersion(index){
   const s=findSession(activeSessionId);

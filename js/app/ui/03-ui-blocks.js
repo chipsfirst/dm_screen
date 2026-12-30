@@ -17,18 +17,32 @@ if(typeof window !== 'undefined'){
     document.querySelectorAll('#canvas .card-drawer').forEach(d => { if(d.dataset.id) refreshCardDrawer(d.dataset.id); });
   };
 }
+function drawerMeta(b){
+  const p=b.props||{}, md=b.mdata||{};
+  if(b.type==='pc'){
+    return [p['Класс'], p['Раса']||p['Вид']].filter(x=>x && String(x).trim()).map(x=>String(x).trim()).join(' · ');
+  }
+  if(b.type==='mob') return String(p['Тип'] || md.type || '').trim();
+  return '';
+}
 function openCardDrawer(id){
   const host=document.getElementById('canvas');
   const b=findBlock(id); if(!b || !host) return;
   closeCardDrawer();
   const scrim=document.createElement('div'); scrim.className='card-drawer-scrim';
   const drawer=document.createElement('aside');
-  drawer.className='block card-drawer'; drawer.dataset.id=id;
-  drawer.innerHTML='<div class="card-drawer-head">'+
-    '<input class="drawer-title" data-drawer-title="'+escapeHtml(b.id)+'" value="'+escapeHtml(b.title||'')+'" aria-label="Название карточки">'+
-    '<span class="type-tag '+b.type+'">'+escapeHtml(TYPE_LABEL[b.type]||'Карточка')+'</span>'+
-    '<button type="button" data-drawer-close="1" aria-label="Закрыть карточку">✕</button></div>'+
-    '<div class="card-drawer-body">'+bodyHtml(b)+'</div>';
+  drawer.className='block card-drawer note-drawer c-'+b.type; drawer.dataset.id=id;
+  drawer.setAttribute('role','dialog'); drawer.setAttribute('aria-modal','true');
+  drawer.setAttribute('aria-label','Карточка «'+(b.title||'')+'»');
+  const meta=drawerMeta(b);
+  drawer.innerHTML='<div class="card-drawer-head note-drawer-head">'+
+    '<span class="note-drawer-type">'+escapeHtml(TYPE_LABEL[b.type]||'Карточка')+'</span>'+
+    '<button type="button" class="note-drawer-close" data-drawer-close="1" aria-label="Закрыть карточку">✕</button></div>'+
+    '<div class="note-drawer-scroll">'+
+      '<input class="drawer-title note-drawer-title" data-drawer-title="'+escapeHtml(b.id)+'" value="'+escapeHtml(b.title||'')+'" aria-label="Название карточки">'+
+      (meta ? '<div class="note-drawer-meta">'+escapeHtml(meta)+'</div>' : '')+
+      '<div class="card-drawer-body note-drawer-body">'+bodyHtml(b)+'</div>'+
+    '</div>';
   host.appendChild(scrim); host.appendChild(drawer);
   const z = canvasZoomFactor();
   if(z !== 1) drawer.style.zoom = String(1 / z);

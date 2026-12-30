@@ -205,8 +205,6 @@ if(document.readyState === 'loading'){
 /* ════════════ Меню редактора сессий ════════════ */
 (function sessionMenus(){
   const pairs = [
-    ['sessionMoreBtn','sessionMorePanel'],
-    ['sessionOutlineBtn','sessionOutlinePanel'],
     ['sessionActionsBtn','sessionActionsPanel']
   ].map(([b,p]) => [document.getElementById(b), document.getElementById(p)])
    .filter(([b,p]) => b && p);

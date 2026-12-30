@@ -170,5 +170,15 @@ import { ShiraStore } from '../core/00-storage.js';
     if(running) apply();
     save();
   });
+  const mixBtn = document.getElementById('ambMixBtn');
+  const ambBodyEl = document.getElementById('ambBody');
+  if(mixBtn && ambBodyEl){
+    mixBtn.addEventListener('click', ()=>{
+      const open = ambBodyEl.hidden;
+      ambBodyEl.hidden = !open;
+      mixBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mixBtn.textContent = open ? 'Микшер ▴' : 'Микшер ▾';
+    });
+  }
   setRunning(false);
 })();

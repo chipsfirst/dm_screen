@@ -37,6 +37,21 @@ function serve(){
   return new Promise(resolve => server.listen(PORT, '127.0.0.1', () => resolve(server)));
 }
 
+async function waitTabReady(page, tab){
+  if(tab === 'music'){
+    for(let i=0;i<50;i++){
+      if(await page.evaluate(() => typeof window.musicInit === 'function')) break;
+      await page.waitForTimeout(100);
+    }
+  }
+  if(tab === 'master'){
+    for(let i=0;i<50;i++){
+      if(await page.evaluate(() => !!document.querySelector('#maList .ma-card'))) break;
+      await page.waitForTimeout(100);
+    }
+  }
+}
+
 // Ширина/высота и отступы зависят от метрик шрифта и различаются между macOS и Linux,
 // поэтому сравниваем только платформенно-стабильные свойства.
 const PROPS = ['display','position','padding-top','padding-right','padding-bottom','padding-left','font-size','line-height','font-weight','color','background-color','background-image','border-top-width','border-left-width','border-radius','overflow-x','overflow-y','flex-direction','justify-content','align-items','gap','opacity','visibility','z-index','text-align','white-space','box-shadow'];
@@ -111,12 +126,7 @@ try{
       await page.evaluate(() => document.fonts && document.fonts.ready);
       for(const tab of TABS){
         await clickTab(page, tab);
-        if(tab === 'music'){
-          for(let i=0;i<50;i++){
-            if(await page.evaluate(() => typeof window.musicInit === 'function')) break;
-            await page.waitForTimeout(100);
-          }
-        }
+        await waitTabReady(page, tab);
         await page.waitForTimeout(220);
         result.push({ width, tab, nodes: await captureTab(page) });
       }
@@ -141,12 +151,7 @@ try{
       await page.evaluate(() => document.fonts && document.fonts.ready);
       for(const tab of TABS){
         await clickTab(page, tab);
-        if(tab === 'music'){
-          for(let i=0;i<50;i++){
-            if(await page.evaluate(() => typeof window.musicInit === 'function')) break;
-            await page.waitForTimeout(100);
-          }
-        }
+        await waitTabReady(page, tab);
         await page.waitForTimeout(220);
         const nodes = await captureTab(page);
         const changes = diffSnapshots(baseMap.get(width + '|' + tab) || [], nodes);

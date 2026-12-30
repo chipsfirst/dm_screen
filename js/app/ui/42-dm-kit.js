@@ -145,7 +145,6 @@ import { playerExtra, setSlide, getSlideState, openSlidePanel, mapSnapshotForPla
   /* ── Привязки кнопок ── */
   document.getElementById('battleXpBtn')?.addEventListener('click', () => openPartyXp());
   document.getElementById('battlePlayerScreen')?.addEventListener('click', () => openSlidePanel());
-  document.getElementById('sessionRecapBtn')?.addEventListener('click', () => insertPlayerRecap());
 
   window.ShiraDm = {
     getPartyXp, addPartyXp, openPartyXp, awardBattleXp, partySize, levelForXp, xpProgress,

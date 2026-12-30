@@ -123,14 +123,6 @@ function bindSessionEditorKeys(ed){
     const s=findSession(activeSessionId);
     if(s){ s.html=ed.innerHTML.replace(/\u200b/g,''); s.updated=Date.now(); scheduleSaveSessions(); updateSessionStats(); }
   });
-  document.getElementById('sessionTaskBtn')?.addEventListener('click', ()=>{
-    insertSessionTask('Новый шаг');
-    const box=document.querySelector('.sessions-editor');
-    if(box?.classList.contains('format-open')){
-      box.classList.remove('format-open');
-      document.getElementById('sessionFormatBtn')?.setAttribute('aria-expanded','false');
-    }
-  });
 }
 
 export { bindSessionEditorKeys };

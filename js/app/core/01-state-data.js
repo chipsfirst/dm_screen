@@ -14,7 +14,7 @@ const state = {
   paletteAnchor: null,
   battleSelId: null,
   BATTLE_STATUSES: [],
-  canvasCols: 3,
+  canvasCols: 2,
   canvasQuery: '',
   canvasView: 'grid',
   canvasTypeFilter: 'all',

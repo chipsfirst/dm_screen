@@ -57,7 +57,7 @@ function initTableMode(){
   });
   document.addEventListener('keydown', e=>{
     if(e.key !== 'Escape' || !document.body.classList.contains('table-mode')) return;
-    if(document.querySelector('.modal:not([hidden]), .ref-modal:not([hidden])')) return;
+    if(document.querySelector('.modal:not([hidden])')) return;
     close();
   });
   document.addEventListener('fullscreenchange', ()=>{

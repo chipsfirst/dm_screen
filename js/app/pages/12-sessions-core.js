@@ -54,21 +54,8 @@ function updateSessionEmpty(){
   const ed=document.getElementById('sessionEditor');
   const empty=document.getElementById('sessionEmpty');
   if(!ed || !empty) return;
-  const wrap=document.querySelector('.sessions-wrap');
   const has=!!(ed.textContent.trim() || ed.querySelector('img,hr,table,h1,h2,h3,ul,ol,blockquote,pre,.org-task'));
-  const read=!!(wrap && wrap.classList.contains('read-mode'));
-  empty.hidden = has || read || !activeSessionId;
+  empty.hidden = has || !activeSessionId;
 }
 
-function updateHistoryButtons(){
-  const map={undo:'sessionUndoBtn', redo:'sessionRedoBtn'};
-  Object.keys(map).forEach(cmd=>{
-    const btn=document.getElementById(map[cmd]);
-    if(!btn) return;
-    let on=false;
-    try{ on=document.queryCommandEnabled(cmd); }catch(e){}
-    btn.disabled=!on;
-  });
-}
-
-export { insertHtmlAtCaret, saveFile, updateSessionEmpty, updateHistoryButtons };
+export { insertHtmlAtCaret, saveFile, updateSessionEmpty };

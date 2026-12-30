@@ -42,9 +42,11 @@ function snapPoint(m, x, y){
 }
 /* Масштаб вписывания карты в видимую область (не крупнее 1:1) */
 function mapFitScale(mc, m){
-  const pad = 24;                                  // отступы сцены (padding .map-canvas)
-  const availW = Math.max(120, (mc.clientWidth || 0) - pad);
-  const availH = Math.max(120, (mc.clientHeight || 0) - pad);
+  const cs = (mc && typeof getComputedStyle === 'function') ? getComputedStyle(mc) : null;
+  const padX = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 24;
+  const padY = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 24;
+  const availW = Math.max(120, (mc.clientWidth || 0) - padX);
+  const availH = Math.max(120, (mc.clientHeight || 0) - padY);
   const s = Math.min(availW / Math.max(1, m.baseW), availH / Math.max(1, m.baseH), 1);
   return Math.max(0.05, Math.round(s * 1000) / 1000);
 }

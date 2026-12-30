@@ -3,7 +3,7 @@
 /* Состояние холста живёт в 01-state-data.js. */
 import { canvasEffectiveCols, saveCanvasView, canvasGroups, cardMatchesQuery, updateCanvasTools } from './02-render-canvas-prefs.js';
 import { modOf, signed } from '../core/02-rules.js';
-import { hpMaxNum, hpCurNum, woundOf, woundLabel, hpMaxOf, hpCurOf, blockHpBarHtml, blockHitDie, blockRest, hpApply, hpInputDamage } from './02-render-hp.js';
+import { hpMaxNum, hpCurNum, woundOf, woundLabel, hpMaxOf, hpCurOf, blockHitDie, blockRest, hpApply, hpInputDamage } from './02-render-hp.js';
 import { mobStatBlockHtml, highlightAct, splitAct, docIcon } from './02-render-statblock.js';
 import { escapeHtml, autoTextareaStyle, sheetTextHtml } from './02-render-fields.js';
 import { linkTarget, linkedBlocksOf, sessionsForBlock, mapMarkersForBlock, linksHtml, blockPreview } from './02-render-links.js';
@@ -76,18 +76,23 @@ function render(){
         return `<div class="canvas-free-wrap" style="position:absolute;left:${x}px;top:${y}px;width:${b.w||360}px;z-index:${b._z||0}">${card}</div>`;
       }).join('');
     } else {
-      const flowCls = 'canvas-flow' + (canvasView === 'list' ? ' view-list' : '');
-      {
-        let html = '';
-        canvasGroups(list).forEach(g=>{
-          const closed = sectionCollapsed.has(g.key);
-          html += `<div class="canvas-section${closed ? ' closed' : ''}" data-sec="${g.key}">`
-            + `<button type="button" class="cs-toggle" data-section="${g.key}" aria-expanded="${closed ? 'false' : 'true'}" title="${closed ? 'Развернуть раздел' : 'Свернуть раздел'}">${closed ? '▸' : '▾'}</button>`
-            + `<span class="cs-title">${g.title}</span><span class="cs-count">${g.items.length}</span></div>`;
-          if(!closed) html += g.items.map(safeCard).join('');
-        });
-        canvas.innerHTML = `<div class="${flowCls}">` + html + `</div>`;
-      }
+      const flowCls = 'canvas-flow view-board' + (canvasView === 'list' ? ' view-list' : '');
+      const main = [['pc','Персонажи'],['mob','Монстры'],['note','Заметки'],['rule','Правила']];
+      const groups = main.map(([key,title])=>({ key, title, items: list.filter(b=> b.type===key) }));
+      canvasGroups(list).forEach(g=>{ if(!main.some(([k])=> k===g.key)) groups.push(g); });
+      let cols = '';
+      groups.forEach(g=>{
+        const closed = sectionCollapsed.has(g.key);
+        const empty = q && canvasTypeFilter === 'all' ? 'Ничего не найдено' : 'Пусто';
+        const body = g.items.length ? g.items.map(safeCard).join('') : `<div class="b-empty">${empty}</div>`;
+        cols += `<section class="b-col c-${g.key}${closed ? ' is-closed' : ''}" data-col="${g.key}">`
+          + `<button type="button" class="b-col-head" data-section="${g.key}" aria-expanded="${closed ? 'false' : 'true'}" title="${closed ? 'Развернуть раздел' : 'Свернуть раздел'}">`
+          + `<span class="b-col-dot" aria-hidden="true"></span><span class="b-col-title">${escapeHtml(g.title)}</span>`
+          + `<span class="b-col-count">${g.items.length}</span><span class="b-col-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>`
+          + (closed ? '' : `<div class="b-stack">${body}</div>`)
+          + `</section>`;
+      });
+      canvas.innerHTML = `<div class="${flowCls}"><div class="b-cols" style="--board-cols:${groups.length}">${cols}</div></div>`;
     }
   }
   updateCanvasTools();
@@ -119,12 +124,38 @@ function blockSummary(b){
   }
   return parts.slice(0,4).join(' · ');
 }
+function firstField(obj, keys){
+  const o = obj || {};
+  for(const key of keys){
+    const value = o[key];
+    if(value != null && String(value).trim() !== '') return String(value).trim();
+  }
+  return '';
+}
+function cardChip(label, value, cls){
+  if(value == null || String(value).trim() === '') return '';
+  return `<span class="b-stat${cls ? ' '+cls : ''}"><i>${escapeHtml(label)}</i><b>${escapeHtml(String(value))}</b></span>`;
+}
+function cardHpRow(b){
+  const max = hpMaxOf(b);
+  if(!max) return '';
+  const cur = hpCurOf(b);
+  const ratio = max ? cur / max : 0;
+  const state = woundOf(ratio);
+  const cls = (state === 'critical' || state === 'dead') ? 'crit' : (state === 'wounded' ? 'warn' : '');
+  const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  const word = woundLabel(state);
+  return `<div class="b-hp-row" title="ХП ${cur}/${max}"><span class="b-hp${cls ? ' '+cls : ''}"><i style="width:${pct}%"></i></span>${word ? `<span class="b-wound${cls === 'crit' ? ' crit' : ''}">${escapeHtml(word)}</span>` : ''}</div>`;
+}
+function hpStatValue(b){
+  const max = hpMaxOf(b);
+  return max ? `${hpCurOf(b)}/${max}` : '—';
+}
 function blockCard(b){
   const border = 'border-'+b.type;
-  const ttype = TYPE_LABEL[b.type];
+  const ttype = TYPE_LABEL[b.type] || 'Карточка';
   const w = b.w || 820;
   const wide = blockIsWide(b) ? ' block-wide' : '';
-  const summary = blockSummary(b) || blockPreview(b);
   const sessList = sessionsForBlock(b);
   const sessBadge = sessList.length
     ? `<button type="button" class="sess-badge" data-session-open="${sessList[0].id}" title="${escapeHtml(sessList.map(s=>s.title||'Сессия').join(', '))}">◈ ${sessList.length}</button>`
@@ -134,19 +165,61 @@ function blockCard(b){
     ? `<button type="button" class="sess-badge map-badge" data-map-open="${mapList[0].map.id}" data-map-marker="${mapList[0].marker.id}" title="${escapeHtml(mapList.map(x=>x.map.name||'Карта').join(', '))}">⌖ ${mapList.length}</button>`
     : '';
   const widthStyle = (typeof freeLayout !== 'undefined' && freeLayout) ? ` style="width:${w}px"` : '';
-  return `<div class="block ${border}${wide}" data-id="${b.id}"${widthStyle}>
-    <div class="block-head" data-toggle>
-      <span class="collapse">›</span>
-      <div class="block-main">
-        <div class="block-title-row">
-          <span class="block-title" data-title="${b.id}" contenteditable="false" spellcheck="false" title="Открыть карточку">${escapeHtml(b.title||'(без названия)')}</span>
-          <span class="type-tag ${b.type}">${ttype}</span>
-          ${(b.type==='pc' || b.type==='mob') ? blockHpBarHtml(b) : ''}
-        </div>
-        ${summary ? `<div class="block-sub" title="${escapeHtml(summary)}">${escapeHtml(summary)}</div>` : ''}
+  const props = b.props || {};
+  const md = b.mdata || {};
+  const linkCount = linkedBlocksOf(b).length;
+  const linkBadge = linkCount ? `<span class="b-link-badge" title="Связей: ${linkCount}">Связи ${linkCount}</span>` : '';
+  let meta = '';
+  let chips = '';
+  let extra = '';
+  if(b.type === 'pc'){
+    const cls = firstField(props, ['Класс']);
+    const race = firstField(props, ['Раса','Вид']);
+    meta = [cls, race].filter(Boolean).join(' · ');
+    chips = [
+      cardChip('КД', firstField(props, ['Броня КК','КД','AC']) || '—'),
+      cardChip('Иниц.', firstField(props, ['Инициат','Инициатива','Init']) || '—'),
+      cardChip('ХП', hpStatValue(b))
+    ].join('');
+    extra = cardHpRow(b);
+  } else if(b.type === 'mob'){
+    const mobType = firstField(props, ['Тип']) || firstField(md, ['type']);
+    const speed = firstField(props, ['Скорость','Speed']) || firstField(md, ['sp']);
+    meta = [mobType, speed ? 'Скор. '+speed : ''].filter(Boolean).join(' · ');
+    chips = [
+      cardChip('ОП', firstField(props, ['Опасность','ОП','Опасн.','CR']) || firstField(md, ['cr']) || '—'),
+      cardChip('КД', firstField(props, ['КД','Броня КК','AC']) || firstField(md, ['ac']) || '—'),
+      cardChip('ХП', hpStatValue(b))
+    ].join('');
+    extra = cardHpRow(b);
+  }
+  const hasStats = !!(chips && (b.type === 'pc' || b.type === 'mob'));
+  const previewText = blockPreview(b);
+  const preview = previewText && previewText !== 'Пустая карточка'
+    ? `<p class="b-text">${escapeHtml(previewText)}</p>`
+    : '';
+  const badges = sessBadge + mapBadge + linkBadge;
+  let foot = `<div class="b-foot"><button type="button" class="b-btn b-btn-open" data-card-open="${escapeHtml(b.id)}">Открыть <span aria-hidden="true">→</span></button>`;
+  if(b.type === 'pc' || b.type === 'mob'){
+    foot += `<button type="button" class="b-btn b-btn-battle" data-quick-battle="${escapeHtml(b.id)}" title="Добавить в бой">${gi('battle')} В бой</button>`;
+    foot += `<button type="button" class="b-btn b-btn-map" data-quick-map="${escapeHtml(b.id)}" title="Поставить на карту">${gi('map')} На карту</button>`;
+  }
+  foot += '</div>';
+  return `<div class="block board-card c-${b.type} ${border}${hasStats ? ' has-stats' : ''}${wide}" data-id="${b.id}"${widthStyle}>
+    <div class="block-head b-card-head" data-toggle>
+      <div class="b-card-top">
+        <span class="b-type">${escapeHtml(ttype)}</span>
+        ${badges ? `<span class="block-badges b-badge">${badges}</span>` : ''}
       </div>
-      <span class="block-badges">${sessBadge}${mapBadge}</span>
+      <div class="b-title-row">
+        <span class="block-title b-title" data-title="${b.id}" contenteditable="false" spellcheck="false" title="Открыть карточку">${escapeHtml(b.title||'(без названия)')}</span>
+      </div>
+      ${meta ? `<div class="b-meta">${escapeHtml(meta)}</div>` : ''}
+      ${chips ? `<div class="b-stats">${chips}</div>` : ''}
+      ${extra}
+      ${preview}
     </div>
+    ${foot}
     <div class="resize-handle" data-resize="${b.id}" title="Изменить размер"></div>
   </div>`;
 }
