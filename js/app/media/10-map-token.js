@@ -126,7 +126,8 @@ function addTokensFromBattle(parts){
   list.forEach(p=>{
     const label = String(p && p.name || 'Участник').slice(0, 40);
     const blockId = p && p.srcId ? String(p.srcId) : '';
-    const exists = (m.markers||[]).some(k=> (blockId && k.blockId===blockId) || (!blockId && k.label===label && (k.kind==='pc'||k.kind==='mob')));
+    const battleId = p && p.id ? String(p.id) : '';
+    const exists = (m.markers||[]).some(k=> battleId && k.battleId === battleId);
     if(exists) return;
     const n = (m.markers||[]).length;
     const pt = snapPoint(m, m.baseW/2 + ((n%5)-2)*m.cellPx*1.2, m.baseH/2 + (Math.floor(n/5)%4-1.5)*m.cellPx*1.2);
@@ -135,7 +136,7 @@ function addTokensFromBattle(parts){
       x:pt.x, y:pt.y, label,
       kind: p && p.side==='char' ? 'pc' : 'mob',
       blockId: blockId || null,
-      battleId: p && p.id ? String(p.id) : '',
+      battleId,
       hp: p && p.hp !== '' ? p.hp : null,
       hpMax: p && p.hpMax ? p.hpMax : null,
       ac: p && p.ac !== '' ? String(p.ac) : '',

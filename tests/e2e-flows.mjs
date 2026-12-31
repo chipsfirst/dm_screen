@@ -900,14 +900,22 @@ try{
     await clickTab(page, 'battle');
     await page.waitForTimeout(300);
     await page.evaluate(() => {
-      battleParts.push(makeBattleParticipant({ name:'Тест-орк', side:'opp', hp:10, hpMax:10, ac:13, init:10 }));
+      ['Гоблин 1','Гоблин 2','Гоблин 1','Гоблин 2'].forEach((name, i) => {
+        battleParts.push(makeBattleParticipant({ name, side:'opp', hp:10-i, hpMax:10, ac:13, init:10-i }));
+      });
       renderBattle();
     });
     await page.locator('#battleMoreBtn').click();
     await page.locator('#battleToMap').click();
     await page.waitForTimeout(400);
-    const onMap = await page.evaluate(() => (maps || []).some(m => (m.markers || []).some(k => k.label === 'Тест-орк')));
-    assert(onMap, 'участник боя не попал на карту');
+    let tokens = await page.evaluate(() => maps.flatMap(m => m.markers || []).filter(k => k.kind === 'mob' && /^Гоблин [12]$/.test(k.label)));
+    assert(tokens.length === 4, 'при переносе потерялись одноимённые участники боя');
+    assert(new Set(tokens.map(k => k.battleId)).size === 4, 'токены не сохранили уникальные ID боя');
+    await page.locator('#battleMoreBtn').click();
+    await page.locator('#battleToMap').click();
+    await page.waitForTimeout(200);
+    tokens = await page.evaluate(() => maps.flatMap(m => m.markers || []).filter(k => k.kind === 'mob' && /^Гоблин [12]$/.test(k.label)));
+    assert(tokens.length === 4, 'повторный перенос создал дубликаты токенов');
     await page.locator('#battleMoreBtn').click();
     await page.locator('#battleToSession').click();
     await page.waitForTimeout(500);

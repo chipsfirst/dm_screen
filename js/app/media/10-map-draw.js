@@ -9,6 +9,8 @@ function mapCellPx(m){
 function tokenInitials(label){
   const words = String(label||'').trim().split(/\s+/).filter(Boolean);
   if(!words.length) return '?';
+  const instance = String(words.at(-1)).match(/^(\d{1,2})$/);
+  if(instance) return instance[1];
   const a = words[0][0]||'';
   const b = words.length>1 ? (words[1][0]||'') : (words[0][1]||'');
   return (a+b).toUpperCase();

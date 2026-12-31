@@ -202,7 +202,7 @@ function renderMap(){
       }
       const init=document.createElement('span'); init.className='tok-init'; init.textContent=tokenInitials(k.label);
       el.appendChild(init);
-      if(k.hpMax){
+      if(k.hpMax && !(document.body.classList.contains('map-present') && k.kind==='mob' && ShiraStore.text('shirma_player_enemy_hp')!=='1')){
         const bar=document.createElement('div'); bar.className='tok-hp';
         const fill=document.createElement('i');
         fill.style.width=Math.max(0,Math.min(100, Math.round((Number(k.hp||0)/Math.max(1,Number(k.hpMax)))*100)))+'%';
