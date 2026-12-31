@@ -9,19 +9,24 @@ if ! command -v python3 >/dev/null 2>&1; then
   exit 0
 fi
 
-PORT=$(python3 - <<'PY'
-import socket
-s = socket.socket()
-s.bind(("127.0.0.1", 0))
-print(s.getsockname()[1])
-s.close()
-PY
-)
+# Адрес должен совпадать при каждом запуске для localStorage и IndexedDB.
+python3 - <<'PYTHON'
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import subprocess
+import sys
 
-python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1 &
-SRV=$!
-trap 'kill $SRV 2>/dev/null' EXIT INT TERM
-sleep 1
-open "http://127.0.0.1:$PORT/"
-echo "Ширма мастера: http://127.0.0.1:$PORT/  (закройте это окно, чтобы остановить)"
-wait $SRV
+address = ("127.0.0.1", 18764)
+url = "http://127.0.0.1:18764/"
+try:
+    server = ThreadingHTTPServer(address, SimpleHTTPRequestHandler)
+except OSError as error:
+    sys.exit(f"Не удалось запустить Ширму на {url} Закройте предыдущий запуск и повторите. {error}")
+
+with server:
+    print(f"Ширма мастера {url}  (закройте это окно, чтобы остановить)", flush=True)
+    subprocess.Popen(["open", url])
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+PYTHON

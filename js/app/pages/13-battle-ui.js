@@ -1,5 +1,6 @@
+import { bindBattlePlan } from './13-battle-plan.js';
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleSummary, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter } from './13-battle.js';
+import { commitBattlePlan, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleSummary, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter } from './13-battle.js';
 import { bindBattleKeyboard } from './13-battle-keys.js';
 import { battleSorted } from './13-battle-view.js';
 import { battleInitModifier } from '../core/03-battle-model.js';
@@ -87,6 +88,7 @@ function battleToSession(){
 }
 
 function bindBattle(){
+  bindBattlePlan(commitBattlePlan);
   const addOpp = document.getElementById('battleAddOpp');
   const addChar = document.getElementById('battleAddChar');
   const nextBtn = document.getElementById('battleNextTurn');
@@ -100,10 +102,27 @@ function bindBattle(){
   const moreBtn = document.getElementById('battleMoreBtn');
   const morePanel = document.getElementById('battleMorePanel');
   if(moreBtn && morePanel){
+    // Перемещаем сами кнопки, сохраняя события, состояние и порядок на десктопе.
+    const compact = window.matchMedia('(max-width:700px)');
+    const actions = ['battleInitBtn','battleAddOpp','battleAddChar','battleUndoTurn',
+      'battleStatesBtn','battleImprovBtn','battlePlayerScreen'].map(id => {
+      const button = document.getElementById(id);
+      return { button, next:button.nextSibling };
+    });
     const setMore = open => {
       morePanel.classList.toggle('open', open);
       moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
+    function arrangeActions(){
+      setMore(false);
+      if(compact.matches){
+        document.getElementById('battleRollInit').before(...actions.map(item => item.button));
+      }else{
+        for(const { button, next } of actions.slice().reverse()) next.before(button);
+      }
+    }
+    compact.addEventListener('change', arrangeActions);
+    if(compact.matches) arrangeActions();
     moreBtn.addEventListener('click', e => {
       e.stopPropagation();
       setMore(!morePanel.classList.contains('open'));
@@ -214,7 +233,7 @@ function bindBattle(){
     let armed=false, timer=null;
     const disarm=()=>{ armed=false; clr.classList.remove('armed'); clr.textContent='✕ Очистить'; };
     clr.addEventListener('click', ()=>{
-      if(!battleParts.length) return;
+      if(!battleParts.length && !battleTurn.plan?.length) return;
       if(!armed){
         armed=true; clr.classList.add('armed'); clr.textContent='Точно очистить?';
         timer=setTimeout(disarm, 3000);
@@ -310,6 +329,10 @@ function bindBattle(){
       if(del){
         const gone = battleParts.find(x=>x.id===del.dataset.del);
         battleParts = battleParts.filter(x=>x.id!==del.dataset.del);
+        if(battleTurn.plan){
+          battleTurn.plan = battleTurn.plan.filter(entry => entry.target !== del.dataset.del);
+          saveBattleTurn();
+        }
         if(battleStatBid === del.dataset.del) closeStatBlock();
         if(battleSelId === del.dataset.del) battleSelId = null;
         if(typeof paletteBid !== 'undefined' && paletteBid === del.dataset.del) closeStatusPalette();

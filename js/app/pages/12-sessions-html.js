@@ -26,6 +26,20 @@ function hydrateSessionHtml(html){
   if(!html) return html || '';
   const d = document.createElement('div'); d.innerHTML = html;
   let changed = wrapLooseSessionText(d);
+  d.querySelectorAll('.org-task,.sess-secret-state').forEach(row => {
+    const task = row.classList.contains('org-task');
+    if(row.querySelector('input[type=checkbox]')) return;
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = task ? 'org-check' : 'org-secret-done';
+    check.defaultChecked = !task && row.closest('.sess-secret')?.dataset.revealed === '1';
+    row.prepend(check);
+    changed = true;
+  });
+  d.querySelectorAll('.org-check,.org-secret-done,.sess-dice,.sess-secret-state,.org-task-grip').forEach(el => {
+    el.contentEditable = 'false';
+    changed = true;
+  });
   d.querySelectorAll('.sess-collapse').forEach(w => {
     const head = w.querySelector('.sess-collapse-head');
     const body = w.querySelector('.sess-collapse-body');

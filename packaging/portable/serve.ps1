@@ -3,18 +3,16 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $listener = New-Object System.Net.HttpListener
-$port = 0
-for ($i = 0; $i -lt 50; $i++) {
-    $candidate = Get-Random -Minimum 49152 -Maximum 65535
-    try {
-        $listener.Prefixes.Clear()
-        $listener.Prefixes.Add("http://127.0.0.1:$candidate/")
-        $listener.Start()
-        $port = $candidate
-        break
-    } catch { }
+# Один адрес для localStorage и IndexedDB при каждом запуске.
+$port = 18764
+try {
+    $listener.Prefixes.Add("http://127.0.0.1:$port/")
+    $listener.Start()
+} catch {
+    Write-Host "Не удалось запустить Ширму на порту $port. Закройте предыдущий запуск и повторите."
+    Write-Host $_.Exception.Message
+    exit 1
 }
-if ($port -eq 0) { Write-Host "Не удалось занять порт"; exit 1 }
 
 $mime = @{
     ".html" = "text/html; charset=utf-8"; ".js" = "application/javascript; charset=utf-8";

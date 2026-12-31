@@ -1,3 +1,4 @@
+import { normalizeBattlePlan } from '../core/03-battle-model.js';
 import { ShiraStore } from '../core/00-storage.js';
 import { ShiraHtml } from '../core/00-html.js';
 /* Сцены карты: сохранение карты, расстановки токенов, боя и привязки к сессии. */
@@ -84,7 +85,7 @@ import { ShiraHtml } from '../core/00-html.js';
       const scene = { id:'sc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, mapId:m.id, mapName:m.name || 'Карта', savedAt:Date.now(), snapshot:snapshot(m), sessionId:sess ? sess.id : '', sessionTitle:sess ? (sess.title || 'Сессия') : '' };
       if(withBattle){
         let turn = null;
-        try{ if(typeof battleTurn !== 'undefined' && battleTurn) turn = JSON.parse(JSON.stringify({ round:battleTurn.round || 1, turnId:battleTurn.turnId || null })); }catch(err){}
+        try{ if(typeof battleTurn !== 'undefined' && battleTurn) turn = JSON.parse(JSON.stringify({ plan:battleTurn.plan, round:battleTurn.round || 1, turnId:battleTurn.turnId || null })); }catch(err){}
         scene.battle = { parts: JSON.parse(JSON.stringify(bp)), turn };
       }
       scenes.unshift(scene);
@@ -115,6 +116,7 @@ import { ShiraHtml } from '../core/00-html.js';
       if(sc.battle && Array.isArray(sc.battle.parts) && typeof battleParts !== 'undefined'){
         battleParts.length = 0;
         sc.battle.parts.forEach(p => battleParts.push(JSON.parse(JSON.stringify(p))));
+        battleTurn.plan = normalizeBattlePlan(sc.battle.turn?.plan);
         if(typeof battleTurn !== 'undefined' && battleTurn && sc.battle.turn){
           battleTurn.round = sc.battle.turn.round || 1;
           battleTurn.turnId = sc.battle.turn.turnId || null;

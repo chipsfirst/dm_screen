@@ -21,6 +21,15 @@ import { EncounterSetup } from './26-encounter-setup.js';
   const addBtn = document.getElementById('encounterToBattle');
   const savedSel = document.getElementById('encSaved');
   const savedHint = document.getElementById('encSavedHint');
+  const compact = window.matchMedia('(max-width:700px)');
+  const pages = modal.querySelectorAll('[data-enc-page]');
+  const countLabel = document.getElementById('encCount');
+  function showPage(page){
+    modal.dataset.page = page;
+    pages.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.encPage === page)));
+    modal.querySelector('.encounter-box').scrollTop = 0;
+  }
+  pages.forEach(button => button.addEventListener('click', () => showPage(button.dataset.encPage)));
   let all = [];
   let selected = new Map();
   let loaded = false;
@@ -65,7 +74,8 @@ import { EncounterSetup } from './26-encounter-setup.js';
   }
   function renderPicked(){
     if(!selected.size){
-      pickedEl.innerHTML = '<div class="lib-empty">Пока пусто. Нажмите «Подобрать» или кликните по монстру в списке слева.</div>';
+      countLabel.textContent = '0';
+      pickedEl.innerHTML = '<div class="lib-empty">Пока пусто. Выберите монстров в каталоге или нажмите «Подобрать» в настройках партии.</div>';
       totalEl.textContent = 'Встреча пуста';
       addBtn.disabled = true;
       if(meter) meter.hidden = true;
@@ -83,6 +93,7 @@ import { EncounterSetup } from './26-encounter-setup.js';
           <button type="button" data-pick-del="${name}" title="Убрать">✕</button>
         </div></div>`;
     })}`;
+    countLabel.textContent = String(count);
     const adj = edition() === '2014' ? Math.round(xp * encounterMultiplier(count)) : xp;
     const eff = edition() === '2014' ? adj : xp;
     const target = budget();
@@ -117,6 +128,10 @@ import { EncounterSetup } from './26-encounter-setup.js';
       edition: edition(),
       terrain, random: Math.random
     });
+    if(!result.count){
+      toast('Нет подходящих монстров. Измените фильтры или бюджет.');
+      return;
+    }
     selected = new Map();
     result.picks.forEach(it => selected.set(it.m.n || 'Монстр', { m: it.m, count: it.count }));
     renderPicked();
@@ -125,10 +140,7 @@ import { EncounterSetup } from './26-encounter-setup.js';
       void pickedEl.offsetWidth;
       pickedEl.classList.add('enc-flash');
     }
-    if(!result.count){
-      hint.textContent = 'Под эту местность и CR не подошёл ни один монстр. Выберите «Любая местность».';
-      return;
-    }
+    showPage('review');
     const parts = Array.from(selected.values()).map(it => `${it.count} × ${it.m.n}`).join(', ');
     const place = terrain === 'all' ? 'любая местность' : (terrain === 'any-plan' ? 'иные планы' : terrain);
     hint.textContent = `${parts} — ${result.count} ${ruPlural(result.count, 'существо', 'существа', 'существ')}, ${result.xp} XP из ${result.target} · ${place}.`;
@@ -139,26 +151,27 @@ import { EncounterSetup } from './26-encounter-setup.js';
     loaded = true;
     if(typeof ensureBestiary === 'function'){
       ensureBestiary().then(() => { all = (window.BESTIARY || []).slice(); render(); })
-        .catch(() => { hint.textContent = 'Не удалось загрузить бестиарий.'; });
+        .catch(() => { loaded = false; listEl.textContent = 'Бестиарий недоступен. Закройте и откройте конструктор повторно.'; });
     } else {
       all = (window.BESTIARY || []).slice();
       render();
     }
   }
   function open(){
-    const pcs = partyFromBattle();
-    fillParty(renderPartyAnalysis, pcs);
-    renderPartyAnalysis();
-    selected = new Map();
-    search.value = '';
-    crSel.value = 'all';
-    if(terrainSel) terrainSel.value = 'all';
+    // Сохраняем незавершённый состав до добавления в бой или перезагрузки.
+    if(!selected.size){
+      fillParty(renderPartyAnalysis, partyFromBattle());
+      search.value = '';
+      crSel.value = 'all';
+      if(terrainSel) terrainSel.value = 'all';
+    } else renderPartyAnalysis();
+    showPage(selected.size ? 'review' : 'list');
     if(savedHint) savedHint.textContent = '';
     loadSaved(); renderSaved();
-    hint.textContent = 'Выберите монстров — они добавятся в трекер боя.';
+    hint.textContent = '';
     if(all.length) render(); else { listEl.innerHTML = '<div class="lib-empty">Загрузка бестиария…</div>'; load(); }
-    openModal(modal, btn);
-    setTimeout(() => search.focus(), 40);
+    openModal(modal, document.getElementById('battleMoreBtn'));
+    if(!compact.matches) search.focus();
   }
 
   document.getElementById('encPartyAnalysis')?.addEventListener('toggle', e => {
@@ -202,12 +215,14 @@ import { EncounterSetup } from './26-encounter-setup.js';
     const cur = selected.get(key) || { m, count: 0 };
     cur.count++;
     selected.set(key, cur);
+    hint.textContent = '';
     renderPicked();
   });
   pickedEl.addEventListener('click', e => {
     const inc = e.target.closest('[data-pick-inc]');
     const dec = e.target.closest('[data-pick-dec]');
     const del = e.target.closest('[data-pick-del]');
+    hint.textContent = '';
     if(inc){ const it = selected.get(inc.dataset.pickInc); if(it) it.count++; }
     if(dec){ const it = selected.get(dec.dataset.pickDec); if(it){ it.count--; if(it.count <= 0) selected.delete(dec.dataset.pickDec); } }
     if(del){ selected.delete(del.dataset.pickDel); }
@@ -224,6 +239,7 @@ import { EncounterSetup } from './26-encounter-setup.js';
       }
     });
     saveBattle();
+    selected.clear();
     if(typeof renderBattle === 'function') renderBattle();
     const place = terrainSel && terrainSel.value !== 'all'
       ? (terrainSel.value === 'any-plan' ? 'Иные планы' : terrainSel.value)

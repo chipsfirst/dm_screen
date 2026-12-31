@@ -38,13 +38,18 @@ function renderSessionsList(){
   box.querySelectorAll('[data-sid]').forEach(el=> el.addEventListener('click', ()=> selectSession(el.dataset.sid)));
 }
 
+function activateSession(id){
+  activeSessionId=id;
+  window.ShiraStore.setText('shirma_session_last_v1', id);
+  document.getElementById('sessionReader').hidden=true;
+}
 function selectSession(id){
   const s=findSession(id); if(!s) return;
   if(activeSessionId && activeSessionId!==id){
     const prev=findSession(activeSessionId);
     if(prev){ prev.html=document.getElementById('sessionEditor')?.innerHTML.replace(/\u200b/g,'') || prev.html; callSessionHook('pushVersion', prev, 'Перед переключением'); }
   }
-  activeSessionId=id;
+  activateSession(id);
   const titleEl=document.getElementById('sessionTitle');
   const ed=document.getElementById('sessionEditor');
   if(titleEl) titleEl.value = s.title||'';
@@ -68,7 +73,7 @@ function newSession(silent, opts){
     date:localIsoDate(now) };
   sessions.unshift(s);
   persistSessions();
-  activeSessionId=s.id;
+  activateSession(s.id);
   const titleEl=document.getElementById('sessionTitle');
   const ed=document.getElementById('sessionEditor');
   if(titleEl) titleEl.value=s.title;

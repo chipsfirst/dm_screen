@@ -40,6 +40,8 @@
     padding:8px 14px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.03);
   }
   .turn{font-size:20px; color:var(--muted); min-height:28px}
+  .ps-next{display:inline-block; margin-left:20px; font-size:17px; overflow-wrap:anywhere}
+  .turn .ps-next b{color:var(--text)}
   .turn b{color:var(--accent2); font-weight:800}
   .slide{flex:1; display:flex; flex-direction:column; gap:16px; min-height:0}
   .slide[hidden]{display:none}
@@ -199,7 +201,7 @@
   <span class="place" id="psPlace"></span>
   <span class="round" id="psRound">Раунд 1</span>
 </header>
-<div class="turn" id="psTurn"></div>
+<div class="turn" id="psTurn" aria-live="polite"></div>
 
 <div class="slide" id="psSlideBattle" role="tabpanel">
   <div class="grid">
@@ -241,6 +243,6 @@
 
 <div class="ps-hud" id="psHud" hidden aria-label="Порядок инициативы"></div>
 <div class="hint">Окно обновляется автоматически из окна мастера. Показ ХП противников включается в окне мастера.</div>
-<script src="js/player-screen.js?v=1.16.0"></script>
+<script src="js/player-screen.js?v=1.19.0"></script>
 </body>
 </html>

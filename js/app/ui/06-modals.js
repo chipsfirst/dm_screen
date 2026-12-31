@@ -1,5 +1,5 @@
 /* ═══ Local library search (ленивая загрузка library-data.js) ═══ */
-const DATA_VER = '1.16.0';
+const DATA_VER = '1.19.0';
 window.DATA_VER = DATA_VER;
 let wowLoadingPromise = null;
 /* Ленивая загрузка wow-data.js (400 КБ): нужна магазину, библиотеке и бестиарию */
@@ -66,6 +66,7 @@ const MODAL_FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):no
 function modalFocusables(m){
   return Array.prototype.filter.call(m.querySelectorAll(MODAL_FOCUSABLE), el=>{
     if(el.hidden || (el.getAttribute && el.getAttribute('aria-hidden') === 'true')) return false;
+    if(!el.getClientRects().length) return false;
     let n = el.parentNode;
     while(n && n !== m){
       if(n.hidden) return false;

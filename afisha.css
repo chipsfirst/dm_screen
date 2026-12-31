@@ -180,8 +180,7 @@
 .topbar .tab-more-btn[hidden]{display:none!important;}
 body[data-mode="all"] #tabMoreBtn,
 body[data-mode="all"] .tab-more-btn{display:none!important;}
-body[data-mode="prep"] .tabbar [data-tab="battle"],
-body[data-mode="prep"] .tabbar [data-tab="music"]{display:none!important;}
+body[data-mode="prep"] .tabbar .prep-hidden{display:none!important;}
 
 .tab-more-menu{
   position:fixed; z-index:1300; width:210px; max-width:calc(100vw - 20px);
@@ -684,4 +683,43 @@ body[data-mode="prep"] .tabbar [data-tab="music"]{display:none!important;}
 }
 @media (min-width:900px) and (max-width:1100px){
   .home-wrap.afisha-home .afisha-grid{grid-template-columns:minmax(0,1fr) 320px; gap:20px; padding:16px 24px;}
+}
+
+#tabMoreMenu{max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain}
+#tabMoreMenu [hidden]{display:none!important}
+#tabMoreMenu .prep-edit{border-top:1px solid #ffffff30; color:#ffe39a}
+#tabMoreMenu strong{display:block; padding:8px; font-size:12px}
+#tabMoreMenu label{display:flex; align-items:center; gap:8px; min-height:40px; padding:0 6px; cursor:pointer; font-size:14px}
+#tabMoreMenu input{width:18px; height:18px; accent-color:#e4bb66}
+#tabMoreMenu label:has(:disabled){opacity:.6}
+#tabMoreMenu div button{background:#ffe39a; color:#251d12; justify-content:center}
+body:has(#tabMoreMenu:not([hidden])) #toastStack{z-index:35}
+
+/* Возвращение к текущей игре */
+.home-cover.afisha-home.has-campaign .cover-hero h1{
+  font-size:clamp(34px,4.6vw,66px); line-height:1.08; overflow-wrap:anywhere;
+}
+.has-campaign .cover-lead{overflow-wrap:anywhere}
+#campaignDesk:not([hidden]){display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:22px}
+.desk-panel{
+  background:rgba(22,22,25,.82); border:1px solid #ffffff24; border-radius:16px;
+  padding:15px; color:#fff8e8; min-width:0;
+}
+.desk-panel h2{color:#f2c14e; margin:0 0 8px; text-transform:uppercase; font:700 11px/1.5 var(--font-ui); letter-spacing:.12em}
+#campaignDesk button{
+  display:flex; text-align:left; justify-content:space-between; align-items:center;
+  width:100%; min-height:40px; height:auto; gap:8px; padding:8px 0; white-space:normal;
+  overflow-wrap:anywhere; border:0; border-top:1px solid #ffffff1a; border-radius:0;
+  font:500 14px/1.4 var(--font-ui); color:#fff8e8; background:none; box-shadow:none;
+}
+#campaignDesk button:hover{color:#ffe28a}
+#campaignDesk button span{flex:none; color:#a0d8be; font:600 12px var(--font-ui)}
+.home-cover.afisha-home.has-campaign .afisha-side .pult-recent-card{display:block!important}
+.home-cover.afisha-home.has-campaign .afisha-side .pult-recent-copy b{font-size:13px}
+.home-cover.afisha-home.has-campaign .afisha-side .pult-recent-item{min-height:32px}
+@media(max-width:600px){
+  #campaignDesk:not([hidden]){grid-template-columns:1fr; gap:8px; margin-top:12px}
+  .home-cover.afisha-home.has-campaign .home-hero-actions{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  .has-campaign :is(#coverContinue,#coverTools){grid-column:1/-1}
+  .home-cover.afisha-home.has-campaign .home-hero-actions > button{min-width:0; white-space:normal; padding:0 6px!important}
 }

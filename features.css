@@ -4523,3 +4523,191 @@ body.map-present #view-map .map-layout{ height:100vh; }
   #view-music .music-vol{flex:1; width:auto}
   #view-music .music-storage{text-align:left}
 }
+
+/* Редактор и быстрые заметки мастера */
+html:not([data-theme]) #view-sessions{
+  --paper-bg:var(--panel); --paper-edge:var(--line); --paper-ink:var(--text);
+  --paper-muted:var(--muted); --paper-link:var(--accent); --paper-caret:var(--accent);
+}
+html:not([data-theme]) #view-sessions .sessions-editor{background:var(--paper-bg); box-shadow:none}
+#sessionEmpty .se-touch, .enc-pages{display:none}
+@media (max-width:820px){
+  #sessionEmpty .se-touch{display:block}
+  #sessionEmpty .se-keys{display:none}
+}
+.qn-box .qn-body{flex:1; padding:14px; overflow:auto; gap:10px}
+.qn-box .qn-row{grid-template-columns:94px minmax(0,1fr)}
+.qn-box :is(input,textarea){
+  width:100%; min-width:0; padding:8px 10px; font:inherit; font-size:14px;
+  color:var(--text); background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+  line-height:1.35; resize:vertical;
+}
+.qn-box .qn-secret span{color:var(--danger)}
+.qn-box .qn-foot{flex:none; padding:10px 14px; margin:0; border-top:1px solid var(--line)}
+.qn-box .qn-foot button{min-height:40px}
+.qn-box .qn-foot button:not(.btn-primary), #encounterModal .enc-pages button{
+  background:var(--panel2); color:var(--text); border-color:var(--line); box-shadow:none;
+}
+#encCount{margin-left:5px; font-variant-numeric:tabular-nums}
+
+/* Каталог: имя и характеристики должны помещаться и при длинном описании. */
+#encounterList .encounter-row{
+  display:grid; flex:none; height:auto; white-space:normal; overflow-wrap:anywhere;
+  justify-items:start; text-align:left; background:var(--panel); color:var(--text); box-shadow:none;
+  grid-template-columns:minmax(0,1fr) auto; align-items:start;
+}
+#encounterList .encounter-row:hover{border-color:var(--accent); background:var(--panel2)}
+#encounterList .encounter-row b, #encounterPicked .encounter-pick b{
+  white-space:normal; overflow-wrap:anywhere; overflow:visible;
+}
+#encounterList .encounter-row small{grid-column:1/-1; line-height:1.4}
+@media (max-width:700px){
+  #view-battle #battleToolbar{
+    flex-wrap:wrap; overflow:visible; gap:5px; padding:5px; justify-content:space-between;
+  }
+  #battleToolbar .arena-tb-spacer, #view-battle #battleToolbar::after,
+  #battleMorePanel .battle-more-hint{display:none}
+  #view-battle #battleToolbar > button, #view-battle #battleMoreBtn{
+    min-height:40px; padding:0 8px; font-size:13px;
+  }
+  #battleToolbar #battleRound{padding:4px 6px; font-size:12px}
+  #battleToolbar :is(#battleLair,#battlePlace){order:2}
+  #battleToolbar .battle-more-wrap{margin-left:auto}
+  #battleMorePanel{max-height:70dvh; overflow-y:auto; overscroll-behavior:contain}
+  #battleMorePanel button{min-height:40px}
+  #encounterModal, .modal:has(> .qn-box){padding:0; align-items:center}
+  #encounterModal .encounter-box, .modal:not(.cmdk) > .modal-box.qn-box{
+    width:100%; max-width:100%; height:100dvh; max-height:100dvh; border-radius:0;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .qn-box .qn-row{grid-template-columns:minmax(0,1fr); gap:4px}
+  .qn-box :is(input,textarea), #encounterSearch{font-size:16px}
+  .qn-box .qn-foot{padding:8px; justify-content:center}
+  .qn-box .qn-foot button{padding:0 8px; font-size:12px; flex:auto}
+  .enc-pages{display:flex; flex:none; padding:8px 12px; gap:5px; border-bottom:1px solid var(--line)}
+  .enc-pages button{flex:1; padding:0 4px; min-height:40px; font-size:13px}
+  #encounterModal .enc-pages [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,var(--panel)); color:var(--text); border-color:var(--accent)}
+  #encounterModal:not([data-page=party]) :is(.encounter-party,.party-an),
+  #encounterModal:not([data-page=list]) :is(.encounter-filters,.encounter-list),
+  #encounterModal:not([data-page=review]) :is(.encounter-saved-row,.encounter-picked,.encounter-actions),
+  #encounterModal[data-page=party] :is(.encounter-grid,.enc-meter){display:none}
+  #encounterModal .encounter-grid{display:flex; flex-direction:column; min-height:160px; padding:10px}
+  #encounterModal :is(.encounter-list,.encounter-picked){flex:1; max-height:none}
+  #encounterModal .encounter-row{padding:10px; gap:4px 8px}
+  #encounterModal .encounter-row b{font-size:15px}
+  #encounterModal .encounter-row small{font-size:12px}
+  #encounterModal .encounter-pick{align-items:center; font-size:14px}
+  #encounterModal .encounter-pick-ctl button{min-width:36px; min-height:40px}
+  #encounterModal .encounter-actions{flex-wrap:wrap}
+  #encounterModal #encounterToBattle{width:100%; min-height:44px}
+  #encounterModal #encounterHint{max-height:4em; overflow:auto}
+  #encounterModal .encounter-party{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  #encounterModal .encounter-party label{display:grid; gap:4px; font-size:13px}
+  #encounterModal .encounter-party :is(select,button){min-height:40px; font-size:14px}
+  #encounterModal :is(#encBudget,#encAuto){grid-column:1/-1; margin:0}
+}
+
+.tools-grid .tool-entry{position:relative; min-width:0; display:flex}
+.tools-grid .tool-entry[hidden]{display:none}
+.tools-modal-box .tool-entry .tool-card{
+  width:100%; grid-template-columns:26px minmax(0,1fr); padding-right:46px!important;
+}
+.tools-modal-box .tool-entry .tool-star{
+  position:absolute; top:50%; transform:translateY(-50%); right:3px; padding:0;
+  width:40px; height:40px; background:transparent; color:var(--muted);
+  border:0; box-shadow:none; font-size:20px;
+}
+.tools-modal-box .tool-entry .tool-star[aria-pressed=true]{color:var(--accent2); background:var(--panel2)}
+@media (max-width:480px){
+  .tools-modal-box .tools-search{flex-wrap:wrap; gap:0 8px; padding:0 10px 8px}
+  .tools-modal-box .tools-search-go{flex:1 0 100%; justify-content:center}
+  .tools-modal-box .tool-chip{min-height:36px}
+}
+
+/* Ведение сессии */
+#view-sessions #sessionRun{color:var(--paper-link); border-color:var(--paper-edge); white-space:nowrap; font:600 13px var(--font-ui)}
+#view-sessions .sessions-wrap:has(#sessionReader:not([hidden])) > :is(.sessions-list,.sessions-editor){display:none}
+#sessionReader:not([hidden]){
+  display:flex; flex:1; flex-direction:column; margin:auto; min-width:0; width:100%; max-width:860px;
+  height:100%; min-height:0; border:1px solid var(--line); border-radius:16px;
+  background:var(--panel); color:var(--text); overflow:hidden;
+}
+#sessionReader :is(button,input,select){
+  background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  padding:0 12px; border-radius:9px; font:600 14px var(--font-ui); min-height:40px; min-width:0;
+}
+#sessionReader button:disabled{opacity:.45}
+#sessionReader button:enabled:hover{border-color:var(--accent)}
+#sessionReader .btn-primary{background:var(--accent); color:var(--bg)}
+.run-head,.run-nav,.run-tools,#runNoteForm{flex:none; display:flex; align-items:center; gap:8px; padding:12px 18px}
+.run-head{justify-content:space-between}
+.run-head div{min-width:0}
+.run-head small{display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:var(--muted); margin-bottom:3px}
+.run-head strong{font-size:15px}
+.run-nav{padding-top:0}
+#runScenes,#runNote{flex:1}
+#runContent{
+  flex:1; min-height:0; overflow:auto; overflow-wrap:anywhere; padding:24px clamp(16px,5vw,62px);
+  color:var(--paper-ink); background:var(--paper-bg); border-block:1px solid var(--line);
+  font:400 18px/1.6 var(--font-ui);
+}
+#runContent h2{font:700 clamp(24px,3vw,36px)/1.2 var(--font-head); margin:0 0 20px; color:inherit}
+#runContent img{max-width:100%; height:auto}
+#runContent blockquote{margin:16px 0; padding:12px 16px; border-left:3px solid var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#runContent .org-task{display:flex; align-items:center; gap:10px; padding:6px 0}
+#runContent input[type=checkbox]{width:21px; height:21px; flex:none; min-height:0; accent-color:var(--accent)}
+#runContent .org-task:has(:checked) .org-task-text{text-decoration:line-through; color:var(--paper-muted)}
+#runContent .sess-secret{margin:14px 0; padding:12px; border-radius:10px; background:color-mix(in srgb,var(--danger) 9%,transparent)}
+#runContent summary{cursor:pointer; font-weight:700}
+.run-tools{padding-top:0}
+.run-tools button{flex:1}
+@media(max-width:600px){
+  .run-head,.run-nav,.run-tools,#runNoteForm{padding:8px; gap:5px}
+  .run-nav,.run-tools{padding-top:0}
+  #sessionReader :is(button,input,select){padding-inline:7px; font-size:13px}
+  #sessionReader #runNote{font-size:16px}
+  #runContent{font-size:16px; padding:16px}
+  #view-sessions #sessionTitle{font-size:18px}
+}
+
+#runContent .run-highlight{background:color-mix(in srgb,var(--accent) 15%,transparent); border-radius:8px; padding-inline:8px}
+#runContent .sess-secret-state{display:flex; align-items:center; gap:5px; font-size:14px}
+
+/* События боя и очередь подтверждений мастера */
+#battlePlanBtn{margin-left:auto; min-height:36px; padding:0 14px; white-space:nowrap; flex:none}
+#battlePlanBtn.plan-ready{color:var(--text); background:color-mix(in srgb,var(--accent) 23%,var(--panel)); border:2px solid var(--accent)}
+#battlePlanModal .plan-box{width:680px; overflow:hidden}
+.plan-body{overflow:auto; overscroll-behavior:contain; padding:18px; color:var(--text)}
+.plan-body section + form,.plan-body form + section{border-top:1px solid var(--line); margin-top:18px; padding-top:16px}
+.plan-body h3{margin:0 0 10px; font:700 19px var(--font-head); color:var(--heading)}
+.plan-body p,.plan-body small{display:block; color:var(--muted); line-height:1.45; font-size:13px; margin:4px 0}
+#planForm{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+#planForm fieldset,.plan-types{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0; border:0; padding:0; margin:0}
+#planForm :is(fieldset,.plan-types,p,#planAdd){grid-column:1/-1}
+#planForm .plan-types{grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px}
+#planForm label{display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted); min-width:0}
+#battlePlanModal :is(fieldset,label,section)[hidden]{display:none}
+#planForm :is(input,select), #battlePlanModal .plan-types button{
+  min-width:0; min-height:40px; padding:6px 10px; background:var(--panel2); color:var(--text);
+  border:1px solid var(--line); border-radius:9px; font-size:14px; box-shadow:none;
+}
+#battlePlanModal .plan-types button[aria-pressed=true]{
+  background:color-mix(in srgb,var(--accent) 16%,var(--panel)); border-color:var(--accent);
+}
+#battlePlanModal .plan-buttons button:not(.btn-primary){background:var(--panel); color:var(--text); box-shadow:none; border:1px solid var(--line)}
+#planAdd{min-height:42px}
+.plan-item{display:flex; gap:12px; align-items:center; justify-content:space-between; padding:12px; margin:8px 0; border-radius:10px; background:var(--panel2); border:1px solid var(--line); overflow-wrap:anywhere}
+.plan-due .plan-item{border-color:var(--accent)}
+.plan-buttons{display:flex; gap:6px; flex:none}
+.plan-buttons button{min-height:38px}
+@media(max-width:700px){
+  #battlePlanModal{padding:0}
+  #battlePlanModal .plan-box{width:100%; height:100dvh; max-height:100dvh; border-radius:0}
+  .plan-body{padding:12px 12px calc(18px + env(safe-area-inset-bottom))}
+  #planForm > label{grid-column:1/-1}
+  #battlePlanModal .plan-types button{white-space:normal; font-size:13px; padding:4px}
+  #planForm :is(input,select){font-size:16px; padding-inline:5px}
+  .plan-item{align-items:stretch; flex-direction:column; gap:6px}
+  .plan-buttons button{flex:1}
+  #view-battle #battleRound{max-width:28vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+}

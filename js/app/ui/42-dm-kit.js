@@ -76,11 +76,11 @@ import { playerExtra, setSlide, getSlideState, openSlidePanel, mapSnapshotForPla
       <div class="qn-body">
         <label class="qn-row"><span>Имя</span><input type="text" id="qnName" maxlength="60"></label>
         <label class="qn-row"><span>Кто</span><input type="text" id="qnRole" maxlength="60"></label>
-        <label class="qn-row"><span>Внешность</span><input type="text" id="qnLook" maxlength="80"></label>
-        <label class="qn-row"><span>Голос</span><input type="text" id="qnVoice" maxlength="80"></label>
-        <label class="qn-row"><span>Цель</span><input type="text" id="qnGoal" maxlength="80"></label>
-        <label class="qn-row"><span>Привычка</span><input type="text" id="qnQuirk" maxlength="80"></label>
-        <label class="qn-row qn-secret"><span>Секрет</span><input type="text" id="qnSecret" maxlength="120"></label>
+        <label class="qn-row"><span>Внешность</span><textarea rows="2" id="qnLook" maxlength="80"></textarea></label>
+        <label class="qn-row"><span>Голос</span><textarea rows="2" id="qnVoice" maxlength="80"></textarea></label>
+        <label class="qn-row"><span>Цель</span><textarea rows="2" id="qnGoal" maxlength="80"></textarea></label>
+        <label class="qn-row"><span>Привычка</span><textarea rows="2" id="qnQuirk" maxlength="80"></textarea></label>
+        <label class="qn-row qn-secret"><span>Секрет</span><textarea rows="2" id="qnSecret" maxlength="120"></textarea></label>
       </div>
       <div class="qn-foot">
         <button type="button" data-qn-reroll="1">↻ Ещё вариант</button>
@@ -89,6 +89,7 @@ import { playerExtra, setSlide, getSlideState, openSlidePanel, mapSnapshotForPla
       </div>
     </div>`;
     document.body.appendChild(m);
+    m.addEventListener('input', readNpcModal);
     m.addEventListener('click', e => {
       if(e.target === m){ closeModal(m); return; }
       const t = e.target;

@@ -31,6 +31,7 @@ function sanitizePlayerLogText(text, opponents){
 function playerSnapshot(){
   let place = '';
   try{ place = ShiraStore.text(BATTLE_PLACE_KEY) || ''; }catch(e){}
+  const showHp = ShiraStore.text('shirma_player_enemy_hp') === '1';
   const cur = battleParts.find(p => p.id === battleTurn.turnId);
   let session = '';
   try{
@@ -49,9 +50,12 @@ function playerSnapshot(){
     parts: battleParts.map(p => ({
       id: p.id, name: p.name || 'Без имени', side: p.side === 'opp' ? 'opp' : 'char',
       init: (p.init === '' || p.init == null) ? null : (Math.round(+p.init) || 0),
-      hp: Math.round(+p.hp || 0), hpMax: Math.round(+p.hpMax || 0), tempHp: Math.round(+p.tempHp || 0),
+      ...(p.side === 'opp' && !showHp ? {
+        condition: !+p.hpMax || p.hp === '' ? '' : +p.hp <= 0 ? 'пал' : +p.hp <= p.hpMax/4 ? 'при смерти' : +p.hp <= p.hpMax/2 ? 'ранен' : 'в строю'
+      } : {hp: Math.round(+p.hp || 0), hpMax: Math.round(+p.hpMax || 0), tempHp: Math.round(+p.tempHp || 0)}),
       dead: p.hp !== '' && p.hp != null && (+p.hp || 0) <= 0,
-      statuses: (p.statuses || []).slice(0, 5)
+      statuses: (p.statuses || []).slice(0, 5).map(name =>
+        +p.statusTurns?.[name] > 0 ? name + ' · ' + p.statusTurns[name] : name)
     })),
     log: (battleLog || []).slice(0, 8).map(e => sanitizePlayerLogText(e && e.text, battleParts.filter(p => p.side === 'opp'))).filter(Boolean)
   }, extra);

@@ -1,3 +1,4 @@
+import { normalizeBattlePlan } from '../core/03-battle-model.js';
 import { ShiraStore } from '../core/00-storage.js';
 import { schedulePlayerPublish } from './13-battle-player.js';
 
@@ -21,7 +22,7 @@ function setBattlePlace(v){
 function loadBattleTurn(){
   try{
     const d = JSON.parse(ShiraStore.text(STORE_BATTLE_TURN)||'null');
-    if(d && typeof d==='object') battleTurn = { round: Math.max(1, Math.round(+d.round)||1), turnId: d.turnId || null };
+    if(d && typeof d==='object') battleTurn = { plan:normalizeBattlePlan(d.plan), round: Math.max(1, Math.round(+d.round)||1), turnId: d.turnId || null };
   }catch(e){}
 }
 function saveBattleTurn(){

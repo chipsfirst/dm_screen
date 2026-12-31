@@ -197,7 +197,12 @@
       <strong>Конструктор боев</strong>
       <button class="modal-close" id="encounterClose" type="button" aria-label="Закрыть">✕</button>
     </div>
-    <div class="encounter-toolbar">
+    <nav class="enc-pages" aria-label="Разделы конструктора">
+      <button type="button" data-enc-page="party">Партия</button>
+      <button type="button" data-enc-page="list">Монстры</button>
+      <button type="button" data-enc-page="review">Состав <span id="encCount" aria-live="polite">0</span></button>
+    </nav>
+    <div class="encounter-toolbar encounter-filters">
       <input id="encounterSearch" type="search" placeholder="Поиск монстра…" aria-label="Поиск монстра">
       <select id="encounterCr" aria-label="Фильтр по CR">
         <option value="all">Все CR</option>

@@ -71,15 +71,15 @@
     const cls = ['row'];
     if(p.id === curId) cls.push('cur');
     if(p.dead) cls.push('dead');
-    if(!p.dead && pct > 0 && pct <= 25) cls.push('crit');
-    else if(!p.dead && pct <= 50) cls.push('low');
+    if(!p.dead && ((pct > 0 && pct <= 25) || p.condition === 'при смерти')) cls.push('crit');
+    else if(!p.dead && ((max > 0 && pct <= 50) || p.condition === 'ранен')) cls.push('low');
     if(p.side === 'opp') cls.push('opp');
     const hideHp = p.side === 'opp' && !showEnemyHp;
-    const hpText = hideHp ? (p.dead ? 'пал' : '') : (max > 0 ? (p.dead ? 'пал' : `${hp} / ${max}${p.tempHp ? ` (+${p.tempHp})` : ''}`) : (p.dead ? 'пал' : ''));
+    const hpText = hideHp ? (p.dead ? 'пал' : (p.condition || '')) : (max > 0 ? (p.dead ? 'пал' : `${hp} / ${max}${p.tempHp ? ` (+${p.tempHp})` : ''}`) : (p.dead ? 'пал' : ''));
     const st = Array.isArray(p.statuses) && p.statuses.length ? `<div class="st">${p.statuses.map(s => `<span class="st-chip tone-${statusTone(s)}">${esc(s)}</span>`).join('')}</div>` : '';
     return `<div class="${cls.join(' ')}">
       <div class="row-top"><span class="row-name">${esc(p.name)}</span><span class="row-hp">${esc(hpText)}</span></div>
-      <div class="bar"><i style="width:${pct}%"></i></div>${st}
+      ${hideHp ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}${st}
     </div>`;
   }
 
@@ -592,7 +592,14 @@
     if(placeEl) placeEl.textContent = snap.place ? String(snap.place) : '';
     if(isBattle){
       if(roundEl) roundEl.textContent = 'Раунд ' + (Math.round(+snap.round) || 1);
-      if(turnEl) turnEl.innerHTML = snap.turnName ? `Сейчас ходит: <b>${esc(snap.turnName)}</b>` : '';
+      if(turnEl){
+        const ordered = initiativeOrder(parts);
+        const at = ordered.findIndex(p => p.id === snap.turnId);
+        const next = ordered.length > 1 || at < 0 ? ordered[(at+1) % ordered.length] : null;
+        const now = snap.turnName ? `Сейчас ходит: <b>${esc(snap.turnName)}</b>` : '';
+        const after = next ? `<span class="ps-next">${at < 0 ? 'Первым ходит' : 'Далее'} · <b>${esc(next.name)}</b>${at === ordered.length-1 ? ' · новый раунд' : ''}</span>` : '';
+        turnEl.innerHTML = now + after;
+      }
       const party = parts.filter(p => p.side !== 'opp');
       const opps = parts.filter(p => p.side === 'opp');
       if(partyEl) partyEl.innerHTML = party.length ? party.map(p => rowHtml(p, snap.turnId)).join('') : '<div class="empty">В бою пока нет героев.</div>';

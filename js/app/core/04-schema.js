@@ -1,4 +1,4 @@
-import { normalizeBattleParticipant } from './03-battle-model.js';
+import { normalizeBattleParticipant, normalizeBattlePlan } from './03-battle-model.js';
 
 /* Границы данных: версия схемы и нормализация сохранённых сущностей. */
 const SHIRA_SCHEMA_VERSION = 2;
@@ -24,7 +24,34 @@ function markSchemaVersion(){
 function sanitizeSessionHtml(html){
   const template = document.createElement('template');
   template.innerHTML = String(html || '');
-  template.content.querySelectorAll('script,style,base,template,noscript,iframe,object,embed,link,meta,form,input,textarea,select,button,svg,math,video,audio,source').forEach(el => el.remove());
+  template.content.querySelectorAll('script,style,base,template,noscript,iframe,object,embed,link,meta,form,textarea,select,svg,math,video,audio,source').forEach(el => el.remove());
+  // Не переносим разметку полей. Создаём заново только элементы редактора.
+  template.content.querySelectorAll('input,button').forEach(el => {
+    if(el.matches('input[type="checkbox"].org-check, input[type="checkbox"].org-secret-done')){
+      const secret = el.classList.contains('org-secret-done');
+      if(el.closest(secret ? '.sess-secret' : '.org-task')){
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.className = secret ? 'org-secret-done' : 'org-check';
+        check.defaultChecked = el.hasAttribute('checked');
+        el.replaceWith(check);
+        return;
+      }
+    }
+    if(el.matches('button.sess-dice[data-dice]')){
+      const formula = el.getAttribute('data-dice').trim();
+      if(/^\d*d\d+(?:[+-]\d+)?$/i.test(formula) && formula.length <= 40){
+        const dice = document.createElement('button');
+        dice.type = 'button';
+        dice.className = 'sess-dice';
+        dice.dataset.dice = formula;
+        dice.textContent = '🎲 ' + formula;
+        el.replaceWith(dice);
+        return;
+      }
+    }
+    el.remove();
+  });
   const allowedStyle = new Set(['font-size','font-family','font-weight','font-style','text-decoration','color','background-color','text-align']);
   const safeHref = value => {
     const v = String(value || '').trim();
@@ -139,6 +166,7 @@ function normalizeBackupData(data){
   if(data.battleTurn && typeof data.battleTurn === 'object'){
     const ids = new Set((out.battle || []).map(p => p.id));
     out.battleTurn = {
+      ...(Array.isArray(data.battleTurn.plan) ? {plan:normalizeBattlePlan(data.battleTurn.plan)} : {}),
       round:Math.max(1, Math.min(9999, Math.round(+data.battleTurn.round) || 1)),
       turnId:ids.has(String(data.battleTurn.turnId)) ? String(data.battleTurn.turnId) : null
     };

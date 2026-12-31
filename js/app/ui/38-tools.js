@@ -1,3 +1,4 @@
+import { ShiraStore } from '../core/00-storage.js';
 import { ShiraHtml } from '../core/00-html.js';
 /* ═══ Окно «Библиотека и инструменты» ═══ */
 (function(){
@@ -63,12 +64,16 @@ import { ShiraHtml } from '../core/00-html.js';
     btnPacks:'менеджер паков установка паки',
     btnHelp:'центр помощи справка инструкции'
   };
+  const FAV_KEY = 'shirma_tool_favorites_v1';
+  const stored = ShiraStore.json(FAV_KEY, []);
+  const favorites = new Set(Array.isArray(stored) ? stored : []);
   function cardHtml(item){
-    return `<button type="button" class="tool-card" data-tool-id="${esc(item.id)}" data-search="${esc(SEARCH[item.id] || '')}"><span class="gi" data-gi="${esc(item.icon)}"></span><span><b>${esc(item.title)}</b><small>${esc(item.sub || '')}</small></span><em>→</em></button>`;
+    return `<div class="tool-entry"><button type="button" class="tool-card" data-tool-id="${esc(item.id)}" data-search="${esc(SEARCH[item.id] || '')}"><span class="gi" data-gi="${esc(item.icon)}"></span><span><b>${esc(item.title)}</b><small>${esc(item.sub || '')}</small></span></button>
+      <button type="button" class="tool-star" aria-label="В избранное — ${esc(item.title)}" aria-pressed="${favorites.has(item.id)}" data-star="${esc(item.id)}">★</button></div>`;
   }
   function render(){
-    const chips = ['all'].concat(GROUPS.map(g => g.id));
-    const chipLabels = { all:'Все' };
+    const chips = ['all','favorites'].concat(GROUPS.map(g => g.id));
+    const chipLabels = { all:'Все', favorites:'★ Избранное' };
     GROUPS.forEach(g => { chipLabels[g.id] = g.title; });
     const chipsHtml = chips.map(id => `<button type="button" class="tool-chip${id === 'all' ? ' active' : ''}" data-tool-group="${id}" aria-pressed="${id === 'all' ? 'true' : 'false'}">${esc(chipLabels[id])}</button>`).join('');
     const groupsHtml = GROUPS.map(g => `<section class="tools-group" data-tools-group="${g.id}">
@@ -90,22 +95,35 @@ import { ShiraHtml } from '../core/00-html.js';
     const groupEls = [...body.querySelectorAll('[data-tools-group]')];
     let activeGroup = 'all';
 
+    const noMatches = empty.textContent;
+    body.querySelectorAll('.tool-star').forEach(star => star.addEventListener('click', () => {
+      const id = star.dataset.star;
+      if(favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      star.setAttribute('aria-pressed', String(favorites.has(id)));
+      if(!ShiraStore.setJson(FAV_KEY, Array.from(favorites))) toast('Избранное доступно до перезагрузки');
+      filter();
+      if(star.closest('.tool-entry').hidden) body.querySelector('.tool-chip.active').focus();
+    }));
     function filter(){
       const q = String(search && search.value || '').toLowerCase().replace(/ё/g, 'е').trim();
-      const effectiveGroup = q ? 'all' : activeGroup;
+      const effectiveGroup = q && activeGroup !== 'favorites' ? 'all' : activeGroup;
       let visible = 0;
       body.querySelectorAll('.tool-card').forEach(card => {
         const hay = (card.textContent + ' ' + (card.dataset.search || '')).toLowerCase().replace(/ё/g, 'е');
-        const hit = !q || hay.includes(q);
+        const hit = (!q || hay.includes(q)) && (effectiveGroup !== 'favorites' || favorites.has(card.dataset.toolId));
+        card.closest('.tool-entry').hidden = !hit;
         card.hidden = !hit;
         if(hit) visible++;
       });
       groupEls.forEach(group => {
-        const byChip = effectiveGroup === 'all' || effectiveGroup === group.dataset.toolsGroup;
+        const byChip = effectiveGroup === 'favorites' || effectiveGroup === 'all' || effectiveGroup === group.dataset.toolsGroup;
         const hasCards = !!group.querySelector('.tool-card:not([hidden])');
         group.hidden = !byChip || !hasCards;
       });
-      if(empty) empty.hidden = visible > 0;
+      empty.hidden = visible > 0;
+      empty.textContent = effectiveGroup === 'favorites' && !q
+        ? 'Нажмите звезду рядом с инструментом в разделе «Все», чтобы добавить его сюда.' : noMatches;
     }
     chipBtns.forEach(b => b.addEventListener('click', () => {
       activeGroup = b.dataset.toolGroup;

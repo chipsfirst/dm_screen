@@ -11,6 +11,65 @@ import { ShiraStore } from '../core/00-storage.js';
     try { const a = JSON.parse(ShiraStore.text('shirma_sessions_v1') || '[]'); return Array.isArray(a) ? a : []; }
     catch(e){ return []; }
   }
+  function orderedSessions(){
+    const ss = sessionsCount().filter(s => s && s.id);
+    const id = activeSessionId || ShiraStore.text('shirma_session_last_v1');
+    const chosen = ss.find(s => s.id === id);
+    return chosen ? [chosen,...ss.filter(s => s !== chosen)] : ss;
+  }
+  const coverTitle = document.getElementById('homeTitle');
+  const lead = document.getElementById('coverLead');
+  const kicker = document.getElementById('coverKicker');
+  const welcome = [coverTitle,lead,kicker].map(el => el?.textContent);
+  function renderDesk(s, party){
+    const desk = document.getElementById('campaignDesk');
+    const resume = document.getElementById('coverContinue');
+    const active = !!s;
+    desk.hidden = !active;
+    root.classList.toggle('has-campaign', active);
+    document.getElementById('coverEdit').hidden = !active;
+    resume.dataset.pult = active ? 'run' : 'session';
+    resume.textContent = active ? (s.runScene ? 'Продолжить игру' : 'Вести сессию') : 'Создать кампанию';
+    coverTitle.textContent = active ? s.title || 'Без названия' : welcome[0];
+    lead.textContent = active ? (s.runScene?.title || 'Начните игру или откройте редактор для подготовки.') : welcome[1];
+    kicker.textContent = active ? ['Текущая сессия',sessionDate(s)].filter(Boolean).join(' · ') : welcome[2];
+    if(!active) return;
+    const people = document.getElementById('deskParty');
+    const tasks = document.getElementById('deskTasks');
+    const doc = document.createElement('template');
+    doc.innerHTML = s.html || '';
+    const steps = [...doc.content.querySelectorAll('.org-task')];
+    const pending = steps.filter(el =>
+      !el.closest('.sess-secret') && !el.querySelector('input:checked'));
+    people.innerHTML = '<h2>Партия · ' + party.length + '</h2>';
+    tasks.innerHTML = '<h2>Открытые шаги · ' + pending.length + '</h2>';
+    function action(parent,label,kind){
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      if(kind) button.dataset.pult = kind;
+      parent.append(button);
+      return button;
+    }
+    for(const pc of party.slice(0,4)){
+      const button = action(people,pc.title || 'Без имени');
+      button.dataset.recentId = pc.id;
+      const max = hpMaxOf(pc);
+      if(max){
+        const hp = document.createElement('span');
+        hp.textContent = hpCurOf(pc) + '/' + max + ' ХП';
+        button.append(hp);
+      }
+    }
+    if(!party.length) action(people,'+ Создать героя','newpc');
+    if(party.length > 4) action(people,'Вся партия →','charsAll');
+    for(const task of pending.slice(0,3)){
+      const text = (task.querySelector('.org-task-text') || task).textContent.trim();
+      action(tasks,'□  ' + (text || 'Шаг без названия'),'task').dataset.step = String(steps.indexOf(task));
+    }
+    if(!pending.length) action(tasks,'Открыть план →','session');
+    if(pending.length > 3) action(tasks,'Все шаги →','session');
+  }
   function mapLabel(){
     try {
       if(typeof maps !== 'undefined' && maps.length){
@@ -123,7 +182,7 @@ import { ShiraStore } from '../core/00-storage.js';
     }, 90);
   }
   function render(){
-    const ss = sessionsCount();
+    const ss = orderedSessions();
     const pcList = pcs();
     const pc = pcList[pcList.length - 1];
     const map = mapLabel();
@@ -141,7 +200,7 @@ import { ShiraStore } from '../core/00-storage.js';
     setMeta('ppBattleMeta', bp.length ? 'участников: ' + bp.length : 'нет боя');
     setMeta('ppScreenMeta', 'карточек: ' + allCards);
     setMeta('homePrintMeta', '8 наборов');
-    setMeta('coverContinue', ss.length ? 'Продолжить кампанию' : 'Создать кампанию');
+    renderDesk(ss[0],pcList);
     const nsBtn = document.getElementById('coverNewSession');
     if(nsBtn) nsBtn.hidden = !ss.length;
     const start = document.getElementById('pultStart');
@@ -180,15 +239,16 @@ import { ShiraStore } from '../core/00-storage.js';
     }
     openPcById(pc.id);
   }
-  function open(kind){
-    if(kind === 'newsession'){
+  async function open(kind, step){
+    if(['session','newsession','run','task'].includes(kind)){
+      const id = orderedSessions()[0]?.id;
       showTab('sessions');
-      document.getElementById('sessionNew')?.click();
-    } else if(kind === 'session'){
-      const ss = sessionsCount();
-      showTab('sessions');
-      if(ss.length && typeof openSessionById === 'function') openSessionById(ss[0].id);
-      else if(!ss.length) document.getElementById('sessionNew')?.click();
+      await ensureSessions();
+      if(kind === 'newsession' || !sessions.length) document.getElementById('sessionNew')?.click();
+      else if(id && id !== activeSessionId && findSession(id)) selectSession(id);
+      if(kind === 'task') document.getElementById('sessionReader').dispatchEvent(new CustomEvent('run-task',{detail:Number(step)}));
+      else if(kind === 'run') document.getElementById('sessionRun')?.click();
+      else document.getElementById('sessionReader').hidden = true;
     } else if(kind === 'pc'){
       openPcCard();
     } else if(kind === 'newpc'){
@@ -232,7 +292,7 @@ import { ShiraStore } from '../core/00-storage.js';
     const printAct = e.target.closest('[data-print-act]');
     if(printAct){ e.preventDefault(); openPrint(printAct.dataset.printAct); return; }
     const pult = e.target.closest('[data-pult]');
-    if(pult){ e.preventDefault(); open(pult.dataset.pult); return; }
+    if(pult){ e.preventDefault(); open(pult.dataset.pult, pult.dataset.step); return; }
     const rec = e.target.closest('[data-recent-id]');
     if(rec){ openBlockById(rec.dataset.recentId); return; }
     const row = e.target.closest('[data-dash-open]');

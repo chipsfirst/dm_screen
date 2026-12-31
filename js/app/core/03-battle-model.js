@@ -253,6 +253,39 @@ function ensureHpMax(p){
   if(max <= 0 || hp > max) p.hpMax = Math.max(0, Math.round(hp));
 }
 
+// План мастера хранится с раундом, отдельно от публичного списка участников.
+function normalizeBattlePlan(raw){
+  if(!Array.isArray(raw)) return [];
+  const limit = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v)) || 0));
+  return raw.slice(0,60).filter(r => r && ['start','end','phase','wave'].includes(r.kind)).map(r => {
+    const item = {kind:r.kind, label:String(r.label || '').trim().slice(0,80)};
+    if(r.kind === 'wave'){
+      return {...item, round:limit(r.round,1,9999), count:limit(r.count,1,20),
+        unit:normalizeBattleParticipant(r.unit)};
+    }
+    const target = String(r.target || '');
+    if(r.kind === 'phase'){
+      return {...item, target, threshold:limit(r.threshold,0,99999), active:!!r.active,
+        ac:limit(r.ac,0,99), hp:limit(r.hp,0,99999)};
+    }
+    const remaining = limit(r.remaining,1,99);
+    return {...item, target, remaining, pending:limit(r.pending,0,remaining), delta:limit(r.delta,-9999,9999)};
+  });
+}
+function tickBattlePlan(plan, kind, id){
+  if(!id) return;
+  for(const entry of plan || []){
+    if(entry.kind === kind && entry.target === id && entry.pending < entry.remaining) entry.pending++;
+  }
+}
+function battlePlanDue(entry, parts, round){
+  if(entry.kind === 'wave') return round >= entry.round;
+  const target = parts.find(p => p.id === entry.target);
+  if(!target) return false;
+  if(entry.kind === 'phase') return !entry.active && target.hp !== '' && target.hp != null && +target.hp <= entry.threshold;
+  return entry.pending > 0;
+}
+
 Object.assign(window, {
   normalizeBattleParticipant, rollBattleInitiative, applyDeathSave, parseBattleDamage,
   parseSaves, attackBonusOf, detectLegendaryMax, detectReactionsMax,
@@ -260,7 +293,7 @@ Object.assign(window, {
 });
 
 export {
-  normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
+  normalizeBattlePlan, tickBattlePlan, battlePlanDue, normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
   applyDeathSave, parseBattleDamage, parseSaves, attackBonusOf,
   detectLegendaryMax, detectReactionsMax, makeBattleParticipant,
   battleParticipantFromMonster, ensureHpMax

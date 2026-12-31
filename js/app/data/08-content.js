@@ -157,7 +157,9 @@ function showTab(name){
   const activeView = tabs[viewName];
   Object.values(tabs).forEach(view => { view.hidden = true; });
   if(activeView) activeView.hidden = false;
-  if(name==='chars'){
+  if(name==='home'){
+    window.renderHomeDashboard?.();
+  } else if(name==='chars'){
     renderBlocks();
   } else if(name==='sessions'){
     ensureSessions();

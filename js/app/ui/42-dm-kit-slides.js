@@ -52,6 +52,7 @@ function compressPlayerMapBg(src){
   }catch(e){ playerMapBgSrc = src; playerMapBgOut = ''; }
 }
 function mapSnapshotForPlayers(){
+  const showHp = ShiraStore.text('shirma_player_enemy_hp') === '1';
   let m = null;
   try{ m = (typeof curMap === 'function') ? curMap() : null; }catch(e){}
   if(!m) return null;
@@ -79,7 +80,7 @@ function mapSnapshotForPlayers(){
       id:String(k.id || ''), x:+k.x || 0, y:+k.y || 0, label:String(k.label || '').slice(0, 40),
       kind:(k.kind === 'pc' || k.kind === 'mob') ? k.kind : 'marker',
       color:k.color || '#7fb3e6', size:(+k.size === 2 ? 2 : 1),
-      hp:k.hp != null ? +k.hp : null, hpMax:k.hpMax != null ? +k.hpMax : null,
+      ...(k.kind === 'mob' && !showHp ? {} : {hp:k.hp != null ? +k.hp : null, hpMax:k.hpMax != null ? +k.hpMax : null}),
       conds:Array.isArray(k.conds) ? k.conds.slice(0, 4) : []
     })),
     zones: (m.zones || []).map(z => ({ type:z.type, x:+z.x || 0, y:+z.y || 0, r:+z.r || 60, rot:+z.rot || 0, color:z.color || '#c0564f', feet:+z.feet || 0 })),

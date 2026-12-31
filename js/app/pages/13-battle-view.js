@@ -1,3 +1,4 @@
+import { refreshPlanIndicator } from './13-battle-plan.js';
 import { gi } from '../core/01-state.js';
 import { attackBonusOf } from '../core/03-battle-model.js';
 import { ruPlural } from '../core/02-rules.js';
@@ -218,11 +219,14 @@ function battleHeroHtml(p, curId){
   </section>`;
 }
 function renderBattle(){
+  refreshPlanIndicator();
   const list = document.getElementById('battleList');
   const rail = document.getElementById('battleRail');
   const body = document.getElementById('battleBody');
   if(!list) return;
   if(!window.battleParts.length){
+    renderBattleTurn();
+    schedulePlayerPublish();
     if(rail){ rail.hidden = true; rail.innerHTML = ''; }
     if(body) body.classList.add('no-rail');
     list.innerHTML = `<div class="battle-empty">

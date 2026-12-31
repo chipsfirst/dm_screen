@@ -89,7 +89,7 @@ function ensureSessions(){
     callSessionHook('bindControls');
     sessionsInited = true;
     if(!sessions.length){ callSessionHook('newSession', true); }
-    else { callSessionHook('renderList'); callSessionHook('selectSession', sessions[0].id); }
+    else { callSessionHook('renderList'); callSessionHook('selectSession', findSession(ShiraStore.text('shirma_session_last_v1'))?.id || sessions[0].id); }
   })().finally(()=>{ sessionsInitPromise = null; });
   return sessionsInitPromise;
 }
