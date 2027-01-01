@@ -1,4 +1,5 @@
 import { ShiraStore } from '../core/00-storage.js';
+import { hpMaxOf, hpCurOf } from './02-render-hp.js';
 /* Главная «Пульт»: продолжить, инструменты и пустое состояние. */
 (function(){
   const dash = document.getElementById('homeDashboard');
@@ -201,8 +202,6 @@ import { ShiraStore } from '../core/00-storage.js';
     setMeta('ppScreenMeta', 'карточек: ' + allCards);
     setMeta('homePrintMeta', '8 наборов');
     renderDesk(ss[0],pcList);
-    const nsBtn = document.getElementById('coverNewSession');
-    if(nsBtn) nsBtn.hidden = !ss.length;
     const start = document.getElementById('pultStart');
     const title = document.getElementById('dashTitle');
     const box = document.getElementById('dashLast');
@@ -247,7 +246,7 @@ import { ShiraStore } from '../core/00-storage.js';
       if(kind === 'newsession' || !sessions.length) document.getElementById('sessionNew')?.click();
       else if(id && id !== activeSessionId && findSession(id)) selectSession(id);
       if(kind === 'task') document.getElementById('sessionReader').dispatchEvent(new CustomEvent('run-task',{detail:Number(step)}));
-      else if(kind === 'run') document.getElementById('sessionRun')?.click();
+      else if(kind === 'run'){ if(window.ShiraRun && typeof window.ShiraRun.open === 'function') window.ShiraRun.open(); }
       else document.getElementById('sessionReader').hidden = true;
     } else if(kind === 'pc'){
       openPcCard();
@@ -298,9 +297,7 @@ import { ShiraStore } from '../core/00-storage.js';
     const row = e.target.closest('[data-dash-open]');
     if(row){ open(row.dataset.dashOpen); }
   });
-  document.getElementById('dashTraining')?.addEventListener('click', () => {
-    if(typeof window.startQuickStart === 'function') window.startQuickStart();
-  });
+
   document.getElementById('pultChronicle')?.addEventListener('click', () => {
     document.getElementById('btnChronicle')?.click();
   });

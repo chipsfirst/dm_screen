@@ -102,10 +102,9 @@ function bindBattle(){
   const moreBtn = document.getElementById('battleMoreBtn');
   const morePanel = document.getElementById('battleMorePanel');
   if(moreBtn && morePanel){
-    // Перемещаем сами кнопки, сохраняя события, состояние и порядок на десктопе.
+    // На узком экране главные действия тоже уезжают в «Ещё»; второстепенные там всегда.
     const compact = window.matchMedia('(max-width:700px)');
-    const actions = ['battleInitBtn','battleAddOpp','battleAddChar','battleUndoTurn',
-      'battleStatesBtn','battleImprovBtn','battlePlayerScreen'].map(id => {
+    const actions = ['battleAddOpp','battleAddChar','battleStatesBtn'].map(id => {
       const button = document.getElementById(id);
       return { button, next:button.nextSibling };
     });

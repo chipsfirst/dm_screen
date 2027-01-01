@@ -138,6 +138,10 @@ import { ruPlural } from '../core/02-rules.js';
     const n = parseInt(a.minutes, 10);
     return Number.isFinite(n) ? n : 0;
   }
+  function ofCount(n, few, many){
+    const x = Math.abs(Math.round(+n) || 0);
+    return (x % 10 === 1 && x % 100 !== 11) ? few : many;
+  }
   function dateValue(a){
     const m = /(\d{1,2})\s+([а-яё]+)\s+(\d{4})/i.exec(a.date || '');
     if(!m) return 0;
@@ -262,7 +266,7 @@ import { ruPlural } from '../core/02-rules.js';
     const list = filteredRules();
     const q = query.trim();
     const title = q ? 'Поиск' : ruleCat === 'all' ? 'Правила' : ruleCat === 'fav' ? 'Избранное' : ruleCatLabel(ruleCat);
-    if(countEl) countEl.textContent = list.length === RULES.length ? RULES.length + ' ' + ruPlural(RULES.length, 'правило', 'правила', 'правил') : list.length + ' из ' + RULES.length + ' правил';
+    if(countEl) countEl.textContent = list.length === RULES.length ? RULES.length + ' ' + ruPlural(RULES.length, 'правило', 'правила', 'правил') : list.length + ' из ' + RULES.length + ' ' + ofCount(RULES.length, 'правила', 'правил');
     if(!list.length){
       listEl.innerHTML = '<div class="ma-page"><div class="ma-list-head"><h2>' + esc(title) + '</h2><span>' + list.length + ' из ' + RULES.length + '</span></div>' +
         '<div class="ma-empty">Ничего не найдено. Попробуйте «укрытие», «концентрация» или «воин».</div></div>';
@@ -282,7 +286,7 @@ import { ruPlural } from '../core/02-rules.js';
     if(!data) return;
     if(tab === 'articles'){
       const list = filteredArticles();
-      if(countEl) countEl.textContent = list.length + ' из ' + data.articles.length + ' статей';
+      if(countEl) countEl.textContent = list.length + ' из ' + data.articles.length + ' ' + ofCount(data.articles.length, 'статьи', 'статей');
       if(!list.length){
         listEl.innerHTML = '<div class="ma-page"><div class="ma-list-head"><h2>Статьи</h2><span>' + list.length + ' из ' + data.articles.length + '</span></div>' +
           '<div class="ma-empty">Ничего не найдено. Измените запрос или фильтр автора.</div></div>';
@@ -305,7 +309,7 @@ import { ruPlural } from '../core/02-rules.js';
         }).join('') + '</div></div>';
     } else {
       const list = filteredTips();
-      if(countEl) countEl.textContent = list.length + ' из ' + data.tips.length + ' советов';
+      if(countEl) countEl.textContent = list.length + ' из ' + data.tips.length + ' ' + ofCount(data.tips.length, 'совета', 'советов');
       if(!list.length){
         listEl.innerHTML = '<div class="ma-page"><div class="ma-list-head"><h2>Советы</h2><span>' + list.length + ' из ' + data.tips.length + '</span></div>' +
           '<div class="ma-empty">Ничего не найдено. Попробуйте «подготовка», «бой» или «НПС».</div></div>';

@@ -154,7 +154,7 @@
         <label class="hint" for="jsonFile">Файл .json:</label>
         <input type="file" id="jsonFile" accept=".json,application/json">
       </div>
-      <textarea id="jsonText" spellcheck="false" placeholder="…или вставьте JSON сюда"></textarea>
+      <textarea id="jsonText" aria-label="JSON для импорта" spellcheck="false" placeholder="…или вставьте JSON сюда"></textarea>
       <div class="json-actions">
         <button id="jsonDoImport">Импортировать</button>
         <button id="jsonFillExample">Вставить пример</button>

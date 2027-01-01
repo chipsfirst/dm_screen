@@ -64,6 +64,13 @@ try {
   assert(tabs === TABS.length, `в исходниках найдено вкладок: ${tabs}, ожидалось ${TABS.length}`);
   const helpersReady = await page.evaluate(() => typeof window.modOf === 'function' && !!window.ShiraStore);
   assert(helpersReady, 'ESM-модули ядра не загрузились');
+  const campaignReady = await page.evaluate(() => {
+    try{
+      const payload = window.ShiraData && window.ShiraData.build();
+      return !!payload && payload.version === 5 && typeof window.ShiraAutoBackup.ready === 'function';
+    }catch(e){ return false; }
+  });
+  assert(campaignReady, 'модуль данных кампании не загрузился в ESM-режиме');
 
   for (const tab of TABS) {
     await clickTab(page, tab);

@@ -126,7 +126,7 @@ function createMapFromDataUrl(data, name){
   mediaCache[key]=data; idbPut(key,data);
   const m={ id:'m'+Math.random().toString(36).slice(2,8),
     name: String(name||'Карта '+(maps.length+1)).replace(/\.[a-z0-9]+$/i,'').slice(0,40) || ('Карта '+(maps.length+1)),
-    bgKey:key, bg:null, baseW:800, baseH:600, zoom:1, scrollX:0, scrollY:0, markers:[], draw:[] };
+    bgKey:key, bg:null, baseW:800, baseH:600, zoom:1, scrollX:0, scrollY:0, shape:'square', cellPx:40, feetPerCell:5, markers:[], draw:[] };
   const im=new Image();
   im.onload=()=>{ m.baseW=im.naturalWidth||800; m.baseH=im.naturalHeight||600; saveMap(); requestRender(); };
   im.src=data;

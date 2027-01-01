@@ -105,6 +105,38 @@ try {
       assert.match(await player.innerText('#psTurn'),/Далее · Тарион/);
       assert(!await player.isVisible('#psOpps .bar'));
       if(process.env.SHOTS) await player.screenshot({path: path.join(process.env.SHOTS,'player19.png')});
+      await player.close();
+
+      await page.evaluate(() => {
+        ShiraStore.setJson('shirma_battle_turn_v1', {
+          round:3, turnId:'boss',
+          plan:[
+            null,
+            { kind:'bogus', label:'bad' },
+            { kind:'start', target:'boss', label:'  Яд  ', remaining:200, pending:999, delta:-99999 },
+            { kind:'wave', label:'Волк', round:0, count:99, unit:{ name:'Волк', side:'opp', hp:5, hpMax:5, ac:12, init:10 } }
+          ]
+        });
+      });
+      await page.reload();
+      await page.waitForFunction(() => typeof battleTurn !== 'undefined' && battleTurn.plan && battleTurn.plan.length === 2);
+      const normalized = await page.evaluate(() => battleTurn.plan.map(r => ({
+        kind:r.kind, label:r.label, remaining:r.remaining, pending:r.pending,
+        delta:r.delta, round:r.round, count:r.count, unit:r.unit && r.unit.name
+      })));
+      assert.equal(normalized.length,2,'битый план не отфильтровался');
+      assert.equal(normalized[0].kind,'start');
+      assert.equal(normalized[0].label,'Яд');
+      assert.equal(normalized[0].remaining,99);
+      assert.equal(normalized[0].pending,99);
+      assert.equal(normalized[0].delta,-9999);
+      assert.equal(normalized[1].kind,'wave');
+      assert.equal(normalized[1].round,1);
+      assert.equal(normalized[1].count,20);
+      assert.equal(normalized[1].unit,'Волк');
+      await page.click('#battleMoreBtn');
+      await page.click('#battleRollInit');
+      assert.equal(await page.evaluate(() => battleTurn.plan[0].pending),0,'переброс инициативы не сбросил срабатывания плана');
     }
     assert.deepEqual(errors,[]);
     console.log('OK',width);

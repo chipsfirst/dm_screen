@@ -36,7 +36,7 @@ const state = {
   activeMapId: null,
   mapLocked: false,
   mapPenOn: false,
-  mapGridOn: false,
+  mapGridOn: true,
   mapGridStep: 18,
   mapResizeTimer: null,
   mapPlaceOn: false,

@@ -52,6 +52,12 @@ try {
     await click('#runContent .sess-dice');
     assert.match(await page.innerText('#runContent .sess-dice'),/=/);
     await page.fill('#runNote','Обнаружен медный ключ');
+    await page.reload();
+    await click('#tab-home');
+    await page.waitForSelector('#campaignDesk');
+    await click('#coverContinue');
+    await page.waitForSelector('#runContent h2');
+    assert.equal(await page.inputValue('#runNote'),'Обнаружен медный ключ','черновик заметки не пережил перезагрузку');
     await click('#runNext');
     await click('#runPrev');
     assert.equal(await page.inputValue('#runNote'),'Обнаружен медный ключ');
@@ -69,11 +75,12 @@ try {
     await click('#runPrev');
     assert(await page.isChecked('#runContent .org-check'));
     assert((await page.innerText('#runContent')).includes('Обнаружен медный ключ'));
+    assert.equal(await page.inputValue('#runNote'),'','черновик не очистился после записи');
     await click('#runEdit');
     assert(await page.isVisible('#sessionEditor'));
     assert.equal(await page.locator('#sessionEditor h2').first().evaluate(h=>h.previousElementSibling.textContent),'Обнаружен медный ключ');
     await page.evaluate(() => selectSession('other'));
-    await click('#sessionRun');
+    await page.evaluate(() => window.ShiraRun.open());
     assert.equal(await page.locator('#runScenes option').count(),1);
     assert.equal(await page.innerText('#runContent p'),'Иная история');
     await click('#tab-home');

@@ -22,8 +22,9 @@ import { ShiraHtml } from '../core/00-html.js';
       { id:'btnInventory', icon:'shop', title:'Инвентарь партии', sub:'Предметы, настройка, заряды и вес' },
       { id:'btnScenes', icon:'map', title:'Сцены карты', sub:'Сохранённые расстановки токенов и зон' },
       { id:'btnKnowledge', icon:'book', title:'База знаний', sub:'НПС, фракции, локации и тайны' },
+      { id:'btnProfiles', icon:'folder', title:'Кампании и профили', sub:'Отдельные кампании, переключение и резервные копии' },
       { id:'btnAutoBackups', icon:'shield', title:'Авторезервные копии', sub:'Восстановление из локальных копий' },
-      { id:'btnExport', icon:'export', title:'Экспорт всех данных', sub:'Резервная копия кампании в JSON' },
+      { id:'btnExport', icon:'export', title:'Экспорт всех данных', sub:'Все кампании и резервная копия в JSON' },
       { id:'btnPacks', icon:'folder', title:'Менеджер паков', sub:'Установка, экспорт и авторские паки' },
       { id:'btnHelp', icon:'book', title:'Центр помощи', sub:'Короткие инструкции и поиск' }
     ] },
@@ -59,6 +60,7 @@ import { ShiraHtml } from '../core/00-html.js';
     btnInventory:'инвентарь партии предметы настройка заряды вес золото склад',
     btnScenes:'сцены карты расстановка токенов встреча',
     btnKnowledge:'база знаний нпс фракции локации тайны раздатка',
+    btnProfiles:'кампании профили переключение новая кампания профиль',
     btnAutoBackups:'бэкап резервные копии восстановление',
     btnExport:'экспорт резервная копия бэкап данные',
     btnPacks:'менеджер паков установка паки',
@@ -174,7 +176,6 @@ import { ShiraHtml } from '../core/00-html.js';
   document.getElementById('btnLibraryTop')?.addEventListener('click', open);
   document.getElementById('toolsClose')?.addEventListener('click', close);
   modal.addEventListener('click', e => { if(e.target === modal) close(); });
-  document.getElementById('coverTools')?.addEventListener('click', open);
 
   window.openTools = open;
   window.runTool = run;

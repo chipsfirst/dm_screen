@@ -18,7 +18,7 @@ function normMap(m){
     zoom: (+m.zoom>0? +m.zoom : 1),
     userZoom: Math.min(6, Math.max(0.4, +m.userZoom || 1)),
     scrollX:+m.scrollX||0, scrollY:+m.scrollY||0,
-    shape: m.shape==='square'? 'square' : 'hex',
+    shape: m.shape==='hex'? 'hex' : 'square',
     auto: !!m.auto,
     snap: !!m.snap,
     cellPx: Math.max(12, Math.min(160, +m.cellPx || 34.641)),

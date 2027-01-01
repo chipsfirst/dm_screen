@@ -110,6 +110,19 @@ function normalizeSession(raw){
   out.links = Array.isArray(raw.links) ? raw.links.filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 80) : [];
   out.tags = Array.isArray(raw.tags) ? raw.tags.filter(x => typeof x === 'string').map(x => x.slice(0, 40)).slice(0, 30) : [];
   out.participants = Array.isArray(raw.participants) ? raw.participants.filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 30) : [];
+  out.sceneLinks = {};
+  if(raw.sceneLinks && typeof raw.sceneLinks === 'object' && !Array.isArray(raw.sceneLinks)){
+    Object.entries(raw.sceneLinks).slice(0, 200).forEach(([key, value]) => {
+      if(!value || typeof value !== 'object' || Array.isArray(value)) return;
+      const mapSceneId = String(value.mapSceneId || '').slice(0, 80);
+      const preparedBattleId = String(value.preparedBattleId || '').slice(0, 80);
+      const ambience = ['tavern', 'rain', 'forest', 'cave'].includes(value.ambience) ? value.ambience : '';
+      const cast = String(value.cast || '').trim().slice(0, 400);
+      if(mapSceneId || preparedBattleId || ambience || cast){
+        out.sceneLinks[String(key).slice(0, 200)] = { mapSceneId, preparedBattleId, ambience, cast };
+      }
+    });
+  }
   out.versions = Array.isArray(raw.versions)
     ? raw.versions.filter(x => x && typeof x === 'object').slice(0, 30).map(v => Object.assign({}, v, {
         html: typeof v.html === 'string' ? sanitizeSessionHtml(v.html).slice(0, 500000) : ''

@@ -79,9 +79,9 @@
           </div>
           <div class="char-loadout-col">
             <div class="char-loadout-title">Снаряжение и мелочи</div>
-            <input id="charGearSearch" class="char-pick-search" maxlength="60" placeholder="Поиск снаряжения">
+            <input id="charGearSearch" class="char-pick-search" aria-label="Поиск снаряжения" maxlength="60" placeholder="Поиск снаряжения">
             <div class="char-pick-list" id="charGear"></div>
-            <input id="charGearExtra" class="char-pick-search" maxlength="160" placeholder="Своё снаряжение через запятую">
+            <input id="charGearExtra" class="char-pick-search" aria-label="Своё снаряжение через запятую" maxlength="160" placeholder="Своё снаряжение через запятую">
           </div>
         </div>
         <div class="char-loadout-col">
@@ -104,7 +104,7 @@
               <option value="8">8-й круг</option>
               <option value="9">9-й круг</option>
             </select>
-            <input id="charSpellSearch" class="char-pick-search" maxlength="60" placeholder="Поиск заклинания">
+            <input id="charSpellSearch" class="char-pick-search" aria-label="Поиск заклинания" maxlength="60" placeholder="Поиск заклинания">
           </div>
           <div class="char-pick-list char-pick-list-spells" id="charSpells"></div>
           <div class="char-spell-hint hint" id="charSpellHint"></div>

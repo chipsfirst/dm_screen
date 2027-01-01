@@ -512,6 +512,19 @@ try{
     await page.waitForTimeout(300);
     const box = await page.locator('#mapCanvas').boundingBox();
     assert(box && box.width > 100 && box.height > 100, 'холст карты не отрисован');
+    const grid = await page.evaluate(() => {
+      const g = document.querySelector('#mapCanvas .map-grid');
+      const z = document.querySelector('#mapCanvas .map-zoom');
+      if(!g || !z) return null;
+      return { shape: curMap().shape, display: getComputedStyle(g).display, bg: getComputedStyle(g).backgroundImage, cell: z.style.getPropertyValue('--cell') };
+    });
+    assert(grid && grid.shape === 'square', 'у новой карты не квадратная сетка');
+    assert(grid.display !== 'none' && grid.bg.includes('linear-gradient') && parseFloat(grid.cell) > 0, 'квадратная сетка карты не видна');
+    await page.locator('#mapGrid').click();
+    await page.waitForTimeout(150);
+    assert(await page.evaluate(() => { const g = document.querySelector('#mapCanvas .map-grid'); return !g || getComputedStyle(g).display === 'none'; }), 'сетка не выключается кнопкой');
+    await page.locator('#mapGrid').click();
+    await page.waitForTimeout(150);
     console.log('OK: карта создаётся и рисуется');
     await context.close();
   }
@@ -808,9 +821,18 @@ try{
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     const before = await page.evaluate(() => maps.length);
     await page.setInputFiles('#mapFileInput', { name:'e2e-map.png', mimeType:'image/png', buffer: png });
-    await page.waitForTimeout(700);
+    await page.waitForSelector('#mapCanvas .map-bg');
+    await page.waitForTimeout(300);
     const after = await page.evaluate(() => maps.length);
     assert(after >= before, `импорт карты не добавил её: ${before} → ${after}`);
+    const overBg = await page.evaluate(() => {
+      const mc = document.getElementById('mapCanvas');
+      const g = mc && mc.querySelector('.map-grid');
+      const bg = mc && mc.querySelector('.map-bg');
+      const m = curMap();
+      return { shape: m && m.shape, grid: !!g, display: g && getComputedStyle(g).display, zGrid: g ? +getComputedStyle(g).zIndex : 0, zBg: bg ? +getComputedStyle(bg).zIndex : 0, bgImg: g && getComputedStyle(g).backgroundImage };
+    });
+    assert(overBg.shape === 'square' && overBg.grid && overBg.display !== 'none' && overBg.zGrid > overBg.zBg && /linear-gradient/.test(overBg.bgImg), `сетка пропала под изображением карты: ${JSON.stringify(overBg)}`);
     console.log('OK: карта — перетаскивание маркера и импорт изображения');
     await context.close();
   }
@@ -1425,6 +1447,7 @@ try{
       setBattlePlace('Лес');
     });
     await page.waitForTimeout(250);
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battlePlayerScreen').click();
     await page.waitForSelector('.pss-box');
     const pagePromise = context.waitForEvent('page');
@@ -1438,6 +1461,7 @@ try{
     assert(/Раунд 2/.test(psText) && psText.includes('Сейчас ходит') && psText.includes('Ария'), 'экран игроков не показал раунд и текущий ход');
     assert(psText.includes('Лес') && psText.includes('5 урона'), 'экран игроков не показал местность или журнал');
     assert(!/7 \/ 7/.test(psText), 'экран игроков по умолчанию показывает точные ХП противников');
+    await page.locator('#battleMoreBtn').click();
     await page.locator('#battlePlayerScreen').click();
     await page.waitForSelector('.pss-box');
     await page.locator('#pssShowEnemyHp').check();

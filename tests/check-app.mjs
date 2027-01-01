@@ -10,7 +10,9 @@ const APP_PARTS = [
   'js/app/core/00-html.js',
   'js/app/core/01-state-data.js',
   'js/app/core/01-backup.js',
+  'js/app/core/01-campaign-data.js',
   'js/app/core/01-state.js',
+  'js/app/core/01-profiles.js',
   'js/app/core/02-rules.js',
   'js/app/core/03-battle-model.js',
   'js/app/core/04-schema.js',
@@ -75,6 +77,7 @@ const APP_PARTS = [
   'js/app/pages/13-battle-palette.js',
   'js/app/pages/13-battle-tools.js',
   'js/app/pages/13-battle.js',
+  'js/app/pages/13-battle-prepared.js',
   'js/app/pages/13-battle-keys.js',
   'js/app/pages/13-battle-ui.js',
   'js/app/pages/13-battle-effects.js',
@@ -105,6 +108,7 @@ const APP_PARTS = [
   'js/app/ui/27-mob-builder-loader.js',
   'js/app/ui/27-mob-builder.js',
   'js/app/ui/28-home-dashboard.js',
+  'js/app/ui/29-table-desk.js',
   'js/app/ui/29-table-mode.js',
   'js/app/media/30-ambience.js',
   'js/app/ui/31-handouts.js',
@@ -135,6 +139,8 @@ const APP_PARTS = [
   'js/app/ui/47-after-battle.js',
   'js/app/ui/48-master-articles.js',
   'js/app/ui/49-afisha.js',
+  'js/app/ui/50-escape.js',
+  'js/app/ui/51-profiles.js',
   'js/app/99-boot.js',
 ];
 const files = [
@@ -185,6 +191,7 @@ const CORE_MODULES = [
   'js/app/pages/12-sessions-history.js',
   'js/app/pages/12-sessions-blocks.js',
   'js/app/pages/12-sessions-find.js',
+  'js/app/core/01-campaign-data.js',
   'js/app/core/01-state.js',
   'js/app/data/05-rules.js',
   'js/app/ui/06-modals.js',
@@ -202,6 +209,7 @@ const CORE_MODULES = [
   'js/app/pages/13-battle-palette.js',
   'js/app/pages/13-battle-tools.js',
   'js/app/pages/13-battle.js',
+  'js/app/pages/13-battle-prepared.js',
   'js/app/pages/13-battle-keys.js',
   'js/app/data/07-bestiary.js',
   'js/app/media/10-map-ext.js',
@@ -247,6 +255,7 @@ const CORE_MODULES = [
   'js/app/core/00-html.js',
   'js/app/core/01-state-data.js',
   'js/app/core/01-backup.js',
+  'js/app/core/01-profiles.js',
   'js/app/core/02-rules.js',
   'js/app/core/03-battle-model.js',
   'js/app/core/04-schema.js',
@@ -275,6 +284,7 @@ const CORE_MODULES = [
   'js/app/ui/27-character-loader.js',
   'js/app/ui/27-mob-builder-loader.js',
   'js/app/ui/28-home-dashboard.js',
+  'js/app/ui/29-table-desk.js',
   'js/app/ui/29-table-mode.js',
   'js/app/ui/31-handouts.js',
   'js/app/ui/32-chronicle.js',
@@ -285,6 +295,8 @@ const CORE_MODULES = [
   'js/app/ui/47-after-battle.js',
   'js/app/ui/48-master-articles.js',
   'js/app/ui/49-afisha.js',
+  'js/app/ui/50-escape.js',
+  'js/app/ui/51-profiles.js',
   'js/app/ui/35-content-import.js',
   'js/app/ui/35-content.js',
   'js/app/ui/36-help.js',
@@ -499,6 +511,23 @@ const rules = vm.runInContext('RULES_DATA', ctx);
 if(!Array.isArray(rules) || rules.length < 50) fail(`справочник: статей ${rules && rules.length}, ожидалось не меньше 50`);
 const ruleCats = vm.runInContext('RULES_CATEGORIES.length', ctx);
 if(ruleCats < 6) fail(`справочник: категорий ${ruleCats}, ожидалось не меньше 6`);
+
+/* ── Бестиарий: инициатива сверяется с локальным исходником ── */
+const bestiary = (() => {
+  const c = { window:{} };
+  vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/data/bestiary-data.js'), 'utf8'), c);
+  return Array.isArray(c.window.BESTIARY) ? c.window.BESTIARY : [];
+})();
+const monsterSource = JSON.parse(fs.readFileSync(path.join(root, 'data/monsters2024.json'), 'utf8'));
+const sourceByEn = new Map(monsterSource.map(m => [m.name, m]));
+const normInit = v => String(v || '').replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
+const initDiffs = bestiary.filter(m => {
+  const src = sourceByEn.get(m.en);
+  return src && src.initiative && normInit(m.init) !== normInit(src.initiative);
+});
+if(initDiffs.length) fail(`бестиарий: инициатива расходится с data/monsters2024.json — ${initDiffs.map(m => `${m.n}: ${m.init} ≠ ${sourceByEn.get(m.en).initiative}`).join('; ')}`);
+console.log(`OK: бестиарий — инициатива сверена с исходником (${bestiary.length} записей)`);
 
 const progress = vm.runInContext('CLASS_PROGRESS', ctx);
 const classes = Object.keys(progress || {});

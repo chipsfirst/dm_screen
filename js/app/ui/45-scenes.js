@@ -70,6 +70,46 @@ import { ShiraHtml } from '../core/00-html.js';
     if(typeof closeModal === 'function') closeModal(modal);
     else modal.hidden = true;
   }
+  function applyScene(sc, opts){
+    const quiet = !!(opts && opts.quiet);
+    if(!sc || !sc.snapshot){ if(!quiet) toast('Сцена не найдена'); return false; }
+    if(typeof maps === 'undefined' || !Array.isArray(maps)) return false;
+    let target = maps.find(x => x.id === sc.mapId);
+    if(!target) target = maps.find(x => x.id === activeMapId) || maps[0];
+    if(!target) return false;
+    const snap = sc.snapshot;
+    Object.assign(target, {
+      markers: JSON.parse(JSON.stringify(snap.markers || [])),
+      draw: JSON.parse(JSON.stringify(snap.draw || [])),
+      fog: JSON.parse(JSON.stringify(snap.fog || [])),
+      zones: JSON.parse(JSON.stringify(snap.zones || [])),
+      userZoom: snap.userZoom || 1, scrollX: snap.scrollX || 0, scrollY: snap.scrollY || 0,
+      shape: snap.shape || target.shape || 'square', cellPx: snap.cellPx || target.cellPx || 40,
+      feetPerCell: snap.feetPerCell || target.feetPerCell || 5, snap: !!snap.snap
+    });
+    if(typeof activeMapId !== 'undefined') activeMapId = target.id;
+    if(typeof saveMap === 'function') saveMap();
+    if(sc.battle && Array.isArray(sc.battle.parts) && typeof battleParts !== 'undefined' && !(opts && opts.battle === false)){
+      battleParts.length = 0;
+      sc.battle.parts.forEach(p => battleParts.push(JSON.parse(JSON.stringify(p))));
+      battleTurn.plan = normalizeBattlePlan(sc.battle.turn?.plan);
+      if(typeof battleTurn !== 'undefined' && battleTurn && sc.battle.turn){
+        battleTurn.round = sc.battle.turn.round || 1;
+        battleTurn.turnId = sc.battle.turn.turnId || null;
+      }
+      if(typeof saveBattle === 'function') saveBattle();
+      if(typeof saveBattleTurn === 'function') saveBattleTurn();
+      if(typeof renderBattle === 'function') renderBattle();
+    }
+    if(!quiet && typeof showTab === 'function') showTab('map');
+    if(typeof renderMap === 'function') setTimeout(() => renderMap(), 40);
+    return true;
+  }
+  window.applyMapScene = (id, opts) => {
+    scenes = load();
+    const sc = scenes.find(x => x.id === id);
+    return applyScene(sc, opts);
+  };
   body.addEventListener('click', e => {
     const saveBtn = e.target.closest('#sceneSave');
     if(saveBtn){
@@ -96,39 +136,10 @@ import { ShiraHtml } from '../core/00-html.js';
     const openBtn = e.target.closest('[data-scene-open]');
     if(openBtn){
       const sc = scenes.find(x => x.id === openBtn.dataset.sceneOpen);
-      if(!sc || !sc.snapshot){ toast('Сцена не найдена'); return; }
-      if(typeof maps === 'undefined' || !Array.isArray(maps)) return;
-      let target = maps.find(x => x.id === sc.mapId);
-      if(!target) target = maps.find(x => x.id === activeMapId) || maps[0];
-      if(!target) return;
-      const snap = sc.snapshot;
-      Object.assign(target, {
-        markers: JSON.parse(JSON.stringify(snap.markers || [])),
-        draw: JSON.parse(JSON.stringify(snap.draw || [])),
-        fog: JSON.parse(JSON.stringify(snap.fog || [])),
-        zones: JSON.parse(JSON.stringify(snap.zones || [])),
-        userZoom: snap.userZoom || 1, scrollX: snap.scrollX || 0, scrollY: snap.scrollY || 0,
-        shape: snap.shape || target.shape || 'square', cellPx: snap.cellPx || target.cellPx || 40,
-        feetPerCell: snap.feetPerCell || target.feetPerCell || 5, snap: !!snap.snap
-      });
-      if(typeof activeMapId !== 'undefined') activeMapId = target.id;
-      if(typeof saveMap === 'function') saveMap();
-      if(sc.battle && Array.isArray(sc.battle.parts) && typeof battleParts !== 'undefined'){
-        battleParts.length = 0;
-        sc.battle.parts.forEach(p => battleParts.push(JSON.parse(JSON.stringify(p))));
-        battleTurn.plan = normalizeBattlePlan(sc.battle.turn?.plan);
-        if(typeof battleTurn !== 'undefined' && battleTurn && sc.battle.turn){
-          battleTurn.round = sc.battle.turn.round || 1;
-          battleTurn.turnId = sc.battle.turn.turnId || null;
-        }
-        if(typeof saveBattle === 'function') saveBattle();
-        if(typeof saveBattleTurn === 'function') saveBattleTurn();
-        if(typeof renderBattle === 'function') renderBattle();
+      if(applyScene(sc)){
+        close();
+        toast('Сцена открыта: ' + (sc.name || 'Сцена'));
       }
-      if(typeof showTab === 'function') showTab('map');
-      if(typeof renderMap === 'function') setTimeout(() => renderMap(), 40);
-      close();
-      toast('Сцена открыта: ' + (sc.name || 'Сцена'));
       return;
     }
     const sessBtn = e.target.closest('[data-scene-session]');

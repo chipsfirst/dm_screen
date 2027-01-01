@@ -160,16 +160,21 @@ import { ShiraStore } from '../core/00-storage.js';
   });
   startBtn?.addEventListener('click', ()=> setRunning(true));
   stopBtn?.addEventListener('click', ()=> setRunning(false));
-  presets?.addEventListener('click', e=>{
-    const btn = e.target.closest('[data-amb-preset]');
-    if(!btn) return;
-    const preset = PRESETS[btn.dataset.ambPreset];
-    if(!preset) return;
+  function applyPreset(id){
+    const preset = PRESETS[id];
+    if(!preset) return false;
     CHANNELS.forEach(ch=>{ state.levels[ch.id] = preset[ch.id] || 0; });
     render();
     if(running) apply();
     save();
+    return true;
+  }
+  presets?.addEventListener('click', e=>{
+    const btn = e.target.closest('[data-amb-preset]');
+    if(!btn) return;
+    applyPreset(btn.dataset.ambPreset);
   });
+  window.ShiraAmbience = { applyPreset, presets: Object.keys(PRESETS) };
   const mixBtn = document.getElementById('ambMixBtn');
   const ambBodyEl = document.getElementById('ambBody');
   if(mixBtn && ambBodyEl){

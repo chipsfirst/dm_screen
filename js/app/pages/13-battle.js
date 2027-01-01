@@ -89,7 +89,8 @@ function battleRollInit(){
   rollBattleInitiative(battleParts).forEach(({ p, roll, mod, total }) => {
     battleLogPush(`«${p.name}» — инициатива: d20 ${roll} ${mod>=0?'+':''}${mod} = ${total}`);
   });
-  battleTurn = { round:1, turnId:null, plan:battleTurn.plan || [] };
+  // План сохраняем, но накопленные срабатывания прошлой инициативы сбрасываем.
+  battleTurn = { round:1, turnId:null, plan:(battleTurn.plan || []).map(entry => entry.pending ? {...entry, pending:0} : entry) };
   battleParts.forEach(resetTurnCounters);
   battleLairResetCur();
   saveBattle(); saveBattleTurn(); renderBattle();

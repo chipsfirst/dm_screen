@@ -1,6 +1,7 @@
 import { ShiraStore } from './00-storage.js';
 import { normalizeBlockList, markSchemaVersion } from './04-schema.js';
 import { autoBackupSig, autoBackupWhen, readBackupList, writeBackupList } from './01-backup.js';
+import { BACKUP_FIELDS, buildBackupPayload, emptyCampaignData, applyGameData } from './01-campaign-data.js';
 
 /* ════════════ Mодель данных ════════════ */
 const TYPE_LABEL = { pc:'ПК', mob:'Монстр', rule:'Правила', note:'Заметка', img:'Файл' };
@@ -345,9 +346,25 @@ function warnOtherWindow(msg){
   try{ if(typeof toast === 'function') toast(msg); }catch(e){}
 }
 (function bindMultiWindowGuard(){
+  const profileActive = raw => { try{ return String(JSON.parse(raw || 'null').activeId || ''); }catch(e){ return ''; } };
   window.addEventListener('storage', e => {
-    if(!e || e.key !== STORE_KEY || !e.newValue) return;
-    if(blocksDirty) warnOtherWindow('Данные изменились в другом окне. Ваши правки ещё не сохранены — сохраните их или обновите страницу.');
+    if(!e || !e.key) return;
+    if(e.key === 'shirma_campaign_profiles_v1'){
+      const was = profileActive(e.oldValue), now = profileActive(e.newValue);
+      if(was && now && was !== now){
+        warnOtherWindow('Кампания переключена в другом окне — обновляю страницу');
+        setTimeout(() => { try{ location.reload(); }catch(err){} }, 700);
+      }
+      return;
+    }
+    if(e.key === STORE_KEY){
+      if(e.newValue && blocksDirty) warnOtherWindow('Данные изменились в другом окне. Ваши правки ещё не сохранены — сохраните их или обновите страницу.');
+      return;
+    }
+    const gameKeys = new Set(BACKUP_FIELDS.map(f => f.key).concat(STORE_KEY));
+    if(gameKeys.has(e.key) && !blocksDirty){
+      warnOtherWindow('Данные кампании изменились в другом окне. Обновите страницу, чтобы увидеть изменения.');
+    }
   });
   try{
     if(typeof BroadcastChannel !== 'function') return;
@@ -372,38 +389,6 @@ let saveDirHandle = null;
 let dirSaveTimer = null;
 const supportsDirPick = typeof window!=='undefined' && typeof window.showDirectoryPicker==='function';
 
-function readStoreJson(key, fallback){
-  try{ const v = JSON.parse(ShiraStore.text(key)||'null'); return v == null ? fallback : v; }catch(e){ return fallback; }
-}
-/* Один список полей кампании: из него собирается экспорт и восстанавливается автокопия. */
-/** @type {Array<{field:string, key:string, fallback:any, read?:()=>any, normalize?:(v:any)=>any}>} */
-const BACKUP_FIELDS = [
-  { field:'sessions', key:'shirma_sessions_v1', fallback:null, normalize: v => (typeof normalizeSessions === 'function' ? normalizeSessions(v) : v) },
-  { field:'map', key:'shirma_map_v1', fallback:null },
-  { field:'battle', key:'shirma_battle_v1', fallback:null },
-  { field:'battleLog', key:'shirma_battle_log_v1', fallback:null, normalize: v => Array.isArray(v) ? v.slice(0, 200) : undefined },
-  { field:'battleTurn', key:'shirma_battle_turn_v1', fallback:null, normalize: v => (v && typeof v === 'object') ? v : undefined },
-  { field:'ambience', key:'shirma_ambience_v1', fallback:null },
-  { field:'inventory', key:'shirma_party_inventory_v1', fallback:null },
-  { field:'scenes', key:'shirma_map_scenes_v1', fallback:[] },
-  { field:'calendar', key:'shirma_campaign_calendar_v1', fallback:null },
-  { field:'kbRevealed', key:'shirma_kb_revealed_v1', fallback:{} },
-  { field:'templates', key:'shirma_templates_v1', fallback:[], read: () => (typeof blockTemplates !== 'undefined' ? blockTemplates : readStoreJson('shirma_templates_v1', [])), normalize: v => Array.isArray(v) ? v.slice(0, 60) : undefined },
-  { field:'sessionTemplates', key:'shirma_session_templates_v1', fallback:[], normalize: v => Array.isArray(v) ? v.slice(0, 20) : undefined },
-  { field:'contentPacks', key:'shirma_content_packs_v1', fallback:[], normalize: v => Array.isArray(v) ? v : undefined }
-];
-function backupFieldsData(){
-  const out = {};
-  BACKUP_FIELDS.forEach(f => { out[f.field] = typeof f.read === 'function' ? f.read() : readStoreJson(f.key, f.fallback); });
-  return out;
-}
-function buildBackupPayload(){
-  const media={};
-  const collect=k=>{ if(k && mediaCache[k]) media[k]=mediaCache[k]; };
-  (typeof blocks!=='undefined'?blocks:[]).forEach(b=> collect(b.dataKey));
-  (typeof maps!=='undefined'?maps:[]).forEach(m=>{ collect(m.bgKey); (m.markers||[]).forEach(k=> collect(k.imgKey)); });
-  return { version:5, schema:(typeof SHIRA_SCHEMA_VERSION!=='undefined'?SHIRA_SCHEMA_VERSION:1), exported:Date.now(), blocks, media, music: (typeof musicMetaSnapshot === 'function' ? musicMetaSnapshot() : null), ...backupFieldsData() };
-}
 function scheduleDirSave(){
   if(!saveDirHandle) return;
   if(dirSaveTimer) clearTimeout(dirSaveTimer);
@@ -648,6 +633,14 @@ let autoBackupCache = null;
 let autoBackupHydratePromise = null;
 let autoBackupWriteChain = Promise.resolve(true);
 let autoBackupWriter = writeBackupList;
+function currentProfileId(){
+  try{
+    if(window.ShiraProfiles && typeof window.ShiraProfiles.activeId === 'function') return String(window.ShiraProfiles.activeId() || '');
+    const raw = ShiraStore.json('shirma_campaign_profiles_v1', null);
+    if(raw && raw.activeId) return String(raw.activeId);
+  }catch(e){}
+  return '';
+}
 function normalizeAutoBackups(list){
   if(!Array.isArray(list)) return [];
   const seen = new Set();
@@ -657,7 +650,20 @@ function normalizeAutoBackups(list){
     if(seen.has(id)) return false;
     seen.add(id);
     return true;
-  }).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)).slice(0, AUTO_BACKUP_MAX);
+  }).map(x => Object.assign({}, x, { profileId: x.profileId ? String(x.profileId) : '' }))
+    .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+}
+function trimAutoBackups(list){
+  const counts = new Map();
+  const out = [];
+  for(const rec of list){
+    const key = rec.profileId || '';
+    const n = counts.get(key) || 0;
+    if(n >= AUTO_BACKUP_MAX) continue;
+    counts.set(key, n + 1);
+    out.push(rec);
+  }
+  return out;
 }
 function legacyAutoBackups(){
   try{ return normalizeAutoBackups(ShiraStore.json(AUTO_BACKUP_KEY, [])); }catch(e){ return []; }
@@ -673,15 +679,20 @@ function ensureAutoBackupsHydrated(){
   if(autoBackupHydratePromise) return autoBackupHydratePromise;
   const legacy = legacyAutoBackups();
   autoBackupHydratePromise = readBackupList().then(stored => {
-    const merged = normalizeAutoBackups((autoBackupCache || []).concat(legacy, Array.isArray(stored) ? stored : []));
+    const pid = currentProfileId();
+    const storedList = Array.isArray(stored) ? stored : [];
+    const needsTag = !!pid && storedList.some(x => x && !x.profileId);
+    const pool = (autoBackupCache || []).concat(legacy, storedList)
+      .map(x => (x && !x.profileId && pid ? Object.assign({}, x, { profileId: pid }) : x));
+    const merged = trimAutoBackups(normalizeAutoBackups(pool));
     autoBackupCache = merged;
-    if(legacy.length){
+    if(legacy.length || needsTag){
       return scheduleBackupWrite().then(ok => {
-        if(ok){ try{ ShiraStore.remove(AUTO_BACKUP_KEY); }catch(e){} }
+        if(ok && legacy.length){ try{ ShiraStore.remove(AUTO_BACKUP_KEY); }catch(e){} }
         return merged;
       });
     }
-    if((!Array.isArray(stored) || !stored.length) && merged.length) scheduleBackupWrite();
+    if(!storedList.length && merged.length) scheduleBackupWrite();
     if(autoBackupModalEl && !autoBackupModalEl.hidden) renderAutoBackupList();
     return merged;
   }).catch(()=> autoBackupCache || []);
@@ -706,9 +717,17 @@ function loadAutoBackups(){
   }
   return autoBackupCache;
 }
+function activeAutoBackups(){
+  const list = loadAutoBackups();
+  const pid = currentProfileId();
+  if(!pid) return list;
+  return list.filter(x => !x.profileId || x.profileId === pid);
+}
 function autoBackupMake(reason, force){
   try{
-    const list = loadAutoBackups();
+    const all = loadAutoBackups();
+    const pid = currentProfileId();
+    const list = pid ? all.filter(x => x.profileId === pid) : all;
     const data = autoBackupData();
     const sig = autoBackupSig(data);
     const now = Date.now();
@@ -721,15 +740,15 @@ function autoBackupMake(reason, force){
       id: 'ab' + now.toString(36) + Math.random().toString(36).slice(2, 6),
       ts: now,
       reason: reason === 'manual' ? 'manual' : 'auto',
+      profileId: pid,
       sig,
       blocks: Array.isArray(data.blocks) ? data.blocks.length : 0,
       sessions: Array.isArray(data.sessions) ? data.sessions.length : 0,
       data
     };
-    const prevList = list.slice();
-    list.unshift(rec);
-    while(list.length > AUTO_BACKUP_MAX) list.pop();
-    autoBackupCache = list;
+    const nextAll = trimAutoBackups(normalizeAutoBackups([rec].concat(all)));
+    const prevList = all.slice();
+    autoBackupCache = nextAll;
     const promise = scheduleBackupWrite().then(ok => {
       if(!ok){
         autoBackupCache = prevList;
@@ -756,38 +775,10 @@ function autoBackupRemove(id){
   return autoBackupCache;
 }
 function applyAutoBackupData(data){
-  if(!data || typeof data !== 'object') return false;
-  const arr = sanitizeBlocks(Array.isArray(data.blocks) ? data.blocks : []);
-  if(!arr.length && !data.sessions) return false;
-  const entries = [[STORE_KEY, arr]];
-  BACKUP_FIELDS.forEach(f => {
-    if(data[f.field] === undefined) return;
-    try{
-      const v = typeof f.normalize === 'function' ? f.normalize(data[f.field]) : data[f.field];
-      if(v !== undefined) entries.push([f.key, v]);
-    }catch(e){}
-  });
-  const prev = entries.map(([key]) => [key, ShiraStore.has(key) ? ShiraStore.text(key) : null]);
-  let ok = true;
-  for(const [key, value] of entries){
-    if(!ShiraStore.setJson(key, value)){ ok = false; break; }
-  }
-  if(!ok){
-    for(const [key, raw] of prev){
-      if(raw == null) ShiraStore.remove(key);
-      else ShiraStore.setText(key, raw);
-    }
-    toast('Не удалось восстановить копию: хранилище переполнено или недоступно');
-    return false;
-  }
-  try{ if(data.music && typeof musicMetaRestore === 'function') musicMetaRestore(data.music); }catch(e){}
-  pushUndo('восстановление из автокопии');
-  blocks = arr; collapsed = new Set(); activeParentId = null; save(); render();
-  setTimeout(()=>location.reload(), 500);
-  return true;
+  return applyGameData(data, { label: 'восстановление из автокопии', reloadDelay: 500 });
 }
 function autoBackupRestore(id){
-  const list = loadAutoBackups();
+  const list = activeAutoBackups();
   const rec = list.find(x => String(x.id) === String(id));
   if(!rec) return false;
   return applyAutoBackupData(rec.data);
@@ -832,12 +823,13 @@ function ensureAutoBackupModal(){
 function renderAutoBackupList(){
   const m = ensureAutoBackupModal();
   const body = m.querySelector('.ab-body');
-  const list = loadAutoBackups();
+  const list = activeAutoBackups();
+  const profile = window.ShiraProfiles && typeof window.ShiraProfiles.active === 'function' ? window.ShiraProfiles.active() : null;
   const rows = list.map(rec => `<div class="ab-row">
       <div class="ab-main"><b>${abEsc(autoBackupWhen(rec.ts))}</b><span>${rec.reason === 'manual' ? 'вручную' : 'авто'} · блоков: ${+rec.blocks || 0} · сессий: ${+rec.sessions || 0}</span></div>
       <div class="ab-btns"><button type="button" data-ab-restore="${abEsc(rec.id)}" title="Восстановить данные из этой копии">Восстановить</button><button type="button" class="ab-del" data-ab-del="${abEsc(rec.id)}" title="Удалить копию">✕</button></div>
     </div>`).join('');
-  body.innerHTML = `<div class="hint">Копии хранятся только на этом устройстве, последние ${AUTO_BACKUP_MAX} шт. Изображения и аудио в них не входят. Автокопия делается не чаще раза в 5 минут при изменениях.</div>
+  body.innerHTML = `<div class="hint">${profile ? 'Копии кампании «' + abEsc(profile.name) + '». ' : ''}Хранятся только на этом устройстве, последние ${AUTO_BACKUP_MAX} шт. для текущей кампании. Изображения и аудио в них не входят. Автокопия делается не чаще раза в 5 минут при изменениях.</div>
     <div class="ab-bar"><button type="button" data-ab-make="1">Сделать копию сейчас</button></div>
     <div class="ab-list">${rows || '<div class="lib-empty">Копий пока нет.</div>'}</div>`;
 }
@@ -849,21 +841,27 @@ function openAutoBackups(){
   else m.hidden = false;
 }
 (function bindAutoBackupUi(){
-  ensureAutoBackupsHydrated();
   const btn = document.getElementById('btnAutoBackups');
   if(btn) btn.addEventListener('click', openAutoBackups);
   if(typeof setTimeout === 'function'){
+    try{ setTimeout(()=>ensureAutoBackupsHydrated(), 0); }catch(e){}
     try{ setTimeout(()=>autoBackupMake('auto', false), 4000); }catch(e){}
   }
   if(typeof setInterval === 'function'){
     try{ setInterval(()=>autoBackupMake('auto', false), 60000); }catch(e){}
   }
 })();
+window.ShiraData = {
+  build: buildBackupPayload,
+  empty: emptyCampaignData,
+  apply: applyGameData,
+  fields: () => BACKUP_FIELDS.map(f => ({ field:f.field, key:f.key }))
+};
 window.ShiraAutoBackup = {
   key: AUTO_BACKUP_KEY,
   sig: autoBackupSig,
   ready: () => ensureAutoBackupsHydrated(),
-  list: () => loadAutoBackups().map(x => ({ id:x.id, ts:x.ts, reason:x.reason, blocks:x.blocks, sessions:x.sessions })),
+  list: () => activeAutoBackups().map(x => ({ id:x.id, ts:x.ts, reason:x.reason, blocks:x.blocks, sessions:x.sessions })),
   makeNow: (reason) => {
     const r = autoBackupMake(reason || 'manual', true);
     return { saved:r.saved, id:r.rec ? r.rec.id : '', promise:r.promise || Promise.resolve(false) };

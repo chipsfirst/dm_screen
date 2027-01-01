@@ -18,7 +18,8 @@ import { ShiraHtml } from '../core/00-html.js';
     scenes:'btnScenes',
     knowledge:'btnKnowledge',
     backup:'btnExport',
-    autobackup:'btnAutoBackups'
+    autobackup:'btnAutoBackups',
+    profiles:'btnProfiles'
   };
 
   function run(name){
@@ -68,6 +69,7 @@ import { ShiraHtml } from '../core/00-html.js';
       { title:'Экран игроков', hint:'второе окно', kw:'player screen экран игроков игроки', run:()=>{ if(typeof window.openPlayerScreen === 'function') window.openPlayerScreen(); } },
       { title:'Новая сессия', hint:'сессии', kw:'session new новая сессия конспект', run:()=>{ goTab('sessions'); setTimeout(()=>clickId('sessionNew'), 30); } },
       { title:'Добавить персонажа', hint:'ширма', kw:'pc character персонаж герой новый', run:()=>{ goTab('chars'); setTimeout(()=>clickId('addPcTop'), 30); } },
+      { title:'Кампании и профили', hint:'данные', kw:'profiles кампании профили переключить новую кампанию', run:()=>{ if(typeof window.openProfiles === 'function') window.openProfiles(); } },
       { title:'Авторезервные копии', hint:'данные', kw:'backup автокопии резервные копии восстановить', run:()=>{ if(window.ShiraAutoBackup && typeof window.ShiraAutoBackup.open === 'function') window.ShiraAutoBackup.open(); } },
       { title:'Сделать автокопию сейчас', hint:'данные', kw:'backup snapshot автокопия сохранить сейчас', run:()=>{ if(window.ShiraAutoBackup){ const r = window.ShiraAutoBackup.makeNow('manual'); Promise.resolve(r && r.promise).then(ok => { if(typeof toast === 'function') toast(ok ? 'Автокопия сохранена' : 'Не удалось сохранить автокопию'); }); } } },
       { title:'Экспорт всех данных', hint:'данные', kw:'export скачать json файл резервная копия', run:()=>clickId('btnExport') },
@@ -148,6 +150,7 @@ import { ShiraHtml } from '../core/00-html.js';
       { title:'НПС на ходу', hint:'генератор', kw:'npc нпс случайный персонаж имя цель привычка секрет', group:'Генераторы', run:()=>{ if(typeof window.openQuickNpc === 'function') window.openQuickNpc(); } },
       { title:'Сгенерировать НПС', hint:'быстро', kw:'generate npc сгенерировать нпс случайный персонаж быстрый', group:'Генераторы', run:()=>{ if(window.ShiraGenerators && typeof window.ShiraGenerators.quick === 'function') window.ShiraGenerators.quick('npc'); else if(typeof window.openGenerators === 'function') window.openGenerators('npc'); } },
       { title:'Сгенерировать зацепку', hint:'быстро', kw:'generate hook сгенерировать зацепку сюжет идея', group:'Генераторы', run:()=>{ if(window.ShiraGenerators && typeof window.ShiraGenerators.quick === 'function') window.ShiraGenerators.quick('hook'); else if(typeof window.openGenerators === 'function') window.openGenerators('hook'); } },
+      { title:'Игроки пошли не туда', hint:'импровизация', kw:'escape improv не туда импровизация нпс событие слух находка осложнение', group:'Генераторы', run:()=>{ if(typeof window.openEscapePanel === 'function') window.openEscapePanel(); else if(typeof window.openGenerators === 'function') window.openGenerators(); } },
       { title:'Генератор мастера', hint:'генератор', kw:'improv импровизация генератор случайности нпс имя зацепка лут слух дорога погода сокровища', group:'Генераторы', run:()=>{ if(typeof window.openGenerators === 'function') window.openGenerators(); else if(typeof window.openImprov === 'function') window.openImprov(); } },
       { title:'Событие в дороге', hint:'генератор', kw:'travel дорога путешествие погода событие', group:'Генераторы', run:()=>{ if(typeof window.openGenerators === 'function') window.openGenerators('travel'); else if(typeof window.openImprov === 'function') window.openImprov('travel'); } },
       { title:'Календарь кампании', hint:'мастерская', kw:'calendar календарь дата событие кампания хроника', group:'Мастерская', run:()=>{ if(typeof window.openCalendar === 'function') window.openCalendar(); } },

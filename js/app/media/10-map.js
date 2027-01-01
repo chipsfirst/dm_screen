@@ -94,7 +94,6 @@ function renderMap(){
   }
   mc.classList.toggle('locked', !!mapLocked);
   mc.classList.toggle('no-grid', !mapGridOn);
-  mc.style.setProperty('--grid-step', mapGridStep+'px');
   if(m.auto){                                  // полноэкранная карта тянется за окном
     const v=mapViewportSize(); m.baseW=v.w; m.baseH=v.h;
   }
@@ -112,17 +111,15 @@ function renderMap(){
   wrapper.style.width=W+'px'; wrapper.style.height=H+'px';
   wrapper.style.position='relative';
   const cellPx = mapCellPx(m);
-  wrapper.style.setProperty('--cell', cellPx.toFixed(2)+'px');
-  wrapper.style.setProperty('--cell-h', (cellPx*1.73205).toFixed(2)+'px');
+  wrapper.style.setProperty('--cell', (cellPx*z).toFixed(2)+'px');
+  wrapper.style.setProperty('--cell-h', (cellPx*1.73205*z).toFixed(2)+'px');
   wrapper.style.setProperty('--grid-off-x', ((m.cellOffX||0)*z).toFixed(2)+'px');
   wrapper.style.setProperty('--grid-off-y', ((m.cellOffY||0)*z).toFixed(2)+'px');
   stage.appendChild(wrapper);
   mc.appendChild(stage);
-  if(mapGridOn){
-    const grid=document.createElement('div');
-    grid.className='map-grid';
-    wrapper.appendChild(grid);
-  }
+  const grid=document.createElement('div');
+  grid.className='map-grid';
+  wrapper.appendChild(grid);
   // название карты
   const titleEl=document.createElement('div');
   titleEl.className='map-title';

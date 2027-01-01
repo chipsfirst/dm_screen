@@ -97,7 +97,9 @@ function doRoll(die,count,modLabel,opts){
 function doOneD20(){ return 1+Math.floor(Math.random()*20); }
 document.getElementById('btnExport').addEventListener('click', async ()=>{
   if(typeof loadAllMedia === 'function'){ try{ await loadAllMedia(); }catch(e){} }
-  const payload = buildBackupPayload();
+  const payload = (window.ShiraProfiles && typeof window.ShiraProfiles.exportAll === 'function')
+    ? await window.ShiraProfiles.exportAll()
+    : buildBackupPayload();
   const stamp = new Date().toISOString().slice(0,10);
   saveFile('shirma-backup-'+stamp+'.json', JSON.stringify(payload,null,2), 'application/json');
 });
@@ -109,90 +111,44 @@ document.getElementById('fileInput').addEventListener('change', e=>{
     try{
       let data=JSON.parse(String(r.result));
       if(typeof normalizeBackupData==='function') data=normalizeBackupData(data);
-      let arr, media=null;
+      let arr;
       if(Array.isArray(data)) arr=data;                                  // старый формат: просто массив блоков
-      else if(data && Array.isArray(data.blocks)){ arr=data.blocks; media=data.media; } // v2: блоки + медиа
+      else if(data && Array.isArray(data.blocks)){ arr=data.blocks; } // v2: блоки + медиа
       else { uiAlert('Неизвестный формат файла'); return; }
       arr = sanitizeBlocks(arr);
       if(!arr.length){ uiAlert('В файле нет корректных блоков'); return; }
-      const full = data && !Array.isArray(data) && ['sessions','map','battle','music'].some(k=> data[k] !== undefined);
+      const full = data && !Array.isArray(data) && ['sessions','map','battle','music','profiles'].some(k=> data[k] !== undefined);
+      const hasProfiles = !!(data && !Array.isArray(data) && data.profiles && Array.isArray(data.profiles.list) && data.profiles.list.length);
       const ok = await uiConfirm(full
-        ? `Импорт заменит карточки (${arr.length}) и данные кампании: сессии, карту, бой, музыку и шаблоны. Сначала сохраните резервную копию. Продолжить?`
+        ? `Импорт заменит карточки (${arr.length}) и данные кампании: сессии, карту, бой, музыку и шаблоны${hasProfiles ? ', а также список кампаний' : ''}. Сначала сохраните резервную копию. Продолжить?`
         : `Импорт заменит карточки (${arr.length}). Продолжить?`, {ok:'Импортировать'});
       if(!ok) return;
-      pushUndo('импорт из файла');
-      if(media && typeof media==='object'){
-        Object.entries(media).forEach(([k,v])=>{
-          if(typeof k==='string' && typeof v==='string' && /^data:/.test(v)){ mediaCache[k]=v; idbPut(k,v); }
+      if(Array.isArray(data)){
+        pushUndo('импорт из файла');
+        blocks=arr; collapsed=new Set(); activeParentId=null; save(); render();
+        toast('Импортировано блоков: '+arr.length);
+        return;
+      }
+      const fullData = Object.assign({}, data, { blocks: arr });
+      if(data.media && typeof data.media==='object'){
+        Object.entries(data.media).forEach(([k,v])=>{
+          if(typeof k==='string' && typeof v==='string' && /^data:/.test(v)) mediaCache[k]=v;
         });
       }
-      blocks=arr; collapsed=new Set(); activeParentId=null; save(); render();
-      toast('Импортировано блоков: '+arr.length);
-      if(data && !Array.isArray(data)){
-        let extra=false;
-        if(data.sessions!==undefined){
-          try{
-            const cleanSessions = (typeof normalizeSessions === 'function') ? normalizeSessions(data.sessions) : data.sessions;
-            ShiraStore.setText('shirma_sessions_v1', JSON.stringify(cleanSessions));
-            extra=true;
-          }catch(e){}
-        }
-        if(data.map!==undefined){ try{ ShiraStore.setText('shirma_map_v1', JSON.stringify(data.map)); extra=true; }catch(e){} }
-        if(data.battle!==undefined){ try{ ShiraStore.setText('shirma_battle_v1', JSON.stringify(data.battle)); extra=true; }catch(e){} }
-        if(Array.isArray(data.battleLog)){ try{ ShiraStore.setText('shirma_battle_log_v1', JSON.stringify(data.battleLog.slice(0,200))); battleLog=data.battleLog.slice(0,200); extra=true; }catch(e){} }
-        if(data.battleTurn && typeof data.battleTurn==='object'){ try{ ShiraStore.setText('shirma_battle_turn_v1', JSON.stringify(data.battleTurn)); battleTurn=data.battleTurn; extra=true; }catch(e){} }
-        if(data.music && typeof data.music==='object' && musicMetaRestore(data.music)) extra=true;
-        if(data.ambience!==undefined){ try{ ShiraStore.setText('shirma_ambience_v1', JSON.stringify(data.ambience)); extra=true; }catch(e){} }
-        if(data.inventory!==undefined){ try{ ShiraStore.setText('shirma_party_inventory_v1', JSON.stringify(data.inventory)); extra=true; }catch(e){} }
-        if(data.scenes!==undefined){ try{ ShiraStore.setText('shirma_map_scenes_v1', JSON.stringify(data.scenes)); extra=true; }catch(e){} }
-        if(data.calendar!==undefined){ try{ ShiraStore.setText('shirma_campaign_calendar_v1', JSON.stringify(data.calendar)); extra=true; }catch(e){} }
-        if(data.kbRevealed!==undefined){ try{ ShiraStore.setText('shirma_kb_revealed_v1', JSON.stringify(data.kbRevealed)); extra=true; }catch(e){} }
-        if(Array.isArray(data.templates)){
-          try{
-            const okTypes=['pc','mob','note','rule','img'];
-            const tpls=data.templates.slice(0,60).filter(t=> t && typeof t==='object' && t.name).map(t=>({
-              id:'t'+Math.random().toString(36).slice(2,9),
-              name:String(t.name||'Шаблон').slice(0,80),
-              type:okTypes.includes(t.type)?t.type:'note',
-              props:(t.props && typeof t.props==='object') ? Object.fromEntries(Object.entries(t.props).slice(0,30).map(([k,v])=>[String(k).slice(0,60),String(v==null?'':v).slice(0,200)])) : {},
-              stats:Array.isArray(t.stats) && t.stats.length===6 ? t.stats.map(v=>Math.max(1,Math.min(30,Math.round(+v)||10))) : [10,10,10,10,10,10],
-              res:Array.isArray(t.res) ? t.res.slice(0,20).map(r=>({ name:String(r&&r.name||'').slice(0,40), cur:Math.max(0,Math.round(+(r&&r.cur))||0), max:Math.max(0,Math.round(+(r&&r.max))||0) })) : [],
-              attack:String(t.attack||'').slice(0,20),
-              damage:String(t.damage||'').slice(0,40),
-              mdata:(t.mdata && typeof t.mdata==='object') ? t.mdata : null,
-              text:String(t.text||'').slice(0,5000),
-              w:Math.max(200,Math.min(1600,+t.w||820)),
-              created:+t.created||Date.now()
-            }));
-            ShiraStore.setText('shirma_templates_v1', JSON.stringify(tpls));
-            if(typeof blockTemplates!=='undefined') blockTemplates=tpls;
-            if(tpls.length) extra=true;
-          }catch(e){}
-        }
-        if(Array.isArray(data.sessionTemplates)){
-          try{
-            const st=data.sessionTemplates.slice(0,20).filter(t=> t && typeof t==='object' && t.name).map(t=>({
-              id:'st'+Math.random().toString(36).slice(2,9),
-              name:String(t.name).slice(0,80),
-              html:(typeof sanitizeSessionHtml==='function' ? sanitizeSessionHtml(t.html||'') : String(t.html||'')).slice(0,200000),
-              created:+t.created||Date.now()
-            }));
-            ShiraStore.setText('shirma_session_templates_v1', JSON.stringify(st));
-            if(typeof sessTemplates!=='undefined') sessTemplates=st;
-            extra=true;
-          }catch(e){}
-        }
-        if(Array.isArray(data.contentPacks)){
-          try{
-            const packs = typeof window.sanitizeContentPacks === 'function'
-              ? window.sanitizeContentPacks(data.contentPacks)
-              : data.contentPacks;
-            ShiraStore.setText('shirma_content_packs_v1', JSON.stringify(packs));
-            if(packs.length) extra=true;
-          }catch(e){}
-        }
-        if(extra){ toast('Восстановлены сессии/карта/бой — применяю…'); setTimeout(()=>location.reload(), 700); }
+      if(hasProfiles && window.ShiraProfiles && typeof window.ShiraProfiles.importProfiles === 'function'){
+        try{ await window.ShiraProfiles.importProfiles(data.profiles, fullData); }catch(e){}
       }
+      const applied = (window.ShiraData && typeof window.ShiraData.apply === 'function')
+        ? window.ShiraData.apply(fullData, { allowEmpty: full, label: 'импорт из файла', reloadDelay: 700, reload: full })
+        : false;
+      if(!applied){
+        pushUndo('импорт из файла');
+        blocks=arr; collapsed=new Set(); activeParentId=null; save(); render();
+        toast('Импортировано блоков: '+arr.length);
+        return;
+      }
+      toast('Импортировано блоков: '+arr.length);
+      if(full) toast('Восстановлены данные кампании — применяю…');
     }catch(err){ uiAlert('Ошибка чтения файла'); }
   };
   r.readAsText(f); e.target.value='';
