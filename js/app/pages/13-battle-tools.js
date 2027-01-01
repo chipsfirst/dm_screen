@@ -38,6 +38,15 @@ function clearBattleLair(){
   battleLair = { max:0, cur:0 };
   saveBattleLair(); renderBattleLair();
 }
+function battleLairSnapshot(){
+  return { max: battleLair.max, cur: battleLair.cur };
+}
+function restoreBattleLairSnapshot(snap){
+  if(!snap || typeof snap !== 'object') return;
+  const max = Math.max(0, Math.min(9, Math.round(+snap.max || 0)));
+  battleLair = { max, cur: Math.max(0, Math.min(max, Math.round(+snap.cur || 0))) };
+  saveBattleLair(); renderBattleLair();
+}
 function battleLairSet(){
   uiPrompt('Действия логова за раунд (0 — выключить):', String(battleLair.max || 3), { title:'Действия логова' }).then(v=>{
     if(v === null) return;
@@ -157,4 +166,4 @@ function battleMonsterModifier(p, kind){
   return true;
 }
 
-export { loadBattleLair, saveBattleLair, renderBattleLair, battleLairUse, clearBattleLair, battleLairSet, battleLairResetCur, battleLairNewRound, resetTurnCounters, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier };
+export { loadBattleLair, saveBattleLair, renderBattleLair, battleLairUse, clearBattleLair, battleLairSet, battleLairResetCur, battleLairNewRound, battleLairSnapshot, restoreBattleLairSnapshot, resetTurnCounters, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier };

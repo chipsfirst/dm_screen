@@ -276,6 +276,16 @@
           </section>
 
           <aside class="afisha-side">
+            <section class="home-start afisha-glass" id="homeStart" aria-labelledby="homeStartTitle">
+              <span class="dash-kicker">Первый шаг</span>
+              <h2 id="homeStartTitle">С чего начать</h2>
+              <p class="home-start-lead">Создайте сессию и героя — они появятся на столе и в быстром доступе.</p>
+              <div class="home-start-actions">
+                <button type="button" class="home-start-primary" data-pult="newsession">Создать сессию</button>
+                <button type="button" class="home-start-secondary" data-pult="newpc">Добавить персонажа</button>
+              </div>
+            </section>
+
             <section class="home-card home-dashboard afisha-glass" id="homeDashboard" hidden aria-labelledby="dashTitle">
               <div class="home-dash-head">
                 <div class="pult-continue-copy">
@@ -751,14 +761,14 @@
           <span class="arena-tb-spacer" aria-hidden="true"></span>
           <button id="battleAddOpp" title="Добавить противника"><span class="gi" data-gi="monsters"></span> Противник</button>
           <button id="battleAddChar" title="Добавить персонажей из партии"><span class="gi" data-gi="character"></span> Партия</button>
-          <button id="battleUndo" title="Отменить последнее действие в бою">↶</button>
+          <button id="battleUndo" title="Отменить последнее действие или переход хода">↶</button>
           <button id="battleStatesBtn" title="Эффекты состояний и реакции монстров"><span class="gi" data-gi="effects"></span> Состояния</button>
           <span class="menu-wrap battle-more-wrap">
             <button id="battleMoreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="battleMorePanel">Ещё ▾</button>
             <div class="menu-panel battle-more-panel" id="battleMorePanel">
               <span class="menu-caption">Бой</span>
               <button id="battleInitBtn" type="button" title="Ввод и броски инициативы">Инициатива</button>
-              <button id="battleUndoTurn" type="button" title="Отменить все изменения текущего хода">↶ Ход</button>
+              <button id="battleUndoTurn" type="button" title="Отменить последний переход хода">↶ Переход хода</button>
               <button id="battleImprovBtn" type="button" title="Генератор мастера: НПС, имена, сокровища, лут, зацепки, слухи, дорога и бой"><span class="gi" data-gi="dice"></span> Генератор</button>
               <button id="battlePlayerScreen" type="button" title="Открыть экран игроков и выбрать, что показать">Экран игроков ▾</button>
               <button id="battleRollInit" type="button" title="Бросить инициативу всем участникам">Бросить инициативу всем</button>
@@ -773,7 +783,7 @@
               <button id="battleDamagePicked" type="button" title="Нанести урон отмеченным участникам" disabled>Урон выбранным</button>
               <button id="battleClear" type="button" class="menu-danger" title="Убрать всех участников">✕ Очистить бой</button>
               <div class="battle-more-hint">↑↓ — выбор · Enter/S — статусы · D — урон · +/− — ХП ±1 · X — урон выбранным · U — отмена · N — следующий ход</div>
-              <div class="battle-more-hint">Кнопка «↶ Ход» отменяет все изменения текущего хода.</div>
+              <div class="battle-more-hint">Кнопка «↶ Переход хода» отменяет последний переход хода и возвращает раунд.</div>
             </div>
           </span>
           <button id="battleNextTurn" title="Следующий ход (N)" class="btn-primary">Следующий ▸</button>

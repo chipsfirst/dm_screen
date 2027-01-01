@@ -21,6 +21,8 @@ function freshPreparedParts(parts){
     copy.tempHp = 0;
     copy.deathOk = 0;
     copy.deathFail = 0;
+    copy.skipped = false;
+    copy.effects = [];
     copy.statuses = [];
     copy.statusTurns = {};
     copy.legendaryCur = copy.legendaryMax;

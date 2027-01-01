@@ -2,6 +2,7 @@ import { escapeHtml, highlightAct } from '../ui/02-render.js';
 import { statBlockOf } from './13-battle-statblock.js';
 import { renderBattle, statusToneClass } from './13-battle-view.js';
 import { battleLogPush } from './13-battle-log.js';
+import { battleEffectWhenLabel } from './13-battle-statuses.js';
 
 const MONSTER_MOD_LABEL = { elite:'Элитный', chief:'Вождь', wounded:'Раненый' };
 
@@ -59,6 +60,24 @@ function renderStatusPalette(bid, anchor){
         <button type="button" data-death="reset" data-death-bid="${p.id}">Сброс</button>
         <button type="button" data-rule-tip="death" title="Правила спасбросков от смерти">Правила</button>
       </div>` : ''}
+    <div class="bp-sub">Эффекты с напоминанием</div>
+    <div class="bp-effects">
+      ${(p.effects || []).length ? (p.effects || []).map(e => `<div class="bp-effect-row">
+        <span>${escapeHtml(e.label)} <small>${escapeHtml(battleEffectWhenLabel(e))}${e.when === 'rounds' && !e.done ? ' · осталось ' + Math.max(0, e.left || 0) : ''}${e.done ? ' · оставлен' : ''}</small></span>
+        <button type="button" class="bp-effect-del" data-eff-del="${escapeHtml(e.id)}" data-bid="${p.id}" title="Снять эффект" aria-label="Снять эффект">✕</button>
+      </div>`).join('') : '<div class="bp-effect-empty">Эффектов пока нет</div>'}
+      <div class="bp-effect-add">
+        <input type="text" data-eff-label="${p.id}" placeholder="Например, повторить спасбросок от опутывания" maxlength="120" aria-label="Название эффекта">
+        <select data-eff-when="${p.id}" aria-label="Когда напоминать">
+          <option value="start">В начале хода</option>
+          <option value="end">В конце хода</option>
+          <option value="rounds">Через N раундов</option>
+          <option value="manual">Снять вручную</option>
+        </select>
+        <input type="number" class="bp-eff-rounds" data-eff-rounds="${p.id}" min="1" max="99" value="1" aria-label="Число раундов" hidden>
+        <button type="button" class="bp-effect-btn" data-eff-add="${p.id}">Добавить</button>
+      </div>
+    </div>
     ${on.length ? `<div class="bp-sub">Активные</div><div class="bp-active">${on.map(st=>{
       const turns = p.statusTurns || {};
       const t = Math.max(0, +turns[st] || 0);

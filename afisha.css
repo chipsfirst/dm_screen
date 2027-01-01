@@ -779,3 +779,46 @@ body:has(#tabMoreMenu:not([hidden])) #toastStack{z-index:35}
   .home-cover.afisha-home #campaignDesk:not([hidden]){grid-template-columns:1fr; margin-top:14px;}
   .home-cover.afisha-home #campaignDesk .desk-panel + .desk-panel{border-left:0; border-top:1px solid rgba(255,255,255,.1);}
 }
+
+/* ── Главная: первый шаг с двумя явными действиями ── */
+.home-cover.afisha-home .afisha-side #homeStart{
+  display:flex; flex-direction:column; gap:7px;
+  padding:15px 16px!important; border-radius:18px!important;
+}
+.home-cover.afisha-home .afisha-side #homeStart .dash-kicker{margin:0;}
+.home-cover.afisha-home .afisha-side #homeStart h2{
+  margin:0; font-family:var(--font-head); font-size:22px; font-weight:700;
+  line-height:1.12; letter-spacing:-.01em; color:#fff8e8;
+}
+.home-cover.afisha-home .afisha-side .home-start-lead{
+  margin:0 0 3px; font-family:var(--font-ui); font-size:12.5px;
+  line-height:1.45; color:rgba(255,255,255,.72);
+}
+.home-cover.afisha-home .afisha-side .home-start-actions{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+}
+.home-cover.afisha-home .afisha-side .home-start-actions button{
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  min-height:40px; height:auto; padding:8px 10px; border-radius:10px;
+  font-family:var(--font-ui); font-size:12.5px; font-weight:700; line-height:1.2;
+  cursor:pointer; transition:filter .15s ease, background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.home-cover.afisha-home .afisha-side .home-start-actions .home-start-primary{
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(180deg,#ffe28a 0%,#eab93c 100%);
+  color:#261c08; box-shadow:0 6px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.home-cover.afisha-home .afisha-side .home-start-actions .home-start-primary:hover{filter:brightness(1.04); transform:translateY(-1px);}
+.home-cover.afisha-home .afisha-side .home-start-actions .home-start-secondary{
+  border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.07);
+  color:#f6f2e8; box-shadow:none;
+}
+.home-cover.afisha-home .afisha-side .home-start-actions .home-start-secondary:hover{background:rgba(255,255,255,.13); border-color:rgba(242,193,78,.38);}
+.home-cover.afisha-home .afisha-side .home-start-actions button:focus-visible{outline:2px solid #ffe39a; outline-offset:2px;}
+@media(max-width:600px){
+  .home-cover.afisha-home .afisha-side #homeStart{padding:12px 13px!important; border-radius:14px!important; gap:6px;}
+  .home-cover.afisha-home .afisha-side #homeStart h2{font-size:19px;}
+  .home-cover.afisha-home .afisha-side .home-start-lead{font-size:11.5px; line-height:1.4;}
+  .home-cover.afisha-home .afisha-side .home-start-actions{gap:6px;}
+  .home-cover.afisha-home .afisha-side .home-start-actions button{min-height:38px; padding:6px 8px; font-size:11.5px;}
+}

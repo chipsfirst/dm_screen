@@ -234,7 +234,9 @@ import { EncounterSetup } from './26-encounter-setup.js';
     let added = 0;
     selected.forEach(({ m, count }) => {
       for(let i = 0; i < count; i++){
-        battleParts.push(battleParticipantFromMonster(m, count > 1 ? i + 1 : 0, count));
+        const rec = battleParticipantFromMonster(m, count > 1 ? i + 1 : 0, count);
+        if(typeof window.battleJoinNewcomer === 'function') window.battleJoinNewcomer(rec);
+        else battleParts.push(rec);
         added++;
       }
     });

@@ -64,6 +64,18 @@ try{
     await page.waitForTimeout(350);
     const ring = await page.locator('#qsRingVal').innerText();
     assert(/^\d\/5$/.test(ring), `кольцо прогресса: ${ring}`);
+    const startBlock = await page.evaluate(() => {
+      const el = document.getElementById('homeStart');
+      if(!el) return null;
+      const side = el.closest('.afisha-side');
+      const r = el.getBoundingClientRect();
+      const buttons = [...el.querySelectorAll('button')].map(b => ({
+        text: b.textContent.trim(), pult: b.dataset.pult || '', visible: b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().height > 0
+      }));
+      return { first: !!side && side.firstElementChild === el, visible: r.width > 0 && r.height > 0, buttons };
+    });
+    assert(startBlock && startBlock.first && startBlock.visible, 'блок «С чего начать» не первый на главной');
+    assert(startBlock.buttons.length === 2 && startBlock.buttons[0].text === 'Создать сессию' && startBlock.buttons[1].text === 'Добавить персонажа' && startBlock.buttons.every(b => b.visible && b.pult), `кнопки блока «С чего начать» не в порядке: ${JSON.stringify(startBlock.buttons)}`);
     const art = await page.evaluate(() => { const i = document.querySelector('.cover-art'); return i ? i.naturalWidth : 0; });
     assert(art > 0, 'иллюстрация главной не загрузилась');
     const q1 = await page.locator('#hqText').innerText();
@@ -84,6 +96,23 @@ try{
     assert(await page.locator('#canvas .card-drawer').isVisible(), 'клик по карточке не открыл боковую панель');
     assert((await page.locator('#canvas .drawer-title').inputValue()).length > 0, 'в панели нет названия карточки');
     console.log('OK: персонаж, кольцо, обложка, совет дня и карточки');
+    await context.close();
+  }
+
+  {
+    const { context, page } = await fresh();
+    await page.locator('#homeStart [data-pult="newsession"]').click();
+    await page.waitForTimeout(400);
+    const started = await page.evaluate(() => ({
+      tab: !document.getElementById('view-sessions').hidden,
+      sessions: typeof sessions !== 'undefined' ? sessions.length : 0
+    }));
+    assert(started.tab && started.sessions > 0, `кнопка «Создать сессию» не открыла редактор: ${JSON.stringify(started)}`);
+    await page.locator('.tabbar [data-tab="home"]').click();
+    await page.waitForTimeout(250);
+    await page.locator('#homeStart [data-pult="newpc"]').click();
+    await page.waitForSelector('#characterModal:not([hidden])');
+    console.log('OK: блок «С чего начать» создаёт сессию и открывает героя');
     await context.close();
   }
 
@@ -682,10 +711,11 @@ try{
     const cid = await page.evaluate(() => { const x = battleParts.find(p => p.side === 'char'); x.hp = 0; x.deathOk = 0; x.deathFail = 0; saveBattle(); renderBattle(); return x.id; });
     await page.locator(`.battle-card[data-bid="${cid}"] [data-details]`).click();
     await page.waitForTimeout(150);
-    for(let i = 0; i < 3; i++){ await page.locator('[data-death="fail"]').click(); await page.waitForTimeout(120); }
+    for(let i = 0; i < 3; i++){ await page.locator('#battleStatusPalette [data-death="fail"]').click(); await page.waitForTimeout(120); }
     assert((await page.locator(`.battle-card[data-bid="${cid}"] .bt-death`).innerText()).includes('мёртв'), 'спасброски от смерти не сработали');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
+    assert(await page.locator(`.battle-card[data-bid="${cid}"]`).count() === 1, 'персонаж с 0 ХП пропал из очереди');
     await page.locator('#battleNextTurn').click();
     await page.locator('#battleNextTurn').click();
     await page.locator('#battleNextTurn').click();
@@ -1275,6 +1305,8 @@ try{
 
   {
     const { context, page } = await fresh();
+    await clickTab(page, 'battle');
+    await page.waitForTimeout(250);
     await page.evaluate(() => {
       const mk = (name, imm, sav) => {
         const p = makeBattleParticipant({ name, side:'opp', hp:20, hpMax:20, ac:12, init:5 });
@@ -1304,7 +1336,104 @@ try{
     assert(hp === 15, `спасбросок с половиной урона не сработал: ${hp}`);
     const log = await page.evaluate(() => document.getElementById('battleLogItems')?.innerText || '');
     assert(/спасбросок Лов d20 20 \+5 = 25 против Сл 15 — успех/.test(log), 'в журнал не записан спасбросок');
+    assert(await page.locator('#battleLogItems [data-blog-undo]').count() === 1, 'в журнале нет одной кнопки отмены последнего действия');
+    await page.locator('#battleLogItems [data-blog-undo]').click();
+    await page.waitForTimeout(300);
+    const hpAfterUndo = await page.evaluate(() => (battleParts.find(p => p.name === 'Ловкач') || {}).hp);
+    assert(hpAfterUndo === 20, `отмена из журнала не вернула ХП: ${hpAfterUndo}`);
     console.log('OK: массовый урон — спасбросок, сопротивления и иммунитеты');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await clickTab(page, 'battle');
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      const mk = name => {
+        const p = makeBattleParticipant({ name, side:'opp', hp:20, hpMax:20, ac:12, init:5 });
+        battleParts.push(p); return p;
+      };
+      window.__m1 = mk('Цель 1');
+      window.__m2 = mk('Цель 2');
+      saveBattle(); renderBattle();
+      Math.random = () => 0.95;
+      battlePicked.clear(); battlePicked.add(window.__m1.id); battlePicked.add(window.__m2.id);
+      battleDamagePicked();
+    });
+    await page.waitForSelector('#uiInput:not([hidden])');
+    await page.fill('#uiInput', '5');
+    await page.click('#uiOk');
+    await page.waitForTimeout(400);
+    const massHpBefore = await page.evaluate(() => [battleParts.find(p => p.name === 'Цель 1')?.hp, battleParts.find(p => p.name === 'Цель 2')?.hp]);
+    assert(massHpBefore[0] === 15 && massHpBefore[1] === 15, `массовый урон не применился к обеим целям: ${JSON.stringify(massHpBefore)}`);
+    assert(await page.locator('#battleLogItems [data-blog-undo]').count() === 1, 'для массового действия должна быть одна кнопка отмены');
+    await page.locator('#battleLogItems [data-blog-undo]').click();
+    await page.waitForTimeout(300);
+    const massHp = await page.evaluate(() => [battleParts.find(p => p.name === 'Цель 1')?.hp, battleParts.find(p => p.name === 'Цель 2')?.hp]);
+    assert(massHp[0] === 20 && massHp[1] === 20, `отмена из журнала не вернула обе цели: ${JSON.stringify(massHp)}`);
+    assert(!(await page.locator('#battleLogItems').innerText()).includes('получил 5 урона'), 'журнал не откатился вместе с действием');
+    console.log('OK: массовое действие отменяется из журнала одним нажатием');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await clickTab(page, 'battle');
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      const p = makeBattleParticipant({ name:'Концентратор-тест', side:'char', hp:20, hpMax:20, ac:12, init:10 });
+      p.statuses = ['Концентрация'];
+      battleParts.push(p); window.__hpT = p; battleSelId = p.id;
+      Math.random = () => 0.95;
+      saveBattle(); renderBattle();
+    });
+    await page.waitForTimeout(200);
+    const actorState = () => page.evaluate(() => {
+      const p = battleParts.find(x => x.name === 'Концентратор-тест') || {};
+      return { hp: p.hp, statuses: Array.isArray(p.statuses) ? [...p.statuses] : [] };
+    });
+    await page.locator('.arena-hero [data-hp-op="dec"]:not([data-hp-amount])').click();
+    await page.waitForTimeout(250);
+    let state = await actorState();
+    assert(state.hp === 19, `кнопка −1 не нанесла урон: ${JSON.stringify(state)}`);
+    assert(state.statuses.includes('Концентрация'), 'успешная проверка концентрации сняла статус');
+    let log = await page.locator('#battleLogItems').innerText();
+    assert(/получил 1 урона/.test(log) && /концентрация Сл 10/.test(log), `кнопка −1 не проверила концентрацию: ${log}`);
+    assert(await page.locator('#battleLogItems [data-blog-undo]').count() === 1, 'у действия −1 нет отмены в журнале');
+    await page.locator('#battleLogItems [data-blog-undo]').click();
+    await page.waitForTimeout(300);
+    state = await actorState();
+    assert(state.hp === 20 && state.statuses.includes('Концентрация'), 'отмена не вернула ХП и концентрацию');
+    assert(!(await page.locator('#battleLogItems').innerText()).includes('получил 1 урона'), 'отмена не убрала запись из журнала');
+
+    await page.locator('.arena-hero .bt-dmg').fill('5');
+    await page.locator('.arena-hero .bt-name').click();
+    await page.waitForTimeout(180);
+    state = await actorState();
+    const dmgValue = await page.locator('.arena-hero .bt-dmg').inputValue();
+    assert(state.hp === 20 && dmgValue === '', `поле урона применилось при уходе из него: ${JSON.stringify({ hp: state.hp, dmg: dmgValue })}`);
+
+    await page.locator('.arena-hero .bt-dmg').fill('5');
+    await page.locator('.arena-hero .bt-dmg').press('Enter');
+    await page.waitForTimeout(250);
+    state = await actorState();
+    assert(state.hp === 15, `поле урона не применило 5 по Enter: ${JSON.stringify(state)}`);
+    log = await page.locator('#battleLogItems').innerText();
+    assert(/получил 5 урона/.test(log) && /концентрация Сл 10/.test(log), `поле урона не проверило концентрацию: ${log}`);
+
+    await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Концентратор-тест'); p.hp = 15; saveBattle(); renderBattle(); });
+    await page.waitForTimeout(150);
+    await page.locator('.arena-hero [data-hp-op="inc"][data-hp-amount="5"]').click();
+    await page.waitForTimeout(250);
+    assert((await actorState()).hp === 20, 'кнопка +5 не вылечила');
+    assert(await page.locator('#battleLogItems').innerText().then(t => /вылечен на 5/.test(t)), 'лечение не попало в журнал');
+    await page.locator('#battleLogItems [data-blog-undo]').click();
+    await page.waitForTimeout(300);
+    assert((await actorState()).hp === 15, 'отмена лечения не вернула ХП');
+    console.log('OK: единое применение урона и лечения с отменой из журнала');
     await context.close();
   }
 
@@ -1334,6 +1463,168 @@ try{
     const restored = await page.evaluate(() => battleParts[0] && battleParts[0].hp);
     assert(restored === 20, `отмена не вернула ХП: ${restored}`);
     console.log('OK: откат последнего действия в бою');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await clickTab(page, 'battle');
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      window.__a = makeBattleParticipant({ name:'Страж А', side:'opp', hp:20, hpMax:20, ac:12, init:20 });
+      window.__b = makeBattleParticipant({ name:'Герой Б', side:'char', hp:20, hpMax:20, ac:12, init:5 });
+      battleParts.push(window.__a, window.__b);
+      battleTurn = { round:1, turnId:window.__a.id, plan:[] };
+      battleSelId = window.__a.id;
+      saveBattle(); saveBattleTurn(); renderBattle();
+    });
+    await page.waitForTimeout(200);
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(200);
+    let state = await page.evaluate(() => ({ turn: battleTurn.turnId, round: battleTurn.round, b: window.__b.id, a: window.__a.id }));
+    assert(state.turn === state.b, 'первый ход не передался');
+    await page.locator('.arena-hero [data-arena-prev-turn]').click();
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => ({ turn: battleTurn.turnId, round: battleTurn.round, a: window.__a.id }));
+    assert(state.turn === state.a && state.round === 1, `отмена перехода хода не вернула ход: ${JSON.stringify(state)}`);
+
+    await page.evaluate(() => { Math.random = () => 0.45; battleAdd('opp', 'Подкрепление'); });
+    await page.waitForTimeout(250);
+    const order = await page.locator('.arena-rail-list .rail-item .ri-name-text').allInnerTexts();
+    assert(order.join('|') === 'Страж А|Подкрепление|Герой Б', `подкрепление встало не в своё место: ${order.join('|')}`);
+    state = await page.evaluate(() => ({ turn: battleTurn.turnId, a: window.__a.id, init: battleParts.find(p => p.name === 'Подкрепление')?.init }));
+    assert(state.turn === state.a && state.init === 10, `подкрепление не получило инициативу или сбило текущий ход: ${JSON.stringify(state)}`);
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(200);
+    state = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(state.turn === 'Подкрепление' && state.round === 1, `после подкрепления ход пошёл не туда: ${JSON.stringify(state)}`);
+    await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); p.hp = 20; p.hpMax = 20; saveBattle(); renderBattle(); });
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(200);
+    state = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(state.turn === 'Герой Б' && state.round === 1, `очередь после подкрепления сломалась: ${JSON.stringify(state)}`);
+
+    await page.keyboard.press('n');
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(state.turn === 'Страж А' && state.round === 2, `нажатие N не сменило раунд: ${JSON.stringify(state)}`);
+    await page.locator('.arena-hero [data-arena-prev-turn]').click();
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(state.turn === 'Герой Б' && state.round === 1, `отмена N не вернула раунд: ${JSON.stringify(state)}`);
+
+    await page.locator('.arena-hero [data-battle-skip]').click();
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Герой Б'); return { skipped: p.skipped, turn: battleParts.find(x => x.id === battleTurn.turnId)?.name, round: battleTurn.round }; });
+    assert(state.skipped === true && state.turn === 'Страж А', `пропуск текущего участника не передал ход: ${JSON.stringify(state)}`);
+    const bid = await page.evaluate(() => window.__b.id);
+    await page.locator(`.arena-rail-list .rail-item[data-bid="${bid}"] [data-battle-return]`).click();
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => ({ skipped: battleParts.find(x => x.name === 'Герой Б').skipped }));
+    assert(state.skipped === false, 'возврат пропущенного участника не сработал');
+
+    await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); p.skipped = true; saveBattle(); renderBattle(); });
+    await page.waitForTimeout(150);
+    await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); battleApplyHp(p.id, 5); });
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); return { hp: p.hp, skipped: p.skipped }; });
+    assert(state.hp === 20 && state.skipped === false, `лечение не вернуло пропущенного в очередь: ${JSON.stringify(state)}`);
+
+    await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); p.hp = 0; saveBattle(); renderBattle(); });
+    await page.waitForTimeout(150);
+    assert(await page.locator('.arena-rail-list .rail-item.down').count() >= 1, 'противник с 0 ХП не отмечен в очереди');
+    const rid = await page.evaluate(() => battleParts.find(x => x.name === 'Подкрепление').id);
+    state = await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); return { active: battleParticipantActive(p), skipped: p.skipped }; });
+    assert(state.active && !state.skipped, 'противник с 0 ХП должен оставаться в очереди до удаления');
+    await page.locator(`.arena-rail-list .rail-item[data-bid="${rid}"] [data-battle-skip]`).click();
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); return { hp: p.hp, skipped: p.skipped }; });
+    assert(state.hp === 0 && state.skipped === true, `удаление противника с 0 ХП из очереди не сработало: ${JSON.stringify(state)}`);
+    await page.locator(`.arena-rail-list .rail-item[data-bid="${rid}"] [data-battle-return]`).click();
+    await page.waitForTimeout(250);
+    state = await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Подкрепление'); return { hp: p.hp, skipped: p.skipped }; });
+    assert(state.hp === 0 && state.skipped === false, `возврат убранного противника не сработал: ${JSON.stringify(state)}`);
+    console.log('OK: очередь — отмена перехода, подкрепление, пропуск и возврат');
+    await context.close();
+  }
+
+
+  {
+    const { context, page } = await fresh();
+    await clickTab(page, 'battle');
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      window.__og = makeBattleParticipant({ name:'Огр', side:'opp', hp:30, hpMax:30, ac:13, init:20 });
+      window.__gb = makeBattleParticipant({ name:'Гоблин', side:'opp', hp:7, hpMax:7, ac:15, init:10 });
+      window.__pr = makeBattleParticipant({ name:'Жрец', side:'char', hp:20, hpMax:20, ac:12, init:5 });
+      window.__nm = makeBattleParticipant({ name:'Безымянный', side:'opp', hp:'', hpMax:'', ac:10, init:1 });
+      window.__gb.hp = 0;
+      window.__pr.hp = 0;
+      battleParts.push(window.__og, window.__gb, window.__pr, window.__nm);
+      battleTurn = { round:1, turnId:window.__og.id, plan:[] };
+      battleSelId = window.__og.id;
+      saveBattle(); saveBattleTurn(); renderBattle();
+    });
+    await page.waitForTimeout(200);
+    await page.locator('.arena-hero .arena-add-status').click();
+    await page.waitForSelector('#battleStatusPalette:not([hidden])');
+    const whenOpts = await page.locator('#battleStatusPalette [data-eff-when] option').evaluateAll(els => els.map(e => e.value));
+    assert(whenOpts.join(',') === 'start,end,rounds,manual', `не все варианты напоминаний: ${whenOpts.join(',')}`);
+    await page.fill('#battleStatusPalette [data-eff-label]', 'повторить спасбросок от опутывания');
+    await page.selectOption('#battleStatusPalette [data-eff-when]', 'rounds');
+    assert(await page.locator('#battleStatusPalette [data-eff-rounds]').isVisible(), 'поле «через N раундов» не показалось');
+    await page.selectOption('#battleStatusPalette [data-eff-when]', 'end');
+    assert(await page.locator('#battleStatusPalette [data-eff-rounds]').isHidden(), 'поле раундов не скрылось для конца хода');
+    await page.click('#battleStatusPalette [data-eff-add]');
+    await page.waitForTimeout(250);
+    let fx = await page.evaluate(() => battleParts.find(x => x.name === 'Огр').effects.map(e => ({ label:e.label, when:e.when, prompt:e.prompt })));
+    assert(fx.length === 1 && fx[0].label === 'повторить спасбросок от опутывания' && fx[0].when === 'end', `эффект не добавился: ${JSON.stringify(fx)}`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(250);
+    let st = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(st.turn === 'Гоблин' && st.round === 1, `противник с 0 ХП не получил ход: ${JSON.stringify(st)}`);
+    const remText = await page.locator('.arena-reminders').innerText();
+    assert(remText.includes('Огр: повторить спасбросок от опутывания'), `нет напоминания в конце хода огра: ${remText}`);
+    assert(await page.locator('.arena-reminders [data-eff-keep]').count() === 1 && await page.locator('.arena-reminders [data-eff-remove]').count() === 1, 'в напоминании нет выбора оставить/снять');
+    await page.locator('.arena-reminders [data-eff-keep]').click();
+    await page.waitForTimeout(200);
+    assert(await page.locator('.arena-reminders').count() === 0, 'напоминание не закрылось после «Оставить»');
+    assert(await page.evaluate(() => battleParts.find(x => x.name === 'Огр').effects.length) === 1, 'эффект снялся при «Оставить»');
+
+    assert((await page.locator('.arena-hero [data-battle-skip]').innerText()).includes('Убрать из очереди'), 'для противника с 0 ХП нет «Убрать из очереди»');
+    await page.locator('.arena-hero [data-battle-skip]').click();
+    await page.waitForTimeout(250);
+    st = await page.evaluate(() => ({ skipped: battleParts.find(p => p.name === 'Гоблин').skipped, turn: battleParts.find(p => p.id === battleTurn.turnId)?.name }));
+    assert(st.skipped === true && st.turn === 'Жрец', `удалённый гоблин не пропущен или ход не перешёл к жрецу: ${JSON.stringify(st)}`);
+    assert(await page.locator('.arena-hero .arena-death-panel').count() === 1, 'на ходу жреца с 0 ХП нет блока спасброска от смерти');
+    await page.evaluate(() => { Math.random = () => 0.95; });
+    await page.locator('.arena-hero [data-death="roll"]').click();
+    await page.waitForTimeout(200);
+    st = await page.evaluate(() => { const p = battleParts.find(x => x.name === 'Жрец'); return { ok:p.deathOk, fail:p.deathFail }; });
+    assert(st.ok === 2 && st.fail === 0, `бросок спасброска от смерти не сработал: ${JSON.stringify(st)}`);
+    assert(/спасбросок от смерти d20 20/.test(await page.locator('#battleLogItems').innerText()), 'бросок спасброска от смерти не записан в журнал');
+    await page.locator('.arena-hero [data-death="ok"]').click();
+    await page.waitForTimeout(200);
+    assert(/Стабилизирован/.test(await page.locator('.arena-hero .arena-death-panel').innerText()), 'стабилизированный жрец не показан на ходу');
+
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(200);
+    st = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(st.turn === 'Безымянный' && st.round === 1, `участник без максимума ХП или порядок сломались: ${JSON.stringify(st)}`);
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(200);
+    st = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, round: battleTurn.round }));
+    assert(st.turn === 'Огр' && st.round === 2, `раунд не сменился: ${JSON.stringify(st)}`);
+    await page.locator('#battleNextTurn').click();
+    await page.waitForTimeout(200);
+    st = await page.evaluate(() => ({ turn: battleParts.find(p => p.id === battleTurn.turnId)?.name, skipped: battleParts.find(p => p.name === 'Гоблин').skipped }));
+    assert(st.turn === 'Жрец' && st.skipped === true, `убранный гоблин не пропускается или не остался в списке: ${JSON.stringify(st)}`);
+    assert(await page.locator('.arena-rail-list .rail-item.skipped').count() === 1, 'убранный гоблин не отмечен вне очереди');
+    console.log('OK: 0 ХП и убранный из очереди — спасбросок, удаление и напоминание огра');
     await context.close();
   }
 

@@ -1,14 +1,14 @@
 import { refreshPlanIndicator } from './13-battle-plan.js';
 import { ShiraStore } from '../core/00-storage.js';
 import { modOfLabel } from '../core/02-rules.js';
-import { tickBattlePlan, parseSaves, attackBonusOf, detectLegendaryMax, detectReactionsMax, makeBattleParticipant, battleParticipantFromMonster, ensureHpMax } from '../core/03-battle-model.js';
+import { tickBattlePlan, parseSaves, attackBonusOf, detectLegendaryMax, detectReactionsMax, makeBattleParticipant, battleParticipantFromMonster, ensureHpMax, rollBattleInitiative, battleParticipantActive, battleParticipantDown } from '../core/03-battle-model.js';
 import { statBlockOf, monsterBlockInfo, openStatBlock, closeStatBlock } from './13-battle-statblock.js';
 import { publishPlayerScreen, openPlayerScreen } from './13-battle-player.js';
 import { saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog } from './13-battle-log.js';
 import { renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn } from './13-battle-turn.js';
 import { battleSorted, battleHpShort, battleRailTagsHtml, renderBattle, updateBattlePickBtn, woundState, woundTag, hpBarTag, deathTag, tempHpTag, hpMaxTag } from './13-battle-view.js';
 import { toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen } from './13-battle-palette.js';
-import { loadBattleLair, renderBattleLair, battleLairUse, clearBattleLair, battleLairSet, battleLairResetCur, battleLairNewRound, resetTurnCounters, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier } from './13-battle-tools.js';
+import { loadBattleLair, renderBattleLair, battleLairUse, clearBattleLair, battleLairSet, battleLairResetCur, battleLairNewRound, battleLairSnapshot, restoreBattleLairSnapshot, resetTurnCounters, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier } from './13-battle-tools.js';
 /* ════════════ Вкладка «Бой» ════════════ */
 const STORE_BATTLE = 'shirma_battle_v1';
 function loadBattle(){
@@ -21,12 +21,13 @@ function loadBattle(){
 }
 let battleUndoStack = [];
 let battleSavedSnap = '';
-let battleTurnSnap = '';
 let battleUndoBusy = false;
+let battleLastActionTurn = false;
+let battleTurnSave = false;
 function battleSnapNow(){
-  try{ return JSON.stringify({ parts: battleParts, turn: battleTurn, log: battleLog }); }catch(e){ return ''; }
+  try{ return JSON.stringify({ parts: battleParts, turn: battleTurn, log: battleLog, lair: battleLairSnapshot() }); }catch(e){ return ''; }
 }
-function battleUndoReset(){ battleUndoStack = []; battleSavedSnap = battleSnapNow(); battleTurnSnap = battleSavedSnap; }
+function battleUndoReset(){ battleUndoStack = []; battleLastActionTurn = false; battleSavedSnap = battleSnapNow(); }
 function restoreBattleSnap(snap){
   try{
     const o = JSON.parse(snap);
@@ -35,6 +36,7 @@ function restoreBattleSnap(snap){
     o.parts.forEach(p=>battleParts.push(p));
     if(o.turn && battleTurn){ battleTurn = o.turn; battleSelId = o.turn.turnId; }
     if(Array.isArray(o.log)){ battleLog.length = 0; o.log.forEach(e=>battleLog.push(e)); }
+    if(o.lair) restoreBattleLairSnapshot(o.lair);
     return true;
   }catch(e){ return false; }
 }
@@ -50,39 +52,51 @@ function saveBattle(){
     battleUndoStack.push(battleSavedSnap);
     if(battleUndoStack.length > 30) battleUndoStack.shift();
     battleSavedSnap = now;
+    if(!battleTurnSave) battleLastActionTurn = false;
   }
+}
+function runBattleAction(fn, opts){
+  const o = opts || {};
+  const before = new Set(battleLog);
+  const wasBusy = battleUndoBusy;
+  battleUndoBusy = true;
+  let result;
+  try{ result = fn(); }
+  finally{ battleUndoBusy = wasBusy; }
+  if(wasBusy) return result;
+  const fresh = new Set(battleLog.filter(e => !before.has(e)));
+  if(fresh.size){
+    for(const e of battleLog){ if(!fresh.has(e)) delete e.undo; }
+    for(const e of fresh) e.undo = true;
+  }
+  saveBattle();
+  if(o.turn) saveBattleTurn();
+  saveBattleLog();
+  renderBattle();
+  renderBattleLog();
+  return result;
 }
 // Все последствия одного подтверждения отменяются одним действием.
 function commitBattlePlan(change){
-  battleUndoBusy = true;
-  try{ change(applyAmountTo); }finally{ battleUndoBusy = false; }
-  saveBattle();
-  saveBattleTurn();
-  renderBattle();
+  runBattleAction(() => change(applyAmountTo), { turn: true });
 }
-function battleUndo(){
+function battleHasUndo(){ return battleUndoStack.length > 0; }
+function battleCanUndoTurn(){ return battleLastActionTurn && battleUndoStack.length > 0; }
+function battleUndo(asTurn){
   if(!battleUndoStack.length){ toast('Отменять нечего'); return false; }
-  const {turnId, round} = battleTurn;
   const prev = battleUndoStack.pop();
   if(!restoreBattleSnap(prev)) return false;
-  if(turnId !== battleTurn.turnId ||
-     round !== battleTurn.round) battleTurnSnap = prev;
   battleSavedSnap = prev;
+  battleLastActionTurn = false;
   battleUndoBusy = true;
   try{ saveBattle(); saveBattleTurn(); saveBattleLog(); }finally{ battleUndoBusy = false; }
   renderBattle(); renderBattleLog();
-  toast('Последнее действие отменено');
+  toast(asTurn === true ? 'Переход хода отменён' : 'Последнее действие отменено');
   return true;
 }
 function battleUndoTurn(){
-  if(!battleTurnSnap){ toast('Отменять ход нечего'); return false; }
-  if(!restoreBattleSnap(battleTurnSnap)) return false;
-  battleSavedSnap = battleTurnSnap;
-  battleUndoBusy = true;
-  try{ saveBattle(); saveBattleTurn(); saveBattleLog(); }finally{ battleUndoBusy = false; }
-  renderBattle(); renderBattleLog();
-  toast('Изменения текущего хода отменены');
-  return true;
+  if(!battleCanUndoTurn()){ toast('Отменять переход хода нечего'); return false; }
+  return battleUndo(true);
 }
 function battleRollInit(){
   if(!battleParts.length){ toast('В бою никого нет'); return; }
@@ -91,11 +105,14 @@ function battleRollInit(){
   });
   // План сохраняем, но накопленные срабатывания прошлой инициативы сбрасываем.
   battleTurn = { round:1, turnId:null, plan:(battleTurn.plan || []).map(entry => entry.pending ? {...entry, pending:0} : entry) };
-  battleParts.forEach(resetTurnCounters);
+  battleParts.forEach(p => {
+    resetTurnCounters(p);
+    (p.effects || []).forEach(e => { e.prompt = false; if(e.when === 'rounds' && !e.done) e.left = e.rounds; });
+  });
   battleLairResetCur();
   saveBattle(); saveBattleTurn(); renderBattle();
-  battleTurnSnap = battleSnapNow();
-  const first = battleSorted()[0];
+  battleLastActionTurn = false;
+  const first = battleSorted().find(battleParticipantActive);
   toast(first ? `Первый ход: ${first.name} (${first.init})` : 'Инициатива брошена');
 }
 function battleInitRollOne(bid){
@@ -109,12 +126,56 @@ function battleInitRollOne(bid){
 function battleDeathSave(bid, kind){
   const p = battleParts.find(x => x.id === bid);
   if(!p) return;
-  const result = applyDeathSave(p, kind);
-  if(!result) return;
-  if(result.roll !== null) battleLogPush(`«${p.name}»: спасбросок от смерти d20 ${result.roll} — ${result.roll >= 10 ? 'успех' : 'провал'}`);
-  if(result.dead) battleLogPush(`«${p.name}» погибает: три провала спасбросков от смерти`);
-  else if(result.stable) battleLogPush(`«${p.name}» стабилизирован: три успеха спасбросков от смерти`);
-  saveBattle(); renderBattle(); renderStatusPalette(p.id, null);
+  let result = null;
+  runBattleAction(() => {
+    result = applyDeathSave(p, kind);
+    if(!result) return;
+    if(result.roll !== null) battleLogPush(`«${p.name}»: спасбросок от смерти d20 ${result.roll} — ${result.roll >= 10 ? 'успех' : 'провал'}`);
+    if(result.dead) battleLogPush(`«${p.name}» погибает: три провала спасбросков от смерти`);
+    else if(result.stable) battleLogPush(`«${p.name}» стабилизирован: три успеха спасбросков от смерти`);
+  });
+  if(result && paletteIsOpen()) renderStatusPalette(p.id, null);
+}
+function battleAddEffect(bid, label, when, rounds){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p) return false;
+  const text = String(label || '').trim().slice(0, 120);
+  if(!text) return false;
+  const mode = ['start','end','rounds','manual'].includes(when) ? when : 'manual';
+  const n = Math.max(1, Math.min(99, Math.round(+rounds || 1)));
+  const fx = {
+    id: 'ef' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    label: text, when: mode, rounds: n, left: mode === 'rounds' ? n : 0, done: false, prompt: false
+  };
+  runBattleAction(() => {
+    if(!Array.isArray(p.effects)) p.effects = [];
+    p.effects.push(fx);
+    const whenTxt = mode === 'start' ? 'в начале хода' : mode === 'end' ? 'в конце хода' : mode === 'rounds' ? `через ${n} р.` : 'снять вручную';
+    battleLogPush(`«${p.name}»: добавлен эффект «${text}» (${whenTxt})`);
+  });
+  return true;
+}
+function battleResolveEffect(bid, eid, remove){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p) return false;
+  const fx = (p.effects || []).find(e => e.id === eid);
+  if(!fx) return false;
+  runBattleAction(() => {
+    if(remove){
+      p.effects = (p.effects || []).filter(e => e.id !== eid);
+      battleLogPush(`«${p.name}»: снят эффект «${fx.label}»`);
+    } else {
+      fx.prompt = false;
+      if(fx.when === 'rounds') fx.done = true;
+      battleLogPush(`«${p.name}»: эффект «${fx.label}» оставлен`);
+    }
+  });
+  return true;
+}
+function battleRoundTickEffects(){
+  battleParts.forEach(p => (p.effects || []).forEach(e => {
+    if(e.when === 'rounds' && !e.done && (e.left || 0) > 0) e.left = Math.max(0, e.left - 1);
+  }));
 }
 function battleSummary(){
   const opp = battleParts.filter(p=>p.side==='opp');
@@ -157,98 +218,167 @@ function battleTickStatuses(p){
 function battleNextTurn(){
   if(!battleParts.length){ toast('В бою никого нет'); return; }
   const sorted = battleSorted();
+  const active = sorted.filter(battleParticipantActive);
+  if(!active.length){ toast('В очереди нет активных участников'); return; }
   let i = sorted.findIndex(p=>p.id===battleTurn.turnId);
-  if(i >= 0) tickBattlePlan(battleTurn.plan, 'end', sorted[i].id);
-  i = i < 0 ? 0 : i + 1;
-  if(i >= sorted.length){
-    i = 0; battleTurn.round += 1;
-    battleLairNewRound(battleTurn.round);
+  const leaving = i >= 0 ? sorted[i] : null;
+  if(leaving) tickBattlePlan(battleTurn.plan, 'end', leaving.id);
+  if(leaving){
+    (leaving.effects || []).forEach(e => {
+      if(e.when === 'start') e.prompt = false;
+      if(e.when === 'end' && !e.done) e.prompt = true;
+    });
   }
-  battleTurn.turnId = sorted[i].id;
-  battleSelId = sorted[i].id;
-  tickBattlePlan(battleTurn.plan, 'start', sorted[i].id);
-  resetTurnCounters(sorted[i]);
-  battleTickStatuses(sorted[i]);
-  battleLogPush('Раунд ' + battleTurn.round + ' · ход: ' + sorted[i].name);
-  saveBattle(); saveBattleTurn(); renderBattle();
-  battleTurnSnap = battleSnapNow();
+  let next = null, wrap = false;
+  if(i < 0){
+    next = active[0];
+  } else {
+    for(let step = 1; step <= sorted.length; step++){
+      const raw = i + step;
+      if(raw >= sorted.length) wrap = true;
+      const cand = sorted[raw % sorted.length];
+      if(battleParticipantActive(cand)){ next = cand; break; }
+    }
+  }
+  if(!next){ toast('В очереди нет активных участников'); return; }
+  if(wrap){
+    battleTurn.round += 1;
+    battleLairNewRound(battleTurn.round);
+    battleRoundTickEffects();
+  }
+  battleTurn.turnId = next.id;
+  battleSelId = next.id;
+  tickBattlePlan(battleTurn.plan, 'start', next.id);
+  resetTurnCounters(next);
+  (next.effects || []).forEach(e => {
+    if(e.done) return;
+    if(e.when === 'start') e.prompt = true;
+    else if(e.when === 'rounds' && (e.left || 0) <= 0) e.prompt = true;
+  });
+  battleTickStatuses(next);
+  battleLogPush('Раунд ' + battleTurn.round + ' · ход: ' + next.name);
+  battleTurnSave = true;
+  try{ saveBattle(); }finally{ battleTurnSave = false; }
+  battleLastActionTurn = true;
+  saveBattleTurn(); renderBattle();
+}
+function battleToggleSkip(bid){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p) return false;
+  const skip = !p.skipped;
+  const wasCurrent = battleTurn.turnId === bid;
+  const removed = skip && p.side === 'opp' && battleParticipantDown(p);
+  runBattleAction(() => {
+    p.skipped = skip;
+    battleLogPush(skip
+      ? (removed ? `«${p.name}» убран(а) из очереди ходов` : `«${p.name}» пропущен(а) в очереди ходов`)
+      : `«${p.name}» возвращён(а) в очередь ходов`);
+  });
+  if(skip && wasCurrent) battleNextTurn();
+  return true;
+}
+function battleReturnToQueue(bid){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p) return false;
+  if(!p.skipped){ toast(`«${p.name}» уже в очереди`); return false; }
+  runBattleAction(() => {
+    p.skipped = false;
+    battleLogPush(`«${p.name}» возвращён(а) в очередь ходов`);
+  });
+  toast(`«${p.name}» возвращён(а) в очередь`);
+  return true;
+}
+function battleJoinNewcomer(rec){
+  if(!rec) return;
+  battleParts.push(rec);
+  const activeBattle = !!(battleTurn && (battleTurn.turnId || battleTurn.round > 1 || battleParts.some(p => p !== rec && p.initRolled)));
+  if(activeBattle && !rec.initRolled){
+    const res = rollBattleInitiative([rec])[0];
+    battleLogPush(`«${rec.name}» — инициатива подкрепления: d20 ${res.roll} ${res.mod>=0?'+':''}${res.mod} = ${res.total}`);
+  }
 }
 function applyBattleDamage(inp){
   const p = battleParts.find(x=>x.id===inp.dataset.bid);
   if(!p) return;
-  let dmg = Math.max(0, Math.round(+inp.value)||0);
+  const dmg = Math.max(0, Math.round(+inp.value)||0);
   inp.value='';
-  if(dmg<=0){ if(p.hp==='') return; }
-  ensureHpMax(p);
-  const temp = Math.max(0, Math.round(+p.tempHp || 0));
-  if(dmg > 0 && temp > 0){
-    const absorbed = Math.min(temp, dmg);
-    p.tempHp = temp - absorbed;
-    dmg -= absorbed;
-    battleLogPush(`«${p.name}»: временные ХП поглотили ${absorbed}${p.tempHp ? `, осталось ${p.tempHp}` : ' — запас исчерпан'}`);
-    if(dmg === 0){ saveBattle(); renderBattle(); toast(`«${p.name}»: урон поглощён временными ХП`); return; }
-  }
-  const woundBefore = woundState(p);
-  const cur = p.hp==='' ? 0 : (p.hp||0);
-  p.hp = Math.max(0, cur - dmg);
-  const deathEdge = p.side === 'char' && ((cur > 0 && p.hp === 0) || (cur === 0 && p.hp > 0));
-  if(p.side === 'char'){
-    if(p.hp > 0){ p.deathOk = 0; p.deathFail = 0; }
-    else if(cur > 0){ p.deathOk = 0; p.deathFail = 0; }
-  }
-  saveBattle();
-  if(deathEdge) renderBattle();
-  const hpInput = document.querySelector(`.battle-list [data-bid="${p.id}"][data-field="hp"]`);
-  if(hpInput) hpInput.value = p.hp;
-  refreshBattleState(p);
-  logWoundChange(p, woundBefore);
-  if(dmg>0) toast(`«${p.name}» получил ${dmg} урона → ХП ${p.hp}`);
-  if(dmg>0) battleLogPush(`«${p.name}» получил ${dmg} урона → ХП ${p.hp}`);
-  if(dmg>0) checkConcentration(p, dmg);
+  if(!(dmg > 0)) return;
+  battleApplyHp(p.id, -dmg);
 }
-/* Урон/лечение по выделенной карточке одной суммой */
+function battleApplyHp(bid, delta){
+  const p = battleParts.find(x => x.id === bid);
+  if(!p) return false;
+  const out = runBattleAction(() => applyAmountTo(p, delta));
+  return !!(out && out.changed);
+}
+/* Единое применение урона/лечения: одинаково для поля, кнопок, диалога и плана. */
 function applyAmountTo(p, delta){
-  if(!p) return;
+  if(!p) return { changed: false };
+  let amount = Math.round(+delta || 0);
+  if(!amount) return { changed: false };
   const hasHp = !(p.hp==='' || p.hp==null) || (p.hpMax!=='' && +p.hpMax>0);
   ensureHpMax(p);
-  if(delta < 0){
-    const temp = Math.max(0, Math.round(+p.tempHp || 0));
-    if(temp > 0){
-      const absorbed = Math.min(temp, -delta);
-      p.tempHp = temp - absorbed;
-      delta += absorbed;
-      battleLogPush(`«${p.name}»: временные ХП поглотили ${absorbed}${p.tempHp ? `, осталось ${p.tempHp}` : ' — запас исчерпан'}`);
-    }
-    if(delta === 0){ saveBattle(); refreshBattleState(p); toast(`«${p.name}»: урон поглощён временными ХП`); return; }
-  }
   const woundBefore = woundState(p);
   const cur = (p.hp==='' || p.hp==null) ? 0 : (+p.hp || 0);
   const maxHp = (+p.hpMax > 0) ? +p.hpMax : 9999;
-  p.hp = Math.max(0, Math.min(maxHp, cur + delta));
-  const deathEdge = p.side === 'char' && ((cur > 0 && p.hp === 0) || (cur === 0 && p.hp > 0));
-  if(p.side === 'char'){
-    if(p.hp > 0){ p.deathOk = 0; p.deathFail = 0; }
-    else if(cur > 0){ p.deathOk = 0; p.deathFail = 0; }
-  }
-  saveBattle();
-  refreshBattleState(p);
-  if(deathEdge) renderBattle();
-  logWoundChange(p, woundBefore);
-  if(delta < 0){
-    battleLogPush(`«${p.name}» получил ${-delta} урона → ХП ${p.hp}`);
-    toast(`«${p.name}»: −${-delta} → ХП ${p.hp}`);
-    checkConcentration(p, -delta);
+  let changed = false;
+  let dealt = 0;
+  if(amount < 0){
+    let dmg = -amount;
+    const temp = Math.max(0, Math.round(+p.tempHp || 0));
+    if(temp > 0){
+      const absorbed = Math.min(temp, dmg);
+      p.tempHp = temp - absorbed;
+      dmg -= absorbed;
+      battleLogPush(`«${p.name}»: временные ХП поглотили ${absorbed}${p.tempHp ? `, осталось ${p.tempHp}` : ' — запас исчерпан'}`);
+      changed = true;
+    }
+    if(dmg === 0){
+      refreshBattleState(p);
+      toast(`«${p.name}»: урон поглощён временными ХП`);
+      if(!hasHp) toast('Подсказка: укажите ХП в карточке, чтобы видеть полоску здоровья');
+      return { changed };
+    }
+    dealt = dmg;
+    p.hp = Math.max(0, Math.min(maxHp, cur - dmg));
+    const deathEdge = p.side === 'char' && ((cur > 0 && p.hp === 0) || (cur === 0 && p.hp > 0));
+    if(p.side === 'char'){
+      if(p.hp > 0){ p.deathOk = 0; p.deathFail = 0; }
+      else if(cur > 0){ p.deathOk = 0; p.deathFail = 0; }
+    }
+    refreshBattleState(p);
+    logWoundChange(p, woundBefore);
+    battleLogPush(`«${p.name}» получил ${dmg} урона → ХП ${p.hp}`);
+    toast(`«${p.name}»: −${dmg} → ХП ${p.hp}`);
+    checkConcentration(p, dmg);
+    changed = true;
+    if(deathEdge) renderBattle();
   } else {
-    battleLogPush(`«${p.name}» вылечен на ${delta} → ХП ${p.hp}`);
-    toast(`«${p.name}»: +${delta} → ХП ${p.hp}`);
+    p.hp = Math.max(0, Math.min(maxHp, cur + amount));
+    const deathEdge = p.side === 'char' && ((cur > 0 && p.hp === 0) || (cur === 0 && p.hp > 0));
+    if(p.side === 'char'){
+      if(p.hp > 0){ p.deathOk = 0; p.deathFail = 0; }
+      else if(cur > 0){ p.deathOk = 0; p.deathFail = 0; }
+    }
+    refreshBattleState(p);
+    logWoundChange(p, woundBefore);
+    battleLogPush(`«${p.name}» вылечен на ${amount} → ХП ${p.hp}`);
+    if(p.skipped){
+      p.skipped = false;
+      battleLogPush(`«${p.name}» возвращён(а) в очередь после лечения`);
+    }
+    toast(`«${p.name}»: +${amount} → ХП ${p.hp}`);
+    changed = true;
+    if(deathEdge) renderBattle();
   }
   if(!hasHp) toast('Подсказка: укажите ХП в карточке, чтобы видеть полоску здоровья');
+  return { changed, dealt };
 }
 
 function battleStepSelected(delta){
   const p = battleParts.find(x => x.id === battleSelId);
   if(!p){ toast('Сначала выберите карточку (↑↓)'); return false; }
-  applyAmountTo(p, delta);
+  battleApplyHp(p.id, delta);
   return true;
 }
 
@@ -270,33 +400,34 @@ function battleDamagePicked(){
     }
     const parsed = parseBattleDamage(left);
     if(!parsed){ uiAlert('Не понял значение: «' + String(v) + '»'); return; }
-    if(parsed.rolled) battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`);
     let saveIdx = -1, dc = 0;
     if(saveSpec && !parsed.heal){
       const sm = saveSpec.match(/^([А-Яа-яЁёA-Za-z]+)\s*(?:СЛ|DC|сл|dc)?\s*(\d{1,2})$/);
       if(sm){ const k = sm[1].toLowerCase(); if(k in SAVE_AB){ saveIdx = SAVE_AB[k]; dc = +sm[2]; } }
     }
-    ids.forEach(id => {
-      const p = battleParts.find(x => x.id === id);
-      if(!p) return;
-      let amt = parsed.amount;
-      if(!parsed.heal){
-        const before = amt;
-        if(type) amt = defenseAdjust(p, amt, type);
-        if(amt !== before) battleLogPush(`«${p.name}»: ${amt === 0 ? 'иммунитет' : amt < before ? 'сопротивление' : 'уязвимость'} к типу «${type}» — урон ${before} → ${amt}`);
-        if(saveIdx >= 0){
-          const bonus = saveBonusOf(p, saveIdx);
-          const roll = 1 + Math.floor(Math.random() * 20);
-          const total = roll + bonus;
-          const ok = total >= dc;
-          battleLogPush(`«${p.name}»: спасбросок ${SAVE_LABEL[saveIdx]} d20 ${roll} ${bonus >= 0 ? '+' : ''}${bonus} = ${total} против Сл ${dc} — ${ok ? 'успех' : 'провал'}`);
-          if(ok) amt = Math.floor(amt / 2);
+    runBattleAction(() => {
+      if(parsed.rolled) battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`);
+      ids.forEach(id => {
+        const p = battleParts.find(x => x.id === id);
+        if(!p) return;
+        let amt = parsed.amount;
+        if(!parsed.heal){
+          const before = amt;
+          if(type) amt = defenseAdjust(p, amt, type);
+          if(amt !== before) battleLogPush(`«${p.name}»: ${amt === 0 ? 'иммунитет' : amt < before ? 'сопротивление' : 'уязвимость'} к типу «${type}» — урон ${before} → ${amt}`);
+          if(saveIdx >= 0){
+            const bonus = saveBonusOf(p, saveIdx);
+            const roll = 1 + Math.floor(Math.random() * 20);
+            const total = roll + bonus;
+            const ok = total >= dc;
+            battleLogPush(`«${p.name}»: спасбросок ${SAVE_LABEL[saveIdx]} d20 ${roll} ${bonus >= 0 ? '+' : ''}${bonus} = ${total} против Сл ${dc} — ${ok ? 'успех' : 'провал'}`);
+            if(ok) amt = Math.floor(amt / 2);
+          }
         }
-      }
-      applyAmountTo(p, parsed.heal ? amt : -amt);
+        applyAmountTo(p, parsed.heal ? amt : -amt);
+      });
+      battlePicked.clear();
     });
-    battlePicked.clear();
-    renderBattle();
   });
 }
 
@@ -309,8 +440,10 @@ function battleDamageDialog(){
     if(v===null) return;
     const parsed = parseBattleDamage(v);
     if(!parsed){ uiAlert('Не понял значение: «'+String(v)+'»'); return; }
-    if(parsed.rolled){ battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`); toast(`${parsed.rolled} → ${parsed.amount}`); }
-    applyAmountTo(p, parsed.heal ? parsed.amount : -parsed.amount);
+    runBattleAction(() => {
+      if(parsed.rolled){ battleLogPush(`Бросок урона: ${parsed.rolled} = ${parsed.amount}`); toast(`${parsed.rolled} → ${parsed.amount}`); }
+      applyAmountTo(p, parsed.heal ? parsed.amount : -parsed.amount);
+    });
   });
 }
 
@@ -464,10 +597,10 @@ function defenseAdjust(p, amount, type){
 function addBlockToBattle(b, quiet){
   if(!b) return;
   const rec = battleParticipantFromBlock(b);
-  battleParts.push(rec);
+  battleJoinNewcomer(rec);
   saveBattle(); renderBattle();
   if(quiet !== true){
-    toast('«'+rec.name+'» добавлен(а) в бой');
+    toast('«'+rec.name+'» добавлен(а) в бой' + (rec.initRolled ? ' · инициатива ' + rec.init : ''));
     showTab('battle');
   }
 }
@@ -478,10 +611,10 @@ function battleAdd(side, preset){
   const same = battleParts.filter(p => p.name === base || p.name.indexOf(base + ' ') === 0).length;
   const name = (same ? base + ' ' + (same + 1) : base).slice(0,60);
   const rec = makeBattleParticipant({ name, side });
-  battleParts.push(rec);
+  battleJoinNewcomer(rec);
   battleSelId = rec.id;
   saveBattle(); renderBattle();
-  battleLogPush(`«${name}» добавлен в бой`);
+  battleLogPush(`«${name}» добавлен в бой` + (rec.initRolled ? ' · инициатива ' + rec.init : ''));
   const nm = document.querySelector('.arena-hero .bt-name');
   if(nm){ nm.focus(); if(nm.select) nm.select(); }
   else { const card = document.querySelector(`.battle-card[data-bid="${rec.id}"]`); if(card) card.focus(); }
@@ -536,8 +669,8 @@ function checkConcentration(p, dmg){
   renderBattle();
 }
 Object.assign(window, {
-  addBlockToBattle, battleParticipantFromMonster, battleParticipantFromBlock, syncBattleParticipantToSource, syncBattleParticipantsToSources, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOfLabel, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, checkConcentration, battlePicked, battleDamagePicked, battleUndo, battleUndoTurn, publishPlayerScreen, openPlayerScreen,
-  battleLairUse, battleLairSet, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters, renderBattleLair, loadBattleLair
+  addBlockToBattle, battleAdd, battleParticipantFromMonster, battleParticipantFromBlock, syncBattleParticipantToSource, syncBattleParticipantsToSources, renderBattle, saveBattle, setBattlePlace, battleLogPush, modOfLabel, parseSaves, attackBonusOf, makeBattleParticipant, applyBattleDamage, battleApplyHp, checkConcentration, battleHasUndo, battleCanUndoTurn, battlePicked, battleDamagePicked, battleUndo, battleUndoTurn, battleToggleSkip, battleReturnToQueue, battleJoinNewcomer, publishPlayerScreen, openPlayerScreen,
+  battleLairUse, battleLairSet, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters, renderBattleLair, loadBattleLair, battleAddEffect, battleResolveEffect
 });
 
-export { commitBattlePlan, publishPlayerScreen, openPlayerScreen, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleDeathSave, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOfLabel, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, syncBattleParticipantToSource, syncBattleParticipantsToSources, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };
+export { commitBattlePlan, publishPlayerScreen, openPlayerScreen, battleHasUndo, battleCanUndoTurn, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleDeathSave, battleAddEffect, battleResolveEffect, battleSummary, battleSorted, renderBattle, updateBattlePickBtn, parseSaves, attackBonusOf, battleRoll, statBlockOf, modOfLabel, openStatBlock, closeStatBlock, battleNextTurn, battleToggleSkip, battleReturnToQueue, battleJoinNewcomer, applyBattleDamage, battleApplyHp, battleDamagePicked, battleDamageDialog, ensureHpMax, woundState, logWoundChange, refreshBattleState, makeBattleParticipant, battleParticipantFromBlock, battleParticipantFromMonster, syncBattleParticipantToSource, syncBattleParticipantsToSources, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, conModOf, dropConcentrationIfDown, checkConcentration, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, renderBattleLair, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier, battleStepSelected, detectLegendaryMax, detectReactionsMax, resetTurnCounters };

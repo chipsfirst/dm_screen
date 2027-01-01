@@ -1,6 +1,6 @@
 import { refreshPlanIndicator } from './13-battle-plan.js';
 import { gi } from '../core/01-state.js';
-import { attackBonusOf } from '../core/03-battle-model.js';
+import { attackBonusOf, battleParticipantActive, battleParticipantDown } from '../core/03-battle-model.js';
 import { ruPlural } from '../core/02-rules.js';
 import { escapeHtml, splitAct } from '../ui/02-render.js';
 import { woundState, woundTag, hpPct, hpBarTag, deathTag, tempHpTag, hpMaxTag } from './13-battle-tags.js';
@@ -64,9 +64,15 @@ function battleCountersHtml(p){
 function battleRailItemHtml(p, curId){
   const isCur = p.id === curId;
   const isSel = p.id === window.battleSelId;
-  const cls = `battle-card rail-item${p.side==='opp'?' opp':''}${isCur?' cur':''}${isSel?' sel':''}`;
+  const out = !battleParticipantActive(p);
+  const down = battleParticipantDown(p);
+  const cls = `battle-card rail-item${p.side==='opp'?' opp':''}${isCur?' cur':''}${isSel?' sel':''}${out?' out':''}${p.skipped?' skipped':''}${down?' down':''}`;
   const im = Number(p.initMod) || 0;
   const initMod = (im >= 0 ? '+' : '−') + Math.abs(im);
+  const skipTitle = down && p.side === 'opp' ? 'Убрать из очереди' : 'Пропустить ходы участника';
+  const queueBtn = out
+    ? `<button type="button" class="bt-mini ri-skip ri-return" data-battle-return="${p.id}" title="Вернуть в очередь" aria-label="Вернуть в очередь">↩</button>`
+    : `<button type="button" class="bt-mini ri-skip" data-battle-skip="${p.id}" title="${skipTitle}" aria-label="${skipTitle}">⏭</button>`;
   return `<div class="${cls}" data-bid="${p.id}" tabindex="0" role="button" aria-label="${escapeHtml(p.name)}">
     <span class="ri-init-wrap" title="Инициатива; модификатор ${initMod}">
       <input class="bt-in bt-init ri-init" data-field="init" data-bid="${p.id}" type="number" value="${p.init}" aria-label="Инициатива">
@@ -79,20 +85,22 @@ function battleRailItemHtml(p, curId){
       <span class="ri-hp">${battleHpShort(p)}</span>
       <span class="ri-acts">
         <label class="ri-pick" title="Отметить для общего урона"><input type="checkbox" class="bt-pick" data-pick-bid="${p.id}"${window.battlePicked.has(p.id)?' checked':''} aria-label="Отметить для общего урона"></label>
+        ${queueBtn}
         <button type="button" class="bt-mini ri-details" data-details="${p.id}" title="Статусы и действия" aria-label="Статусы и действия">+</button>
       </span>
     </span>
   </div>`;
 }
 function battleUpnextHtml(sorted, curId){
-  if(sorted.length < 2) return '';
-  const idx = sorted.findIndex(p => p.id === curId);
+  const active = sorted.filter(battleParticipantActive);
+  if(active.length < 2) return '';
+  const idx = active.findIndex(p => p.id === curId);
   let next = null, wrap = false;
   if(idx < 0){
-    next = sorted[0];
+    next = active[0];
   } else {
-    const ni = (idx + 1) % sorted.length;
-    next = sorted[ni];
+    const ni = (idx + 1) % active.length;
+    next = active[ni];
     wrap = ni <= idx;
   }
   if(!next) return '';
@@ -155,9 +163,52 @@ function battleCombatHtml(p){
   };
   return `<div class="arena-combat" aria-label="Атаки и действия"><div class="arena-combat-head">Атаки и действия</div><div class="arena-combat-list">${rows.map(rowHtml).join('')}</div></div>`;
 }
+function battleRemindersHtml(){
+  const rows = [];
+  window.battleParts.forEach(p => (p.effects || []).forEach(e => {
+    if(!e.prompt) return;
+    rows.push(`<div class="arena-reminder" data-eff-id="${escapeHtml(e.id)}" data-bid="${escapeHtml(p.id)}">
+      <span class="ar-text"><b>${escapeHtml(p.name)}</b>: ${escapeHtml(e.label)}</span>
+      <span class="ar-btns">
+        <button type="button" class="btn sm" data-eff-keep="${escapeHtml(e.id)}" data-bid="${escapeHtml(p.id)}" title="Оставить эффект">Оставить</button>
+        <button type="button" class="btn sm" data-eff-remove="${escapeHtml(e.id)}" data-bid="${escapeHtml(p.id)}" title="Снять эффект">Снять эффект</button>
+      </span>
+    </div>`);
+  }));
+  if(!rows.length) return '';
+  return `<div class="arena-reminders" aria-label="Напоминания">${rows.join('')}</div>`;
+}
+function battleDeathPanelHtml(p){
+  if(p.side !== 'char' || !battleParticipantDown(p)) return '';
+  const ok = Math.min(3, Math.max(0, +p.deathOk || 0));
+  const fail = Math.min(3, Math.max(0, +p.deathFail || 0));
+  if(fail >= 3){
+    return `<div class="arena-death-panel dead" data-death-panel="${p.id}"><b>Погиб</b><span>Три провала спасбросков от смерти.</span></div>`;
+  }
+  if(ok >= 3){
+    return `<div class="arena-death-panel ok" data-death-panel="${p.id}"><b>Стабилизирован</b><span>Спасброски от смерти не требуются — 3 успеха.</span><button type="button" class="btn sm ghost" data-death="reset" data-death-bid="${p.id}">Сбросить</button></div>`;
+  }
+  return `<div class="arena-death-panel" data-death-panel="${p.id}">
+    <div class="ad-head"><span class="lbl">Спасбросок от смерти</span><span class="ad-count">✕ ${fail}/3 · ✓ ${ok}/3</span></div>
+    <div class="ad-btns">
+      <button type="button" class="btn sm" data-death="ok" data-death-bid="${p.id}" title="Отметить успех вручную">Успех</button>
+      <button type="button" class="btn sm" data-death="fail" data-death-bid="${p.id}" title="Отметить провал вручную">Провал</button>
+      <button type="button" class="btn sm" data-death="roll" data-death-bid="${p.id}" title="Бросить d20 в приложении">Бросить d20</button>
+      <button type="button" class="btn sm ghost" data-death="reset" data-death-bid="${p.id}" title="Сбросить счётчики">Сброс</button>
+    </div>
+  </div>`;
+}
 function battleHeroHtml(p, curId){
   const isCur = p.id === curId;
   const hasStat = !!(p.srcId && statBlockOf(p));
+  const out = !battleParticipantActive(p);
+  const down = battleParticipantDown(p);
+  const canBack = typeof window.battleCanUndoTurn === 'function' && window.battleCanUndoTurn();
+  const queueAction = out
+    ? `<button type="button" class="btn arena-skip" data-battle-return="${p.id}" title="Вернуть в очередь">↩ Вернуть в очередь</button>`
+    : (down && p.side === 'opp'
+      ? `<button type="button" class="btn arena-skip" data-battle-skip="${p.id}" title="Убрать из очереди; можно вернуть одним нажатием">⏭ Убрать из очереди</button>`
+      : `<button type="button" class="btn arena-skip" data-battle-skip="${p.id}" title="Временно пропустить ходы; вернуть можно кнопкой">⏭ Пропустить</button>`);
   const initial = (Array.from(String(p.name || '?').trim())[0] || '?').toUpperCase();
   const flag = isCur
     ? ('Сейчас ходит · Раунд ' + window.battleTurn.round)
@@ -165,7 +216,7 @@ function battleHeroHtml(p, curId){
   const chips = battleStatusChipsHtml(p);
   const morale = battleMoraleChipHtml(p);
   const statusContent = (chips || morale) ? (chips + morale) : '<span class="arena-none">нет</span>';
-  return `<section class="arena-hero${p.side==='opp'?' opp':''}${isCur?' current':''}" data-bid="${p.id}" aria-label="Активный участник">
+  return `<section class="arena-hero${p.side==='opp'?' opp':''}${isCur?' current':''}${out?' out':''}" data-bid="${p.id}" aria-label="Активный участник">
     <span class="arena-hero-flag">${escapeHtml(flag)}</span>
     <div class="arena-hero-top">
       <span class="arena-ava${p.side==='opp'?' opp':''}" aria-hidden="true">${escapeHtml(initial)}</span>
@@ -199,6 +250,7 @@ function battleHeroHtml(p, curId){
         <button type="button" class="btn sm ghost" data-details="${p.id}" title="Временные ХП и статусы">Временные ХП</button>
       </div>
     </div>
+    ${battleDeathPanelHtml(p)}
     <div class="arena-row arena-statuses">
       <span class="lbl">Статусы</span>
       <span class="arena-chips">${statusContent}</span>
@@ -211,6 +263,8 @@ function battleHeroHtml(p, curId){
     ${battleCombatHtml(p)}
     <div class="arena-actions">
       <button type="button" class="btn primary arena-next" data-arena-next title="Следующий ход (N)">Следующий ход ▸ <kbd>N</kbd></button>
+      <button type="button" class="btn arena-back" data-arena-prev-turn title="Отменить последний переход хода"${canBack ? '' : ' disabled'}>↶ Назад</button>
+      ${queueAction}
       ${hasStat ? `<button type="button" class="btn" data-stat="${p.id}" title="Открыть статблок">Статблок</button>` : ''}
       <button type="button" class="btn" data-arena-summary title="Итоги боя и опыт">Итог боя</button>
       <button type="button" class="btn" data-arena-states title="Эффекты состояний и реакции">Состояния</button>
@@ -257,7 +311,7 @@ function renderBattle(){
         <div class="rail-meta"><span>Партия ${chars}</span><span>Противники ${opps}</span></div>
       </div>`;
   }
-  list.innerHTML = battleHeroHtml(hero, curId) + battleUpnextHtml(sorted, curId);
+  list.innerHTML = battleRemindersHtml() + battleHeroHtml(hero, curId) + battleUpnextHtml(sorted, curId);
   window.battlePicked.forEach(id => { if(!window.battleParts.some(p => p.id === id)) window.battlePicked.delete(id); });
   renderBattleTurn();
   updateBattlePickBtn();

@@ -43,21 +43,33 @@ function battleHpShort(p){
 
 function battleRailTagsHtml(p){
   const morale = p.morale === 'broken' ? '<span class="ri-tag bt-morale tone-fear" title="Провалил проверку морали — хочет бежать">бежит</span>' : '';
-  return `${woundTag(p)}${morale}${deathTag(p)}`;
+  const skipped = p.skipped ? '<span class="ri-tag bt-skip" title="Убран(а) из очереди ходов — вернуть можно кнопкой ↩">вне очереди</span>' : '';
+  return `${woundTag(p)}${skipped}${morale}${deathTag(p)}`;
+}
+
+function battleEffectWhenLabel(e){
+  if(e.when === 'start') return 'в начале хода';
+  if(e.when === 'end') return 'в конце хода';
+  if(e.when === 'rounds') return 'через ' + Math.max(1, Math.round(+e.rounds || 1)) + ' р.';
+  return 'снять вручную';
 }
 
 function battleStatusChipsHtml(p){
   const st = p.statuses || [];
   const turns = p.statusTurns || {};
   const title = escapeHtml(st.map(x => { const n = Math.max(0, +turns[x] || 0); return n ? (x + ' · ' + n + ' р.') : x; }).join(', '));
-  return st.map(x => {
+  const statusChips = st.map(x => {
     const n = Math.max(0, +turns[x] || 0);
     return `<span class="bt-chip-mini${statusToneClass(x)}" title="${title}">${escapeHtml(x)}${n ? ` · ${n} р.` : ''}</span>`;
   }).join('');
+  const effectChips = (p.effects || []).map(e =>
+    `<span class="bt-chip-mini bt-eff-chip" title="Эффект: ${escapeHtml(e.label)} (${battleEffectWhenLabel(e)})">${escapeHtml(e.label)}</span>`
+  ).join('');
+  return statusChips + effectChips;
 }
 
 function battleMoraleChipHtml(p){
   return p.morale === 'broken' ? '<span class="bt-chip-mini bt-morale tone-fear" title="Провалил проверку морали — хочет бежать">бежит</span>' : '';
 }
 
-export { statusTone, statusToneClass, battleHpShort, battleRailTagsHtml, battleStatusChipsHtml, battleMoraleChipHtml };
+export { statusTone, statusToneClass, battleHpShort, battleRailTagsHtml, battleStatusChipsHtml, battleMoraleChipHtml, battleEffectWhenLabel };

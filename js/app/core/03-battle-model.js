@@ -3,6 +3,28 @@ import { numField, xpForCr } from './02-rules.js';
 /* Чистые переходы состояния боя: загрузка, инициатива, смерть, разбор урона. */
 
 /**
+ * Приводит эффект с напоминанием к актуальной форме.
+ * @param {Object} raw
+ * @returns {Object|null}
+ */
+function normalizeBattleEffect(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const label = String(raw.label || '').trim().slice(0, 120);
+  if(!label) return null;
+  const when = ['start','end','rounds','manual'].includes(raw.when) ? raw.when : 'manual';
+  const rounds = Math.max(1, Math.min(99, Math.round(+raw.rounds || 1)));
+  return {
+    id: String(raw.id || ('ef' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36))),
+    label,
+    when,
+    rounds,
+    left: when === 'rounds' ? Math.max(0, Math.min(rounds, Math.round(+raw.left) || 0)) : 0,
+    done: !!raw.done,
+    prompt: !!raw.prompt
+  };
+}
+
+/**
  * Приводит сохранённого участника к актуальной форме.
  * @param {Object} raw
  * @returns {Object}
@@ -45,8 +67,23 @@ function normalizeBattleParticipant(raw){
     applied: Array.isArray(p.applied) ? p.applied.slice(0, 40).map(x => String(x)) : [],
     srcId: p.srcId ? String(p.srcId) : '',
     collapsed: !!p.collapsed,
-    detailsOpen: !!p.detailsOpen
+    detailsOpen: !!p.detailsOpen,
+    skipped: !!p.skipped,
+    initRolled: !!p.initRolled,
+    effects: Array.isArray(p.effects) ? p.effects.map(normalizeBattleEffect).filter(Boolean).slice(0, 30) : []
   };
+}
+
+/** Участник выбыл: максимум ХП известен, текущие ХП опустились до нуля. */
+function battleParticipantDown(p){
+  if(!p || p.hp === '' || p.hp == null || p.hpMax === '' || p.hpMax == null) return false;
+  const hp = +p.hp, max = +p.hpMax;
+  return Number.isFinite(hp) && Number.isFinite(max) && max > 0 && hp <= 0;
+}
+
+/** Участник получает ходы, пока его явно не убрали из очереди. 0 ХП место сохраняет. */
+function battleParticipantActive(p){
+  return !!p && !p.skipped;
 }
 
 /** @param {Object} p @returns {number} */
@@ -72,6 +109,7 @@ function rollBattleInitiative(parts, random){
     const roll = 1 + Math.floor(rnd() * 20);
     p.initMod = mod;
     p.init = roll + mod;
+    p.initRolled = true;
     rolls.push({ p, roll, mod, total:p.init });
   });
   return rolls;
@@ -215,7 +253,8 @@ function makeBattleParticipant(input){
     applied: [], statuses: [], statusTurns: {},
     legendaryMax, legendaryCur: legendaryMax,
     reactionsMax, reactionsCur: reactionsMax,
-    morale: '', moraleChecked: false, mods: [], xpCounted: false
+    morale: '', moraleChecked: false, mods: [], xpCounted: false,
+    skipped: false, initRolled: !!o.initRolled, effects: []
   };
 }
 
@@ -287,14 +326,15 @@ function battlePlanDue(entry, parts, round){
 }
 
 Object.assign(window, {
-  normalizeBattleParticipant, rollBattleInitiative, applyDeathSave, parseBattleDamage,
+  normalizeBattleParticipant, normalizeBattleEffect, rollBattleInitiative, applyDeathSave, parseBattleDamage,
   parseSaves, attackBonusOf, detectLegendaryMax, detectReactionsMax,
-  makeBattleParticipant, battleParticipantFromMonster, ensureHpMax
+  makeBattleParticipant, battleParticipantFromMonster, ensureHpMax,
+  battleParticipantDown, battleParticipantActive
 });
 
 export {
-  normalizeBattlePlan, tickBattlePlan, battlePlanDue, normalizeBattleParticipant, battleInitModifier, rollBattleInitiative,
+  normalizeBattlePlan, tickBattlePlan, battlePlanDue, normalizeBattleParticipant, normalizeBattleEffect, battleInitModifier, rollBattleInitiative,
   applyDeathSave, parseBattleDamage, parseSaves, attackBonusOf,
   detectLegendaryMax, detectReactionsMax, makeBattleParticipant,
-  battleParticipantFromMonster, ensureHpMax
+  battleParticipantFromMonster, ensureHpMax, battleParticipantDown, battleParticipantActive
 };

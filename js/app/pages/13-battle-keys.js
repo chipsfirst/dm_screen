@@ -1,4 +1,4 @@
-import { battleDeathSave, saveBattle, renderBattle, battleSorted, battleUndo, battleDamagePicked, battleDamageDialog, battleNextTurn, battleStepSelected } from './13-battle.js';
+import { battleDeathSave, battleAddEffect, battleResolveEffect, saveBattle, renderBattle, battleSorted, battleUndo, battleDamagePicked, battleDamageDialog, battleNextTurn, battleStepSelected } from './13-battle.js';
 import { renderStatusPalette, closeStatusPalette, paletteIsOpen, toggleStatus } from './13-battle-palette.js';
 import { battleLogPush } from './13-battle-log.js';
 import { openStatBlock } from './13-battle-statblock.js';
@@ -16,6 +16,13 @@ function bindBattleKeyboard(){
         saveBattle(); renderBattle(); renderStatusPalette(p.id, null);
         return;
       }
+      const whenSel = e.target.closest('[data-eff-when]');
+      if(whenSel){
+        const row = whenSel.closest('.bp-effect-add');
+        const rounds = row && row.querySelector('[data-eff-rounds]');
+        if(rounds) rounds.hidden = whenSel.value !== 'rounds';
+        return;
+      }
       const sel = e.target.closest('[data-turns-status]');
       if(!sel) return;
       const p = battleParts.find(x=>x.id===sel.dataset.turnsBid);
@@ -31,6 +38,28 @@ function bindBattleKeyboard(){
       e.stopPropagation();
       const bid = paletteBid;
       if(e.target.closest('[data-bp-close]')){ closeStatusPalette(); return; }
+      const effAdd = e.target.closest('[data-eff-add]');
+      if(effAdd){
+        const p = battleParts.find(x => x.id === effAdd.dataset.effAdd);
+        if(!p) return;
+        const row = effAdd.closest('.bp-effect-add');
+        const label = row && row.querySelector('[data-eff-label]');
+        const when = row && row.querySelector('[data-eff-when]');
+        const rounds = row && row.querySelector('[data-eff-rounds]');
+        const text = label ? String(label.value || '').trim() : '';
+        if(!text){ if(label) label.focus(); toast('Введите название эффекта'); return; }
+        battleAddEffect(p.id, text, when ? when.value : 'manual', rounds ? rounds.value : 1);
+        renderStatusPalette(p.id, paletteAnchor);
+        return;
+      }
+      const effDel = e.target.closest('[data-eff-del]');
+      if(effDel){
+        const p = battleParts.find(x => x.id === effDel.dataset.bid);
+        if(!p) return;
+        battleResolveEffect(p.id, effDel.dataset.effDel, true);
+        renderStatusPalette(p.id, paletteAnchor);
+        return;
+      }
       const death = e.target.closest('[data-death]');
       if(death){
         battleDeathSave(death.dataset.deathBid, death.dataset.death);

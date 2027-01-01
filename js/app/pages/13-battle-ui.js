@@ -1,6 +1,6 @@
 import { bindBattlePlan } from './13-battle-plan.js';
 import { addTokensFromBattle } from '../media/10-map-token.js';
-import { commitBattlePlan, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleSummary, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, applyBattleDamage, battleDamagePicked, ensureHpMax, woundState, logWoundChange, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter } from './13-battle.js';
+import { commitBattlePlan, battleUndo, battleUndoTurn, battleUndoReset, renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn, saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog, loadBattle, saveBattle, battleRollInit, battleInitRollOne, battleSummary, renderBattle, updateBattlePickBtn, battleRoll, statBlockOf, openStatBlock, closeStatBlock, battleNextTurn, battleToggleSkip, battleReturnToQueue, battleDeathSave, battleResolveEffect, applyBattleDamage, battleApplyHp, battleDamagePicked, ensureHpMax, refreshBattleState, addBlockToBattle, battleAdd, battlePicked, toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen, dropConcentrationIfDown, battleLairUse, battleLairSet, clearBattleLair, loadBattleLair, useBattleCounter } from './13-battle.js';
 import { bindBattleKeyboard } from './13-battle-keys.js';
 import { battleSorted } from './13-battle-view.js';
 import { battleInitModifier } from '../core/03-battle-model.js';
@@ -210,7 +210,7 @@ function bindBattle(){
       if(p.init !== v){
         // пустой initMod трактуется как «модификатор = init»; фиксируем текущий, чтобы ручной ввод не стал модом при броске
         if(p.initMod === '' || p.initMod == null) p.initMod = battleInitModifier(p);
-        p.init = v; saveBattle(); renderBattle();
+        p.init = v; p.initRolled = true; saveBattle(); renderBattle();
       }
     });
     initList.addEventListener('keydown', e => {
@@ -275,9 +275,45 @@ function bindBattle(){
       const p = battleParts.find(x=>x.id===inp.dataset.bid);
       if(!p) return;
       const v = numField(inp.value);
-      if(p.init !== v){ p.init = v; saveBattle(); renderBattle(); }
+      if(p.init !== v){ p.init = v; p.initRolled = true; saveBattle(); renderBattle(); }
     });
     list.addEventListener('click', e=>{
+      const deathBtn = e.target.closest('[data-death][data-death-bid]');
+      if(deathBtn){
+        e.preventDefault(); e.stopPropagation();
+        battleDeathSave(deathBtn.dataset.deathBid, deathBtn.dataset.death);
+        return;
+      }
+      const effKeep = e.target.closest('[data-eff-keep]');
+      if(effKeep){
+        e.preventDefault(); e.stopPropagation();
+        battleResolveEffect(effKeep.dataset.bid, effKeep.dataset.effKeep, false);
+        return;
+      }
+      const effRemove = e.target.closest('[data-eff-remove]');
+      if(effRemove){
+        e.preventDefault(); e.stopPropagation();
+        battleResolveEffect(effRemove.dataset.bid, effRemove.dataset.effRemove, true);
+        return;
+      }
+      const skipBtn = e.target.closest('[data-battle-skip]');
+      if(skipBtn){
+        e.preventDefault(); e.stopPropagation();
+        battleToggleSkip(skipBtn.dataset.battleSkip);
+        return;
+      }
+      const returnBtn = e.target.closest('[data-battle-return]');
+      if(returnBtn){
+        e.preventDefault(); e.stopPropagation();
+        battleReturnToQueue(returnBtn.dataset.battleReturn);
+        return;
+      }
+      const prevTurnBtn = e.target.closest('[data-arena-prev-turn]');
+      if(prevTurnBtn){
+        e.preventDefault(); e.stopPropagation();
+        battleUndoTurn();
+        return;
+      }
       const atkRoll = e.target.closest('[data-atk-bonus][data-atk-bid]');
       if(atkRoll){
         e.preventDefault(); e.stopPropagation();
@@ -360,18 +396,8 @@ function bindBattle(){
       if(hpBtn){
         const p = battleParts.find(x=>x.id===hpBtn.dataset.bid);
         if(!p) return;
-        ensureHpMax(p);
-        const woundBefore = woundState(p);
-        const cur = p.hp==='' ? 0 : (p.hp||0);
         const step = Math.max(1, Math.round(+hpBtn.dataset.hpAmount || 1));
-        const nv = hpBtn.dataset.hpOp==='dec' ? Math.max(0, cur-step) : cur+step;
-        p.hp = nv; saveBattle();
-        const hpInput = list.querySelector(`[data-bid="${p.id}"][data-field="hp"]`);
-        if(hpInput) hpInput.value = nv;
-        refreshBattleState(p);
-        logWoundChange(p, woundBefore);
-        battleLogPush(`«${p.name}»: ХП ${nv}`);
-        if(dropConcentrationIfDown(p)) renderBattle();
+        battleApplyHp(p.id, hpBtn.dataset.hpOp==='dec' ? -step : step);
         return;
       }
     });
@@ -380,9 +406,9 @@ function bindBattle(){
       if(!dmg) return;
       if(e.key==='Enter'){ applyBattleDamage(dmg); e.preventDefault(); }
     });
-    list.addEventListener('change', e=>{
+    list.addEventListener('focusout', e=>{
       const dmg = e.target.closest('[data-dmg]');
-      if(dmg){ applyBattleDamage(dmg); return; }
+      if(dmg && dmg.value !== '') dmg.value = '';
     });
   }
   loadBattle();
@@ -394,6 +420,13 @@ function bindBattle(){
   renderBattleLog();
   const logClear = document.getElementById('battleLogClear');
   if(logClear) logClear.addEventListener('click', ()=>{ battleLog=[]; saveBattleLog(); renderBattleLog(); });
+  const logBox = document.getElementById('battleLogItems');
+  if(logBox) logBox.addEventListener('click', e=>{
+    const btn = e.target.closest ? e.target.closest('[data-blog-undo]') : null;
+    if(!btn) return;
+    e.preventDefault();
+    battleUndo();
+  });
   loadBattleNote();
   const qn=document.getElementById('battleQuickNote');
   const qa=document.getElementById('battleQuickNoteAdd');
