@@ -31,20 +31,35 @@
         <button type="button" data-tm-tab="chars">Ширма</button>
         <button type="button" data-tm-tab="battle">Бой</button>
         <button type="button" data-tm-tab="map">Карта</button>
-        <button type="button" data-tm-action="rules">Правила</button>
-        <button type="button" data-tm-action="improv">Генератор</button>
-        <button type="button" data-tm-action="escape">Не туда</button>
+      </div>
+      <div class="tb-tools">
+        <button type="button" class="tb-ico" data-td-action="search" title="Поиск (Ctrl+K)" aria-label="Поиск"><span class="gi" data-gi="search"></span></button>
+        <button type="button" class="tb-ico" data-td-action="timer" title="Таймер" aria-label="Таймер">⏱</button>
+        <button type="button" class="tb-ico" data-td-action="player" title="Экран игроков" aria-label="Экран игроков">▣</button>
+        <span class="tb-music" aria-label="Музыка">
+          <button type="button" id="tdMusicPrev" class="tb-ico" aria-label="Предыдущий трек" title="Предыдущий трек">|◀</button>
+          <button type="button" id="tdMusicPlay" class="tb-ico td-music-play" aria-label="Играть или пауза" title="Играть или пауза">▶</button>
+          <button type="button" id="tdMusicNext" class="tb-ico" aria-label="Следующий трек" title="Следующий трек">▶|</button>
+          <span id="tdMusicTitle" class="tb-music-title">Нет треков</span>
+        </span>
+        <button type="button" id="tdToolsBtn" class="tb-tool-btn" aria-haspopup="dialog" aria-controls="tdToolsPanel">Инструменты</button>
       </div>
       <button type="button" id="tableExit" class="tb-exit">Выйти</button>
     </nav>
     <section class="table-desk" id="tableDesk" hidden aria-label="Рабочий экран «За столом»">
-      <div class="td-grid">
-        <section class="td-card td-scene" aria-labelledby="tdSceneHeading">
-          <div class="td-card-head">
-            <h2 id="tdSceneHeading">Текущая сцена</h2>
-            <span class="td-meta" id="tdScenePos"></span>
+      <div class="td-shell">
+        <section class="td-card td-scene" id="tdSceneCard" aria-labelledby="tdSceneHeading">
+          <div class="td-scene-head">
+            <div class="td-card-head">
+              <h2 id="tdSceneHeading">Текущая сцена</h2>
+              <span class="td-meta" id="tdScenePos"></span>
+            </div>
+            <div class="td-scene-quick">
+              <button type="button" class="td-chip td-chip-escape" data-td-action="escape" title="Игроки пошли не туда — случайный НПС, событие, слух, находка и осложнение">Игроки пошли не туда</button>
+              <button type="button" class="td-chip td-chips-toggle" id="tdSceneToggle" hidden aria-expanded="false">Показать сцену</button>
+            </div>
           </div>
-          <div class="td-scene-nav">
+          <div class="td-scene-nav" id="tdSceneNav">
             <button type="button" id="tdPrev" title="Предыдущая сцена" aria-label="Предыдущая сцена">←</button>
             <select id="tdSceneSelect" aria-label="Перейти к сцене"></select>
             <button type="button" id="tdNext" title="Следующая сцена" aria-label="Следующая сцена">→</button>
@@ -52,44 +67,50 @@
           <div class="td-scene-body" id="tdSceneBody"></div>
           <div class="td-scene-links" id="tdSceneLinks" aria-label="Инструменты сцены"></div>
         </section>
-        <section class="td-card td-battle" aria-labelledby="tdBattleHeading">
+        <section class="td-card td-battle" id="tdBattleCard" aria-labelledby="tdBattleHeading" hidden>
           <div class="td-card-head">
-            <h2 id="tdBattleHeading">Активный бой</h2>
+            <h2 id="tdBattleHeading">Текущий ход</h2>
             <span class="td-meta" id="tdBattleRound"></span>
           </div>
-          <div class="td-battle-now" id="tdBattleNow"></div>
-          <div class="td-battle-list" id="tdBattleList"></div>
+          <div class="td-turn" id="tdBattleNow"></div>
+          <div class="td-reminders" id="tdReminders" hidden></div>
+          <div class="td-next-line" id="tdBattleNext" aria-live="polite"></div>
+          <div class="td-quick-actions" aria-label="Быстрые действия в бою">
+            <label class="td-target-label" for="tdTarget">Цель
+              <select id="tdTarget" aria-label="Выбрать участника"></select>
+            </label>
+            <div class="td-hp-actions">
+              <input id="tdHpAmount" type="number" min="1" inputmode="numeric" placeholder="ХП" aria-label="Сколько ХП" title="Введите число и нажмите «Урон» или Enter">
+              <button type="button" id="tdDamageBtn" class="td-btn-dmg" title="Нанести урон выбранному">− Урон</button>
+              <button type="button" id="tdHealBtn" class="td-btn-heal" title="Вылечить выбранного">+ Лечение</button>
+            </div>
+            <button type="button" id="tdStatusBtn" class="td-status-btn" aria-haspopup="dialog" title="Открыть статусы, эффекты и действия выбранного">Состояние</button>
+          </div>
+          <div class="td-target-summary" id="tdTargetInfo"></div>
+          <div class="td-result" id="tdBattleResult" aria-live="polite"></div>
           <div class="td-battle-actions">
-            <button type="button" id="tdNextTurn" class="btn-primary">Следующий ход ▸</button>
+            <button type="button" id="tdNextTurn" class="btn-primary">Завершить ход ▸</button>
             <button type="button" id="tdOpenBattle">Открыть бой</button>
           </div>
+          <details class="td-queue" id="tdQueue">
+            <summary>Очередь ходов <span id="tdQueueCount"></span></summary>
+            <div class="td-battle-list" id="tdBattleList"></div>
+          </details>
         </section>
-        <section class="td-card td-actions" aria-labelledby="tdActionsHeading">
-          <div class="td-card-head">
-            <h2 id="tdActionsHeading">Быстрые действия</h2>
-          </div>
-          <div class="td-quick-grid">
-            <button type="button" data-td-action="dice">Броски</button>
-            <button type="button" data-td-action="rules">Справочник</button>
-            <button type="button" data-td-action="search">Поиск</button>
-            <button type="button" data-td-action="map">Карта</button>
-            <button type="button" data-td-action="escape" class="td-quick-wide">Игроки пошли не туда</button>
-            <button type="button" data-td-action="improv">Генератор</button>
-            <button type="button" data-td-action="timer">Таймер</button>
-          </div>
-          <div class="td-music" aria-label="Музыка">
-            <div class="td-music-head"><span>Музыка</span><b id="tdMusicTitle">Нет треков</b></div>
-            <div class="td-music-ctl">
-              <button type="button" id="tdMusicPrev" aria-label="Предыдущий трек">|◀</button>
-              <button type="button" id="tdMusicPlay" class="td-music-play" aria-label="Играть или пауза">▶</button>
-              <button type="button" id="tdMusicNext" aria-label="Следующий трек">▶|</button>
+        <div class="td-sheet" id="tdToolsPanel" hidden role="dialog" aria-label="Инструменты">
+          <div class="td-sheet-box td-tools-box">
+            <div class="td-sheet-head">
+              <strong>Инструменты</strong>
+              <button type="button" class="td-sheet-close" id="tdToolsClose" aria-label="Закрыть инструменты">✕</button>
+            </div>
+            <div class="td-tools-grid">
+              <button type="button" data-td-action="dice">Броски</button>
+              <button type="button" data-td-action="rules">Справочник правил</button>
+              <button type="button" data-td-action="improv">Генератор мастера</button>
+              <button type="button" data-td-action="sessions">Сессии</button>
             </div>
           </div>
-          <div class="td-actions-extra">
-            <button type="button" data-td-action="player">Экран игроков</button>
-            <button type="button" data-td-action="sessions">Сессии</button>
-          </div>
-        </section>
+        </div>
       </div>
       <div class="td-sheet" id="tdRulesPanel" hidden role="dialog" aria-label="Справочник правил">
         <div class="td-sheet-box">
@@ -265,7 +286,7 @@
               <p id="coverLead" class="cover-lead">Персонажи, бестиарий, сессии, карта и бой — в одном окне. Без поиска по книгам за столом.</p>
               <div class="home-hero-actions">
                 <button id="coverContinue" data-pult="session" type="button" class="cover-primary">Продолжить кампанию</button>
-                <button id="coverEdit" data-pult="session" type="button" class="home-btn" hidden>Редактировать</button>
+                <button id="coverEdit" data-pult="edit" type="button" class="home-btn" hidden>Редактировать</button>
                 <button id="coverProfiles" type="button" class="home-btn" title="Профили кампаний: отдельные кампании на одном устройстве">Кампании</button>
               </div>
               <div id="campaignDesk" hidden>
@@ -420,22 +441,16 @@
     </div>
     <div class="tabview" id="view-sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden>
       <div class="sessions-wrap">
-        <section id="sessionReader" hidden aria-label="Ведение сессии">
+        <section id="sessionReader" hidden aria-label="Чтение сессии">
           <header class="run-head">
             <div><small id="runTitle"></small><strong id="runPosition" aria-live="polite"></strong></div>
-            <button type="button" id="runEdit">Редактор</button>
+            <div class="run-head-actions">
+              <button type="button" id="runClose" title="Закрыть сессию">Закрыть</button>
+              <button type="button" id="runEdit">Редактор</button>
+            </div>
           </header>
-          <div class="run-nav">
-            <button type="button" id="runPrev" aria-label="Предыдущая сцена">←</button>
-            <select id="runScenes" aria-label="Перейти к сцене"></select>
-            <button type="button" id="runNext" aria-label="Следующая сцена">→</button>
-          </div>
-          <div class="run-scene-links" id="runSceneLinks" aria-label="Инструменты сцены"></div>
-          <article id="runContent" tabindex="0" aria-label="Текст сцены"></article>
-          <form id="runNoteForm">
-            <input id="runNote" aria-label="Заметка к сцене" placeholder="Заметка к сцене…" maxlength="1500" autocomplete="off">
-            <button type="submit" class="btn-primary">Записать</button>
-          </form>
+          <nav class="run-toc" id="runToc" aria-label="Оглавление сцен" hidden></nav>
+          <article id="runContent" tabindex="0" aria-label="История сессии"></article>
           <div class="run-tools">
             <button type="button" data-run-tab="map">Карта</button>
             <button type="button" data-run-tab="battle">Бой</button>
@@ -455,6 +470,7 @@
             <button id="sessionsListToggle" class="sess-list-toggle" title="Список сессий" aria-label="Показать или скрыть список сессий" aria-expanded="true">☰</button>
             <input id="sessionTitle" class="session-title-input" placeholder="Название сессии" aria-label="Название сессии">
             <span class="hint" id="sessionSaved" role="status" aria-live="polite"></span>
+            <button id="sessionReadBtn" type="button" title="Читать сессию">Читать</button>
             <span class="menu-wrap">
               <button id="sessionActionsBtn" type="button" aria-expanded="false" title="Действия с сессией" aria-label="Действия с сессией">⋯</button>
               <div class="menu-panel" id="sessionActionsPanel">
@@ -930,7 +946,7 @@
           <span class="af-title">Ширма мастера</span>
           <span class="af-count"><span id="footerCount">0</span> блоков</span>
           <span class="af-right">
-            <span class="af-hint af-ver"><span id="appVersion">1.20.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
+            <span class="af-hint af-ver"><span id="appVersion">1.21.0</span> · <a class="af-link" href="https://github.com/chipsfirst/dm_screen/releases" target="_blank" rel="noopener noreferrer">что нового</a></span>
             <a class="af-link" href="https://boosty.to/vovkaroleplay" target="_blank" rel="noopener noreferrer">Поддержать</a>
             <a class="af-link" href="https://github.com/chipsfirst/dm_screen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </span>
@@ -1779,27 +1795,27 @@
 
 <div id="characterModalMount"></div>
 
-<script src="js/data/shop-data.js?v=1.20.0"></script>
-<script src="js/data/shop-catalog-data.js?v=1.20.0"></script>
-<script src="js/data/app-data.js?v=1.20.0"></script>
-<script src="js/data/rules-data.js?v=1.20.0"></script>
-<script src="js/data/class-progress-data.js?v=1.20.0"></script>
-<script src="js/data/books-data.js?v=1.20.0"></script>
-<script src="js/data/srd-data.js?v=1.20.0"></script>
-<script src="js/data/srd-chars-data.js?v=1.20.0"></script>
-<script src="js/data/conditions-data.js?v=1.20.0"></script>
-<script src="js/data/content-packs.js?v=1.20.0"></script>
-<script src="js/data/content-packs-extra.js?v=1.20.0"></script>
-<script src="js/data/content-packs-more.js?v=1.20.0"></script>
-<script src="js/data/content-packs-court-academy.js?v=1.20.0"></script>
-<script src="js/data/feats-data.js?v=1.20.0"></script>
-<script src="js/data/class-levels-ru.js?v=1.20.0"></script>
-<script src="js/data/subclasses-ru.js?v=1.20.0"></script>
-<script src="js/data/xphb-chars-data.js?v=1.20.0"></script>
-<script src="js/data/artificer-ru.js?v=1.20.0"></script>
-<script src="js/data/adventure-cast.js?v=1.20.0"></script>
-<script src="js/data/tiles-data.js?v=1.20.0"></script>
-<script src="js/icons.js?v=1.20.0"></script>
+<script src="js/data/shop-data.js?v=1.21.0"></script>
+<script src="js/data/shop-catalog-data.js?v=1.21.0"></script>
+<script src="js/data/app-data.js?v=1.21.0"></script>
+<script src="js/data/rules-data.js?v=1.21.0"></script>
+<script src="js/data/class-progress-data.js?v=1.21.0"></script>
+<script src="js/data/books-data.js?v=1.21.0"></script>
+<script src="js/data/srd-data.js?v=1.21.0"></script>
+<script src="js/data/srd-chars-data.js?v=1.21.0"></script>
+<script src="js/data/conditions-data.js?v=1.21.0"></script>
+<script src="js/data/content-packs.js?v=1.21.0"></script>
+<script src="js/data/content-packs-extra.js?v=1.21.0"></script>
+<script src="js/data/content-packs-more.js?v=1.21.0"></script>
+<script src="js/data/content-packs-court-academy.js?v=1.21.0"></script>
+<script src="js/data/feats-data.js?v=1.21.0"></script>
+<script src="js/data/class-levels-ru.js?v=1.21.0"></script>
+<script src="js/data/subclasses-ru.js?v=1.21.0"></script>
+<script src="js/data/xphb-chars-data.js?v=1.21.0"></script>
+<script src="js/data/artificer-ru.js?v=1.21.0"></script>
+<script src="js/data/adventure-cast.js?v=1.21.0"></script>
+<script src="js/data/tiles-data.js?v=1.21.0"></script>
+<script src="js/icons.js?v=1.21.0"></script>
 <script type="module" src="js/app/ui/00-modals-markup.js"></script>
 <script type="module" src="js/app/core/00-storage.js"></script>
 <script type="module" src="js/app/core/00-html.js"></script>

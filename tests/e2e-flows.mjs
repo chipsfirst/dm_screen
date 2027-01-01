@@ -128,6 +128,8 @@ try{
     assert(after >= 1, 'нет ни одной сессии');
     await page.locator('.session-item').first().click();
     await page.waitForTimeout(200);
+    await page.locator('#runEdit').click();
+    await page.waitForTimeout(150);
     assert((await page.locator('.si-excerpt').first().innerText().catch(() => '')).length >= 0, 'превью сессий нет');
     await page.evaluate(() => {
       const ed = document.getElementById('sessionEditor');
@@ -381,6 +383,8 @@ try{
     await mobile.waitForSelector('.tabbar [role="tab"]');
     await mobile.locator('.tabbar [data-tab="sessions"]').click();
     await mobile.waitForTimeout(250);
+    await mobile.locator('#runEdit').click();
+    await mobile.waitForTimeout(100);
     await mobile.locator('#sessionEditor').click();
     await mobile.waitForTimeout(250);
     assert(await mobile.locator('#sessionMobileBar').isVisible(), 'мобильная панель не появилась');
@@ -885,7 +889,7 @@ try{
     await page.waitForSelector('.tabbar [role="tab"]');
     await page.locator('.tabbar [data-tab="sessions"]').click();
     await page.waitForTimeout(500);
-    assert((await page.locator('#sessionEditor').innerText()).includes('Уникальный текст 456'), 'текст сессии не сохранился после перезагрузки');
+    assert((await page.locator('#runContent').innerText()).includes('Уникальный текст 456'), 'текст сессии не сохранился после перезагрузки');
     console.log('OK: сессии — сохранение после перезагрузки');
     await context.close();
   }

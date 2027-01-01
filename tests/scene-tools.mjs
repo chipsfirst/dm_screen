@@ -93,10 +93,9 @@ try {
       showTab('sessions');
     });
     await page.waitForTimeout(250);
-    await page.evaluate(() => window.ShiraRun.open());
     await page.waitForSelector('#runContent h2');
-    assert.equal(await page.innerText('#runContent h2'), 'Ворота');
-    await click('#runSceneSetup');
+    assert.equal(await page.locator('#runContent h2').first().innerText(), 'Ворота');
+    await click('[data-run-scene-setup="0"]');
     await page.waitForSelector('#sceneToolsModal:not([hidden])');
     await page.selectOption('#sceneToolMap', 'manor-hall');
     await page.selectOption('#sceneToolBattle', wolfId);
@@ -105,7 +104,7 @@ try {
     await click('#sceneToolsForm button[type=submit]');
     await page.waitForSelector('#sceneToolsModal', { state:'hidden' });
 
-    const linksHtml = await page.innerText('#runSceneLinks');
+    const linksHtml = await page.innerText('#runContent [data-run-scene-links="0"]');
     assert.match(linksHtml, /Гостиная/);
     assert.match(linksHtml, /Волчья стая/);
     assert.match(linksHtml, /Дождь/);
@@ -114,16 +113,17 @@ try {
     assert.equal(await page.evaluate(() => maps[0].markers.length), 1);
     assert.equal(await page.evaluate(() => ShiraStore.json('shirma_ambience_v1').levels.rain), 75);
 
-    await click('#runNext');
-    assert.equal(await page.innerText('#runContent h2'), 'Гостиная');
-    assert.match(await page.innerText('#runSceneLinks'), /Сцена без привязок/);
-    await click('#runPrev');
-    await page.waitForSelector('#runSceneLinks:has-text("Волчья стая")');
+    await click('#runToc [data-run-goto="1"]');
+    assert.match(await page.innerText('#runPosition'), /Сцена 2 из 2/);
+    assert.equal(await page.locator('#runContent .run-scene[data-run-scene-index="1"] h2').innerText(), 'Гостиная');
+    assert(await page.locator('#runContent [data-run-scene-links="1"]').isHidden(), 'у сцены без привязок не должно быть пустой строки связей');
+    await click('#runToc [data-run-goto="0"]');
+    await page.waitForSelector('#runContent [data-run-scene-links="0"]:has-text("Волчья стая")');
     await page.waitForTimeout(400);
     const stored = await page.evaluate(() => JSON.parse(ShiraStore.text('shirma_sessions_v1')).find(s => s.id === 'manor').sceneLinks);
     assert.ok(stored && Object.values(stored).some(l => l.mapSceneId === 'manor-hall' && l.preparedBattleId === wolfId), 'связи сцены не сохранились в сессию');
 
-    await click(`[data-run-battle="${wolfId}"]`);
+    await click(`#runContent [data-run-battle="${wolfId}"]`);
     await page.waitForSelector('#view-battle', { state:'visible' });
     assert.deepEqual(await page.evaluate(() => battleParts.map(p => p.name)), ['Волк']);
 
@@ -131,10 +131,8 @@ try {
       await page.reload();
       await page.waitForSelector('#sessionEditor', { state:'attached' });
       await page.evaluate(() => showTab('sessions'));
-      await page.waitForTimeout(250);
-      await page.evaluate(() => window.ShiraRun.open());
-      await page.waitForSelector('#runContent h2');
-      assert.match(await page.innerText('#runSceneLinks'), /Гостиная/);
+      await page.waitForSelector('#runContent .run-scene h2');
+      assert.match(await page.innerText('#runContent [data-run-scene-links="0"]'), /Гостиная/);
     }
     assert.deepEqual(errors, []);
     console.log('OK', width);

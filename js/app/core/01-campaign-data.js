@@ -54,6 +54,7 @@ const BACKUP_FIELDS = [
   { field:'battlePlace', key:'shirma_battle_place_v1', fallback:'' },
   { field:'battleNote', key:'shirma_battle_note_v1', fallback:'' },
   { field:'runDrafts', key:'shirma_session_run_drafts_v1', fallback:{}, normalize: v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {} },
+  { field:'sessionReadPos', key:'shirma_session_read_pos_v1', fallback:{}, normalize: v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {} },
   { field:'templates', key:'shirma_templates_v1', fallback:[], read: () => (typeof blockTemplates !== 'undefined' ? blockTemplates : readStoreJson('shirma_templates_v1', [])), normalize: normalizeBackupTemplates },
   { field:'sessionTemplates', key:'shirma_session_templates_v1', fallback:[], normalize: normalizeBackupSessionTemplates },
   { field:'contentPacks', key:'shirma_content_packs_v1', fallback:[], normalize: v => Array.isArray(v) ? (typeof window.sanitizeContentPacks === 'function' ? window.sanitizeContentPacks(v) : v) : undefined }

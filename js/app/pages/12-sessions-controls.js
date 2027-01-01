@@ -137,7 +137,7 @@ function bindSessionControls(){
     pushUndo('удаление сессии');
     sessions = sessions.filter(s=>s.id!==activeSessionId);
     persistSessions();
-    if(sessions.length){ selectSession(sessions[0].id); } else { activeSessionId=null; const t=document.getElementById('sessionTitle'); const e=document.getElementById('sessionEditor'); if(t)t.value=''; if(e)e.innerHTML=''; renderSessionsList(); }
+    if(sessions.length){ selectSession(sessions[0].id); } else { activeSessionId=null; const sr=document.getElementById('sessionReader'); if(sr) sr.hidden=true; const t=document.getElementById('sessionTitle'); const e=document.getElementById('sessionEditor'); if(t)t.value=''; if(e)e.innerHTML=''; renderSessionsList(); }
   });
   const mdBtn=document.getElementById('sessionExportMd');
   if(mdBtn) mdBtn.addEventListener('click', exportSessionMd);

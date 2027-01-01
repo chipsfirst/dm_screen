@@ -63,6 +63,7 @@
     "shirma_schema_version",
     "shirma_session_rail_collapsed",
     "shirma_session_run_drafts_v1",
+    "shirma_session_read_pos_v1",
     "shirma_session_templates_v1",
     "shirma_session_last_v1",
     "shirma_sessions_v1",
