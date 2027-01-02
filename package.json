@@ -9,9 +9,6 @@
     "test:source": "node tests/smoke-source.mjs",
     "test": "npm run test:unit && npm run test:static",
     "test:tactics": "node tests/battle-plan.mjs",
-    "test:session": "node tests/session-run.mjs",
-    "test:scenes": "node tests/scene-tools.mjs",
-    "test:desk": "node tests/table-desk.mjs",
     "test:kb": "node tests/knowledge-links.mjs",
     "test:escape": "node tests/escape-panel.mjs",
     "test:profiles": "node tests/profiles.mjs",
@@ -27,7 +24,7 @@
     "test:resilience": "node tests/e2e-resilience.mjs",
     "test:perf": "node tests/perf-budget.mjs",
     "test:graph": "node tests/module-graph.mjs",
-    "test:all": "npm run lint && npm run typecheck && npm run test:unit && npm run test:static && npm run test:source && npm run test:domain && npm run test:graph && bash packaging/pack_web.sh dist && npm run test:e2e && npm run test:visual && npm run test:mobile && npm run test:session && npm run test:scenes && npm run test:desk && npm run test:kb && npm run test:escape && npm run test:profiles && npm run test:fit && npm run test:tactics && npm run style:check && npm run test:smoke && npm run test:resilience && npm run test:perf"
+    "test:all": "npm run lint && npm run typecheck && npm run test:unit && npm run test:static && npm run test:source && npm run test:domain && npm run test:graph && bash packaging/pack_web.sh dist && npm run test:e2e && npm run test:visual && npm run test:mobile && npm run test:kb && npm run test:escape && npm run test:profiles && npm run test:fit && npm run test:tactics && npm run style:check && npm run test:smoke && npm run test:resilience && npm run test:perf"
   },
   "devDependencies": {
     "eslint": "^9.39.5",

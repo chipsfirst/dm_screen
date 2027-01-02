@@ -48,10 +48,7 @@ const server = await serve();
 const browser = await chromium.launch({ headless: true });
 const errors = [];
 async function clickTab(page, name){
-  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
-  if(await direct.isVisible()){ await direct.click(); return; }
-  await page.locator('#tabMoreBtn').click();
-  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+  await page.locator(`.tabbar [data-tab="${name}"]`).click();
 }
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });

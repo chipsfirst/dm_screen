@@ -32,6 +32,24 @@ function battleSpeedLabel(p){
   const info = monsterBlockInfo(b);
   return info.sp ? String(info.sp) : '—';
 }
+const SAVE_LABEL = ['Сил','Лов','Тел','Инт','Мдр','Хар'];
+function saveBonusOf(p, idx){
+  const md = (()=>{ try{ const b = statBlockOf(p); return b && b.mdata ? b.mdata : null; }catch(e){ return null; } })();
+  const text = String(p.sav || (md && md.sav) || '');
+  const m = text.match(new RegExp('(?:' + SAVE_LABEL[idx] + '|' + SAVE_LABEL[idx].toUpperCase() + '\\w{0,2})\\s*([+\\-−]\\d+)'));
+  if(m) return parseInt(String(m[1]).replace('−','-'),10) || 0;
+  const stats = p.stats || (md && md.stats) || null;
+  const v = stats && stats[idx] != null ? +stats[idx] : 10;
+  return Math.floor((v - 10) / 2);
+}
+function battleSavesHtml(p){
+  const saves = SAVE_LABEL.map((label, idx) => {
+    const bonus = saveBonusOf(p, idx);
+    const txt = (bonus >= 0 ? '+' : '−') + Math.abs(bonus);
+    return `<button type="button" class="arena-save" data-save-roll="${idx}" data-save-label="${label}" data-save-bonus="${bonus}" data-save-bid="${escapeHtml(p.id)}" title="Спасбросок ${label}: d20 ${txt}">${label} <b>${txt}</b></button>`;
+  }).join('');
+  return `<div class="arena-row arena-saves-row"><span class="lbl">Спасброски</span><div class="arena-saves" aria-label="Спасброски">${saves}</div></div>`;
+}
 function battleHeroSubtitle(p){
   const b = statBlockOf(p);
   if(p.side === 'char'){
@@ -260,6 +278,7 @@ function battleHeroHtml(p, curId){
       <span class="lbl">Счётчики</span>
       <span class="arena-counters">${battleCountersHtml(p)}</span>
     </div>
+    ${battleSavesHtml(p)}
     ${battleCombatHtml(p)}
     <div class="arena-actions">
       <button type="button" class="btn primary arena-next" data-arena-next title="Следующий ход (N)">Следующий ход ▸ <kbd>N</kbd></button>
@@ -334,12 +353,12 @@ function renderBattleTurn(){
 }
 Object.assign(window, {
   battleSorted, statusTone, statusToneClass, battleHpShort, battleRailTagsHtml,
-  renderBattle, updateBattlePickBtn, renderBattleTurn,
+  renderBattle, updateBattlePickBtn, renderBattleTurn, saveBonusOf, SAVE_LABEL,
   woundState, woundTag, hpPct, hpBarTag, deathTag, tempHpTag, hpMaxTag
 });
 
 export {
   battleSorted, statusTone, statusToneClass, battleHpShort, battleRailTagsHtml,
-  renderBattle, updateBattlePickBtn, renderBattleTurn,
+  renderBattle, updateBattlePickBtn, renderBattleTurn, saveBonusOf, SAVE_LABEL,
   woundState, woundTag, hpPct, hpBarTag, deathTag, tempHpTag, hpMaxTag
 };

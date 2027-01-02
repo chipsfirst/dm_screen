@@ -23,10 +23,7 @@ function serve(){
 
 function assert(ok, msg){ if(!ok) throw new Error(msg); }
 async function clickTab(page, name){
-  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
-  if(await direct.isVisible()){ await direct.click(); return; }
-  await page.locator('#tabMoreBtn').click();
-  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+  await page.locator(`.tabbar [data-tab="${name}"]`).click();
 }
 const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
 
@@ -128,8 +125,7 @@ try{
     assert(after >= 1, 'нет ни одной сессии');
     await page.locator('.session-item').first().click();
     await page.waitForTimeout(200);
-    await page.locator('#runEdit').click();
-    await page.waitForTimeout(150);
+    await page.waitForSelector('#sessionEditor', { state:'visible' });
     assert((await page.locator('.si-excerpt').first().innerText().catch(() => '')).length >= 0, 'превью сессий нет');
     await page.evaluate(() => {
       const ed = document.getElementById('sessionEditor');
@@ -383,8 +379,7 @@ try{
     await mobile.waitForSelector('.tabbar [role="tab"]');
     await mobile.locator('.tabbar [data-tab="sessions"]').click();
     await mobile.waitForTimeout(250);
-    await mobile.locator('#runEdit').click();
-    await mobile.waitForTimeout(100);
+    await mobile.waitForSelector('#sessionEditor', { state:'visible' });
     await mobile.locator('#sessionEditor').click();
     await mobile.waitForTimeout(250);
     assert(await mobile.locator('#sessionMobileBar').isVisible(), 'мобильная панель не появилась');
@@ -458,8 +453,11 @@ try{
       cards: document.querySelectorAll('#maList .ma-card').length,
       countText: document.getElementById('maCount').textContent
     }));
-    assert(counts.cards === 61, `раздел «Мастеру»: статей ${counts.cards} (${counts.countText})`);
-    assert(/61/.test(counts.countText), `счётчик статей неверный: ${counts.countText}`);
+    assert(counts.cards === 73, `раздел «Мастеру»: статей ${counts.cards} (${counts.countText})`);
+    assert(/73/.test(counts.countText), `счётчик статей неверный: ${counts.countText}`);
+    for(const name of ['Sly Flourish','The Alexandrian','Questing Beast','The DM Lair']){
+      assert(await page.locator(`#maSide [data-ma-author="${name}"]`).count() === 1, `раздел «Мастеру»: нет фильтра автора ${name}`);
+    }
     await page.fill('#maSearch', 'Баровия заново');
     await page.waitForTimeout(150);
     assert(await page.locator('#maList .ma-card').count() >= 1, 'поиск по статьям не сработал');
@@ -472,19 +470,23 @@ try{
     await page.waitForTimeout(150);
     assert(await page.evaluate(() => blocks.length) === before + 1, 'статья не добавилась на ширму');
     await page.locator('#maSide [data-ma-back]').first().click();
+    await page.fill('#maSearch', 'Структура сценария');
+    await page.waitForTimeout(120);
+    assert(await page.locator('#maList .ma-card').count() >= 1, 'поиск по новым статьям не сработал');
+    assert(/The Alexandrian/.test(await page.locator('#maList .ma-card .ma-card-meta').first().innerText()), 'метаданные новой статьи не показаны');
     await page.fill('#maSearch', '');
     await page.waitForTimeout(120);
     const authorOptions = await page.locator('#maSide [data-ma-author]').count();
     assert(authorOptions > 2, `фильтр по автору не заполнен: ${authorOptions}`);
     await page.locator('[data-ma-unread]').click();
     await page.waitForTimeout(120);
-    assert(await page.locator('#maList .ma-card').count() === 60, 'фильтр «Непрочитанные» не сработал');
+    assert(await page.locator('#maList .ma-card').count() === 72, 'фильтр «Непрочитанные» не сработал');
     assert(await page.locator('#maList .ma-card.is-read').count() === 0, 'прочитанная статья осталась в непрочитанных');
     await page.locator('[data-ma-unread]').click();
     await page.locator('#maSide [data-ma-author]').nth(1).click();
     await page.waitForTimeout(120);
     const byAuthor = await page.locator('#maList .ma-card').count();
-    assert(byAuthor > 0 && byAuthor < 61, `фильтр по автору не сработал: ${byAuthor}`);
+    assert(byAuthor > 0 && byAuthor < 73, `фильтр по автору не сработал: ${byAuthor}`);
     await page.locator('#maSide [data-ma-author=""]').click();
     await page.locator('#maSide [data-ma-sort="short"]').click();
     await page.waitForTimeout(120);
@@ -695,6 +697,14 @@ try{
     await page.locator('#battlePartyAdd').click();
     await page.waitForTimeout(300);
     assert(await page.locator('.battle-card').count() === 2, 'партия не добавилась в бой');
+    await page.locator('.battle-card').first().click();
+    await page.waitForTimeout(200);
+    assert((await page.locator('.arena-saves .arena-save').count()) === 6, 'на карточке боя нет шести спасбросков');
+    const saveBtn = page.locator('.arena-saves .arena-save').first();
+    assert(/[+\-−]\d+/.test(await saveBtn.innerText()), 'у спасброска не показан модификатор');
+    await saveBtn.click();
+    await page.waitForTimeout(200);
+    assert((await page.locator('#battleLogItems').innerText()).toLowerCase().includes('спасбросок'), 'бросок спасброска с карточки не попал в журнал');
     const initsBefore = await page.locator('.bt-init').evaluateAll(els => els.map(e => e.value));
     await page.locator('#battleMoreBtn').click();
     await page.locator('#battleRollInit').click();
@@ -889,7 +899,7 @@ try{
     await page.waitForSelector('.tabbar [role="tab"]');
     await page.locator('.tabbar [data-tab="sessions"]').click();
     await page.waitForTimeout(500);
-    assert((await page.locator('#runContent').innerText()).includes('Уникальный текст 456'), 'текст сессии не сохранился после перезагрузки');
+    assert((await page.locator('#sessionEditor').innerText()).includes('Уникальный текст 456'), 'текст сессии не сохранился после перезагрузки');
     console.log('OK: сессии — сохранение после перезагрузки');
     await context.close();
   }
@@ -1212,35 +1222,6 @@ try{
     });
     assert(noteOk, 'энкаунтер не стал заметкой с доктриной');
     console.log('OK: импорт внешнего JSON — монстр и энкаунтер');
-    await context.close();
-  }
-
-
-  {
-    const { context, page } = await fresh();
-    await page.evaluate(() => {
-      battleParts.push(makeBattleParticipant({ name:'Худ-воин', side:'opp', hp:12, hpMax:12, ac:13, init:15 }));
-      battleParts.push(makeBattleParticipant({ name:'Худ-маг', side:'char', hp:9, hpMax:9, ac:12, init:5 }));
-      battleTurn.turnId = battleParts[0].id;
-      renderBattle();
-      document.getElementById('btnTableHud').click();
-    });
-    await page.waitForTimeout(700);
-    assert(await page.locator('#tableHud').isVisible(), 'HUD не включился');
-    assert(!(await page.locator('#hudRoster').isHidden()), 'состав боя не показался в HUD');
-    assert(await page.locator('#hudRoster .th-row').count() === 2, 'в HUD не все участники');
-    assert((await page.locator('#hudRoster .th-row.cur .th-row-name').innerText()).includes('Худ-воин'), 'текущий ход не подсвечен');
-    assert((await page.locator('#hudRoster .th-row').first().innerText()).includes('12/12'), 'ХП не показаны в HUD');
-    const firstTurn = await page.evaluate(() => battleTurn.turnId);
-    await page.locator('#hudNext').click();
-    await page.waitForTimeout(400);
-    const afterTurn = await page.evaluate(() => battleTurn.turnId);
-    assert(afterTurn !== firstTurn, 'кнопка ▸ в HUD не передала ход');
-    await page.locator('#hudRoster .th-row').last().click();
-    await page.waitForTimeout(200);
-    const sel = await page.evaluate(() => battleSelId);
-    assert(sel === afterTurn, 'клик по строке HUD не выбрал участника');
-    console.log('OK: HUD — состав боя, ХП и следующий ход');
     await context.close();
   }
 

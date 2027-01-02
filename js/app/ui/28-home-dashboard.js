@@ -22,13 +22,6 @@ import { hpMaxOf, hpCurOf } from './02-render-hp.js';
   const lead = document.getElementById('coverLead');
   const kicker = document.getElementById('coverKicker');
   const welcome = [coverTitle,lead,kicker].map(el => el?.textContent);
-  function readState(id){
-    try{
-      const all = JSON.parse(ShiraStore.text('shirma_session_read_pos_v1') || '{}');
-      const p = all && all[id];
-      return p && typeof p === 'object' ? p : null;
-    }catch(e){ return null; }
-  }
   function renderDesk(s, party){
     const desk = document.getElementById('campaignDesk');
     const resume = document.getElementById('coverContinue');
@@ -37,10 +30,9 @@ import { hpMaxOf, hpCurOf } from './02-render-hp.js';
     root.classList.toggle('has-campaign', active);
     document.getElementById('coverEdit').hidden = !active;
     resume.dataset.pult = active ? 'run' : 'session';
-    resume.textContent = active ? 'Читать сессию' : 'Создать кампанию';
-    const reading = active ? readState(s.id) : null;
+    resume.textContent = active ? 'Открыть сессию' : 'Создать кампанию';
     coverTitle.textContent = active ? s.title || 'Без названия' : welcome[0];
-    lead.textContent = active ? (reading?.sceneTitle ? 'Место чтения: ' + reading.sceneTitle : 'Откройте сессию — история готова для чтения.') : welcome[1];
+    lead.textContent = active ? 'Откройте сессию — текст и заметки под рукой.' : welcome[1];
     kicker.textContent = active ? ['Текущая сессия',sessionDate(s)].filter(Boolean).join(' · ') : welcome[2];
     if(!active) return;
     const people = document.getElementById('deskParty');
@@ -254,14 +246,7 @@ import { hpMaxOf, hpCurOf } from './02-render-hp.js';
       if(kind === 'newsession' || !sessions.length) document.getElementById('sessionNew')?.click();
       else {
         if(id && id !== activeSessionId && findSession(id)) selectSession(id);
-        if(kind === 'task'){
-          document.getElementById('sessionReader').dispatchEvent(new CustomEvent('run-task',{detail:Number(step)}));
-        }else if(kind === 'edit'){
-          document.getElementById('sessionReader').hidden = true;
-          document.getElementById('sessionEditor')?.focus({preventScroll:true});
-        }else if(window.ShiraRun && typeof window.ShiraRun.open === 'function'){
-          window.ShiraRun.open();
-        }
+        if(kind === 'edit' || kind === 'task') document.getElementById('sessionEditor')?.focus({preventScroll:true});
       }
     } else if(kind === 'pc'){
       openPcCard();
@@ -315,9 +300,6 @@ import { hpMaxOf, hpCurOf } from './02-render-hp.js';
 
   document.getElementById('pultChronicle')?.addEventListener('click', () => {
     document.getElementById('btnChronicle')?.click();
-  });
-  document.getElementById('pultTableMode')?.addEventListener('click', () => {
-    document.getElementById('btnTableMode')?.click();
   });
   document.querySelectorAll('.tab').forEach(t => {
     if(t.dataset.tab === 'home') t.addEventListener('click', () => setTimeout(render, 60));

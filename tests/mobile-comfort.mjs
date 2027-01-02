@@ -29,8 +29,7 @@ try {
     await tap('#tab-sessions');
     await page.waitForSelector('#sessionEmpty .se-touch');
     await shot('session');
-    await tap('#tabMoreBtn');
-    await tap('#tabMoreMenu [data-tab=battle]');
+    await tap('.tabbar [data-tab=battle]');
     await shot('battle');
     assert(await page.locator('#battleToolbar').evaluate(el => el.scrollWidth <= el.clientWidth));
     await openEncounter();
@@ -65,13 +64,7 @@ try {
     await page.waitForSelector('#battleToolbar > #battleAddChar');
     await page.setViewportSize({width,height});
     await page.waitForSelector('#battleMorePanel #battleAddChar', {state:'attached'});
-    await tap('#tabMoreBtn');
-    await tap('.prep-edit');
-    await tap('#tabMoreMenu input[value=master]');
-    await tap('#tabMoreMenu input[value=battle]');
-    await shot('settings');
-    await tap('#tabMoreMenu div button');
-    await page.waitForSelector('#tab-battle');
+    await page.waitForSelector('#tab-master');
     await tap('#btnLibraryTop');
     await tap('[data-star=btnInventory]');
     await tap('[data-tool-group=favorites]');

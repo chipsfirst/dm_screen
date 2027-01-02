@@ -70,7 +70,6 @@ import { GenImprov } from '../pages/14-generators-improv.js';
           <button type="button" class="escape-reroll" data-escape-reroll="${kind}" title="Сгенерировать другой вариант">Другое</button>
         </div>
         <p>${esc(item.text)}</p>
-        <button type="button" class="escape-save" data-escape-save="${kind}">В текущую сцену</button>
       </article>`;
     }).join('');
   }
@@ -93,20 +92,6 @@ import { GenImprov } from '../pages/14-generators-improv.js';
         render();
       }
       return;
-    }
-    const save = e.target.closest('[data-escape-save]');
-    if(save){
-      const kind = save.dataset.escapeSave;
-      const item = rolls[kind];
-      if(!item) return;
-      const ok = !!(window.ShiraRun && typeof window.ShiraRun.append === 'function' && window.ShiraRun.append(item.text, item.label));
-      if(ok){
-        save.textContent = 'Добавлено';
-        save.disabled = true;
-        toast('Добавлено в текущую сцену: ' + item.label);
-      }else{
-        toast('Сначала откройте сессию и сцену');
-      }
     }
   });
   refreshBtn?.addEventListener('click', () => { rollAll(); render(); });

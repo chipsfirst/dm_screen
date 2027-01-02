@@ -16,7 +16,7 @@ try {
     await context.addInitScript(() => {
       try{
         localStorage.setItem('shirma_theme_v1', 'light');
-        localStorage.setItem('shirma_sessions_v1', JSON.stringify([{ id:'s1', title:'Маяк на краю моря', date:'2026-12-31', status:'play', mode:'prep', tags:['море'], links:[], participants:[], sceneLinks:{},
+        localStorage.setItem('shirma_sessions_v1', JSON.stringify([{ id:'s1', title:'Маяк на краю моря', date:'2026-12-31', status:'play', tags:['море'], links:[], participants:[],
           html:'<h1>Старый причал</h1><p>Сквозь туман пробивается свет маяка.</p><div class="org-task"><input type="checkbox" class="org-check"><span class="org-task-text">Разыскать смотрителя</span></div><h1>Винтовая лестница</h1><p>Камень дрожит.</p>' }]));
         localStorage.setItem('shirma_session_last_v1','s1');
       }catch(e){}

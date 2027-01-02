@@ -45,7 +45,6 @@ function activateSession(id){
 function selectSession(id){
   const s=findSession(id); if(!s) return;
   if(activeSessionId && activeSessionId!==id){
-    if(window.ShiraRun && typeof window.ShiraRun.remember==='function') window.ShiraRun.remember();
     const prev=findSession(activeSessionId);
     if(prev){ prev.html=document.getElementById('sessionEditor')?.innerHTML.replace(/\u200b/g,'') || prev.html; callSessionHook('pushVersion', prev, 'Перед переключением'); }
   }
@@ -58,8 +57,7 @@ function selectSession(id){
   if(sv) sv.textContent = s.updated ? sessionSavedLabel(s.updated) : '';
   renderSessionsList();
   if(typeof updateSessionEmpty==='function') updateSessionEmpty();
-  if(typeof renderSessionLinks==='function') callSessionHook('renderLinks', );
-  if(window.ShiraRun && typeof window.ShiraRun.open==='function') window.ShiraRun.open();
+  if(typeof renderSessionLinks==='function') callSessionHook('renderLinks');
 }
 function openSessionById(id){
   showTab('sessions');
@@ -75,8 +73,6 @@ function newSession(silent, opts){
   sessions.unshift(s);
   persistSessions();
   activateSession(s.id);
-  const reader=document.getElementById('sessionReader');
-  if(reader) reader.hidden=true;
   const titleEl=document.getElementById('sessionTitle');
   const ed=document.getElementById('sessionEditor');
   if(titleEl) titleEl.value=s.title;

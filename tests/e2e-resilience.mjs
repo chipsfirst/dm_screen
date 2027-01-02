@@ -23,10 +23,7 @@ function serve(){
 
 function assert(ok, msg){ if(!ok) throw new Error(msg); }
 async function clickTab(page, name){
-  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
-  if(await direct.isVisible()){ await direct.click(); return; }
-  await page.locator('#tabMoreBtn').click();
-  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+  await page.locator(`.tabbar [data-tab="${name}"]`).click();
 }
 
 const server = await serve();

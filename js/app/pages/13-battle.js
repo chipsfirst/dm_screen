@@ -6,7 +6,7 @@ import { statBlockOf, monsterBlockInfo, openStatBlock, closeStatBlock } from './
 import { publishPlayerScreen, openPlayerScreen } from './13-battle-player.js';
 import { saveBattleLog, loadBattleLog, battleLogPush, loadBattleNote, saveBattleNote, renderBattleLog } from './13-battle-log.js';
 import { renderBattlePlace, setBattlePlace, loadBattleTurn, saveBattleTurn } from './13-battle-turn.js';
-import { battleSorted, battleHpShort, battleRailTagsHtml, renderBattle, updateBattlePickBtn, woundState, woundTag, hpBarTag, deathTag, tempHpTag, hpMaxTag } from './13-battle-view.js';
+import { battleSorted, battleHpShort, battleRailTagsHtml, renderBattle, updateBattlePickBtn, woundState, woundTag, hpBarTag, deathTag, tempHpTag, hpMaxTag, saveBonusOf, SAVE_LABEL } from './13-battle-view.js';
 import { toggleStatus, renderStatusPalette, closeStatusPalette, paletteIsOpen } from './13-battle-palette.js';
 import { loadBattleLair, renderBattleLair, battleLairUse, clearBattleLair, battleLairSet, battleLairResetCur, battleLairNewRound, battleLairSnapshot, restoreBattleLairSnapshot, resetTurnCounters, useBattleCounter, battleMoraleCheck, battleMoraleAuto, battleMonsterModifier } from './13-battle-tools.js';
 /* ════════════ Вкладка «Бой» ════════════ */
@@ -573,16 +573,6 @@ function syncBattleParticipantsToSources(){
   return any;
 }
 const SAVE_AB = { сил:0, str:0, лов:1, dex:1, тел:2, con:2, инт:3, int:3, мдр:4, муд:4, wis:4, хар:5, cha:5 };
-const SAVE_LABEL = ['Сил','Лов','Тел','Инт','Мдр','Хар'];
-function saveBonusOf(p, idx){
-  const md = (()=>{ try{ const b = statBlockOf(p); return b && b.mdata ? b.mdata : null; }catch(e){ return null; } })();
-  const text = String(p.sav || (md && md.sav) || '');
-  const m = text.match(new RegExp('(?:' + SAVE_LABEL[idx] + '|' + SAVE_LABEL[idx].toUpperCase() + '\\w{0,2})\\s*([+\\-−]\\d+)'));
-  if(m) return parseInt(String(m[1]).replace('−','-'),10) || 0;
-  const stats = p.stats || (md && md.stats) || null;
-  const v = stats && stats[idx] != null ? +stats[idx] : 10;
-  return Math.floor((v - 10) / 2);
-}
 function defenseAdjust(p, amount, type){
   if(!type || !amount) return amount;
   const md = (()=>{ try{ const b = statBlockOf(p); return b && b.mdata ? b.mdata : null; }catch(e){ return null; } })();

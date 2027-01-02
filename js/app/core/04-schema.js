@@ -104,25 +104,13 @@ function normalizeSession(raw){
   out.title = String(raw.title || 'Сессия').slice(0, 160);
   out.html = typeof raw.html === 'string' ? sanitizeSessionHtml(raw.html).slice(0, 500000) : '';
   out.status = ['plan', 'play', 'done'].includes(raw.status) ? raw.status : 'plan';
-  out.mode = ['play', 'recap'].includes(raw.mode) ? raw.mode : 'prep';
   out.date = String(raw.date || '').slice(0, 40);
   out.updated = Number.isFinite(+raw.updated) ? +raw.updated : Date.now();
   out.links = Array.isArray(raw.links) ? raw.links.filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 80) : [];
   out.tags = Array.isArray(raw.tags) ? raw.tags.filter(x => typeof x === 'string').map(x => x.slice(0, 40)).slice(0, 30) : [];
   out.participants = Array.isArray(raw.participants) ? raw.participants.filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 30) : [];
-  out.sceneLinks = {};
-  if(raw.sceneLinks && typeof raw.sceneLinks === 'object' && !Array.isArray(raw.sceneLinks)){
-    Object.entries(raw.sceneLinks).slice(0, 200).forEach(([key, value]) => {
-      if(!value || typeof value !== 'object' || Array.isArray(value)) return;
-      const mapSceneId = String(value.mapSceneId || '').slice(0, 80);
-      const preparedBattleId = String(value.preparedBattleId || '').slice(0, 80);
-      const ambience = ['tavern', 'rain', 'forest', 'cave'].includes(value.ambience) ? value.ambience : '';
-      const cast = String(value.cast || '').trim().slice(0, 400);
-      if(mapSceneId || preparedBattleId || ambience || cast){
-        out.sceneLinks[String(key).slice(0, 200)] = { mapSceneId, preparedBattleId, ambience, cast };
-      }
-    });
-  }
+  delete out.mode;
+  delete out.sceneLinks;
   out.versions = Array.isArray(raw.versions)
     ? raw.versions.filter(x => x && typeof x === 'object').slice(0, 30).map(v => Object.assign({}, v, {
         html: typeof v.html === 'string' ? sanitizeSessionHtml(v.html).slice(0, 500000) : ''

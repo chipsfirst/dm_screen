@@ -144,8 +144,9 @@ try{
     eq('damage parse bad', parseBattleDamage('abc'), null);
 
     eq('normalizeSession invalid', normalizeSession(null), null);
-    const ns = normalizeSession({ id:'s1', title:'Игра', status:'bad', mode:'bad', links:['a',2,'a'], tags:['x',3], participants:['p',null], versions:'x' });
-    eq('normalizeSession fields', [ns.id, ns.status, ns.mode, ns.links, ns.tags, ns.participants, ns.versions], ['s1','plan','prep',['a','a'],['x'],['p'],[]]);
+    const ns = normalizeSession({ id:'s1', title:'Игра', status:'bad', mode:'bad', sceneLinks:{old:true}, links:['a',2,'a'], tags:['x',3], participants:['p',null], versions:'x' });
+    eq('normalizeSession fields', [ns.id, ns.status, ns.links, ns.tags, ns.participants, ns.versions], ['s1','plan',['a','a'],['x'],['p'],[]]);
+    eq('normalizeSession drops legacy fields', ['mode' in ns, 'sceneLinks' in ns], [false,false]);
     eq('normalizeSessions filter', normalizeSessions([{ id:'a' }, null, 'bad', { id:'b' }]).map(x => x.id), ['a','b']);
     const nb = normalizeBlockList([
       { type:'note', title:'A', stats:[99,1,10,10,10,10], links:['x','x',''] },
@@ -201,7 +202,6 @@ try{
     eq('session markdown no script', md.includes('alert(1)'), false);
     eq('safeFileName', safeFileName('a/b:c*'), 'a_b_c_');
     eq('session status', [sessionStatusOf({status:'done'}), sessionStatusOf({status:'bad'}), sessionStatusLabel('play')], ['done','plan','идёт']);
-    eq('session mode', [sessionModeOf({mode:'recap'}), sessionModeOf({})], ['recap','prep']);
     eq('session date', localIsoDate(new Date(2026, 0, 5)), '2026-01-05');
     eq('session tags', sessionTags({ html:'<p>План #Лес и #бой, ещё #лес</p>' }), ['лес','бой']);
     eq('session task stats', sessionTaskStats({ html:'<div class="org-task"><input type="checkbox" checked></div><div class="org-task"><input type="checkbox"></div>' }), { total:2, done:1 });

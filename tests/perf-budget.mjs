@@ -28,10 +28,7 @@ function median(a){
   return b[Math.floor(b.length/2)];
 }
 async function clickTab(page, name){
-  const direct = page.locator(`.tabbar [data-tab="${name}"]`);
-  if(await direct.isVisible()){ await direct.click(); return; }
-  await page.locator('#tabMoreBtn').click();
-  await page.locator(`#tabMoreMenu [data-tab="${name}"]`).click();
+  await page.locator(`.tabbar [data-tab="${name}"]`).click();
 }
 
 const BUDGET = { dcl: 2000, load: 3000, tab: 400, lazy: 1500, heap: 260 * 1024 * 1024 };

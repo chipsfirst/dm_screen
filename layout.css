@@ -185,7 +185,6 @@
 .sessions-wrap.focus-mode .editor-toolbar > *{display:none}
 .sessions-wrap.focus-mode .editor-toolbar .outline-wrap{display:inline-flex}
 .sessions-wrap.focus-mode #sessionsListToggle{display:none}
-.sessions-wrap.read-mode .session-empty{display:none!important}
 #sessionFocus[aria-pressed="true"]{background:linear-gradient(180deg,var(--sel),var(--sel2)); color:var(--sel-text); border-color:var(--card-edge-hi)}
 
 .session-empty{position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; padding:20px; pointer-events:none}
@@ -368,20 +367,6 @@
 .sr-carry{float:right; margin-left:6px; padding:0 4px!important; min-height:0; border:0; background:transparent; color:var(--muted); font-size:11px; cursor:pointer}
 .sr-carry:hover{color:var(--accent2)}
 
-/* Режимы сессии */
-.sm-modes{display:flex; gap:2px}
-.sm-modes button{min-height:24px; padding:2px 7px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--muted); font-size:10.5px; cursor:pointer}
-.sm-modes button[aria-pressed="true"]{background:linear-gradient(180deg,var(--sel),var(--sel2)); color:var(--sel-text); border-color:var(--card-edge-hi)}
-.sessions-wrap.mode-play .sessions-list,
-.sessions-wrap.mode-play .session-rail,
-.sessions-wrap.mode-play .session-links,
-.sessions-wrap.mode-play .editor-toolbar{display:none}
-.sessions-wrap.mode-play .session-editor{font-size:17px}
-.sessions-wrap.mode-play .session-editor > *{max-width:760px}
-.sessions-wrap.mode-recap .session-links{display:none}
-.sessions-wrap.mode-recap .session-editor > *{max-width:720px}
-.sessions-wrap.mode-play #sessionRailBtn{display:none}
-
 /* Нижняя панель форматирования на телефоне */
 .session-mobilebar{display:none}
 @media (max-width:820px){
@@ -420,7 +405,7 @@
 #sessionMetaToggle[aria-expanded="false"]{opacity:.7}
 #sessionFormatBtn[aria-expanded="true"]{background:linear-gradient(180deg,var(--sel),var(--sel2)); color:var(--sel-text); border-color:var(--card-edge-hi)}
 .session-meta{padding:4px 8px}
-.sm-status button,.sm-modes button{min-height:23px}
+.sm-status button{min-height:23px}
 @media (max-width:820px){
   .sessions-editor.format-open .editor-toolbar{top:138px; left:8px; right:8px; width:auto; max-width:none; max-height:60vh; overflow:auto}
 }

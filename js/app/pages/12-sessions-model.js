@@ -18,9 +18,6 @@ function sessionStatusOf(s){
 function sessionStatusLabel(st){
   return st === 'done' ? 'проведена' : st === 'play' ? 'идёт' : 'запланирована';
 }
-function sessionModeOf(s){
-  return s && (s.mode === 'play' || s.mode === 'recap') ? s.mode : 'prep';
-}
 function sessionMonthLabel(s){
   const raw = s && s.date ? s.date + 'T00:00:00' : null;
   const d = raw ? new Date(raw) : new Date((s && (s.updated || s.created)) || Date.now());
@@ -62,4 +59,4 @@ function sessionVersionTime(ts){
 }
 
 
-export { localIsoDate, sessionDate, sessionStatusOf, sessionStatusLabel, sessionModeOf, sessionMonthLabel, sessionPlain, sessionTaskStats, sessionTags, sessionVersionTime };
+export { localIsoDate, sessionDate, sessionStatusOf, sessionStatusLabel, sessionMonthLabel, sessionPlain, sessionTaskStats, sessionTags, sessionVersionTime };

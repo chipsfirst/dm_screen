@@ -8,7 +8,7 @@ import { renderSessionLinks } from '../ui/17-sessions-ext.js';
 import { setSessionHooks } from './12-sessions-hooks.js';
 import { loadSessions, persistSessions, ensureSessions, findSession, sessionSavedLabel } from './12-sessions-storage.js';
 import { htmlToMarkdown, safeFileName, downloadFile, openExternalLink } from './12-sessions-export.js';
-import { sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, sessionModeOf, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate } from './12-sessions-model.js';
+import { sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate } from './12-sessions-model.js';
 import { stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds } from './12-sessions-html.js';
 import { headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading } from './12-sessions-org.js';
 
@@ -124,7 +124,7 @@ function insertImageIntoSession(file){
 
 Object.assign(window, {
   openSessionById, loadSessions, persistSessions, ensureSessions, renderSessionsList, selectSession, saveFile, findSession, pushSessionVersion,
-  htmlToMarkdown, safeFileName, downloadFile, openExternalLink, sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, sessionModeOf, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate, stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds, headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading, sessionSavedLabel, saveSessionFolds
+  htmlToMarkdown, safeFileName, downloadFile, openExternalLink, sessionStatusOf, sessionStatusLabel, sessionTags, sessionTaskStats, localIsoDate, sessionMonthLabel, sessionPlain, sessionVersionTime, sessionDate, stripSessionHtml, hydrateSessionHtml, ensureTaskDeleteButtons, isSessionHeading, applySessionFolds, headingSectionNodes, currentHeading, caretAtTaskEdge, insertSessionTask, cycleSessionHeading, cycleHeadingTodo, moveCurrentHeading, sessionSavedLabel, saveSessionFolds
 });
 
 export {};

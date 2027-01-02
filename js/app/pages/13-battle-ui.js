@@ -321,6 +321,13 @@ function bindBattle(){
         if(p) battleRoll(p, 'атака' + (atkRoll.dataset.actName ? ' «' + atkRoll.dataset.actName + '»' : ''), +atkRoll.dataset.atkBonus);
         return;
       }
+      const saveRoll = e.target.closest('[data-save-roll][data-save-bid]');
+      if(saveRoll){
+        e.preventDefault(); e.stopPropagation();
+        const p = battleParts.find(x => x.id === saveRoll.dataset.saveBid);
+        if(p) battleRoll(p, 'спасбросок ' + saveRoll.dataset.saveLabel, +saveRoll.dataset.saveBonus);
+        return;
+      }
       const arenaNext = e.target.closest('[data-arena-next]');
       if(arenaNext){ e.preventDefault(); battleNextTurn(); return; }
       const arenaSummary = e.target.closest('[data-arena-summary]');
